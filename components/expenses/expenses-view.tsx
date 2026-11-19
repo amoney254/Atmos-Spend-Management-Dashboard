@@ -77,29 +77,34 @@ export function ExpensesView({ lockedPropertyCode }: { lockedPropertyCode?: Prop
   const month = scoped.filter((e) => e.date.startsWith(TODAY.slice(0, 7)));
   const awaiting = scoped.filter((e) => e.reimbursement && e.reimbursement.status !== "paid" && e.policyStatus !== "category-not-allowed");
   const columns: Column<Expense>[] = [
-    { key: "emp", header: "Employee", render: (e) => <span className="flex min-w-[160px] items-center gap-2"><Avatar name={e.employeeName} size="sm" />{e.employeeName}</span>, sortValue: (e) => e.employeeName },
     {
       key: "merchant",
       header: "Merchant",
       render: (e) => {
         const item = recurringOf(e);
         return (
-          <span className="flex items-center gap-1.5 whitespace-nowrap">
-            {e.merchant}
-            {item && <RecurringMark item={item} />}
+          <span className="flex min-w-[200px] items-center gap-3 whitespace-nowrap">
+            <Avatar name={e.merchant} />
+            <span className="min-w-0">
+              <span className="flex items-center gap-1.5 text-[14px] font-medium text-text-primary">
+                {e.merchant}
+                {item && <RecurringMark item={item} />}
+              </span>
+              <span className="block text-[12px] text-text-tertiary">{e.category}</span>
+            </span>
           </span>
         );
       },
       sortValue: (e) => e.merchant,
     },
+    { key: "emp", header: "Employee", render: (e) => <span className="flex min-w-[150px] items-center gap-2 whitespace-nowrap"><Avatar name={e.employeeName} size="xs" />{e.employeeName}</span>, sortValue: (e) => e.employeeName },
     { key: "amount", header: "Amount", align: "right", render: (e) => money(e.amount), sortValue: (e) => e.amount },
-    { key: "date", header: "Date", render: (e) => formatDate(e.date), sortValue: (e) => e.date },
-    { key: "cat", header: "Category", render: (e) => <span className="whitespace-nowrap">{e.category}</span> },
+    { key: "date", header: "Date", render: (e) => <span className="whitespace-nowrap">{formatDate(e.date)}</span>, sortValue: (e) => e.date },
     { key: "prop", header: "Property", render: (e) => <span className="whitespace-nowrap">{propertyName(e.propertyCode).replace("Hotelify ", "")}</span> },
-    { key: "source", header: "Source", render: (e) => (e.source === "card" ? "Card transaction" : "Out of pocket") },
+    { key: "source", header: "Source", render: (e) => <span className="whitespace-nowrap text-text-secondary">{e.source === "card" ? "Card transaction" : "Out of pocket"}</span> },
     { key: "receipt", header: "Receipt", render: (e) => <Tooltip label={e.receipt === "attached" ? "Receipt attached" : "Receipt missing"}><Receipt size={14} className={e.receipt === "attached" ? "text-text-primary" : "text-warning"} aria-label={e.receipt === "attached" ? "Receipt attached" : "Receipt missing"} /></Tooltip> },
     { key: "policy", header: "Policy", render: (e) => { const r = policy.get(e.id); return r ? <PolicyPill status={r.status} /> : null; }, sortValue: (e) => policy.get(e.id)?.status ?? "" },
-    { key: "report", header: "Report", render: (e) => <span className="tabular-nums text-[12px] text-text-secondary">{e.reportId}</span> },
+    { key: "report", header: "Report", render: (e) => <span className="whitespace-nowrap tabular-nums text-[12px] text-text-secondary">{e.reportId}</span> },
   ];
   return (
     <ViewBody embedded={locked}>
