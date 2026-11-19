@@ -3,12 +3,12 @@
 import { UsageBar } from "@/components/primitives/usage-bar";
 import { useMemo } from "react";
 import Link from "next/link";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip as RTooltip, XAxis, YAxis } from "recharts";
-import { Card, CardLabel } from "@/components/primitives/card";
+import { Card, CardLabel, CardTitle } from "@/components/primitives/card";
+import { Figure } from "@/components/primitives/figure";
 import { PageBody, PageHeader, SectionHeader } from "@/components/shared/page-header";
-import { ChartLegend, ChartTooltipBox } from "@/components/charts/chart-bits";
-import { useChartColors } from "@/components/charts/use-chart-colors";
-import { addDays, startOfWeek } from "@/lib/dates";
+import { CapsuleColumns, DotGrid, INK, LAVENDER, Legend, ORANGE } from "@/components/charts/grammar";
+import { niceDotUnit } from "@/lib/data/overview";
+import { addDays, diffDays, startOfWeek } from "@/lib/dates";
 import { TODAY } from "@/lib/seed/now";
 import { CARD_LIMIT, FLEXPAY_LIMIT, FLEXPAY_RATES } from "@/lib/config/credit";
 import { formatCurrency, formatDate, formatPercent, money } from "@/lib/format";
@@ -16,40 +16,47 @@ import { sum } from "@/lib/data/bills";
 import { useCardBalance, useFlexPaySummary, useRepayments } from "@/lib/stores/derived";
 import { RepaymentsTable } from "@/components/payments/repayments-table";
 
-function LimitCard({ title, limit, used, available, usedLabel, extra, href }: { title: string; limit: number; used: number; available: number; usedLabel: string; extra?: string; href: string }) {
-  const pct = limit ? used / limit : 0;
+/** One product's line under the Available credit hero: limit, used and available, with its Details link. */
+function ProductRow({ title, limit, used, available, usedLabel, extra, href, color }: { title: string; limit: number; used: number; available: number; usedLabel: string; extra?: string; href: string; color: string }) {
   return (
-    <Card className="min-w-0 flex-1 basis-[320px] p-5">
-      <div className="flex items-center justify-between">
-        <h2 className="text-[13px] font-medium">{title}</h2>
-        <Link href={href} className="text-[12px] text-text-secondary hover:text-text-primary">
-          Details
-        </Link>
-      </div>
-      <dl className="mt-4 grid grid-cols-3 gap-4">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border py-3.5 first:border-t-0">
+      <span className="flex min-w-[180px] flex-1 items-center gap-2.5">
+        <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden />
+        <span>
+          <span className="block text-[14px] font-medium text-text-primary">{title}</span>
+          {extra && <span className="block text-[12px] text-text-tertiary">{extra}</span>}
+        </span>
+      </span>
+      <dl className="grid grid-cols-3 gap-6 text-[13px] tabular-nums">
         <div>
-          <CardLabel>Limit</CardLabel>
-          <dd className="mt-1 text-[18px] font-medium tabular-nums">{formatCurrency(limit, { compact: true })}</dd>
+          <dt className="text-[12px] text-text-tertiary">Limit</dt>
+          <dd className="text-text-primary">{formatCurrency(limit, { compact: true })}</dd>
         </div>
         <div>
-          <CardLabel>{usedLabel}</CardLabel>
-          <dd className="mt-1 text-[18px] font-medium tabular-nums">{formatCurrency(used, { compact: true })}</dd>
+          <dt className="text-[12px] text-text-tertiary">{usedLabel}</dt>
+          <dd className="text-text-primary">{formatCurrency(used, { compact: true })}</dd>
         </div>
         <div>
-          <CardLabel>Available</CardLabel>
-          <dd className="mt-1 text-[18px] font-medium tabular-nums">{formatCurrency(available, { compact: true })}</dd>
+          <dt className="text-[12px] text-text-tertiary">Available</dt>
+          <dd className="text-text-primary">{formatCurrency(available, { compact: true })}</dd>
         </div>
       </dl>
-      <div className="mt-4">
-        <UsageBar used={used} limit={limit} ariaLabel={`${title} utilization`} />
-      </div>
-      <p className="mt-1.5 text-[12px] text-text-secondary">{formatPercent(pct * 100)} used{extra ? ` · ${extra}` : ""}</p>
-    </Card>
+      <Link href={href} className="press rounded-full bg-surface-2 px-3 py-1 text-[12px] font-medium text-text-primary hover:bg-[#ebe9e5]">
+        Details
+      </Link>
+    </div>
   );
 }
 
+const FLEX_BUCKETS = [
+  { key: "overdue", label: "Overdue", color: "var(--color-negative)" },
+  { key: "week", label: "This week", color: ORANGE },
+  { key: "30", label: "Next 30 days", color: LAVENDER },
+  { key: "60", label: "31–60 days", color: LAVENDER },
+  { key: "later", label: "Later", color: LAVENDER },
+] as const;
+
 export function CreditOverviewView() {
-  const colors = useChartColors();
   const card = useCardBalance();
   const { outstanding, available, byProperty } = useFlexPaySummary();
   const repayments = useRepayments();
@@ -62,12 +69,65 @@ export function CreditOverviewView() {
       return { week: s, card: sum(inW.filter((r) => r.kind === "card").map((r) => r.amount)), flexpay: sum(inW.filter((r) => r.kind === "flexpay").map((r) => r.amount)) };
     });
   }, [repayments]);
+  const totalLimit = CARD_LIMIT + FLEXPAY_LIMIT;
+  const totalAvailable = card.available + available;
+  const flexDue = useMemo(() => {
+    const rows = repayments.filter((r) => r.kind === "flexpay");
+    const bucketOf = (r: (typeof rows)[number]) => {
+      if (r.status === "overdue") return "overdue";
+      const d = diffDays(TODAY, r.dueDate);
+      if (r.dueDate <= addDays(startOfWeek(TODAY), 6)) return "week";
+      return d <= 30 ? "30" : d <= 60 ? "60" : "later";
+    };
+    const groups = FLEX_BUCKETS.map((b) => {
+      const list = rows.filter((r) => bucketOf(r) === b.key);
+      return { ...b, count: list.length, total: sum(list.map((r) => r.amount)) };
+    }).filter((g) => g.count > 0 || g.key !== "overdue");
+    const unit = niceDotUnit(sum(groups.map((g) => g.total)), 70);
+    return { groups, unit, total: sum(groups.map((g) => g.total)), count: rows.length };
+  }, [repayments]);
   return (
     <PageBody>
       <PageHeader title="Credit" subtitle="Your Atmos Corporate Card and FlexPay limits, and what's due back." />
-      <div className="flex flex-wrap gap-6">
-        <LimitCard title="Atmos Corporate Card" limit={CARD_LIMIT} used={card.balance} available={card.available} usedLabel="Balance" href="/card/transactions" />
-        <LimitCard title="FlexPay" limit={FLEXPAY_LIMIT} used={outstanding} available={available} usedLabel="Outstanding" extra={`30 days ${formatPercent(FLEXPAY_RATES[30] * 100, 2)} · 60 days ${formatPercent(FLEXPAY_RATES[60] * 100, 2)}`} href="/credit/flexpay" />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <Card className="lg:col-span-7">
+          <div className="flex items-start justify-between gap-3">
+            <CardLabel>Available credit</CardLabel>
+            <Legend items={[{ label: "Card balance", color: INK }, { label: "FlexPay outstanding", color: LAVENDER }, { label: "Available", color: "var(--color-track)" }]} />
+          </div>
+          <Figure value={money(totalAvailable)} size="tile" className="mt-3" />
+          <p className="mt-2 text-[13px] text-text-tertiary">
+            of {formatCurrency(totalLimit, { compact: true })} across the card and FlexPay · {formatPercent(((totalLimit - totalAvailable) / totalLimit) * 100)} used
+          </p>
+          <div className="mt-5 flex h-3.5 w-full gap-1" role="img" aria-label={`Card balance ${money(card.balance)}, FlexPay outstanding ${money(outstanding)}, available ${money(totalAvailable)}`}>
+            {[
+              { v: card.balance, c: INK },
+              { v: outstanding, c: LAVENDER },
+              { v: totalAvailable, c: "var(--color-track)" },
+            ]
+              .filter((x) => x.v > 0)
+              .map((x, i) => (
+                <span key={i} className="seg-grow h-full rounded-full" style={{ width: `${(x.v / totalLimit) * 100}%`, backgroundColor: x.c, ["--i" as string]: i }} />
+              ))}
+          </div>
+          <div className="mt-4">
+            <ProductRow title="Atmos Corporate Card" limit={CARD_LIMIT} used={card.balance} available={card.available} usedLabel="Balance" href="/card/transactions" color={INK} />
+            <ProductRow title="FlexPay" limit={FLEXPAY_LIMIT} used={outstanding} available={available} usedLabel="Outstanding" extra={`30 days ${formatPercent(FLEXPAY_RATES[30] * 100, 2)} · 60 days ${formatPercent(FLEXPAY_RATES[60] * 100, 2)}`} href="/credit/flexpay" color={LAVENDER} />
+          </div>
+        </Card>
+        <Card className="lg:col-span-5">
+          <CardTitle>FlexPay due</CardTitle>
+          <p className="mt-1 text-[13px] text-text-tertiary">
+            {flexDue.count} repayments · {money(flexDue.total)}
+          </p>
+          <DotGrid
+            className="mt-6"
+            rows={6}
+            ariaLabel={`FlexPay repayments by due date: ${flexDue.groups.map((g) => `${g.label} ${money(g.total)}`).join(", ")}`}
+            unitNote={`Each dot is about ${formatCurrency(flexDue.unit, { compact: true }).replace(/K$/, "k")}`}
+            groups={flexDue.groups.map((g) => ({ key: g.key, label: `${g.label} · ${g.count}`, amount: formatCurrency(g.total, { compact: true }).replace(/K$/, "k"), dots: Math.round(g.total / flexDue.unit), color: g.color }))}
+          />
+        </Card>
       </div>
       <Card className="p-0">
         <SectionHeader title="By property" description="Card spend this cycle and open FlexPay balance against each property's sub-limit." />
@@ -75,23 +135,23 @@ export function CreditOverviewView() {
           <table className="w-full text-[13px]" aria-label="Credit by property">
             <thead>
               <tr className="border-b border-border text-left text-[12px] font-normal text-text-tertiary">
-                <th scope="col" className="px-5 py-2.5 font-medium">Property</th>
-                <th scope="col" className="px-5 py-2.5 font-medium">Card used / sub-limit</th>
-                <th scope="col" className="px-5 py-2.5 font-medium">FlexPay balance / sub-limit</th>
+                <th scope="col" className="px-6 py-3 font-normal">Property</th>
+                <th scope="col" className="px-6 py-3 font-normal">Card used / sub-limit</th>
+                <th scope="col" className="px-6 py-3 font-normal">FlexPay balance / sub-limit</th>
               </tr>
             </thead>
             <tbody>
               {card.byProperty.map((c) => {
                 const f = c.owner === "GROUP" ? null : byProperty[c.owner];
                 return (
-                  <tr key={c.owner} className="border-b border-border">
-                    <th scope="row" className="px-5 py-3 text-left font-normal text-text-primary">
+                  <tr key={c.owner} className="border-b border-border last:border-b-0">
+                    <th scope="row" className="px-6 py-3.5 text-left text-[14px] font-medium text-text-primary">
                       {c.name}
                     </th>
-                    <td className="min-w-[240px] px-5 py-3">
+                    <td className="min-w-[240px] px-6 py-3.5">
                       <UsageBar size="sm" used={c.used} limit={c.limit} showLabel ariaLabel={`${c.name} card sub-limit`} />
                     </td>
-                    <td className="min-w-[240px] px-5 py-3">{f ? <UsageBar size="sm" used={f.used} limit={f.limit} showLabel ariaLabel={`${c.name} FlexPay sub-limit`} /> : <span className="text-[12px] text-text-tertiary">Allocated bills count toward each property&apos;s share</span>}</td>
+                    <td className="min-w-[240px] px-6 py-3.5">{f ? <UsageBar size="sm" used={f.used} limit={f.limit} showLabel ariaLabel={`${c.name} FlexPay sub-limit`} /> : <span className="text-[12px] text-text-tertiary">Allocated bills count toward each property&apos;s share</span>}</td>
                   </tr>
                 );
               })}
@@ -99,23 +159,28 @@ export function CreditOverviewView() {
           </table>
         </div>
       </Card>
-      <Card className="p-5">
-        <h2 className="text-[13px] font-medium">Repayments, next 90 days</h2>
-        <div className="mt-3">
-          <ChartLegend items={[{ label: "Card statements", color: colors.catOrange }, { label: "FlexPay repayments", color: colors.comparison }]} />
+      <Card>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <CardTitle>Repayments, next 90 days</CardTitle>
+            <p className="mt-1 text-[13px] text-text-tertiary">Card statements and FlexPay repayments, by week</p>
+          </div>
+          <Legend items={[{ label: "This week", color: ORANGE }, { label: "Scheduled", color: LAVENDER }]} />
         </div>
-        <div className="mt-4 h-[260px]" role="img" aria-label={`Weekly repayments for 13 weeks: ${weeks.filter((w) => w.card + w.flexpay > 0).map((w) => `week of ${formatDate(w.week)} ${formatCurrency(w.card + w.flexpay)}`).join(", ")}`}>
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={weeks} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
-              <CartesianGrid vertical={false} stroke={colors.gridline} />
-              <XAxis dataKey="week" tickLine={false} axisLine={false} tick={{ fill: colors.axisText, fontSize: 11 }} tickFormatter={(d) => formatDate(d)} />
-              <YAxis tickLine={false} axisLine={false} width={56} tick={{ fill: colors.axisText, fontSize: 11 }} tickFormatter={(v) => formatCurrency(v, { compact: true })} />
-              <RTooltip cursor={{ fill: colors.surface2 }} content={({ active, payload }) => (active && payload?.length ? <ChartTooltipBox title={`Week of ${formatDate(String(payload[0].payload.week))}`} rows={[{ label: "Card statements", value: money(Number(payload[0].payload.card)), color: colors.catOrange }, { label: "FlexPay repayments", value: money(Number(payload[0].payload.flexpay)), color: colors.comparison }]} /> : null)} />
-              <Bar dataKey="card" stackId="r" fill={colors.catOrange} maxBarSize={32} />
-              <Bar dataKey="flexpay" stackId="r" fill={colors.comparison} radius={[3, 3, 0, 0]} maxBarSize={32} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+        <CapsuleColumns
+          className="mt-6"
+          height={170}
+          ariaLabel={`Weekly repayments for 13 weeks: ${weeks.filter((w) => w.card + w.flexpay > 0).map((w) => `week of ${formatDate(w.week)} ${formatCurrency(w.card + w.flexpay)}`).join(", ")}`}
+          todayLabel="This week"
+          data={weeks.map((w, i) => ({
+            key: w.week,
+            label: formatDate(w.week),
+            value: w.card + w.flexpay,
+            state: i === 0 ? ("current" as const) : ("future" as const),
+            valueLabel: w.card + w.flexpay > 0 ? formatCurrency(w.card + w.flexpay, { compact: true }).replace(/K$/, "k") : undefined,
+            tooltip: { title: `Week of ${formatDate(w.week)}`, amount: money(w.card + w.flexpay), fact: `Card ${money(w.card)} · FlexPay ${money(w.flexpay)}` },
+          }))}
+        />
       </Card>
       <Card className="p-0">
         <SectionHeader title="Next 10 FlexPay repayments" />
