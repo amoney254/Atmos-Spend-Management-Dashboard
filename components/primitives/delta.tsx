@@ -1,0 +1,60 @@
+import { ArrowDown, ArrowUp, Minus } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export type DeltaTone = "positive" | "negative" | "warning" | "neutral";
+
+const TONE_CLASS: Record<DeltaTone, string> = {
+  positive: "text-positive",
+  negative: "text-negative",
+  warning: "text-warning",
+  neutral: "text-text-tertiary",
+};
+
+/**
+ * Sign-based sentiment: for most metrics a positive delta is good, but for
+ * "negative is good" metrics (attrition, delinquency, cost) the sign flips.
+ */
+export function deltaToneForSign(delta: number, negativeIsGood = false): DeltaTone {
+  if (delta === 0) return "neutral";
+  const isGood = negativeIsGood ? delta < 0 : delta > 0;
+  return isGood ? "positive" : "negative";
+}
+
+/**
+ * Band-based sentiment for metrics like utilisation, where neither "up" nor
+ * "down" is inherently good — only distance from a healthy band matters.
+ * Moving into/toward the band is good, moving away is a caution, and moving
+ * far outside it is a problem.
+ */
+export function deltaToneForBand(previousValue: number, currentValue: number, bandMin: number, bandMax: number): DeltaTone {
+  const distance = (v: number) => (v < bandMin ? bandMin - v : v > bandMax ? v - bandMax : 0);
+  const prevDistance = distance(previousValue);
+  const currDistance = distance(currentValue);
+  if (currDistance === 0) return "positive";
+  if (currDistance < prevDistance) return "positive";
+  if (currDistance > prevDistance * 1.5 || currDistance > (bandMax - bandMin)) return "negative";
+  return "warning";
+}
+
+/** Directional arrow + semantically-colored delta, with a tooltip explaining the sentiment rule. */
+export function DeltaLine({
+  value,
+  tone,
+  title,
+  className,
+  children,
+}: {
+  value: number;
+  tone: DeltaTone;
+  title?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const Arrow = value > 0 ? ArrowUp : value < 0 ? ArrowDown : Minus;
+  return (
+    <span className={cn("inline-flex items-center gap-1 text-[12px] tabular-nums", TONE_CLASS[tone], className)} title={title}>
+      <Arrow size={12} strokeWidth={2.5} className="shrink-0" />
+      {children}
+    </span>
+  );
+}

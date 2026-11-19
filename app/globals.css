@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+:root {
+  --color-bg: #faf9f6;
+  --color-surface-1: #f7f7f8;
+  --color-surface-2: #f0f0f2;
+  --color-border: #e5e5ea;
+  --color-border-strong: #d1d1d6;
+  --color-text-primary: #1d1d1f;
+  --color-text-secondary: #6e6e73;
+  --color-text-tertiary: #8e8e93;
+  --color-negative: #d70015;
+  --color-positive: #248a3d;
+  --color-accent: #0071e3;
+  --color-warning: #b25000;
+  --color-hotelify: #7c1f2e;
+
+  /* Warm pair: a warm near-black text treatment and a warm hairline border,
+     distinct from the neutral text-primary/border tokens. */
+  --color-surface-warm: #2b2621;
+  --color-border-warm: #e8e2d8;
+
+  /* --color-surface-elevated is for cards that read as "raised" off the page
+     background; --color-surface-sunken is for embedded content one level below. */
+  --color-surface-elevated: #ffffff;
+  --color-surface-sunken: #f2f0eb;
+
+  /* Apple-style category palette for multi-category charts. Consume via
+     lib/chart-colors.ts or categoryPalette() so index ordering stays central. */
+  --color-cat-blue: #0071e3;
+  --color-cat-orange: #ff9500;
+  --color-cat-green: #34c759;
+  --color-cat-purple: #af52de;
+  --color-cat-red: #ff3b30;
+  --color-cat-teal: #5ac8fa;
+  --color-cat-pink: #ff2d92;
+  --color-cat-indigo: #5856d6;
+  --color-cat-yellow: #ffcc00;
+
+  /* Property-tier brand colors. */
+  --color-tier-prestige: #8a6a3a;
+  --color-tier-select: #3a5a72;
+  --color-tier-urban: #4a6a4a;
+  --color-tier-group: #7c1f2e;
+
+  --shadow-card: 0 20px 25px -5px rgb(0 0 0 / 0.12), 0 8px 10px -6px rgb(0 0 0 / 0.08);
+
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+}
+
+@theme inline {
+  --color-bg: var(--color-bg);
+  --color-surface-1: var(--color-surface-1);
+  --color-surface-2: var(--color-surface-2);
+  --color-border: var(--color-border);
+  --color-border-strong: var(--color-border-strong);
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-tertiary: var(--color-text-tertiary);
+  --color-negative: var(--color-negative);
+  --color-positive: var(--color-positive);
+  --color-accent: var(--color-accent);
+  --color-warning: var(--color-warning);
+  --color-hotelify: var(--color-hotelify);
+  --color-surface-warm: var(--color-surface-warm);
+  --color-border-warm: var(--color-border-warm);
+  --color-surface-elevated: var(--color-surface-elevated);
+  --color-surface-sunken: var(--color-surface-sunken);
+  --color-cat-blue: var(--color-cat-blue);
+  --color-cat-orange: var(--color-cat-orange);
+  --color-cat-green: var(--color-cat-green);
+  --color-cat-purple: var(--color-cat-purple);
+  --color-cat-red: var(--color-cat-red);
+  --color-cat-teal: var(--color-cat-teal);
+  --color-cat-pink: var(--color-cat-pink);
+  --color-cat-indigo: var(--color-cat-indigo);
+  --color-cat-yellow: var(--color-cat-yellow);
+  --color-tier-prestige: var(--color-tier-prestige);
+  --color-tier-select: var(--color-tier-select);
+  --color-tier-urban: var(--color-tier-urban);
+  --color-tier-group: var(--color-tier-group);
+  --shadow-card: var(--shadow-card);
+  --font-sans: var(--font-display);
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  --animate-fade-in: fade-in 220ms ease-out;
+  --animate-spark-fade: spark-fade 150ms ease-out;
+
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+  @keyframes spark-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+* {
+  border-color: var(--color-border);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-1) 25%,
+    var(--color-surface-2) 37%,
+    var(--color-surface-1) 63%
+  );
+  background-size: 400% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+::selection {
+  background: var(--color-text-primary);
+  color: var(--color-bg);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-tertiary);
+}

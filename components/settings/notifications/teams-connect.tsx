@@ -1,0 +1,36 @@
+"use client";
+
+import { Button } from "@/components/primitives/button";
+import { Modal } from "@/components/primitives/modal";
+import { companyStore } from "@/lib/notifications-store";
+import { CURRENT_USER_ID } from "@/lib/data/users";
+import { actionTimestamp } from "@/lib/seed/clock";
+import { toast } from "@/lib/stores/toast-store";
+
+/** Connecting Microsoft Teams: an admin signs in to Microsoft. In this demo, confirming marks it connected. */
+export function TeamsConnectModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Connect Microsoft Teams"
+      footer={
+        <>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button
+            variant="primary"
+            onClick={() => {
+              companyStore.setState((c) => ({ ...c, teams: { connected: true, workspace: "Hotelify Group", tenant: "hotelify.onmicrosoft.com", connectedBy: CURRENT_USER_ID, connectedAt: actionTimestamp() } }));
+              toast("Microsoft Teams connected.");
+              onClose();
+            }}
+          >
+            Connect
+          </Button>
+        </>
+      }
+    >
+      <p className="text-[13px] text-text-secondary">An admin signs in to Microsoft with an account that can add apps to the Hotelify Group tenant. Atmos then sends notifications and approval requests in Teams, and receives replies with receipts and memos.</p>
+    </Modal>
+  );
+}
