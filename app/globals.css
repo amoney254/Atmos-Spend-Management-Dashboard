@@ -598,6 +598,19 @@ html:not(.js) .photo-tile-img {
   animation-delay: calc(var(--i, 0) * 15ms);
 }
 
+/* ---------- Card face: tilts toward the pointer with a soft moving sheen ---------- */
+
+.card-face {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 400ms var(--ease-out);
+  will-change: transform;
+}
+.card-sheen {
+  background: radial-gradient(60% 60% at var(--sx, 50%) var(--sy, 0%), rgba(255, 255, 255, 0.22), transparent 70%);
+  opacity: var(--sheen, 0);
+  transition: opacity 400ms var(--ease-out);
+}
+
 /* ---------- Skeleton: warm shimmer ---------- */
 
 .skeleton {
@@ -759,6 +772,7 @@ html:not(.js) .photo-tile-img {
   .press:active:not(:disabled) {
     transform: none;
   }
+  .card-face,
   .photo-tile:hover .glass-button svg,
   .photo-tile:hover .photo-tile-img[data-loaded],
   .photo-tile-img,

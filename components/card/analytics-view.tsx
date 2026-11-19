@@ -1,8 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Area, Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip as RTooltip, XAxis, YAxis } from "recharts";
-import { Card } from "@/components/primitives/card";
+import { Line, LineChart, ResponsiveContainer, Tooltip as RTooltip, XAxis, YAxis } from "recharts";
+import { Card, CardTitle } from "@/components/primitives/card";
+import { SegmentedControl } from "@/components/primitives/segmented";
+import { CapsuleColumns, Legend, SegmentBar, INK, ORANGE } from "@/components/charts/grammar";
+import { SERIES_PALETTE } from "@/lib/chart-colors";
 import { Select } from "@/components/primitives/input";
 import { DeltaLine } from "@/components/primitives/delta";
 import { PageBody, PageHeader } from "@/components/shared/page-header";
@@ -10,10 +13,9 @@ import { StatRow, StatTile } from "@/components/shared/stat-tile";
 import { DateRangePill } from "@/components/shared/date-range-pill";
 import { PropertyScopePill, usePropertyScope } from "@/components/shared/property-scope-pill";
 import { BarRowList } from "@/components/bar-row-list";
-import { ChartLegend, ChartTooltipBox } from "@/components/charts/chart-bits";
-import { categoryPalette, useChartColors } from "@/components/charts/use-chart-colors";
+import { ChartTooltipBox } from "@/components/charts/chart-bits";
+import { useChartColors } from "@/components/charts/use-chart-colors";
 import { useQueryState } from "@/hooks/use-query-state";
-import { cn } from "@/lib/utils";
 import { addDays, diffDays, startOfWeek, type ISODate } from "@/lib/dates";
 import { TODAY } from "@/lib/seed/now";
 import { mulberry32 } from "@/lib/seed/rng";
@@ -45,7 +47,6 @@ function lastYearDaily(date: ISODate, current: number): number {
 
 export function AnalyticsView() {
   const colors = useChartColors();
-  const palette = categoryPalette(colors);
   const txns = useCardTxns();
   const cards = useCards();
   const { scope } = usePropertyScope();
@@ -89,7 +90,9 @@ export function AnalyticsView() {
         else comp += lastYearDaily(d, sum(cur.filter((t) => t.date === d).map((t) => t.amount)));
       }
       compRunning += comp;
-      return { bucket: b, ...Object.fromEntries(categories.map((c) => [c, Math.round(running[c] * 100) / 100])), comparison: Math.round(compRunning * 100) / 100 };
+      const spent = sum(cur.filter((t) => inBucket(t.date)).map((t) => t.amount));
+      const cumulative = categories.reduce((acc, c) => acc + running[c], 0);
+      return { bucket: b, end: nextB ? addDays(nextB, -1) : range.end, ...Object.fromEntries(categories.map((c) => [c, Math.round(running[c] * 100) / 100])), total: Math.round(cumulative * 100) / 100, spent: Math.round(spent * 100) / 100, compSpent: Math.round(comp * 100) / 100, comparison: Math.round(compRunning * 100) / 100 };
     });
   }, [cur, prev, categories, interval, range.start, range.end, len, compare, prevStart]);
 
@@ -108,6 +111,15 @@ export function AnalyticsView() {
   const merchants = [...merchantTxns.reduce((m, t) => m.set(t.merchant, (m.get(t.merchant) ?? 0) + t.amount), new Map<string, number>()).entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
   const byProperty = PROPERTIES.map((p) => ({ p, v: sum(cur.filter((t) => t.propertyCode === p.code).map((t) => t.amount)) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
   const compLabel = compare === "previous" ? "Previous period" : "Same period last year";
+  // Seven categories keep their own color in fixed order; the rest fold into "Other" (no cycled hues).
+  const byCategory = categories.map((c) => ({ c, v: sum(cur.filter((t) => t.category === c).map((t) => t.amount)) })).sort((a, b) => b.v - a.v);
+  const shown = byCategory.slice(0, 7);
+  const other = byCategory.slice(7);
+  const categorySegments = [
+    ...shown.map((x, i) => ({ key: x.c, label: x.c, value: x.v, amount: money(x.v), color: SERIES_PALETTE[i] })),
+    ...(other.length ? [{ key: "other", label: `Other (${other.length} categories)`, value: sum(other.map((x) => x.v)), amount: money(sum(other.map((x) => x.v))), color: SERIES_PALETTE[7] }] : []),
+  ];
+  const bucketLabel = (b: string) => (interval === "monthly" ? formatDate(b).split(" ")[0] : formatDate(b));
   const summary = `Cumulative card spend by category, ${range.label.toLowerCase()}: ${formatCurrency(spend)} against ${formatCurrency(prevSpend)} for the ${compLabel.toLowerCase()}. ` + categories.map((c) => `${c} ${formatCurrency(sum(cur.filter((t) => t.category === c).map((t) => t.amount)))}`).join(", ");
 
   return (
@@ -120,13 +132,7 @@ export function AnalyticsView() {
           <option value="weekly">Weekly</option>
           <option value="monthly">Monthly</option>
         </Select>
-        <div role="radiogroup" aria-label="Chart type" className="flex rounded-lg border border-border-strong p-0.5">
-          {(["line", "bar"] as const).map((c) => (
-            <button key={c} type="button" role="radio" aria-checked={chartType === c} onClick={() => setChartType(c)} className={cn("rounded-md px-3 py-1 text-[12px]", chartType === c ? "bg-text-primary text-white" : "text-text-secondary hover:text-text-primary")}>
-              {c === "line" ? "Line" : "Bar"}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl size="sm" ariaLabel="Chart type" active={chartType} onChange={(k) => setChartType(k as "line" | "bar")} segments={[{ key: "line", label: "Line" }, { key: "bar", label: "Bar" }]} />
         <Select aria-label="Card type" value={cardKind} onChange={(e) => setCardKind(e.target.value as "" | "physical" | "virtual")}>
           <option value="">All card types</option>
           <option value="physical">Physical</option>
@@ -151,51 +157,77 @@ export function AnalyticsView() {
         <StatTile label="Active cards" value={String(activeCards)} caption={`${kindCards.filter((c) => c.status === "frozen").length} frozen`} />
         <StatTile label="Outside policy" value={String(outsideMonth.length)} caption={`${money(sum(outsideMonth.map((t) => t.amount)))} this month`} />
       </StatRow>
-      <Card className="p-5">
-        <h2 className="text-[13px] font-medium">Cumulative spend by category</h2>
-        <div className="mt-3">
-          <ChartLegend items={[...categories.map((c, i) => ({ label: c, color: palette[i % palette.length] })), { label: compLabel, color: colors.textSecondary, dashed: true }]} />
-        </div>
-        <div className="mt-4 h-[320px]" role="img" aria-label={summary}>
-          <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={series} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-              <CartesianGrid vertical={false} stroke={colors.gridline} />
-              <XAxis dataKey="bucket" tickLine={false} axisLine={false} tick={{ fill: colors.axisText, fontSize: 11 }} tickFormatter={(d) => (interval === "monthly" ? formatDate(d).split(" ")[0] : formatDate(d))} minTickGap={24} />
-              <YAxis tickLine={false} axisLine={false} width={56} tick={{ fill: colors.axisText, fontSize: 11 }} tickFormatter={(v) => formatCurrency(v, { compact: true })} />
-              <RTooltip
-                content={({ active, payload }) => {
-                  if (!active || !payload?.length) return null;
-                  const row = payload[0].payload as Record<string, number | string>;
-                  const b = String(row.bucket);
-                  const compDate = compare === "previous" ? addDays(prevStart, diffDays(range.start, b)) : addDays(b, -365);
-                  return (
-                    <ChartTooltipBox
-                      title={formatDate(b)}
-                      rows={[
-                        ...categories.map((c, i) => ({ label: c, value: money(Number(row[c] ?? 0)), color: palette[i % palette.length] })),
-                        { label: "Total", value: money(categories.reduce((s, c) => s + Number(row[c] ?? 0), 0)), strong: true },
-                        { label: `${compLabel} · ${formatDate(compDate)}`, value: money(Number(row.comparison)), color: colors.textSecondary },
-                      ]}
-                    />
-                  );
-                }}
-              />
-              {categories.map((c, i) =>
-                chartType === "line" ? (
-                  <Area key={c} type="monotone" dataKey={c} stackId="cat" stroke={palette[i % palette.length]} fill={palette[i % palette.length]} fillOpacity={0.35} strokeWidth={1.5} isAnimationActive={false} />
-                ) : (
-                  <Bar key={c} dataKey={c} stackId="cat" fill={palette[i % palette.length]} isAnimationActive={false} />
-                )
-              )}
-              <Line type="monotone" dataKey="comparison" stroke={colors.textSecondary} strokeDasharray="4 4" dot={false} strokeWidth={1.5} isAnimationActive={false} />
-            </ComposedChart>
-          </ResponsiveContainer>
-        </div>
-      </Card>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card className="p-5">
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="text-[13px] font-medium">Top 5 merchants</h2>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        <Card className="xl:col-span-8">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <CardTitle>{chartType === "bar" ? `Spend by ${interval === "daily" ? "day" : interval === "weekly" ? "week" : "month"}` : "Cumulative spend"}</CardTitle>
+              <p className="mt-1 text-[13px] text-text-tertiary">
+                {money(spend)} · {compLabel} {money(prevSpend)}
+              </p>
+            </div>
+            <Legend items={chartType === "bar" ? [{ label: "Spent", color: INK }, { label: "Today", color: ORANGE }] : [{ label: range.label, color: INK }, { label: compLabel, color: colors.textTertiary }]} />
+          </div>
+          {chartType === "bar" ? (
+            <CapsuleColumns
+              className="mt-6"
+              height={200}
+              ariaLabel={summary}
+              data={series.map((r) => {
+                const current = TODAY >= r.bucket && TODAY <= r.end;
+                const compDate = compare === "previous" ? addDays(prevStart, diffDays(range.start, r.bucket)) : addDays(r.bucket, -365);
+                return {
+                  key: r.bucket,
+                  label: bucketLabel(r.bucket),
+                  value: r.spent,
+                  state: current ? ("current" as const) : ("past" as const),
+                  valueLabel: formatCurrency(r.spent, { compact: true }).replace(/K$/, "k"),
+                  tooltip: { title: r.end === r.bucket ? formatDate(r.bucket) : `${formatDate(r.bucket)} – ${formatDate(r.end)}`, tag: current ? "Today" : undefined, amount: money(r.spent), fact: `${compLabel} · ${formatDate(compDate)}: ${money(r.compSpent)}` },
+                };
+              })}
+            />
+          ) : (
+            <div className="mt-6 h-[280px]" role="img" aria-label={summary}>
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={series} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                  <XAxis dataKey="bucket" tickLine={false} axisLine={false} tick={{ fill: colors.axisText, fontSize: 11 }} tickFormatter={bucketLabel} minTickGap={24} />
+                  <YAxis tickLine={false} axisLine={false} width={56} tick={{ fill: colors.axisText, fontSize: 11 }} tickFormatter={(v) => formatCurrency(v, { compact: true })} />
+                  <RTooltip
+                    cursor={{ stroke: colors.borderStrong, strokeWidth: 1 }}
+                    content={({ active, payload }) => {
+                      if (!active || !payload?.length) return null;
+                      const row = payload[0].payload as { bucket: string; total: number; comparison: number };
+                      const compDate = compare === "previous" ? addDays(prevStart, diffDays(range.start, row.bucket)) : addDays(row.bucket, -365);
+                      return (
+                        <ChartTooltipBox
+                          title={formatDate(row.bucket)}
+                          rows={[
+                            { label: "Spent so far", value: money(row.total), color: colors.textPrimary, strong: true },
+                            { label: `${compLabel} · ${formatDate(compDate)}`, value: money(row.comparison), color: colors.textTertiary },
+                          ]}
+                        />
+                      );
+                    }}
+                  />
+                  <Line type="monotone" dataKey="comparison" stroke={colors.textTertiary} strokeDasharray="3 4" dot={false} strokeWidth={1.5} isAnimationActive={false} />
+                  <Line type="monotone" dataKey="total" stroke={colors.textPrimary} dot={false} strokeWidth={2} activeDot={{ r: 4, fill: colors.textPrimary, stroke: "#fff", strokeWidth: 2 }} isAnimationActive={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </Card>
+        <Card className="xl:col-span-4">
+          <CardTitle>Spend by category</CardTitle>
+          <p className="mt-1 text-[13px] text-text-tertiary">
+            {range.label} · {categories.length} categories
+          </p>
+          <SegmentBar className="mt-5" compact ariaLabel={`Card spend by category, ${range.label.toLowerCase()}`} segments={categorySegments} />
+        </Card>
+      </div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Card>
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <CardTitle>Top 5 merchants</CardTitle>
             <Select aria-label="Merchant period" className="h-8" value={merchantPeriod} onChange={(e) => setMerchantPeriod(e.target.value as "range" | "90d")}>
               <option value="range">{range.label}</option>
               <option value="90d">Last 90 days</option>
@@ -203,8 +235,8 @@ export function AnalyticsView() {
           </div>
           <BarRowList items={merchants.map(([m, v]) => ({ id: m, label: m, value: v, rightText: money(v) }))} />
         </Card>
-        <Card className="p-5">
-          <h2 className="mb-4 text-[13px] font-medium">Spend by property</h2>
+        <Card>
+          <CardTitle className="mb-5">Spend by property</CardTitle>
           <BarRowList items={byProperty.map(({ p, v }) => ({ id: p.code, label: p.name, value: v, rightText: money(v) }))} />
         </Card>
       </div>

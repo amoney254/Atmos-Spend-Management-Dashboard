@@ -52,12 +52,12 @@ export function BarRowList({
                 {hasValue ? item.rightText : emptyText}
               </span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-track">
               {hasValue && (
                 <div
                   className={cn(
-                    "h-full rounded-full transition-all",
-                    item.barColorClassName ?? (selected ? "bg-text-primary" : "bg-text-secondary")
+                    "seg-grow h-full rounded-full transition-[width] duration-500",
+                    item.barColorClassName ?? (selected ? "bg-accent" : "bg-text-primary")
                   )}
                   style={{ width: `${widthPct}%` }}
                 />

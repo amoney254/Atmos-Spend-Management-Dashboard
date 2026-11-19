@@ -30,23 +30,12 @@ import { formatDate } from "@/lib/format";
 import { TODAY } from "@/lib/seed/now";
 import type { CardFrequency } from "@/lib/types";
 import { TxnDrawer, txnColumns } from "./transactions-view";
+import { CardFace } from "./card-face";
 import { RecurringLink } from "@/components/expenses/recurring-bits";
 import { useRecurringItems } from "@/lib/stores/recurring-store";
 
 function CardVisual({ card }: { card: AtmosCard }) {
-  return (
-    <div className="flex h-[150px] w-[240px] shrink-0 flex-col justify-between rounded-xl bg-text-primary p-5 text-white" aria-label={`Card ending ${card.last4}`}>
-      <div className="flex items-center gap-2">
-        <span className="h-3 w-3 rounded-[3px] bg-hotelify" />
-        <span className="text-[15px] font-semibold tracking-tight">Hotelify</span>
-        <span className="ml-auto text-[11px] text-white/70">{isVirtual(card) ? "Virtual" : "Physical"}</span>
-      </div>
-      <div>
-        <p className="text-[15px] tabular-nums tracking-wider">•••• {card.last4}</p>
-        <p className="mt-1 text-[12px] text-white/80">{card.merchantLock ? card.merchantLock.merchantName : card.cardholderName}</p>
-      </div>
-    </div>
-  );
+  return <CardFace virtual={isVirtual(card)} name={card.merchantLock ? card.merchantLock.merchantName : card.cardholderName} last4={card.last4} className="w-full max-w-[380px] sm:w-[340px]" />;
 }
 
 export function CardDetailView({ cardId }: { cardId: string }) {

@@ -1,6 +1,8 @@
 "use client";
 
-import { UsageBar } from "@/components/primitives/usage-bar";
+import { cn } from "@/lib/utils";
+import { TickMeter } from "@/components/charts/grammar";
+import { CardThumb } from "./card-face";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
@@ -20,7 +22,7 @@ import { GlSelect } from "@/components/shared/gl-select";
 import { PropertyScopePill, usePropertyScope } from "@/components/shared/property-scope-pill";
 import { useQueryParams } from "@/hooks/use-query-state";
 import { useSimulatedLoading } from "@/hooks/use-simulated-loading";
-import { formatDate, money } from "@/lib/format";
+import { formatDate, money, formatCurrency } from "@/lib/format";
 import { RecurringLink } from "@/components/expenses/recurring-bits";
 import { useRecurringItems } from "@/lib/stores/recurring-store";
 import { CARD_CATEGORIES, CARD_TYPE_LABEL, FREQUENCY_LABEL, KNOWN_MERCHANTS, OPEN_STATEMENT_ID, cardCycleSpend, cardOwnerLabel, isVirtual } from "@/lib/data/card";
@@ -36,8 +38,17 @@ export function CardStatusPill({ status }: { status: AtmosCard["status"] }) {
   return <Pill tone={status === "active" ? "positive" : status === "frozen" ? "warning" : "neutral"}>{STATUS_LABEL[status]}</Pill>;
 }
 
+/** Limit use as a tick meter: ink, orange above 80%, red over the limit, with the amounts beside it. */
 export function LimitBar({ spent, limit, last4 }: { spent: number; limit: number; last4: string }) {
-  return <UsageBar used={spent} limit={limit} size="sm" showLabel className="min-w-[170px]" ariaLabel={`Card •••• ${last4} monthly limit`} />;
+  const pct = limit > 0 ? (spent / limit) * 100 : 0;
+  return (
+    <span className="flex min-w-[200px] items-center gap-3">
+      <TickMeter used={spent} limit={limit} ariaLabel={`Card •••• ${last4} monthly limit: ${formatCurrency(spent)} of ${formatCurrency(limit)} used`} />
+      <span className={cn("whitespace-nowrap text-[12px] tabular-nums", spent > limit ? "text-negative" : "text-text-tertiary")}>
+        {spent > limit ? `Over limit by ${formatCurrency(spent - limit)}` : `${formatCurrency(spent)} of ${formatCurrency(limit)} · ${Math.round(pct)}%`}
+      </span>
+    </span>
+  );
 }
 
 export function CategoryPicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
@@ -338,9 +349,12 @@ export function CardsView() {
     key: "card",
     header: "Card",
     render: (c) => (
-      <span className="block whitespace-nowrap">
-        <span className="block tabular-nums text-text-primary">•••• {c.last4}</span>
-        <span className="block text-[12px] text-text-tertiary">{CARD_TYPE_LABEL[c.type]}</span>
+      <span className="flex items-center gap-3 whitespace-nowrap">
+        <CardThumb virtual={isVirtual(c)} />
+        <span>
+          <span className="block font-medium tabular-nums text-text-primary">•••• {c.last4}</span>
+          <span className="block text-[12px] text-text-tertiary">{CARD_TYPE_LABEL[c.type]}</span>
+        </span>
       </span>
     ),
     sortValue: (c) => c.last4,

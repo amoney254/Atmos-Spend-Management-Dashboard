@@ -8,7 +8,12 @@ import { Pill } from "@/components/primitives/pill";
 import { PageBody, PageHeader, SectionHeader } from "@/components/shared/page-header";
 import { useSimulatedLoading } from "@/hooks/use-simulated-loading";
 import { formatDateLong, formatMonth, money } from "@/lib/format";
-import { OPEN_STATEMENT_ID } from "@/lib/data/card";
+import { CASH_BACK_ARCHIVE_2026, OPEN_STATEMENT_ID } from "@/lib/data/card";
+import { StatRow, StatTile } from "@/components/shared/stat-tile";
+import { SkeletonTiles } from "@/components/primitives/skeleton";
+import { TODAY } from "@/lib/seed/now";
+import { diffDays } from "@/lib/dates";
+import { useAutopay } from "@/lib/stores/payments-store";
 import { useStatements } from "@/lib/stores/card-store";
 import { useCardBalance } from "@/lib/stores/derived";
 import { toast } from "@/lib/stores/toast-store";
@@ -19,6 +24,11 @@ export function StatementsView() {
   const statements = useStatements();
   const balance = useCardBalance();
   const rows = statements.map((s) => (s.id === OPEN_STATEMENT_ID ? { ...s, balance: balance.balance, cashBack: balance.openTxns.reduce((a, t) => a + t.cashBack, 0) } : s));
+  const autopay = useAutopay();
+  const open = rows.find((s) => s.id === OPEN_STATEMENT_ID)!;
+  const cashBackYtd = CASH_BACK_ARCHIVE_2026 + rows.filter((s) => s.periodStart.startsWith(TODAY.slice(0, 4))).reduce((a, s) => a + s.cashBack, 0);
+  const shownCashBack = rows.reduce((a, s) => a + s.cashBack, 0);
+  const daysToDue = diffDays(TODAY, open.dueDate);
   const columns: Column<CardStatement>[] = [
     { key: "period", header: "Period", render: (s) => <span className="block">{formatMonth(s.periodStart)}{s.id === OPEN_STATEMENT_ID && <span className="block text-[12px] text-text-tertiary">Open · closes {formatDateLong(s.periodEnd)}</span>}</span>, sortValue: (s) => s.periodStart },
     { key: "balance", header: "Statement balance", align: "right", render: (s) => money(s.balance), sortValue: (s) => s.balance },
@@ -40,6 +50,15 @@ export function StatementsView() {
   return (
     <PageBody>
       <PageHeader title="Statements" subtitle="Monthly statements, paid in full about 45 days after each period starts." />
+      {loading ? (
+        <SkeletonTiles count={3} />
+      ) : (
+        <StatRow>
+          <StatTile label={`Open statement, ${formatMonth(open.periodStart)}`} value={money(open.balance)} caption={`Closes ${formatDateLong(open.periodEnd)}`} />
+          <StatTile label="Cash back earned, year to date" value={money(cashBackYtd)} caption={`${money(shownCashBack)} across the 6 statements below`} />
+          <StatTile label="Next payment due" value={`${daysToDue} days`} caption={`${formatDateLong(open.dueDate)} · autopay ${autopay.cardStatements ? "on" : "off"}`} />
+        </StatRow>
+      )}
       <Card className="p-0">
         <SectionHeader title="Statements" description="May – Oct 2026" />
         <div className="mt-4">

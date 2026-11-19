@@ -314,7 +314,7 @@ export function TransactionsView({ lockedPropertyCode }: { lockedPropertyCode?: 
         <div className="min-w-[260px] flex-1">
           <CardLabel>Current balance</CardLabel>
           <div className="mt-2">
-            <KpiNumber>{money(balance.balance)}</KpiNumber>
+            <KpiNumber size="tile">{money(balance.balance)}</KpiNumber>
           </div>
           <p className="mt-1 text-[12px] text-text-tertiary">{money(balance.pending)} pending</p>
           <div className="mt-4 max-w-md">

@@ -79,11 +79,14 @@ export function CapsuleColumns({
 }) {
   const [hover, setHover] = useState<string | null>(null);
   const top = Math.max(max ?? 0, ...data.map((d) => d.value), 1);
+  // Dense series (e.g. 90 days) get thin gaps, no value labels and a label every few columns.
+  const dense = data.length > 16;
+  const labelEvery = Math.max(1, Math.ceil(data.length / 12));
   const hovered = data.find((d) => d.key === hover);
 
   return (
     <div className={cn("relative", className)}>
-      <div role="img" aria-label={ariaLabel} className="flex items-end justify-between gap-1.5" onMouseLeave={() => setHover(null)}>
+      <div role="img" aria-label={ariaLabel} className={cn("flex items-end justify-between", dense ? "gap-[3px]" : "gap-1.5")} onMouseLeave={() => setHover(null)}>
         {data.map((d, i) => {
           const share = Math.max(0, Math.min(1, d.value / top));
           const dim = hover !== null && hover !== d.key;
@@ -102,7 +105,7 @@ export function CapsuleColumns({
                 {d.state === "current" && (
                   <span className={cn("rounded-full px-2 py-[1px] text-[11px] font-medium", glass ? "bg-white text-text-primary" : "bg-accent-tint text-accent-ink")}>{todayLabel}</span>
                 )}
-                {showValues && d.valueLabel && <span className={cn("whitespace-nowrap text-[11px] tabular-nums", data.length > 6 && "max-sm:hidden", glass ? "text-white/80" : "text-text-tertiary")}>{d.valueLabel}</span>}
+                {showValues && !dense && d.valueLabel && <span className={cn("whitespace-nowrap text-[11px] tabular-nums", data.length > 6 && "max-sm:hidden", glass ? "text-white/80" : "text-text-tertiary")}>{d.valueLabel}</span>}
               </div>
               <div
                 className={cn("relative overflow-hidden rounded-full", glass ? "glass-capsule" : "bg-track", "group-focus-visible:ring-2 group-focus-visible:ring-text-primary/30")}
@@ -119,7 +122,8 @@ export function CapsuleColumns({
                   {d.state === "current" && share > 0 && <span className="absolute left-1/2 top-[5px] h-[6px] w-[6px] -translate-x-1/2 rounded-full bg-white" style={glass ? { backgroundColor: "var(--color-accent)" } : undefined} />}
                 </div>
               </div>
-              <span className={cn("whitespace-nowrap text-[11px] tabular-nums", data.length > 6 && i % 2 === 1 && d.state !== "current" && "max-sm:invisible", glass ? "text-white/70" : "text-text-tertiary", d.state === "current" && !glass && "font-medium text-text-primary")}>{d.label}</span>
+              <span className={cn("whitespace-nowrap text-[11px] tabular-nums", data.length > 6 && i % 2 === 1 && d.state !== "current" && "max-sm:invisible",
+                  dense && i % labelEvery !== 0 && i !== data.length - 1 && "invisible", glass ? "text-white/70" : "text-text-tertiary", d.state === "current" && !glass && "font-medium text-text-primary")}>{d.label}</span>
             </div>
           );
         })}
