@@ -56,20 +56,23 @@ export function SyncStatusView() {
     { key: "doc", header: "Sage Intacct document", render: (l) => <span className="tabular-nums">{l.sageDocument}</span> },
     { key: "amount", header: "Amount", align: "right", render: (l) => money(l.amount), sortValue: (l) => l.amount },
     { key: "prop", header: "Property", render: (l) => <span className="whitespace-nowrap">{(l.propertyLabel || "—").replace("Hotelify ", "")}</span> },
+    { key: "synced", header: "Sage Intacct", render: () => <Pill tone="positive">Synced</Pill> },
   ];
+  const latest = posted.slice(0, 7);
 
   return (
     <PageBody>
       <PageHeader title="Sync Status" subtitle="Approved bills, payments and card activity posting to Sage Intacct." />
-      <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
+      <Card className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-3">
-            <h2 className="text-[15px] font-medium">Sage Intacct</h2>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="text-[17px] font-semibold tracking-[-0.01em]">Sage Intacct</h2>
             <ConnectionStatusPill status={sage.status} />
+            <Pill tone="positive">Synced {formatAgo(LAST_SYNC_AT)}</Pill>
           </div>
           <p className="mt-1 text-[13px] text-text-secondary">Entity: Hotelify Group LLC · 12 locations · syncs every {SYNC_INTERVAL_MIN} minutes</p>
         </div>
-        <Link href={connectionHref("Sage Intacct")} className="text-[13px] underline underline-offset-2">
+        <Link href={connectionHref("Sage Intacct")} className="press rounded-full bg-surface-2 px-3.5 py-1.5 text-[13px] font-medium text-text-primary hover:bg-[#ebe9e5]">
           Connection details
         </Link>
       </Card>
@@ -80,12 +83,32 @@ export function SyncStatusView() {
         <StatTile label="Last sync" value={formatAgo(LAST_SYNC_AT)} caption={formatTimestamp(LAST_SYNC_AT)} />
       </StatRow>
 
-      {pending.length > 0 && (
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <Card>
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em]">Latest syncs</h2>
+        <ol className="mt-4 flex flex-col" aria-label="Latest syncs">
+          {latest.map((l, i) => (
+            <li key={l.id} className="relative flex gap-3 pb-4 last:pb-0">
+              {i < latest.length - 1 && <span className="absolute left-[3px] top-3 h-full w-px bg-border" aria-hidden />}
+              <span className="relative mt-1.5 h-[7px] w-[7px] shrink-0 rounded-full bg-positive" aria-hidden />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[13px] text-text-primary">
+                  {JOURNAL_SOURCE_LABEL[l.source]} · {l.reference} · {money(l.amount)}
+                </span>
+                <span className="block truncate text-[12px] text-text-tertiary">
+                  Posted as {l.sageDocument} · {formatAgo(l.postedAt!)}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </Card>
+      {pending.length > 0 ? (
         <Card className="p-0">
           <SectionHeader title="Pending sync" description="Created since the last sync." />
           <ul className="mt-4 flex flex-col" aria-label="Pending sync">
             {pending.map((l) => (
-              <li key={l.id} data-testid="pending-line" className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 text-[13px]">
+              <li key={l.id} data-testid="pending-line" className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-6 py-3 text-[13px]">
                 <span className="text-text-primary">
                   {JOURNAL_SOURCE_LABEL[l.source]} ·{" "}
                   {l.href ? (
@@ -102,7 +125,12 @@ export function SyncStatusView() {
             ))}
           </ul>
         </Card>
+      ) : (
+        <Card className="flex items-center">
+          <p className="text-[14px] text-text-secondary">Nothing is waiting to sync.</p>
+        </Card>
       )}
+      </div>
 
       <Card className="p-0">
         <SectionHeader title="Recently posted" description={`${formatNumber(posted.length)} journal lines in Sage Intacct`} />
