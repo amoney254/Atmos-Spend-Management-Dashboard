@@ -9,7 +9,16 @@ import { addDays } from "@/lib/dates";
 import { TODAY } from "@/lib/seed/now";
 import { formatCurrency, formatDate, money } from "@/lib/format";
 import { sum } from "@/lib/data/bills";
-import { useRepayments } from "@/lib/stores/derived";
+import { useRepayments, useScheduledFlows } from "@/lib/stores/derived";
+import { startOfWeek } from "@/lib/dates";
+import { formatWeekday } from "@/lib/format";
+import { buttonClass } from "@/components/primitives/button";
+import { CardTitle } from "@/components/primitives/card";
+import { PhotoLegend, PhotoTile } from "@/components/primitives/photo-tile";
+import { CapsuleColumns, INK, LAVENDER, SegmentBar } from "@/components/charts/grammar";
+
+const CASH_OUT_KINDS = ["bill", "flexpay-repayment", "card-autopay"];
+const compactK = (v: number) => formatCurrency(v, { compact: true }).replace(/K$/, "k");
 import { useAutopay } from "@/lib/stores/payments-store";
 import { RepaymentsTable } from "./repayments-table";
 
@@ -22,17 +31,73 @@ export function UpcomingView() {
   const card = cardLines.length ? { amount: sum(cardLines.map((r) => r.amount)), dueDate: cardLines[0].dueDate, reference: cardLines[0].reference } : undefined;
   const flexRows = rows.filter((r) => r.kind === "flexpay");
   const flex30 = in30.filter((r) => r.kind === "flexpay");
+  // Mon–Fri of this week: ACH bills, FlexPay repayments and card autopay leaving the virtual accounts.
+  const flows = useScheduledFlows();
+  const monday = startOfWeek(TODAY);
+  const week = Array.from({ length: 5 }, (_, i) => {
+    const date = addDays(monday, i);
+    const out = flows.filter((f) => f.direction === "out" && CASH_OUT_KINDS.includes(f.kind) && f.date === date);
+    return { date, amount: sum(out.map((f) => f.amount)), count: out.length, ach: sum(out.filter((f) => f.kind === "bill").map((f) => f.amount)) };
+  });
+  const weekTotal = sum(week.map((d) => d.amount));
+  const weekCount = week.reduce((n, d) => n + d.count, 0);
+  const weekAch = sum(week.map((d) => d.ach));
+  const card30 = sum(in30.filter((r) => r.kind === "card").map((r) => r.amount));
+  const flexDue30 = sum(flex30.map((r) => r.amount));
   return (
     <PageBody>
       <PageHeader
         title="Upcoming"
         subtitle="What you owe Atmos: card statements and FlexPay repayments."
         right={
-          <Link href="/payments/new" className="inline-flex h-9 items-center rounded-lg bg-text-primary px-4 text-sm font-medium text-white hover:bg-text-primary/90">
+          <Link href="/payments/new" className={buttonClass({ variant: "primary" })}>
             Make a payment
           </Link>
         }
       />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <PhotoTile
+          photo="reeds-dusk"
+          label="Going out this week"
+          href="/billpay/payments-out"
+          hrefLabel="Open Payments Out"
+          value={compactK(weekTotal)}
+          className="lg:col-span-7"
+          sizes="(min-width: 1024px) 58vw, 100vw"
+          aside={
+            <CapsuleColumns
+              glass
+              className="w-[200px] shrink-0 sm:w-[240px]"
+              height={120}
+              columnWidth={26}
+              todayLabel="Today"
+              ariaLabel={`Going out each day this week: ${week.map((d) => `${formatWeekday(d.date)} ${money(d.amount)}`).join(", ")}`}
+              data={week.map((d) => ({
+                key: d.date,
+                label: formatWeekday(d.date),
+                value: d.amount,
+                state: d.date === TODAY ? ("current" as const) : d.date < TODAY ? ("past" as const) : ("future" as const),
+                tooltip: { title: formatDate(d.date), amount: money(d.amount), fact: `${d.count} ${d.count === 1 ? "payment" : "payments"}` },
+              }))}
+              showValues={false}
+            />
+          }
+        >
+          <PhotoLegend items={[{ label: `${weekCount} payments`, color: "#fff" }, { label: `${compactK(weekAch)} ACH bills`, color: "rgba(255,255,255,.6)" }]} />
+        </PhotoTile>
+        <Card className="lg:col-span-5">
+          <CardTitle>Owed to Atmos, next 30 days</CardTitle>
+          <p className="mt-1 text-[13px] text-text-tertiary">{money(card30 + flexDue30)} · {in30.length} lines</p>
+          <SegmentBar
+            className="mt-5"
+            ariaLabel="Owed to Atmos in the next 30 days by kind"
+            segments={[
+              { key: "card", label: "Card statement", value: card30, amount: money(card30), color: INK },
+              { key: "flexpay", label: "FlexPay repayments", value: flexDue30, amount: money(flexDue30), color: LAVENDER },
+            ]}
+          />
+        </Card>
+      </div>
       <StatRow>
         <StatTile label="Due next 30 days" value={formatCurrency(sum(in30.map((r) => r.amount)), { compact: true })} caption={`${in30.filter((r) => r.kind === "flexpay").length + (cardLines.length ? 1 : 0)} payments`} />
         <StatTile label="Card statement due" value={formatCurrency(card?.amount ?? 0, { compact: true })} caption={card ? `Due ${formatDate(card.dueDate)}` : "Nothing due"} />
