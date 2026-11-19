@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Card } from "@/components/primitives/card";
 import { Button } from "@/components/primitives/button";
-import { Field, Select } from "@/components/primitives/input";
+import { Select } from "@/components/primitives/input";
 import { Toggle } from "@/components/primitives/toggle";
 import { PageBody, PageHeader } from "@/components/shared/page-header";
 import { METHOD_LABEL } from "@/lib/data/bills";
@@ -15,22 +15,41 @@ import { toast } from "@/lib/stores/toast-store";
 import type { PaymentMethod } from "@/lib/types";
 import { InboxAddress } from "./upload-bill-modal";
 
+/** A settings card: title, optional grey description, then rows separated by hairlines. */
 export function SettingsSection({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
-    <Card className="p-5">
-      <h2 className="text-[13px] font-medium text-text-primary">{title}</h2>
-      {description && <p className="mt-0.5 text-[12px] text-text-tertiary">{description}</p>}
-      <div className="mt-4 flex flex-col gap-4">{children}</div>
+    <Card className="p-6 pb-3">
+      <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">{title}</h2>
+      {description && <p className="mt-1 text-[13px] text-text-tertiary">{description}</p>}
+      <div className="mt-3 flex flex-col divide-y divide-border [&>*]:py-3.5">{children}</div>
     </Card>
+  );
+}
+
+/** Label on the left, control or value on the right. */
+export function SettingRow({ label, hint, htmlFor, children }: { label: string; hint?: React.ReactNode; htmlFor?: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+      <div className="min-w-0 flex-1">
+        {htmlFor ? (
+          <label htmlFor={htmlFor} className="text-[14px] text-text-primary">
+            {label}
+          </label>
+        ) : (
+          <p className="text-[14px] text-text-primary">{label}</p>
+        )}
+        {hint && <p className="mt-0.5 text-[12px] text-text-tertiary">{hint}</p>}
+      </div>
+      <div className="flex shrink-0 items-center text-[14px] text-text-secondary">{children}</div>
+    </div>
   );
 }
 
 export function ToggleRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (on: boolean) => void }) {
   return (
-    <div className="flex items-center justify-between gap-4">
-      <span className="text-[13px] text-text-primary">{label}</span>
+    <SettingRow label={label}>
       <Toggle checked={checked} onChange={onChange} label={label} />
-    </div>
+    </SettingRow>
   );
 }
 
@@ -55,43 +74,40 @@ export function BillPaySettingsView() {
           </Button>
         }
       />
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <SettingsSection title="Bill intake">
           <InboxAddress />
           <ToggleRow label="Create drafts automatically from forwarded bills" checked={s.autoCreateDrafts} onChange={(v) => set({ autoCreateDrafts: v })} />
         </SettingsSection>
         <SettingsSection title="Payment routing" description={`Which ${BANK_NAME} virtual account pays each bill. Set by Hotelify Group; read only.`}>
-          <ol className="flex list-decimal flex-col gap-2 pl-4 text-[13px] text-text-primary" aria-label="Payment routing rules">
+          <ol className="flex list-decimal flex-col gap-2 pl-4 text-[14px] text-text-primary marker:text-text-tertiary" aria-label="Payment routing rules">
             {ROUTING_RULES.map((r) => (
               <li key={r.id}>{r.text}</li>
             ))}
           </ol>
-          <div className="text-[13px]">
-            <p className="text-[12px] text-text-tertiary">ACH company entry description</p>
-            <p className="mt-0.5 font-mono text-text-primary">HTLFY {"{PROPERTY CODE}"} {"{INVOICE NUMBER}"}</p>
-            <p className="mt-0.5 text-[12px] text-text-tertiary">For example, HTLFY NYC-MID INV-88213</p>
-          </div>
+          <SettingRow label="ACH company entry description" hint="For example, HTLFY NYC-MID INV-88213">
+            <span className="rounded-full bg-surface-2 px-3 py-1 text-[13px] text-text-primary">HTLFY {"{PROPERTY CODE}"} {"{INVOICE NUMBER}"}</span>
+          </SettingRow>
         </SettingsSection>
         <SettingsSection title="Payment defaults">
-          <Field label="Default method for new vendors" htmlFor="set-method">
-            <Select id="set-method" value={s.defaultMethodForNewVendors} onChange={(e) => set({ defaultMethodForNewVendors: e.target.value as PaymentMethod })}>
+          <SettingRow label="Default method for new vendors" htmlFor="set-method">
+            <Select id="set-method" className="w-44" value={s.defaultMethodForNewVendors} onChange={(e) => set({ defaultMethodForNewVendors: e.target.value as PaymentMethod })}>
               {(Object.keys(METHOD_LABEL) as PaymentMethod[]).map((m) => (
                 <option key={m} value={m}>
                   {METHOD_LABEL[m]}
                 </option>
               ))}
             </Select>
-          </Field>
-          <div>
-            <p className="text-[12px] text-text-secondary">Default pay timing</p>
-            <p className="mt-1 text-[13px] text-text-primary">2 business days before due date</p>
-          </div>
+          </SettingRow>
+          <SettingRow label="Default pay timing">2 business days before due date</SettingRow>
         </SettingsSection>
         <SettingsSection title="Approval reminders and notifications">
           <p className="text-[13px] text-text-secondary">Approval reminders, the due-soon notice and every other BillPay notification are set in one place, with company defaults by role.</p>
-          <Link href="/settings?tab=notifications&view=company" className="self-start text-[13px] underline underline-offset-2">
-            Settings › Notifications › Company defaults
-          </Link>
+          <SettingRow label="Company defaults by role">
+            <Link href="/settings?tab=notifications&view=company" className="press rounded-full bg-surface-2 px-3.5 py-1.5 text-[13px] font-medium text-text-primary hover:bg-[#ebe9e5]">
+              Settings › Notifications › Company defaults
+            </Link>
+          </SettingRow>
         </SettingsSection>
       </div>
     </PageBody>

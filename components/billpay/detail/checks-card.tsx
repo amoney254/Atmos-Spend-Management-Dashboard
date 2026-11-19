@@ -34,7 +34,7 @@ export function ChecksCard({ bill, vendor, duplicate }: { bill: Bill; vendor: Ve
 
   return (
     <Card className="p-5">
-      <h2 className="mb-4 text-[13px] font-medium text-text-primary">Checks</h2>
+      <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4 text-text-primary">Checks</h2>
       <ul>
         {po ? (
           <Row label="Purchase order" tone="positive">

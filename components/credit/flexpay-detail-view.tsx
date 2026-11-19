@@ -42,7 +42,7 @@ export function FlexPayDetailView({ id }: { id: string }) {
       <PageHeader back={{ href: "/credit/flexpay", label: "FlexPay" }} title={flexPayLabel(loan, vendor?.name ?? "Vendor")} status={<FlexPayStatusPill status={loan.status} />} subtitle={`${loan.id} · ${loan.propertyLabel} · FlexPay ${loan.term}`} />
       <div className="flex flex-wrap items-start gap-6">
         <Card className="min-w-0 flex-1 basis-[320px] p-5">
-          <h2 className="mb-4 text-[13px] font-medium">Timeline</h2>
+          <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4">Timeline</h2>
           <ol className="flex flex-col gap-4">
             {steps.map((s, i) => (
               <li key={s.label} className="relative flex gap-3">
@@ -58,7 +58,7 @@ export function FlexPayDetailView({ id }: { id: string }) {
           {loan.status === "overdue" && <p className="mt-4 text-[13px] text-negative">Repayment returned R01 · {RETURN_CODES.R01}</p>}
         </Card>
         <Card className="min-w-0 flex-1 basis-[320px] p-5">
-          <h2 className="mb-4 text-[13px] font-medium">Breakdown</h2>
+          <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4">Breakdown</h2>
           <dl className="flex flex-col gap-1.5 text-[13px]">
             {[
               ["Bill amount", money(loan.amount)],

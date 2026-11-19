@@ -36,7 +36,7 @@ export function ActivityCard({ billId, history }: { billId: string; history: His
   const sorted = [...history].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
   return (
     <Card className="p-5">
-      <h2 className="mb-4 text-[13px] font-medium text-text-primary">Activity</h2>
+      <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4 text-text-primary">Activity</h2>
       <form
         className="mb-5 flex gap-2"
         onSubmit={(e) => {

@@ -53,7 +53,7 @@ export function PlainEnglishWorkflows() {
         </div>
       </Card>
       <section aria-label="How Atmos reads this" className="flex min-w-0 flex-[2] basis-[320px] flex-col gap-3">
-        <h2 className="text-[13px] font-medium text-text-primary">How Atmos reads this</h2>
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">How Atmos reads this</h2>
         {sentences.map((s) => (
           <Card key={s.index} className="p-4" data-testid="workflow-reading">
             <p className="text-[12px] text-text-tertiary">Sentence {s.index}</p>

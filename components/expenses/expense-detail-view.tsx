@@ -45,7 +45,7 @@ export function ExpenseDetailView({ expenseId }: { expenseId: string }) {
       <PageHeader back={{ href: "/expenses", label: "All Expenses" }} title={e.merchant} status={result ? <PolicyPill status={result.status} /> : undefined} subtitle={`${e.employeeName} · ${e.category} · ${formatDateLong(e.date)}`} right={<KpiNumber>{money(e.amount)}</KpiNumber>} />
       <div className="flex flex-wrap items-start gap-6">
         <Card className="min-w-0 flex-1 basis-[320px] p-5">
-          <h2 className="mb-4 text-[13px] font-medium">Receipt</h2>
+          <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4">Receipt</h2>
           {e.receipt === "attached" ? (
             <div className="flex aspect-[3/4] max-h-[420px] flex-col items-center justify-center gap-2 rounded-lg border border-border bg-surface-sunken">
               <FileText size={20} className="text-text-tertiary" />
@@ -60,7 +60,7 @@ export function ExpenseDetailView({ expenseId }: { expenseId: string }) {
           )}
         </Card>
         <Card className="min-w-0 flex-1 basis-[360px] p-5">
-          <h2 className="mb-4 text-[13px] font-medium">Details</h2>
+          <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4">Details</h2>
           <dl className="flex flex-col gap-2 text-[13px]">
             {rows.map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4">

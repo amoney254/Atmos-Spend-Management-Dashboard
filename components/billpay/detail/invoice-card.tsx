@@ -19,7 +19,7 @@ export function InvoiceCard({ bill, vendor }: { bill: Bill; vendor: Vendor | und
   return (
     <Card className="p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-[13px] font-medium text-text-primary">Invoice</h2>
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">Invoice</h2>
         {attachment && (
           <Button size="sm" onClick={() => setOpen(true)}>
             <FileText size={13} />

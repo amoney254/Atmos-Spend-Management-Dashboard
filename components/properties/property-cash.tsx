@@ -54,7 +54,7 @@ export function PropertyCash({ p }: { p: Property }) {
           return (
             <Card key={a.id} className="p-5" data-testid="property-account">
               <div className="flex items-start justify-between gap-2">
-                <h2 className="text-[13px] font-medium text-text-primary">
+                <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">
                   {PURPOSE_LABEL[a.purpose]} <span className="tabular-nums text-text-tertiary">••{a.accountLast4}</span>
                 </h2>
                 <Link href={virtualAccountHref(a.id)} className="text-[12px] text-text-secondary hover:text-text-primary">
@@ -81,7 +81,7 @@ export function PropertyCash({ p }: { p: Property }) {
         })}
       </div>
       <Card className="p-5">
-        <h2 className="text-[13px] font-medium text-text-primary">Weekly cash out vs revenue on the books</h2>
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">Weekly cash out vs revenue on the books</h2>
         <div className="mt-3">
           <ChartLegend items={[{ label: "Revenue on the books", color: colors.borderStrong }, { label: "ACH bill payments", color: colors.primary }, { label: "FlexPay repayments", color: colors.comparison }, { label: "Card statement", color: colors.catOrange }]} />
         </div>

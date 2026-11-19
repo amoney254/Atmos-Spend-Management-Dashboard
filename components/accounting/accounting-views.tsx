@@ -175,7 +175,7 @@ export function UsaliMappingView() {
           const accts = sage.accounts.filter((a) => a.department === d);
           return (
             <Card key={d} className="p-5">
-              <h2 className="text-[13px] font-medium">{DEPARTMENT_LABEL[d]}</h2>
+              <h2 className="text-[17px] font-semibold tracking-[-0.01em]">{DEPARTMENT_LABEL[d]}</h2>
               <p className="text-[12px] text-text-tertiary">GL {DEPARTMENT_GL_RANGES[d]}</p>
               <ul className="mt-3 flex flex-col gap-1 text-[12px]">
                 {accts.map((a) => (

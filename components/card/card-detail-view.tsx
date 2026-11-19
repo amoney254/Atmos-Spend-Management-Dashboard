@@ -66,7 +66,7 @@ export function CardDetailView({ cardId }: { cardId: string }) {
       <div className="flex flex-wrap items-start gap-6">
         <CardVisual card={card} />
         <Card className="min-w-0 flex-1 basis-[320px] p-5">
-          <h2 className="mb-4 text-[13px] font-medium">Controls</h2>
+          <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4">Controls</h2>
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-4">
               <span className="text-[13px]">Freeze card</span>
@@ -104,7 +104,7 @@ export function CardDetailView({ cardId }: { cardId: string }) {
         <StatTile label="Cash back this cycle" value={formatCurrency(cardCycleCashBack(card, txns, periodStart), { cents: true })} />
       </StatRow>
       <Card className="p-5">
-        <h2 className="mb-3 text-[13px] font-medium">Spent this cycle</h2>
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-3">Spent this cycle</h2>
         <UsageBar used={spent} limit={card.monthlyLimit} showLabel ariaLabel={`Card •••• ${card.last4} monthly limit`} />
       </Card>
       <Card className="p-0">
@@ -164,7 +164,7 @@ function VirtualCardDetail({ card }: { card: AtmosCard }) {
       <div className="flex flex-wrap items-start gap-6">
         <CardVisual card={card} />
         <Card className="min-w-0 flex-1 basis-[320px] p-5">
-          <h2 className="mb-4 text-[13px] font-medium">Controls</h2>
+          <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4">Controls</h2>
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-4">
               <span className="text-[13px]">Freeze card</span>
@@ -185,7 +185,7 @@ function VirtualCardDetail({ card }: { card: AtmosCard }) {
         <StatTile label="Charges this year" value={formatCurrency(year.reduce((x, t) => x + t.amount, 0), { cents: true })} caption={`${year.length} ${year.length === 1 ? "charge" : "charges"}`} />
       </StatRow>
       <Card className="p-5">
-        <h2 className="mb-4 text-[13px] font-medium">Settings</h2>
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4">Settings</h2>
         <dl className="grid grid-cols-1 gap-3 text-[13px] sm:grid-cols-2">
           {settings.map(([k, v]) => (
             <div key={k}>

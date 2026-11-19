@@ -244,7 +244,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
         <div className="flex flex-col gap-6">
           <Card className="p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-[13px] font-medium">Current account</h2>
+              <h2 className="text-[17px] font-semibold tracking-[-0.01em]">Current account</h2>
               {pendingChange ? <Pill tone="negative">Change pending approval</Pill> : <Button onClick={() => setChanging(true)}>Change bank details</Button>}
             </div>
             <Facts
@@ -257,7 +257,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
             />
           </Card>
           <Card className="p-5">
-            <h2 className="mb-3 text-[13px] font-medium">Change history</h2>
+            <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-3">Change history</h2>
             <ul className="flex flex-col gap-2 text-[13px]">
               {vendor.bankHistory.map((h, i) => (
                 <li key={i} className="flex justify-between gap-3">

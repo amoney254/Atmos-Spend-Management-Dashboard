@@ -37,7 +37,7 @@ export function ApprovalSteps({ steps }: { steps: ApprovalStep[] }) {
 export function ApprovalsCard({ steps, children }: { steps: ApprovalStep[]; children?: React.ReactNode }) {
   return (
     <Card className="p-5">
-      <h2 className="mb-4 text-[13px] font-medium text-text-primary">Approvals</h2>
+      <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4 text-text-primary">Approvals</h2>
       {steps.length ? <ApprovalSteps steps={steps} /> : <p className="text-[13px] text-text-secondary">The approval chain is set when the bill is submitted.</p>}
       {children && <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-border pt-4">{children}</div>}
     </Card>

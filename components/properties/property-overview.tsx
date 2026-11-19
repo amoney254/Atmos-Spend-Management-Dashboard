@@ -163,7 +163,7 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
 
       <div className="flex flex-wrap items-stretch gap-6">
       <Card className="min-w-0 flex-[3] basis-[480px] p-5">
-        <h2 className="text-[13px] font-medium text-text-primary">Spend, last 12 months</h2>
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">Spend, last 12 months</h2>
         <div className="mt-3">
           <ChartLegend items={legend} />
         </div>
@@ -210,7 +210,7 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
         </div>
       </Card>
       <Card className="min-w-0 flex-[2] basis-[320px] p-5" data-testid="pace-chart">
-        <h2 className="text-[13px] font-medium text-text-primary">Pace this month</h2>
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">Pace this month</h2>
         <div className="mt-3">
           <ChartLegend items={[{ label: "October", color: colors.primary }, { label: "September", color: colors.borderStrong, dashed: true }, { label: "October budget", color: colors.target, dashed: true }]} />
         </div>
@@ -290,12 +290,12 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
 
       <div className="flex flex-wrap items-start gap-6">
         <Card className="min-w-0 flex-1 basis-[360px] p-5">
-          <h2 className="mb-4 text-[13px] font-medium">Top vendors and merchants</h2>
+          <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4">Top vendors and merchants</h2>
           <BarRowList items={vendors.map(([name, v]) => ({ id: name, label: name, labelExtra: recurringFor(name) ? <RecurringMark item={recurringFor(name)!} /> : undefined, sublabel: v.sources.size > 1 ? "Both" : v.sources.has("bill") ? "Bill" : "Card", value: v.amount, rightText: money(v.amount) }))} emptyText="No bills or card spend in this range." />
         </Card>
         <Card className="min-w-0 flex-1 basis-[360px] p-5">
           <div className="flex flex-wrap items-start justify-between gap-2">
-            <h2 className="text-[13px] font-medium text-text-primary">From the PMS</h2>
+            <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">From the PMS</h2>
             <Link href={connectionHref(p.pms)} className="text-[12px] text-text-tertiary hover:text-text-secondary hover:underline">
               {p.pms} · synced {formatAgo(pms.lastSyncAt)}
             </Link>
@@ -345,7 +345,7 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
       </div>
 
       <Card className="p-5">
-        <h2 className="mb-4 text-[13px] font-medium">Accounts and limits</h2>
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4">Accounts and limits</h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {accounts.map((a) => (
             <Link key={a.id} href={virtualAccountHref(a.id)} className="rounded-lg border border-border p-4 hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30" aria-label={virtualAccountLabel(a)}>

@@ -175,7 +175,7 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
           {(bill.status === "paid" || bill.status === "processing" || bill.status === "failed") && <PaymentCard bill={bill} onRetry={() => setModal("retry")} />}
           {bill.status === "sent-back" && bill.notes[0] && (
             <Card className="p-5">
-              <h2 className="text-[13px] font-medium text-text-primary">Sent back</h2>
+              <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">Sent back</h2>
               <p className="mt-2 text-[13px] text-text-secondary">{bill.notes[0]}</p>
             </Card>
           )}
@@ -230,7 +230,7 @@ function PaymentCard({ bill, onRetry }: { bill: Bill; onRetry: () => void }) {
   const failed = bill.status === "failed";
   return (
     <Card className="p-5">
-      <h2 className="mb-3 text-[13px] font-medium text-text-primary">Payment</h2>
+      <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-3 text-text-primary">Payment</h2>
       <dl className="flex flex-col gap-1.5 text-[13px]">
         <Row label="Sent" value={formatDateLong(bill.payment.payDate)} />
         <Row label="Trace number" value={bill.payment.traceNumber ?? "—"} />
@@ -313,7 +313,7 @@ function DraftFieldsCard({ bill }: { bill: Bill }) {
   const val = (f: DraftField, v: string | number | undefined) => (missing.has(f) ? "" : String(v ?? ""));
   return (
     <Card className="p-5">
-      <h2 className="mb-4 text-[13px] font-medium text-text-primary">Bill details</h2>
+      <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4 text-text-primary">Bill details</h2>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Vendor" htmlFor="draft-vendor">
           <Select id="draft-vendor" value={bill.vendorId ?? ""} onChange={(e) => updateDraft(bill.id, { vendorId: e.target.value || null, department: vendors.find((v) => v.id === e.target.value)?.category ?? bill.department }, ["vendor"])}>
@@ -357,7 +357,7 @@ function SubmitDraftCard({ bill }: { bill: Bill }) {
   const { complete, total } = draftCompleteness(bill);
   return (
     <Card className="p-5">
-      <h2 className="text-[13px] font-medium text-text-primary">Submit for approval</h2>
+      <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">Submit for approval</h2>
       <p className="mt-1 text-[12px] text-text-tertiary">
         {complete} of {total} fields
       </p>

@@ -172,7 +172,7 @@ export function PaymentsOutView() {
       )}
 
       <Card className="p-5">
-        <h2 className="text-[13px] font-medium text-text-primary">Weekly cash out vs revenue on the books</h2>
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">Weekly cash out vs revenue on the books</h2>
         <div className="mt-3">
           <ChartLegend
             items={[

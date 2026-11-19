@@ -51,7 +51,7 @@ export function CodingCard({ bill, editable }: { bill: Bill; editable: boolean }
 
   return (
     <Card className="p-5">
-      <h2 className="mb-4 text-[13px] font-medium text-text-primary">Coding</h2>
+      <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4 text-text-primary">Coding</h2>
       <div className="flex flex-col gap-4">
         <Field label="GL account" htmlFor={`gl-${bill.id}`}>
           <GlSelect id={`gl-${bill.id}`} value={bill.glAccount} disabled={!editable} invalid={bad("glAccount")} onChange={(code) => updateBillCoding(bill.id, { glAccount: code, department: departmentOfGl(code) })} />

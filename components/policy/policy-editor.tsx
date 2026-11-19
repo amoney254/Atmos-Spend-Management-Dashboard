@@ -174,7 +174,7 @@ export function PolicyEditor({ scope, title, controls }: { scope: Exclude<Policy
       <div className="flex flex-wrap items-start gap-6">
         <Card className="min-w-0 flex-[3] basis-[420px] p-5">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="text-[13px] font-medium">Policy</h2>
+            <h2 className="text-[17px] font-semibold tracking-[-0.01em]">Policy</h2>
             <span className="text-[12px] text-text-tertiary">
               {formatNumber(words)} words{dirty && <span className="ml-2 text-warning">· Unsaved changes</span>}
             </span>
@@ -220,7 +220,7 @@ export function PolicyEditor({ scope, title, controls }: { scope: Exclude<Policy
           </div>
         </Card>
         <Card className="min-w-0 flex-[2] basis-[320px] p-5">
-          <h2 className="text-[13px] font-medium">How Atmos reads this</h2>
+          <h2 className="text-[17px] font-semibold tracking-[-0.01em]">How Atmos reads this</h2>
           <p className="mt-0.5 text-[12px] text-text-tertiary">
             {clauses.filter((c) => c.check).length} of {clauses.length} sentences mapped to checks
           </p>

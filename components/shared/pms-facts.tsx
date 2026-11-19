@@ -11,7 +11,7 @@ export function PmsFactsCard({ context, title = "From the PMS", bare = false }: 
   const body = (
     <>
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h2 className="text-[13px] font-medium text-text-primary">{title}</h2>
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">{title}</h2>
         <span className="text-[12px] text-text-tertiary">
           <Link href={connectionHref(context.source)} className="underline-offset-2 hover:text-text-secondary hover:underline">
             {context.source}

@@ -88,7 +88,7 @@ function PropertyFlexPay({ p }: { p: Property }) {
   return (
     <div className="flex flex-col gap-6">
       <Card className="p-5">
-        <h2 className="text-[13px] font-medium text-text-primary">FlexPay sub-limit</h2>
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">FlexPay sub-limit</h2>
         <p className="mt-1 text-[12px] text-text-tertiary">Open FlexPay balance at {p.name} against its {p.brand} sub-limit.</p>
         <div className="mt-4 max-w-xl">
           <UsageBar used={f.used} limit={f.limit} showLabel ariaLabel={`${p.name} FlexPay sub-limit`} />

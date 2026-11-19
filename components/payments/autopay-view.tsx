@@ -20,7 +20,7 @@ export function AutopayView() {
           <Card key={r.key} className="p-5">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-[13px] font-medium">{r.title}</h2>
+                <h2 className="text-[17px] font-semibold tracking-[-0.01em]">{r.title}</h2>
                 <p className="mt-0.5 text-[12px] text-text-tertiary">{r.detail}</p>
               </div>
               <Toggle

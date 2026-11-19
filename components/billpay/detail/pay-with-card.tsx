@@ -99,7 +99,7 @@ export function PayWithCard({
   const shown = editable ? METHODS : [method];
   return (
     <Card className="p-5">
-      <h2 className="mb-4 text-[13px] font-medium text-text-primary">Pay with</h2>
+      <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4 text-text-primary">Pay with</h2>
       <fieldset className="flex flex-col gap-2" disabled={!editable}>
         <legend className="sr-only">Pay with</legend>
         {shown.map((m) => {

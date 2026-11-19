@@ -4,10 +4,10 @@ import { useState } from "react";
 import { Card } from "@/components/primitives/card";
 import { Button } from "@/components/primitives/button";
 import { DataTable, type Column } from "@/components/primitives/table";
-import { Field, Select } from "@/components/primitives/input";
+import { Select } from "@/components/primitives/input";
 import { PageBody, PageHeader, SectionHeader } from "@/components/shared/page-header";
 import { PageTabs } from "@/components/shared/page-tabs";
-import { SettingsSection, ToggleRow } from "@/components/billpay/billpay-settings-view";
+import { SettingRow, SettingsSection, ToggleRow } from "@/components/billpay/billpay-settings-view";
 import { ConnectionsPanel } from "./connections-panel";
 import { NotificationsPanel } from "./notifications/notifications-panel";
 import { useQueryState } from "@/hooks/use-query-state";
@@ -83,8 +83,7 @@ export function SettingsView() {
       <PageTabs ariaLabel="Settings" tabs={SETTINGS_TABS.map((id) => ({ id, label: SETTINGS_TAB_LABEL[id] }))} active={tab} onChange={setTab} />
       {tab === "company" && (
         <SettingsSection title="Company profile">
-          <dl className="grid grid-cols-1 gap-4 text-[13px] sm:grid-cols-2">
-            {[
+          {[
               ["Legal name", COMPANY.legalName],
               ["EIN", COMPANY.einMasked],
               ["Address", COMPANY.address],
@@ -92,12 +91,10 @@ export function SettingsView() {
               ["Time zone", COMPANY.timeZone],
               ["Properties", `${PROPERTIES.length}`],
             ].map(([k, v]) => (
-              <div key={k}>
-                <dt className="text-[12px] text-text-tertiary">{k}</dt>
-                <dd className="mt-0.5 text-text-primary">{v}</dd>
-              </div>
+              <SettingRow key={k} label={k}>
+                <span className="tabular-nums">{v}</span>
+              </SettingRow>
             ))}
-          </dl>
         </SettingsSection>
       )}
       {tab === "properties" && <PropertiesPanel />}
@@ -107,14 +104,14 @@ export function SettingsView() {
         <>
           <SettingsSection title="Security">
             <ToggleRow label="Require 2-step verification" checked={s.twoStep} onChange={(v) => setS({ ...s, twoStep: v })} />
-            <Field label="Session timeout" htmlFor="set-timeout">
-              <Select id="set-timeout" value={s.sessionTimeout} onChange={(e) => setS({ ...s, sessionTimeout: e.target.value })}>
+            <SettingRow label="Session timeout" htmlFor="set-timeout">
+              <Select id="set-timeout" className="w-40" value={s.sessionTimeout} onChange={(e) => setS({ ...s, sessionTimeout: e.target.value })}>
                 <option value="15">15 minutes</option>
                 <option value="30">30 minutes</option>
                 <option value="60">1 hour</option>
                 <option value="240">4 hours</option>
               </Select>
-            </Field>
+            </SettingRow>
           </SettingsSection>
           <SaveBar s={s} />
         </>

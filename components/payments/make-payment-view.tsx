@@ -25,7 +25,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
     <section className="flex gap-4 border-t border-border py-5 first:border-t-0 first:pt-0">
       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[12px] font-medium tabular-nums">{n}</span>
       <div className="min-w-0 flex-1">
-        <h2 className="mb-3 text-[13px] font-medium text-text-primary">{title}</h2>
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-3 text-text-primary">{title}</h2>
         {children}
       </div>
     </section>

@@ -272,7 +272,7 @@ export function WorkflowsView() {
               <Card className="flex flex-wrap items-start justify-between gap-4 p-5">
                 <div className="min-w-0 flex-1">
                   <p className="text-[12px] text-text-tertiary">Rule {i + 1}</p>
-                  <h2 className="text-[13px] font-medium text-text-primary">{r.name}</h2>
+                  <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">{r.name}</h2>
                   <p className="mt-1 text-[13px] text-text-secondary">{describeConditions(r.conditionGroups)}</p>
                   <div className="mt-3">
                     <StepChips steps={r.steps} />
@@ -291,7 +291,7 @@ export function WorkflowsView() {
         </ol>
         )}
         <Card className="min-w-0 flex-1 basis-[320px] p-5">
-          <h2 className="text-[13px] font-medium text-text-primary">Test a bill</h2>
+          <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">Test a bill</h2>
           <Field label="Bill" htmlFor="test-bill" className="mt-3">
             <Select id="test-bill" value={testId} onChange={(e) => setTestId(e.target.value)}>
               {testable.map((b) => (
