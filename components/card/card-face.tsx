@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { bloomBackground, cardBlooms, deptShares, DEPT_COLOR } from "@/lib/card-art";
+import { cardColorField, deptShares, fieldBackground, fieldInset, DEPT_COLOR } from "@/lib/card-art";
 import { DEPARTMENT_SHORT } from "@/lib/config/usali";
 import { money } from "@/lib/format";
 import type { Department } from "@/lib/types";
@@ -17,8 +17,8 @@ type Layer = { key: string; background: string };
 
 /**
  * The Atmos card, colored by spend like Apple Card. A warm white face with a
- * faint pearl sheen; each department with spend this cycle adds soft blooms
- * of its color, sized by its share. White when nothing is spent. Tilts toward
+ * faint pearl sheen; each department with spend this cycle owns a soft patch
+ * of its color whose area matches its share of spend. White when nothing is spent. Tilts toward
  * the pointer (max 4°) while the blooms drift the other way, like light
  * moving across it; when the mix changes, the colors crossfade.
  */
@@ -42,9 +42,10 @@ export function CardFace({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const blooms = state === "closed" ? [] : cardBlooms(cardId, spend);
-  const background = bloomBackground(blooms);
-  const colored = blooms.length > 0;
+  const field = state === "closed" ? null : cardColorField(cardId, spend);
+  const background = fieldBackground(field);
+  const colored = !!field;
+  const colorCount = field ? new Set(field.cells).size : 0;
 
   // Crossfade: keep the previous mix underneath while the new one fades in.
   const [layers, setLayers] = useState<Layer[]>([{ key: background, background }]);
@@ -86,7 +87,7 @@ export function CardFace({
         onPointerLeave={onLeave}
         role="img"
         aria-label={`${virtual ? "Virtual" : "Physical"} card ending ${last4}, ${name}${state !== "active" ? `, ${state}` : ""}`}
-        data-blooms={blooms.length}
+        data-blooms={colorCount}
         data-state={state}
         className={cn(
           "card-face relative flex aspect-[1.586/1] w-full flex-col justify-between overflow-hidden rounded-[18px] bg-[#FAF9F7] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.04),0_14px_34px_-16px_rgba(0,0,0,0.22)]",
@@ -95,12 +96,12 @@ export function CardFace({
           state === "closed" && "opacity-60"
         )}
       >
-        <span className="card-blooms pointer-events-none absolute -inset-[8%]" aria-hidden>
+        <span className="card-blooms pointer-events-none absolute" style={fieldInset()} aria-hidden>
           {layers.map((l, i) => (
             <span
               key={l.key || "white"}
               className={cn("absolute inset-0", i > 0 && "card-bloom-in")}
-              style={{ backgroundImage: l.background || undefined, filter: size === "lg" ? "blur(14px) saturate(1.08)" : "blur(9px)" }}
+              style={{ background: l.background || undefined, filter: size === "lg" ? "blur(32px) saturate(1.12)" : "blur(22px) saturate(1.08)", opacity: 0.9 }}
             />
           ))}
         </span>
@@ -123,14 +124,14 @@ export function CardFace({
 
 /** 40×25 card face for list rows: the same blooms, no marks, cheap to draw. */
 export function CardThumb({ cardId, spend, state = "active" }: { cardId: string; spend: Partial<Record<Department, number>>; state?: CardState }) {
-  const blooms = state === "closed" ? [] : cardBlooms(cardId, spend);
+  const field = state === "closed" ? null : cardColorField(cardId, spend);
   return (
     <span
       className={cn("relative inline-block h-[25px] w-10 shrink-0 overflow-hidden rounded-[4px] bg-[#FAF9F7] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)]", state === "frozen" && "saturate-[0.15]", state === "closed" && "opacity-60")}
-      data-blooms={blooms.length}
+      data-blooms={field ? new Set(field.cells).size : 0}
       aria-hidden
     >
-      <span className="absolute -inset-[10%]" style={{ backgroundImage: bloomBackground(blooms) || undefined }} />
+      <span className="absolute" style={{ ...fieldInset(), background: fieldBackground(field) || undefined, filter: "blur(2.5px)", opacity: 0.92 }} />
       <span className="absolute inset-0" style={{ backgroundImage: PEARL }} />
     </span>
   );
