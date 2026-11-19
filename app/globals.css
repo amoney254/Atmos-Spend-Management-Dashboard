@@ -405,6 +405,19 @@ html[data-daypart="night"] .backdrop::after {
   letter-spacing: 0;
 }
 
+/* ---------- Overview greeting: CSS picks the one for the viewer's daypart ---------- */
+
+.greeting {
+  display: none;
+}
+html:not([data-daypart]) .greeting[data-greeting="morning"],
+html[data-daypart="morning"] .greeting[data-greeting="morning"],
+html[data-daypart="day"] .greeting[data-greeting="day"],
+html[data-daypart="dusk"] .greeting[data-greeting="evening"],
+html[data-daypart="night"] .greeting[data-greeting="evening"] {
+  display: inline;
+}
+
 /* ---------- Glass (photo tiles only) ---------- */
 
 .glass-button {

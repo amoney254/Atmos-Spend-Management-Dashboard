@@ -102,7 +102,7 @@ export function CapsuleColumns({
                 {d.state === "current" && (
                   <span className={cn("rounded-full px-2 py-[1px] text-[11px] font-medium", glass ? "bg-white text-text-primary" : "bg-accent-tint text-accent-ink")}>{todayLabel}</span>
                 )}
-                {showValues && d.valueLabel && <span className={cn("whitespace-nowrap text-[11px] tabular-nums", glass ? "text-white/80" : "text-text-tertiary")}>{d.valueLabel}</span>}
+                {showValues && d.valueLabel && <span className={cn("whitespace-nowrap text-[11px] tabular-nums", data.length > 6 && "max-sm:hidden", glass ? "text-white/80" : "text-text-tertiary")}>{d.valueLabel}</span>}
               </div>
               <div
                 className={cn("relative overflow-hidden rounded-full", glass ? "glass-capsule" : "bg-track", "group-focus-visible:ring-2 group-focus-visible:ring-text-primary/30")}
@@ -119,7 +119,7 @@ export function CapsuleColumns({
                   {d.state === "current" && share > 0 && <span className="absolute left-1/2 top-[5px] h-[6px] w-[6px] -translate-x-1/2 rounded-full bg-white" style={glass ? { backgroundColor: "var(--color-accent)" } : undefined} />}
                 </div>
               </div>
-              <span className={cn("whitespace-nowrap text-[11px] tabular-nums", glass ? "text-white/70" : "text-text-tertiary", d.state === "current" && !glass && "font-medium text-text-primary")}>{d.label}</span>
+              <span className={cn("whitespace-nowrap text-[11px] tabular-nums", data.length > 6 && i % 2 === 1 && d.state !== "current" && "max-sm:invisible", glass ? "text-white/70" : "text-text-tertiary", d.state === "current" && !glass && "font-medium text-text-primary")}>{d.label}</span>
             </div>
           );
         })}
