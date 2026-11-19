@@ -199,3 +199,65 @@ Layout follows design/reference/settle-01. Respect the property scope throughout
 
 ## Finish
 Commit in logical steps (import → tokens + type + shell + nav → primitives + Figure → motion → charts → Overview → one per section → QA fixes → README). Push to origin main after each commit. If origin isn't set or a push fails, stop and tell me. End with a short report: what changed, where the screenshots and video are, any selector you had to add, and anything you skipped and why.
+
+## Update 1
+
+> Notes on how this update met reality:
+> - The newer asset pack (design/card-color-reference.png and updated photos.json, contact sheet and README) did not reach the repo, so the card follows the written spec below, and photos.json and design/README.md were updated here.
+> - The held flare file is `design/photos-held/flare.jpg` (the prepared photos are JPEGs, not WebP).
+> - There is no slider in the app, so "Slider fill" has nothing to apply to.
+
+Apply these on top of the brief you're working from. If you've already built any of the affected parts, change them; if not, build them this way.
+
+### 1. Progress uses the Atmos gradient, not Settle's black/orange/grey
+This keeps Atmos visually distinct from Settle. Reuse gradientAt() from lib/chart-colors.ts and the technique in components/primitives/usage-bar.tsx (from the reference repo): the gradient is sized to the whole track, so the end of the fill always shows the color for that level.
+- Use of a limit (card limit, card and property sub-limits, FlexPay limit, budgets): green at empty → amber at half → red at full. The percent label is secondary below 70%, warning 70–90% and negative above 90%; over the limit is solid red, exactly as the reference app does it. Keep UsageBar's logic, roles, aria and tests; restyle only (capsule, 4px sm / 6px md, track --color-track; on photos the track is white at 25%).
+- Completion (approval chains, receipts collected, sync progress, statement paid): the same gradient reversed. Red/amber when little is done, green when complete (gradientAt(t, "worse-to-better")).
+- Deadlines and aging (bills by due date, FlexPay due, payment timing): by urgency. Green = not due, yellow = due this week, orange = 1–30 days past, red = 31+ past (gradientAt(t, "better-to-worse")).
+- Trend sparklines keep their current gradient coloring.
+- Red appearing as the far end of these scales is fine; otherwise red is still only for failed, declined, errors and negative values.
+
+What this replaces:
+- Tick meters (settle-07 style): remove them everywhere and use UsageBar instead (Overview properties strip, Cards list, Properties cards, Credit limits).
+- Approval progress dashes: keep the 4–5 segment shape, but done segments take the completion-gradient color for the chain's progress (amber early, green when fully approved); pending segments stay track grey.
+- Aging and FlexPay-due dot grids: color each group by the urgency gradient instead of lavender/ink/grey/orange.
+- Lollipop (vendor payment timing): heads and stems colored by the urgency gradient relative to the vendor's terms, instead of ink/orange.
+- Overview "Card balance" hero: replace the posted/pending/available segmented bar with a UsageBar of the balance against CARD_LIMIT on a white/25% track. Keep the legend line.
+- Overview "Statement due": the due-date dot uses the urgency gradient.
+- Slider fill: the progress gradient instead of orange.
+- Accounting sync progress and Expenses receipts collected (where those pages show progress): completion-gradient bars.
+- Bar motion: UsageBar and approval segments grow from 0 to their value over 700ms ease-out on first view. Because the gradient is sized to the track, the leading edge's color shifts from green toward amber or red as it fills. No fill animation under reduced motion.
+- Unchanged: non-progress charts keep ink = actual, orange = this period, lavender = scheduled/projected; status pills keep their tints; needs-action badges stay orange.
+
+### 2. The Atmos card is colored by spend, like Apple Card (replaces the flare card art)
+Apple Card in Wallet is white when nothing is owed. Each purchase blooms a soft patch of its category's color, the size of each patch follows how much was spent in that category, and the colors move with the light when you tilt the phone. Atmos does the same with USALI departments. See design/card-color-reference.png (a concept, not a pixel spec).
+- Department color tokens (Apple system hues; used only for card spend): --dept-fnb #FF9500 · --dept-rooms #32ADE6 · --dept-pom #007AFF · --dept-its #AF52DE · --dept-sm #FF2D55 · --dept-ag #FFCC00 · --dept-utilities #34C759 · --dept-capex #5856D6 · --dept-nonop #8E8E93. Wherever card spend is broken down by department (card legends, Card › Analytics), use these same colors so the card and its charts match, the way Apple's do. This overrides the muted series palette for those breakdowns only.
+- Data: a card's current-cycle spend split by department (card transactions carry a department; build this next to cardCycleSpend in lib/data/card.ts with a unit test). The company card on Card › Statements uses the open statement balance split by department. Declined charges don't count.
+- Face: card ratio 1.586:1, radius 18 (thumbnail radius 4), base warm white #FAF9F7 with a faint pearlescent diagonal sheen and a hairline border. With zero spend it stays white, like a paid-off Apple Card.
+- Color: each department with spend adds soft, heavily blurred blooms in its --dept color. The largest share sits near the middle; smaller ones sit around the edges, spread by the golden angle so neighbors don't merge; every department with spend stays visible (minimum bloom size); shares above ~45% get a second bloom. Positions are seeded from the card id, so they're deterministic and SSR-safe (no Math.random). Build it with layered radial-gradients or an SVG with feGaussianBlur. Thumbnails must stay cheap.
+- Marks: a small letter-spaced "ΛTMOS" wordmark top-left (weight 500; white on color, #78766F on a white face); cardholder or card name and "•••• 4417"-style last four bottom-left (13px); "Virtual" label top-right on virtual cards. No network logos, no figures on the face.
+- States: frozen = desaturated to 15% with a "Frozen" pill beside the card (not on it); closed = plain white at 60% opacity.
+- Where:
+  - Card detail: a large face (≈380px wide) with a legend beside it (department dot, short label, amount, %).
+  - Cards list: a 40×25 face in the first column, for physical and virtual cards alike. This replaces the frosted virtual-card faces too.
+  - Card › Statements: the company card for the open statement, with the same legend.
+  - Card › Transactions: a small department-color dot beside each charge's department.
+  - Card › Analytics: the department segment bar in the department colors.
+- Motion: tilts toward the pointer (max 4°) while the blooms drift slightly the opposite way, like light moving across it. When the mix changes (scope or date change), crossfade over 600ms. Reduced motion: static.
+
+### 3. Photo change: flare is no longer used
+The card face is no longer a photo, so flare joins the held-back set. That leaves 7 photos in use: 4 backdrops, 2 number tiles, 1 atmosphere.
+- If public/photos/flare.webp still exists, move it to design/photos-held/flare.webp.
+- Remove every reference to flare from lib/photos.ts and the components, and regenerate lib/photos.ts from the updated photos.json.
+
+### Tests to add or update
+- Card department shares sum to the card's cycle spend; a card with zero spend renders the white face; bloom positions are identical across two renders.
+- Completion and urgency colors come from gradientAt in the right direction; the existing usage-bar tests still pass.
+- Only the 7 used photos are referenced, and nothing references design/photos-held.
+- Visual QA: also screenshot Card › Cards and a card detail at 1440×900 and 390×844, and add tilting a card face to the Playwright video. Compare the card against design/card-color-reference.png.
+
+Commit this as its own steps (progress gradient → Atmos card → photo cleanup → tests/QA), push each to origin main, update the README's Design section, and report what changed.
+
+## Update 2 (payment options)
+
+Pay with offers ACH, Wire, Check and FlexPay. Picking one shows its two options: Standard ACH or Same-day ACH, Domestic wire or International wire, e-Check or Paper check, FlexPay 30 or 60.

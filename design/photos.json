@@ -142,33 +142,6 @@
       }
     },
     {
-      "id": "flare",
-      "src": "/photos/flare.jpg",
-      "job": "card-art",
-      "width": 1200,
-      "height": 757,
-      "bottomScrim": false,
-      "textColor": "#FFFFFF",
-      "textSecondary": "rgba(255,255,255,0.82)",
-      "contrast": [
-        {
-          "view": "380x240",
-          "wordmark": 13.76,
-          "name": 4.74
-        }
-      ],
-      "bakedShade": {
-        "top": 0.36,
-        "bottom": 0.27
-      },
-      "averageColor": "#6A4522",
-      "credit": {
-        "author": "Universtock",
-        "url": "https://unsplash.com/photos/UVPRU8HSdS8",
-        "source": "universtock-UVPRU8HSdS8-unsplash.jpg"
-      }
-    },
-    {
       "id": "olive-light",
       "src": "/photos/olive-light.jpg",
       "job": "atmosphere",
@@ -185,11 +158,29 @@
   ],
   "held": [
     {
+      "file": "design/photos-held/flare.jpg",
+      "credit": {
+        "author": "Universtock",
+        "url": "https://unsplash.com/photos/UVPRU8HSdS8",
+        "source": "universtock-UVPRU8HSdS8-unsplash.jpg"
+      },
+      "note": "Deliberately unused. Never served or referenced by the app."
+    },
+    {
       "file": "design/photos-held/plasmanica-generator-bXuDl7zHr5E-unsplash.jpg",
       "credit": {
         "author": "Plasmanica Generator",
         "url": "https://unsplash.com/photos/bXuDl7zHr5E",
         "source": "plasmanica-generator-bXuDl7zHr5E-unsplash.jpg"
+      },
+      "note": "Deliberately unused. Never served or referenced by the app."
+    },
+    {
+      "file": "design/photos-held/universtock-UVPRU8HSdS8-unsplash.jpg",
+      "credit": {
+        "author": "Universtock",
+        "url": "https://unsplash.com/photos/UVPRU8HSdS8",
+        "source": "universtock-UVPRU8HSdS8-unsplash.jpg"
       },
       "note": "Deliberately unused. Never served or referenced by the app."
     }
