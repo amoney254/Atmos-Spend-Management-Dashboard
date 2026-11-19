@@ -2,17 +2,14 @@
 
 import { useState } from "react";
 import { linearRegression } from "@/lib/chart-utils";
-import { gradientAt } from "@/lib/chart-colors";
 import { cn } from "@/lib/utils";
 
-// Copilot-style "actual vs. its own trend" sparkline: a dotted linear
-// regression line as the baseline, with the actual series colored per
-// segment by how far it deviates from that baseline (green = outperforming,
-// red = underperforming) rather than a single start-to-end or
-// exceptions-derived color. `betterWhen: "lower"` inverts the scale for
-// cost metrics, where sitting above the trend is the worse side.
+// "Actual vs. its own trend" sparkline: a dotted regression line as the
+// baseline and the actual series in ink. Segments on the worse side of the
+// baseline turn orange (needs attention); there is no red or green scale.
+// `betterWhen: "lower"` flips which side is worse, for cost metrics.
 
-const DEVIATION_CLAMP = 0.1; // ±10% deviation maps to the full red/green ends
+const DEVIATION_CLAMP = 0.1; // segments more than 2.5% on the worse side of the baseline turn orange
 
 function deviationAt(actual: number[], trendLine: number[], i: number): number {
   const trendVal = trendLine[i];
@@ -22,9 +19,7 @@ function deviationAt(actual: number[], trendLine: number[], i: number): number {
 
 function colorForDeviation(raw: number, betterWhen: "higher" | "lower" = "higher"): string {
   const deviation = betterWhen === "lower" ? -raw : raw;
-  const clamped = Math.max(-DEVIATION_CLAMP, Math.min(DEVIATION_CLAMP, deviation));
-  const position = (clamped + DEVIATION_CLAMP) / (DEVIATION_CLAMP * 2);
-  return gradientAt(position, "worse-to-better");
+  return deviation < -DEVIATION_CLAMP / 4 ? "var(--color-accent)" : "var(--color-text-primary)";
 }
 
 type HoverInfo = { x: number; y: number };
@@ -130,7 +125,7 @@ export function TrendSparkline({
 
       {hover && (
         <div
-          className="pointer-events-none fixed z-40 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg border border-border bg-surface-elevated px-2.5 py-2 text-[11px] shadow-xl"
+          className="pointer-events-none fixed z-40 -translate-x-1/2 -translate-y-full animate-fade-in whitespace-nowrap rounded-[14px] bg-surface-elevated px-3 py-2.5 text-[12px] shadow-pop"
           style={{ left: hover.x, top: hover.y - 8 }}
         >
           {label && <p className="mb-1 font-medium text-text-primary">{label}</p>}
@@ -140,7 +135,7 @@ export function TrendSparkline({
             </p>
           ))}
           {pace ? (
-            <p className={lastIsBetter ? "text-positive" : "text-negative"}>
+            <p className={lastIsBetter ? "text-text-secondary" : "text-accent-ink"}>
               {lastDeviation >= 0 ? "+" : ""}
               {(lastDeviation * 100).toFixed(1)}% vs {referenceLabel}
             </p>
@@ -149,7 +144,7 @@ export function TrendSparkline({
               <p className="text-text-secondary">
                 Trend <span className="tabular-nums text-text-primary">{valueFormatter(Math.round(trendLine[lastIndex]))}</span>
               </p>
-              <p className={lastIsBetter ? "text-positive" : "text-negative"}>
+              <p className={lastIsBetter ? "text-text-secondary" : "text-accent-ink"}>
                 {lastDeviation >= 0 ? "+" : ""}
                 {(lastDeviation * 100).toFixed(1)}% vs trend · {lastDeviation >= 0 ? "above" : "below"} trend
               </p>

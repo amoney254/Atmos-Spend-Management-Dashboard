@@ -2,82 +2,94 @@
 
 import { useSyncExternalStore } from "react";
 
-// Recharts can't read Tailwind classes — colors have to be resolved strings.
-// This reads the CSS custom properties from globals.css once on the client
-// so every chart uses the token palette instead of carrying its own hex.
+// Recharts can't read Tailwind classes, so colors have to be resolved strings.
+// This reads the CSS custom properties from globals.css once on the client so
+// every chart uses the token palette instead of carrying its own hex.
 const VARS = {
   bg: "--color-bg",
   surface1: "--color-surface-1",
   surface2: "--color-surface-2",
   border: "--color-border",
   borderStrong: "--color-border-strong",
+  track: "--color-track",
   textPrimary: "--color-text-primary",
   textSecondary: "--color-text-secondary",
   textTertiary: "--color-text-tertiary",
   negative: "--color-negative",
   positive: "--color-positive",
   accent: "--color-accent",
+  accentInk: "--color-accent-ink",
+  lavender: "--color-lavender",
+  lavenderInk: "--color-lavender-ink",
   warning: "--color-warning",
   surfaceWarm: "--color-surface-warm",
   borderWarm: "--color-border-warm",
   surfaceElevated: "--color-surface-elevated",
-  catBlue: "--color-cat-blue",
-  catOrange: "--color-cat-orange",
-  catGreen: "--color-cat-green",
-  catPurple: "--color-cat-purple",
-  catRed: "--color-cat-red",
-  catTeal: "--color-cat-teal",
-  catPink: "--color-cat-pink",
-  catIndigo: "--color-cat-indigo",
-  catYellow: "--color-cat-yellow",
+  sage: "--color-series-sage",
+  sand: "--color-series-sand",
+  slate: "--color-series-slate",
+  rose: "--color-series-rose",
+  stone: "--color-series-stone",
   tierPrestige: "--color-tier-prestige",
   tierSelect: "--color-tier-select",
   tierUrban: "--color-tier-urban",
   tierGroup: "--color-tier-group",
 } as const;
 
-// Semantic aliases for chart DATA series (lines/bars/cells). `gridline` and
-// `axisText` are documented aliases of the border/textTertiary tokens.
+// Semantic aliases for chart data series. Color meaning is the same everywhere:
+// ink = actual / paid, orange = this period or needs attention, lavender =
+// scheduled / projected, green = matched, red = failed and negative values only.
 export type ChartSemanticColors = {
   primary: string;
   comparison: string;
+  projected: string;
+  current: string;
   positive: string;
   negative: string;
   warning: string;
   target: string;
   gridline: string;
   axisText: string;
+  /** Series slots, in order: ink, orange, lavender, sage, sand, slate, rose, stone. */
+  catBlue: string;
+  catOrange: string;
+  catGreen: string;
+  catPurple: string;
+  catRed: string;
+  catTeal: string;
+  catPink: string;
+  catIndigo: string;
+  catYellow: string;
 };
 
 export type ChartColors = Record<keyof typeof VARS, string> & ChartSemanticColors;
 
-// Mirrors :root in globals.css — used for the server render and if a
-// variable can't be read.
+// Mirrors :root in globals.css, for the server render and if a variable can't be read.
 const LIGHT_FALLBACK: Record<keyof typeof VARS, string> = {
-  bg: "#faf9f6",
-  surface1: "#f7f7f8",
-  surface2: "#f0f0f2",
-  border: "#e5e5ea",
-  borderStrong: "#d1d1d6",
-  textPrimary: "#1d1d1f",
+  bg: "#f2f1ee",
+  surface1: "#ffffff",
+  surface2: "#f4f3f0",
+  border: "#eceae6",
+  borderStrong: "#e0ddd8",
+  track: "#ecebe8",
+  textPrimary: "#1c1c1e",
   textSecondary: "#6e6e73",
   textTertiary: "#8e8e93",
   negative: "#d70015",
-  positive: "#248a3d",
-  accent: "#0071e3",
-  warning: "#b25000",
-  surfaceWarm: "#2b2621",
-  borderWarm: "#e8e2d8",
+  positive: "#2e8a4e",
+  accent: "#e67856",
+  accentInk: "#b4522b",
+  lavender: "#c6c1e7",
+  lavenderInk: "#5e52a8",
+  warning: "#b4522b",
+  surfaceWarm: "#1c1c1e",
+  borderWarm: "#eceae6",
   surfaceElevated: "#ffffff",
-  catBlue: "#0071e3",
-  catOrange: "#ff9500",
-  catGreen: "#34c759",
-  catPurple: "#af52de",
-  catRed: "#ff3b30",
-  catTeal: "#5ac8fa",
-  catPink: "#ff2d92",
-  catIndigo: "#5856d6",
-  catYellow: "#ffcc00",
+  sage: "#9db8a0",
+  sand: "#d6c4a3",
+  slate: "#8d9db2",
+  rose: "#e2a8a0",
+  stone: "#b8b4ae",
   tierPrestige: "#8a6a3a",
   tierSelect: "#3a5a72",
   tierUrban: "#4a6a4a",
@@ -88,10 +100,21 @@ function withSemanticAliases(base: Record<keyof typeof VARS, string>): ChartColo
   return {
     ...base,
     primary: base.textPrimary,
-    comparison: base.accent,
-    target: base.warning,
+    comparison: base.lavender,
+    projected: base.lavender,
+    current: base.accent,
+    target: base.textTertiary,
     gridline: base.border,
     axisText: base.textTertiary,
+    catBlue: base.textPrimary,
+    catOrange: base.accent,
+    catGreen: base.lavender,
+    catPurple: base.sage,
+    catRed: base.sand,
+    catTeal: base.slate,
+    catPink: base.rose,
+    catIndigo: base.stone,
+    catYellow: base.track,
   };
 }
 
@@ -116,6 +139,7 @@ export function useChartColors(): ChartColors {
   return useSyncExternalStore(noopSubscribe, readClientColors, () => SERVER_COLORS);
 }
 
+/** Series palette for 4+ series: ink, orange, lavender, then the muted tones. */
 export function categoryPalette(colors: ChartColors): string[] {
-  return [colors.catBlue, colors.catOrange, colors.catGreen, colors.catPurple, colors.catRed, colors.catTeal, colors.catPink, colors.catIndigo, colors.catYellow];
+  return [colors.textPrimary, colors.accent, colors.lavender, colors.sage, colors.sand, colors.slate, colors.rose, colors.stone];
 }

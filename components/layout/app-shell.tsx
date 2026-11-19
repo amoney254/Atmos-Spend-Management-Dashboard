@@ -2,9 +2,11 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Sidebar } from "./sidebar";
 import { TopNav } from "./top-nav";
+import { SubNav } from "./sub-nav";
+import { MenuSheet } from "./menu-sheet";
 import { CommandPalette } from "./command-palette";
+import { CardIndexProvider } from "./card-index";
 import { ToastStack } from "@/components/shared/toast-stack";
 import { useToasts } from "@/lib/stores/toast-store";
 import { ScopeUrlSync } from "@/lib/stores/scope-store";
@@ -13,7 +15,7 @@ import { PROPERTY_CODES } from "@/lib/data/properties";
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const toasts = useToasts();
 
   useEffect(() => {
@@ -29,23 +31,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-surface-elevated focus:px-3 focus:py-2 focus:text-[13px]">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-surface-elevated focus:px-4 focus:py-2 focus:text-[13px] focus:shadow-pop">
         Skip to content
       </a>
-      <TopNav onOpenPalette={() => setPaletteOpen(true)} mobileNavOpen={mobileNavOpen} onToggleMobileNav={() => setMobileNavOpen((o) => !o)} />
-      <Sidebar mobileOpen={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
-      <div className="pt-16 lg:pl-[260px]">
-        <main id="main" className="mx-auto max-w-[1440px] px-4 sm:px-8">
-          <div className="pb-24 pt-6">
-            <div key={pathname} className="min-w-0 animate-fade-in">
+      <div className="app-window">
+        <TopNav onOpenPalette={() => setPaletteOpen(true)} mobileNavOpen={sheetOpen} onToggleMobileNav={() => setSheetOpen((o) => !o)} />
+        <SubNav />
+        <main id="main" className="px-4 pb-24 pt-6 sm:px-6 lg:px-8">
+          <div key={pathname} className="route-enter mx-auto min-w-0 max-w-[1440px]">
+            <CardIndexProvider>
               <Suspense fallback={null}>
                 <ScopeUrlSync validCodes={PROPERTY_CODES} />
                 {children}
               </Suspense>
-            </div>
+            </CardIndexProvider>
           </div>
         </main>
       </div>
+      <MenuSheet open={sheetOpen} onClose={() => setSheetOpen(false)} />
       {paletteOpen && <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />}
       <ToastStack toasts={toasts} />
     </>

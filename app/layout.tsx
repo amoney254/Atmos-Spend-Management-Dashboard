@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { AppShell } from "@/components/layout/app-shell";
+import { Backdrop } from "@/components/layout/backdrop";
+import { DAYPART_SCRIPT } from "@/lib/daypart";
 
 const TITLE = "ΛTMOS Dashboard";
 const DESCRIPTION = "Bills, payments, card and credit for Hotelify Group.";
@@ -21,9 +23,16 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // The inline script sets data-daypart (the viewer's time of day) and the "js"
+  // class before first paint, so CSS picks one backdrop and one greeting with no
+  // flicker. suppressHydrationWarning: the script changes <html>'s attributes.
   return (
-    <html lang="en" data-theme="light" className="h-full antialiased">
-      <body className="min-h-full bg-bg text-text-primary">
+    <html lang="en" data-theme="light" data-daypart="morning" className="antialiased" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: DAYPART_SCRIPT }} />
+      </head>
+      <body className="text-text-primary">
+        <Backdrop />
         <AppShell>{children}</AppShell>
       </body>
     </html>

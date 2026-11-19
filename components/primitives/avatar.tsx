@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function initialsOf(name: string): string {
@@ -7,17 +8,47 @@ export function initialsOf(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-export function Avatar({ name, initials, className, title }: { name: string; initials?: string; className?: string; title?: string }) {
+/** Soft tints, chosen by a hash of the name so the same name always gets the same tint. */
+export const AVATAR_TINTS = [
+  { bg: "#F8E3D9", fg: "#B4522B" }, // peach
+  { bg: "#ECE9F8", fg: "#5E52A8" }, // lavender
+  { bg: "#EEEDEA", fg: "#3A3A3C" }, // stone
+  { bg: "#E5EFE6", fg: "#2F6B3E" }, // sage
+] as const;
+
+export function tintFor(name: string): (typeof AVATAR_TINTS)[number] {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return AVATAR_TINTS[h % AVATAR_TINTS.length];
+}
+
+const SIZE = { xs: "h-6 w-6 text-[10px]", sm: "h-7 w-7 text-[11px]", md: "h-8 w-8 text-[12px]", lg: "h-10 w-10 text-[14px]", xl: "h-14 w-14 text-[18px]" } as const;
+
+/** 32px circle with initials (or an icon), tinted by name. Used for vendors, merchants, cardholders and properties. */
+export function Avatar({
+  name,
+  initials,
+  icon: Icon,
+  className,
+  title,
+  size = "md",
+}: {
+  name: string;
+  initials?: string;
+  icon?: LucideIcon;
+  className?: string;
+  title?: string;
+  size?: keyof typeof SIZE;
+}) {
+  const tint = tintFor(name);
   return (
     <span
       title={title}
       aria-hidden={title ? undefined : true}
-      className={cn(
-        "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[11px] font-medium text-text-secondary",
-        className
-      )}
+      className={cn("inline-flex shrink-0 items-center justify-center rounded-full font-medium", SIZE[size], className)}
+      style={{ backgroundColor: tint.bg, color: tint.fg }}
     >
-      {initials ?? initialsOf(name)}
+      {Icon ? <Icon size={size === "xl" ? 20 : size === "lg" ? 16 : 14} strokeWidth={1.75} /> : (initials ?? initialsOf(name))}
     </span>
   );
 }

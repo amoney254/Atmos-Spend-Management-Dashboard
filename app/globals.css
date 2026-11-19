@@ -1,51 +1,77 @@
 @import "tailwindcss";
 
 :root {
-  --color-bg: #faf9f6;
-  --color-surface-1: #f7f7f8;
-  --color-surface-2: #f0f0f2;
-  --color-border: #e5e5ea;
-  --color-border-strong: #d1d1d6;
-  --color-text-primary: #1d1d1f;
+  /* Canvas, surfaces, hairlines */
+  --color-bg: #f2f1ee;
+  --color-surface-1: #ffffff;
+  --color-surface-2: #f4f3f0;
+  --color-surface-elevated: #ffffff;
+  --color-surface-sunken: #f2f1ee;
+  --color-border: #eceae6;
+  --color-border-strong: #e0ddd8;
+  --color-segment-track: #eae8e4;
+  --color-track: #ecebe8;
+
+  /* Ink */
+  --color-text-primary: #1c1c1e;
   --color-text-secondary: #6e6e73;
   --color-text-tertiary: #8e8e93;
+
+  /* Orange: this period, or needs attention */
+  --color-accent: #e67856;
+  --color-accent-tint: #fbe8df;
+  --color-accent-ink: #b4522b;
+  --color-warning: #b4522b;
+
+  /* Lavender: scheduled, future, projected */
+  --color-lavender: #c6c1e7;
+  --color-lavender-tint: #eeecf8;
+  --color-lavender-ink: #5e52a8;
+
+  /* Green: matched, synced */
+  --color-positive: #2e8a4e;
+  --color-positive-tint: #e7f3ea;
+
+  /* Red: failed, declined, errors and negative values only */
   --color-negative: #d70015;
-  --color-positive: #248a3d;
-  --color-accent: #0071e3;
-  --color-warning: #b25000;
+  --color-negative-tint: #fde8ea;
+
   --color-hotelify: #7c1f2e;
 
-  /* Warm pair: a warm near-black text treatment and a warm hairline border,
-     distinct from the neutral text-primary/border tokens. */
-  --color-surface-warm: #2b2621;
-  --color-border-warm: #e8e2d8;
+  /* Warm pair kept for existing callers: ink text and a warm hairline. */
+  --color-surface-warm: #1c1c1e;
+  --color-border-warm: #eceae6;
 
-  /* --color-surface-elevated is for cards that read as "raised" off the page
-     background; --color-surface-sunken is for embedded content one level below. */
-  --color-surface-elevated: #ffffff;
-  --color-surface-sunken: #f2f0eb;
+  /* Series: 1–3 use ink, orange, lavender; 4+ continue with these muted tones. */
+  --color-series-sage: #9db8a0;
+  --color-series-sand: #d6c4a3;
+  --color-series-slate: #8d9db2;
+  --color-series-rose: #e2a8a0;
+  --color-series-stone: #b8b4ae;
 
-  /* Apple-style category palette for multi-category charts. Consume via
-     lib/chart-colors.ts or categoryPalette() so index ordering stays central. */
-  --color-cat-blue: #0071e3;
-  --color-cat-orange: #ff9500;
-  --color-cat-green: #34c759;
-  --color-cat-purple: #af52de;
-  --color-cat-red: #ff3b30;
-  --color-cat-teal: #5ac8fa;
-  --color-cat-pink: #ff2d92;
-  --color-cat-indigo: #5856d6;
-  --color-cat-yellow: #ffcc00;
-
-  /* Property-tier brand colors. */
+  /* Property-tier colors (avatars only). */
   --color-tier-prestige: #8a6a3a;
   --color-tier-select: #3a5a72;
   --color-tier-urban: #4a6a4a;
   --color-tier-group: #7c1f2e;
 
-  --shadow-card: 0 20px 25px -5px rgb(0 0 0 / 0.12), 0 8px 10px -6px rgb(0 0 0 / 0.08);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 30px -14px rgba(0, 0, 0, 0.1);
+  --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.05), 0 18px 40px -16px rgba(0, 0, 0, 0.16);
+  --shadow-pop: 0 2px 6px rgba(0, 0, 0, 0.05), 0 24px 48px -20px rgba(0, 0, 0, 0.22);
+  --shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.06), 0 2px 8px -2px rgba(0, 0, 0, 0.08);
 
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  --radius-card: 22px;
+  --radius-tile: 16px;
+  --radius-input: 12px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 600ms;
+
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 @theme inline {
@@ -54,36 +80,51 @@
   --color-surface-2: var(--color-surface-2);
   --color-border: var(--color-border);
   --color-border-strong: var(--color-border-strong);
+  --color-segment-track: var(--color-segment-track);
+  --color-track: var(--color-track);
   --color-text-primary: var(--color-text-primary);
   --color-text-secondary: var(--color-text-secondary);
   --color-text-tertiary: var(--color-text-tertiary);
   --color-negative: var(--color-negative);
+  --color-negative-tint: var(--color-negative-tint);
   --color-positive: var(--color-positive);
+  --color-positive-tint: var(--color-positive-tint);
   --color-accent: var(--color-accent);
+  --color-accent-tint: var(--color-accent-tint);
+  --color-accent-ink: var(--color-accent-ink);
   --color-warning: var(--color-warning);
+  --color-lavender: var(--color-lavender);
+  --color-lavender-tint: var(--color-lavender-tint);
+  --color-lavender-ink: var(--color-lavender-ink);
   --color-hotelify: var(--color-hotelify);
   --color-surface-warm: var(--color-surface-warm);
   --color-border-warm: var(--color-border-warm);
   --color-surface-elevated: var(--color-surface-elevated);
   --color-surface-sunken: var(--color-surface-sunken);
-  --color-cat-blue: var(--color-cat-blue);
-  --color-cat-orange: var(--color-cat-orange);
-  --color-cat-green: var(--color-cat-green);
-  --color-cat-purple: var(--color-cat-purple);
-  --color-cat-red: var(--color-cat-red);
-  --color-cat-teal: var(--color-cat-teal);
-  --color-cat-pink: var(--color-cat-pink);
-  --color-cat-indigo: var(--color-cat-indigo);
-  --color-cat-yellow: var(--color-cat-yellow);
+  --color-series-sage: var(--color-series-sage);
+  --color-series-sand: var(--color-series-sand);
+  --color-series-slate: var(--color-series-slate);
+  --color-series-rose: var(--color-series-rose);
+  --color-series-stone: var(--color-series-stone);
   --color-tier-prestige: var(--color-tier-prestige);
   --color-tier-select: var(--color-tier-select);
   --color-tier-urban: var(--color-tier-urban);
   --color-tier-group: var(--color-tier-group);
   --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
+  --shadow-pop: var(--shadow-pop);
+  --shadow-thumb: var(--shadow-thumb);
+  --radius-card: var(--radius-card);
+  --radius-tile: var(--radius-tile);
+  --radius-input: var(--radius-input);
+  --ease-out: var(--ease-out);
+  --ease-in-out: var(--ease-in-out);
   --font-sans: var(--font-display);
-  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
-  --animate-fade-in: fade-in 220ms ease-out;
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+  --animate-fade-in: fade-in 220ms var(--ease-out);
   --animate-spark-fade: spark-fade 150ms ease-out;
+  --animate-pop-in: pop-in 200ms var(--ease-out);
+  --animate-drop-in: drop-in 140ms var(--ease-out);
 
   @keyframes shimmer {
     0% {
@@ -111,42 +152,350 @@
       transform: translateY(0);
     }
   }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes drop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 
 * {
   border-color: var(--color-border);
 }
 
-html,
-body {
-  height: 100%;
+html {
+  background: #c1a176;
 }
 
 body {
-  background: var(--color-bg);
+  min-height: 100vh;
+  background: transparent;
   color: var(--color-text-primary);
   font-family: var(--font-display);
+  font-size: 14px;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Nothing above weight 600 anywhere. */
+b,
+strong,
+.font-bold,
+.font-extrabold,
+.font-black {
+  font-weight: 600;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-.skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--color-surface-1) 25%,
-    var(--color-surface-2) 37%,
-    var(--color-surface-1) 63%
-  );
-  background-size: 400% 100%;
-  animation: shimmer 1.6s ease-in-out infinite;
-}
-
 ::selection {
   background: var(--color-text-primary);
-  color: var(--color-bg);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: none;
+}
+
+/* ---------- Backdrop (viewer's time of day) ---------- */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: #c1a176;
+  pointer-events: none;
+}
+.backdrop-layer {
+  position: absolute;
+  inset: 0;
+  background-color: var(--avg);
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-in-out);
+}
+/* Only the active layer (and one that is fading out) gets its image, so only one loads. */
+html:not([data-daypart]) .backdrop-layer[data-part="morning"],
+html[data-daypart="morning"] .backdrop-layer[data-part="morning"],
+html[data-daypart="day"] .backdrop-layer[data-part="day"],
+html[data-daypart="dusk"] .backdrop-layer[data-part="dusk"],
+html[data-daypart="night"] .backdrop-layer[data-part="night"] {
+  background-image: var(--img);
+  opacity: 1;
+}
+.backdrop-layer[data-leaving] {
+  background-image: var(--img);
+}
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.1);
+}
+html[data-daypart="night"] .backdrop::after {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ---------- App window ---------- */
+
+.app-window {
+  position: relative;
+  isolation: isolate;
+  max-width: 1520px;
+  margin: 16px auto;
+  min-height: calc(100vh - 32px);
+  border-radius: 28px;
+  overflow: clip;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 30px 80px -30px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.12);
+}
+/* The glass lives on a pseudo-element so fixed-position overlays inside the window still use the viewport. */
+.app-window::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: rgba(242, 241, 238, 0.94);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  backdrop-filter: blur(24px) saturate(1.2);
+}
+@media (min-width: 1280px) {
+  .app-window {
+    margin: 24px auto;
+    min-height: calc(100vh - 48px);
+  }
+}
+@media (min-width: 1280px) and (max-width: 1567px) {
+  .app-window {
+    margin-left: 24px;
+    margin-right: 24px;
+  }
+}
+@media (min-width: 640px) and (max-width: 1279px) {
+  .app-window {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+}
+@media (max-width: 639px) {
+  .app-window {
+    margin: 0;
+    min-height: 100vh;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+.app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  isolation: isolate;
+}
+.app-topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(242, 241, 238, 0.82);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+}
+
+/* ---------- Glass (photo tiles only) ---------- */
+
+.glass-button {
+  background: rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  transition: background-color var(--dur-base) var(--ease-out);
+}
+.glass-button svg {
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.photo-tile:hover .glass-button,
+.glass-button:hover {
+  background: rgba(255, 255, 255, 0.34);
+}
+.photo-tile:hover .glass-button svg,
+.glass-button:hover svg {
+  transform: translate(2px, -2px);
+}
+.glass-capsule {
+  background: rgba(255, 255, 255, 0.28);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* ---------- Skeleton: warm shimmer ---------- */
+
+.skeleton {
+  background: linear-gradient(90deg, #f2f1ee 25%, #f8f7f4 37%, #f2f1ee 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes route-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes image-in {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes dot-pop {
+  0% {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes fade-only {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Fill mode "backwards" (not "both") so no transform lingers after the entrance:
+   a lingering transform would trap fixed-position modals inside the element. */
+.js .route-enter {
+  animation: route-in var(--dur-slow) var(--ease-out) backwards;
+}
+.js .route-enter [data-card] {
+  animation: card-in var(--dur-slow) var(--ease-out) backwards;
+  animation-delay: calc(var(--card-i, 0) * 40ms);
+}
+
+/* Count-up: hidden until counting starts; without JS the final value shows. */
+.js [data-countup="pending"] {
+  visibility: hidden;
+}
+
+/* Clickable cards lift; static cards never move. */
+.card-lift {
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+.card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.press {
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    transform 90ms var(--ease-out);
+}
+.press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* The team avatar stack spreads 4px apart on hover. */
+.avatar-stack > span {
+  position: relative;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.avatar-stack:hover > span:nth-child(2) {
+  transform: translateX(4px);
+}
+.avatar-stack:hover > span:nth-child(3) {
+  transform: translateX(8px);
+}
+
+@media (max-width: 639px) {
+  .avatar-stack > span:nth-child(n + 2) {
+    display: none;
+  }
+}
+
+/* Sliding indicators (nav pill, segmented thumbs). */
+.slide-indicator {
+  transition:
+    transform 350ms var(--ease-out),
+    width 350ms var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 120ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 120ms !important;
+    transition-delay: 0ms !important;
+  }
+  .js .route-enter,
+  .js .route-enter [data-card] {
+    animation-name: fade-only;
+  }
+  .card-lift:hover,
+  .press:active:not(:disabled) {
+    transform: none;
+  }
+  .photo-tile:hover .glass-button svg,
+  .glass-button:hover svg,
+  .avatar-stack:hover > span {
+    transform: none !important;
+  }
+  .skeleton {
+    animation: none;
+  }
 }
 
 ::-webkit-scrollbar {
@@ -159,7 +508,9 @@ body {
 ::-webkit-scrollbar-thumb {
   background: var(--color-border-strong);
   border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-text-tertiary);
+  background-color: var(--color-text-tertiary);
 }

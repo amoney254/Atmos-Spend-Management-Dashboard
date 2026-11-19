@@ -1,12 +1,12 @@
-import { ArrowLeftRight, BookOpen, Building2, CreditCard, FileText, Gauge, Receipt, Settings, Users, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, BookOpen, Building2, CreditCard, FileText, Gauge, LayoutGrid, Receipt, Settings, Users, type LucideIcon } from "lucide-react";
 
-/** Keys for the live counts shown on sidebar rows (see lib/data/nav-badges.ts). */
+/** Keys for the live counts shown on sub-page segments (see lib/data/nav-badges.ts). */
 export type NavBadgeKey = "billsForApproval" | "vendorsForApproval" | "failedPayments" | "billDrafts" | "recurringBills" | "vendors";
 
 export type NavItem = {
   label: string;
   href: string;
-  /** Red count badge (needs action) or plain grey count. */
+  /** Needs-action count (orange-tint pill) or a plain grey count. */
   badge?: { key: NavBadgeKey; tone: "alert" | "count" };
 };
 
@@ -15,10 +15,24 @@ export type NavSection = {
   label: string;
   icon: LucideIcon;
   href: string;
+  /** Sub-pages, shown as the level-2 segmented control when there is more than one. */
   items: NavItem[];
+  /** Sub-pages that sit under "More" in the segmented control. */
+  more?: string[];
 };
 
+/** The landing page: "/" redirects here, the wordmark links here and sign out returns here. */
+export const HOME_HREF = "/overview";
+
+/** Level 1, in order: the pill nav. */
 export const NAV_SECTIONS: NavSection[] = [
+  {
+    id: "overview",
+    label: "Overview",
+    icon: LayoutGrid,
+    href: "/overview",
+    items: [{ label: "Overview", href: "/overview" }],
+  },
   {
     id: "card",
     label: "Card",
@@ -53,7 +67,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: "Bill Drafts", href: "/billpay/drafts", badge: { key: "billDrafts", tone: "count" } },
       { label: "Bills for Approval", href: "/billpay/approvals", badge: { key: "billsForApproval", tone: "alert" } },
-      { label: "Payments Out", href: "/billpay/payments-out" },
+      { label: "Payments Out", href: "/billpay/payments-out", badge: { key: "failedPayments", tone: "alert" } },
       { label: "Recurring Bills", href: "/billpay/recurring", badge: { key: "recurringBills", tone: "count" } },
       { label: "Vendors", href: "/billpay/vendors", badge: { key: "vendors", tone: "count" } },
       { label: "Vendors for Approval", href: "/billpay/vendors/approvals", badge: { key: "vendorsForApproval", tone: "alert" } },
@@ -61,6 +75,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "Roles and Permissions", href: "/billpay/roles" },
       { label: "BillPay Settings", href: "/billpay/settings" },
     ],
+    more: ["/billpay/workflows", "/billpay/roles", "/billpay/settings"],
   },
   {
     id: "payments",
@@ -97,10 +112,29 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "FlexPay", href: "/credit/flexpay" },
     ],
   },
+  {
+    id: "properties",
+    label: "Properties",
+    icon: Building2,
+    href: "/properties",
+    items: [{ label: "Properties", href: "/properties" }],
+  },
 ];
 
-export const BOTTOM_NAV: { label: string; href: string; icon: LucideIcon }[] = [
-  { label: "Properties", href: "/properties", icon: Building2 },
+/** Most items a level-2 segmented control shows before the rest go under "More". */
+export const MAX_SEGMENTS = 6;
+
+/** Splits a section's sub-pages into visible segments and the "More" menu. */
+export function splitSegments(section: NavSection): { visible: NavItem[]; more: NavItem[] } {
+  const pinned = new Set(section.more ?? []);
+  const rest = section.items.filter((i) => !pinned.has(i.href));
+  const visible = rest.slice(0, MAX_SEGMENTS);
+  const overflow = [...rest.slice(MAX_SEGMENTS), ...section.items.filter((i) => pinned.has(i.href))];
+  return { visible, more: overflow };
+}
+
+/** Pages reached from the account menu rather than the pill nav. */
+export const ACCOUNT_NAV: { label: string; href: string; icon: LucideIcon }[] = [
   { label: "Team", href: "/team", icon: Users },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
@@ -108,7 +142,7 @@ export const BOTTOM_NAV: { label: string; href: string; icon: LucideIcon }[] = [
 /** Every navigable page, for the command palette and route tests. */
 export const ALL_PAGES: { label: string; href: string; section: string }[] = [
   ...NAV_SECTIONS.flatMap((s) => s.items.map((i) => ({ label: i.label, href: i.href, section: s.label }))),
-  ...BOTTOM_NAV.map((i) => ({ label: i.label, href: i.href, section: i.label })),
+  ...ACCOUNT_NAV.map((i) => ({ label: i.label, href: i.href, section: i.label })),
 ];
 
 /** Detail routes whose parent sub-page isn't a path prefix. */
@@ -117,7 +151,7 @@ const DETAIL_PARENTS: { prefix: string; href: string }[] = [{ prefix: "/billpay/
 /** Resolves which section and sub-page a pathname belongs to. */
 export function matchNav(pathname: string): { sectionId: string | null; href: string | null } {
   const path = pathname.replace(/\/$/, "") || "/";
-  for (const b of BOTTOM_NAV) if (path === b.href || path.startsWith(`${b.href}/`)) return { sectionId: null, href: b.href };
+  for (const a of ACCOUNT_NAV) if (path === a.href || path.startsWith(`${a.href}/`)) return { sectionId: null, href: a.href };
 
   let best: { sectionId: string; href: string } | null = null;
   for (const s of NAV_SECTIONS) {
@@ -133,4 +167,15 @@ export function matchNav(pathname: string): { sectionId: string | null; href: st
     }
   }
   return best ?? { sectionId: null, href: null };
+}
+
+/** Label of the sub-page a detail route belongs to, for its back capsule. */
+export function parentLabel(href: string): string | null {
+  for (const s of NAV_SECTIONS) for (const i of s.items) if (i.href === href) return i.label;
+  return null;
+}
+
+/** A section's needs-action count: the sum of its alert-tone sub-page badges. */
+export function sectionNeedsAction(section: NavSection, badges: Partial<Record<NavBadgeKey, number>>): number {
+  return section.items.reduce((sum, i) => sum + (i.badge?.tone === "alert" ? (badges[i.badge.key] ?? 0) : 0), 0);
 }

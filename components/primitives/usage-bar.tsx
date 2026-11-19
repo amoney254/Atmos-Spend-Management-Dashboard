@@ -1,11 +1,9 @@
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
-import { gradientAt } from "@/lib/chart-colors";
 import { formatCurrency } from "@/lib/format";
 
-// Green at 0% of the limit, amber at 50%, red at 100% — the same scale the
-// trend sparklines use (lib/chart-colors.ts gradientAt).
-const GRADIENT = `linear-gradient(to right, ${gradientAt(1, "worse-to-better")} 0%, ${gradientAt(0.5, "worse-to-better")} 50%, ${gradientAt(0, "worse-to-better")} 100%)`;
+/** Above this share of the limit the fill turns orange (near a limit). */
+export const NEAR_LIMIT = 0.8;
 
 export type UsageTone = "secondary" | "warning" | "negative";
 
@@ -17,20 +15,16 @@ export function usageTone(pct: number): UsageTone {
 }
 
 /**
- * Fill style for a bar. The gradient is sized to the whole track
- * (background-size = 100 / fill% × 100%), so the end of the fill always
- * shows the color for that utilization.
+ * Fill style for a bar: a solid fill (no gradients in charts). Ink up to 80% of
+ * the limit, orange above it; over the limit the bar is full and red (the class
+ * is set by the caller).
  */
 export function usageFillStyle(used: number, limit: number): CSSProperties {
   const ratio = limit > 0 ? Math.max(0, used) / limit : used > 0 ? Infinity : 0;
   if (ratio > 1) return { width: "100%" };
-  const fill = ratio * 100;
   return {
-    width: `${fill}%`,
-    backgroundImage: GRADIENT,
-    backgroundSize: fill > 0 ? `${(100 / fill) * 100}% 100%` : "100% 100%",
-    backgroundPosition: "left",
-    backgroundRepeat: "no-repeat",
+    width: `${ratio * 100}%`,
+    backgroundColor: ratio > NEAR_LIMIT ? "var(--color-accent)" : "var(--color-text-primary)",
   };
 }
 
@@ -65,9 +59,9 @@ export function UsageBar({
         aria-valuenow={used}
         aria-valuetext={text}
         aria-label={`${ariaLabel}: ${format(used)} of ${format(limit)} used`}
-        className={cn("block w-full overflow-hidden rounded-full bg-surface-2", size === "sm" ? "h-1" : "h-1.5")}
+        className={cn("block w-full overflow-hidden rounded-full bg-track", size === "sm" ? "h-1" : "h-1.5")}
       >
-        <span data-testid="usage-fill" className={cn("block h-full rounded-full", over && "bg-negative")} style={usageFillStyle(used, limit)} />
+        <span data-testid="usage-fill" className={cn("block h-full rounded-full transition-[width] duration-500 ease-[var(--ease-out)]", over && "bg-negative")} style={usageFillStyle(used, limit)} />
       </span>
       {showLabel && (
         <span className="mt-1 block text-[12px] tabular-nums">
