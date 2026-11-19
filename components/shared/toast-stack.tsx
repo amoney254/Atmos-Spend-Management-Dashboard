@@ -15,8 +15,8 @@ function ToastRow({ text }: { text: string }) {
   return (
     <div
       className={cn(
-        "w-80 rounded-lg border border-border-strong bg-surface-elevated px-3.5 py-2.5 text-[12.5px] text-text-primary shadow-xl transition-all duration-300",
-        shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
+        "max-w-[min(420px,calc(100vw-32px))] rounded-full bg-text-primary px-4 py-2.5 text-[13px] text-white shadow-pop transition-[transform,opacity] duration-[220ms] ease-[var(--ease-out)]",
+        shown ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
       )}
     >
       {text}
@@ -27,7 +27,7 @@ function ToastRow({ text }: { text: string }) {
 /** Fixed bottom-right toast stack. Fed by the global toast store (lib/stores/toast-store.ts). */
 export function ToastStack({ toasts }: { toasts: ToastItem[] }) {
   return (
-    <div className="pointer-events-none fixed bottom-5 right-5 z-[60] flex flex-col gap-2" role="status" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[60] flex flex-col items-center gap-2" role="status" aria-live="polite">
       {toasts.map((t) => (
         <ToastRow key={t.id} text={t.text} />
       ))}

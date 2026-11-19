@@ -56,7 +56,7 @@ export function ApprovalMessage({ bill, via }: { bill: Bill; via: Via }) {
 
   return (
     <div className="rounded-lg border border-border bg-surface-1 p-4 text-[13px]" data-testid={`${via}-approval-message`}>
-      <p className="text-[11px] uppercase tracking-wider text-text-tertiary">Atmos · {VIA_NAME[via]}</p>
+      <p className="text-[12px] font-normal text-text-tertiary">Atmos · {VIA_NAME[via]}</p>
       <p className="mt-1 font-medium text-text-primary">
         {vendor?.name} {bill.invoiceNumber} for {money(bill.total)} at {billPropertyLabel(bill)} is waiting for your approval. Due {formatDate(bill.dueDate)}.
       </p>

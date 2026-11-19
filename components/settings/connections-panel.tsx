@@ -114,7 +114,7 @@ function SyncLog({ connection }: { connection: Connection }) {
       </div>
       <table className="w-full text-[12px]">
         <thead>
-          <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-text-tertiary">
+          <tr className="border-b border-border text-left text-[12px] font-normal text-text-tertiary">
             <th scope="col" className="py-2 font-medium">Time</th>
             <th scope="col" className="py-2 text-right font-medium">Records</th>
             <th scope="col" className="py-2 text-right font-medium">Duration</th>
@@ -150,7 +150,7 @@ function DeliveryLog({ connection }: { connection: Connection }) {
       </div>
       <table className="w-full text-[12px]" aria-label="Deliveries">
         <thead>
-          <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-text-tertiary">
+          <tr className="border-b border-border text-left text-[12px] font-normal text-text-tertiary">
             <th scope="col" className="py-2 font-medium">Time</th>
             <th scope="col" className="py-2 font-medium">Event</th>
             <th scope="col" className="py-2 font-medium">Recipient or channel</th>

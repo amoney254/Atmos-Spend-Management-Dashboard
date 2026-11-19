@@ -261,7 +261,7 @@ export function PaymentsOutView() {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-[13px]">
             <thead>
-              <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-text-tertiary">
+              <tr className="border-b border-border text-left text-[12px] font-normal text-text-tertiary">
                 <th scope="col" className="px-4 py-2.5 font-medium">Property</th>
                 <th scope="col" className="px-4 py-2.5 text-right font-medium">Operating</th>
                 <th scope="col" className="px-4 py-2.5 text-right font-medium">Payroll</th>

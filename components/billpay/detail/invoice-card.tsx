@@ -46,14 +46,14 @@ export function InvoiceCard({ bill, vendor }: { bill: Bill; vendor: Vendor | und
           </dl>
         </div>
         <div className="mt-6">
-          <p className="text-[11px] uppercase tracking-wider text-text-tertiary">Bill to</p>
+          <p className="text-[12px] font-normal text-text-tertiary">Bill to</p>
           <p className="mt-1 text-[13px] text-text-primary">{property ? property.name : "Hotelify Group"}</p>
           <p className="text-[12px] text-text-secondary">{property ? `${property.city}, ${property.state}` : billPropertyLabel(bill)}</p>
         </div>
         <div className="mt-6 overflow-x-auto">
           <table className="w-full text-[12px]">
             <thead>
-              <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-text-tertiary">
+              <tr className="border-b border-border text-left text-[12px] font-normal text-text-tertiary">
                 <th scope="col" className="py-2 pr-3 font-medium">Description</th>
                 <th scope="col" className="py-2 pr-3 text-right font-medium">Qty</th>
                 <th scope="col" className="py-2 pr-3 font-medium">Unit</th>

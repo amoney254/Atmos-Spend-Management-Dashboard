@@ -81,7 +81,7 @@ export function BankAccountsView() {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-[13px]" aria-label="Virtual accounts">
             <thead>
-              <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-text-tertiary">
+              <tr className="border-b border-border text-left text-[12px] font-normal text-text-tertiary">
                 <th scope="col" className="px-5 py-2.5 font-medium">Property</th>
                 {PURPOSES.map((p) => (
                   <th key={p} scope="col" className="px-3 py-2.5 font-medium">
@@ -200,7 +200,7 @@ function VirtualAccountDetail({ va }: { va: VirtualAccount }) {
         <div className="overflow-x-auto">
           <table className="w-full text-[12px]" aria-label="Virtual account transactions">
             <thead>
-              <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-text-tertiary">
+              <tr className="border-b border-border text-left text-[12px] font-normal text-text-tertiary">
                 <th scope="col" className="py-2 font-medium">Date</th>
                 <th scope="col" className="py-2 font-medium">Description</th>
                 <th scope="col" className="py-2 font-medium">Counterparty</th>

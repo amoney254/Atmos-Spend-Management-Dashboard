@@ -250,7 +250,7 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-[13px]" aria-label="Spend by department">
             <thead>
-              <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-text-tertiary">
+              <tr className="border-b border-border text-left text-[12px] font-normal text-text-tertiary">
                 <th scope="col" className="px-5 py-2.5 font-medium">USALI department</th>
                 <th scope="col" className="px-4 py-2.5 text-right font-medium">Spend</th>
                 <th scope="col" className="px-4 py-2.5 text-right font-medium">Budget</th>

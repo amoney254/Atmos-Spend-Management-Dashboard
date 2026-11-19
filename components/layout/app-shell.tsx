@@ -6,7 +6,7 @@ import { TopNav } from "./top-nav";
 import { SubNav } from "./sub-nav";
 import { MenuSheet } from "./menu-sheet";
 import { CommandPalette } from "./command-palette";
-import { CardIndexProvider } from "./card-index";
+import { RouteMotion } from "./route-motion";
 import { ToastStack } from "@/components/shared/toast-stack";
 import { useToasts } from "@/lib/stores/toast-store";
 import { ScopeUrlSync } from "@/lib/stores/scope-store";
@@ -38,14 +38,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <TopNav onOpenPalette={() => setPaletteOpen(true)} mobileNavOpen={sheetOpen} onToggleMobileNav={() => setSheetOpen((o) => !o)} />
         <SubNav />
         <main id="main" className="px-4 pb-24 pt-6 sm:px-6 lg:px-8">
-          <div key={pathname} className="route-enter mx-auto min-w-0 max-w-[1440px]">
-            <CardIndexProvider>
-              <Suspense fallback={null}>
-                <ScopeUrlSync validCodes={PROPERTY_CODES} />
-                {children}
-              </Suspense>
-            </CardIndexProvider>
-          </div>
+          <RouteMotion key={pathname} className="route-enter mx-auto min-w-0 max-w-[1440px]">
+            <Suspense fallback={null}>
+              <ScopeUrlSync validCodes={PROPERTY_CODES} />
+              {children}
+            </Suspense>
+          </RouteMotion>
         </main>
       </div>
       <MenuSheet open={sheetOpen} onClose={() => setSheetOpen(false)} />

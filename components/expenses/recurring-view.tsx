@@ -101,7 +101,7 @@ export function RecurringView() {
       header: "Merchant",
       render: (i) => (
         <span className="flex min-w-[200px] items-center gap-2.5">
-          <Avatar name={i.name} className="h-7 w-7 text-[10px]" />
+          <Avatar name={i.name} size="md" />
           <span className="flex min-w-0 flex-col">
             <span className="text-text-primary">{i.name}</span>
             <span className="whitespace-nowrap text-[12px] text-text-tertiary">{glLabel(i.glAccount)}</span>
@@ -259,7 +259,7 @@ export function RecurringView() {
           {[...weeks].map(([week, list]) => (
             <section key={week} className="border-t border-border px-5 py-3" aria-label={`Week of ${formatDate(week)}`}>
               <div className="flex items-baseline justify-between">
-                <h3 className="text-[12px] font-medium uppercase tracking-wider text-text-tertiary">Week of {formatDate(week)}</h3>
+                <h3 className="text-[13px] font-medium text-text-tertiary">Week of {formatDate(week)}</h3>
                 <span className="text-[12px] tabular-nums text-text-secondary" data-testid="week-total">{money(sumCents(list.map((n) => n.item.nextExpected.amount)))}</span>
               </div>
               <ul className="mt-2 flex flex-col gap-1.5 text-[13px]">

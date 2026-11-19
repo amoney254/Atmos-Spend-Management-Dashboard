@@ -74,7 +74,7 @@ export function CreditOverviewView() {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-[13px]" aria-label="Credit by property">
             <thead>
-              <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-text-tertiary">
+              <tr className="border-b border-border text-left text-[12px] font-normal text-text-tertiary">
                 <th scope="col" className="px-5 py-2.5 font-medium">Property</th>
                 <th scope="col" className="px-5 py-2.5 font-medium">Card used / sub-limit</th>
                 <th scope="col" className="px-5 py-2.5 font-medium">FlexPay balance / sub-limit</th>

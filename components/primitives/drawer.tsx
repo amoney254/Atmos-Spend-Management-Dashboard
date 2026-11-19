@@ -28,13 +28,13 @@ export function Drawer({
   return (
     <div
       className={cn(
-        "fixed inset-0 z-50 isolate transition-opacity duration-200",
+        "fixed inset-0 z-50 isolate transition-opacity duration-[260ms] ease-[var(--ease-out)]",
         open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
       )}
       aria-hidden={!open}
       inert={!open}
     >
-      <div className="absolute inset-0 bg-black/30" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/20" onClick={onClose} />
       <aside
         ref={panelRef}
         role="dialog"
@@ -42,19 +42,19 @@ export function Drawer({
         aria-label={title}
         tabIndex={-1}
         className={cn(
-          "absolute right-0 top-0 flex h-full max-w-full flex-col border-l border-border bg-surface-elevated outline-none transition-transform duration-200",
-          open ? "translate-x-0" : "translate-x-full"
+          "absolute bottom-2 right-2 top-2 flex max-w-[calc(100%-16px)] flex-col overflow-hidden rounded-[24px] bg-surface-elevated shadow-pop outline-none transition-transform duration-[260ms] ease-[var(--ease-out)]",
+          open ? "translate-x-0" : "translate-x-[calc(100%+16px)]"
         )}
         style={{ width }}
       >
         <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
           <div className="min-w-0">
-            <h2 className="text-[15px] font-medium text-text-primary">{title}</h2>
+            <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">{title}</h2>
             {subtitle && <p className="mt-1 text-[13px] text-text-secondary">{subtitle}</p>}
           </div>
           <button
             onClick={onClose}
-            className="rounded-md p-1 text-text-tertiary transition-colors hover:bg-surface-2 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
+            className="press flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-2 text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
             aria-label="Close"
           >
             <X size={16} />

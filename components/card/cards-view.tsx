@@ -361,7 +361,7 @@ export function CardsView() {
       header: "Merchant lock",
       render: (c) => (
         <span className="flex min-w-[170px] items-center gap-2">
-          <Avatar name={c.merchantLock?.merchantName ?? c.nickname} className="h-6 w-6 text-[10px]" />
+          <Avatar name={c.merchantLock?.merchantName ?? c.nickname} size="sm" />
           <span className="text-text-primary">{c.merchantLock?.merchantName}</span>
         </span>
       ),

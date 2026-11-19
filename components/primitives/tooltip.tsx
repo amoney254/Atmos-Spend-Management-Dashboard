@@ -145,7 +145,7 @@ export function Tooltip({ label, title, action, children }: { label: string; tit
             onMouseLeave={scheduleClose}
             onClick={(e) => e.stopPropagation()}
             className={cn(
-              "fixed z-[60] flex flex-col gap-1 whitespace-pre-line rounded-[9px] border border-border-warm bg-surface-elevated px-4 py-3.5 text-[12.5px] leading-relaxed text-surface-warm/85 shadow-lg"
+              "fixed z-[60] flex animate-drop-in flex-col gap-1 whitespace-pre-line rounded-[14px] bg-surface-elevated px-4 py-3.5 text-[13px] leading-relaxed text-text-secondary shadow-pop"
             )}
             style={{
               top: coords.top,
@@ -154,19 +154,19 @@ export function Tooltip({ label, title, action, children }: { label: string; tit
               transform: coords.placement === "top" ? "translateY(-100%)" : undefined,
             }}
           >
-            {title && <span className="text-[10px] font-medium uppercase tracking-wider text-surface-warm/50">{title}</span>}
+            {title && <span className="text-[13px] font-medium text-text-primary">{title}</span>}
             {label}
             {action && (
-              <Link href={action.href} className="text-[12px] font-medium text-surface-warm underline underline-offset-2">
+              <Link href={action.href} className="text-[12px] font-medium text-text-primary underline underline-offset-2">
                 {action.label}
               </Link>
             )}
             <span
               className={cn(
-                "absolute rotate-45 border-border-warm bg-surface-elevated",
+                "absolute rotate-45 bg-surface-elevated",
                 coords.placement === "top"
-                  ? "bottom-0 translate-y-1/2 border-b border-r"
-                  : "top-0 -translate-y-1/2 border-l border-t"
+                  ? "bottom-0 translate-y-1/2"
+                  : "top-0 -translate-y-1/2"
               )}
               style={{ left: coords.arrowLeft - ARROW_SIZE / 2, width: ARROW_SIZE, height: ARROW_SIZE }}
             />

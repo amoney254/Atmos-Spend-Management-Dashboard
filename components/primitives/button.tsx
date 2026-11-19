@@ -4,6 +4,18 @@ import type { ButtonHTMLAttributes } from "react";
 type ButtonVariant = "primary" | "secondary" | "ghost";
 type ButtonSize = "sm" | "md";
 
+/** Capsule buttons: primary ink, secondary white with a hairline, ghost. 36px (sm 32px). Press scales to .97. */
+export function buttonClass({ variant = "secondary", size = "md", className }: { variant?: ButtonVariant; size?: ButtonSize; className?: string } = {}) {
+  return cn(
+    "press inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 disabled:cursor-not-allowed disabled:opacity-40",
+    size === "sm" ? "h-8 px-3.5 text-[13px]" : "h-9 px-4 text-[14px]",
+    variant === "primary" && "bg-text-primary text-white hover:bg-[#3a3a3c]",
+    variant === "secondary" && "bg-surface-1 text-text-primary shadow-[0_0_0_1px_var(--color-border-strong)] hover:bg-surface-2",
+    variant === "ghost" && "text-text-secondary hover:bg-surface-2 hover:text-text-primary",
+    className
+  );
+}
+
 export function Button({
   className,
   variant = "secondary",
@@ -11,19 +23,5 @@ export function Button({
   type = "button",
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: ButtonSize }) {
-  return (
-    <button
-      type={type}
-      className={cn(
-        "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 disabled:cursor-not-allowed disabled:opacity-40",
-        size === "sm" ? "h-8 px-3 text-[13px]" : "h-9 px-4 text-sm",
-        variant === "primary" && "bg-text-primary text-white hover:bg-text-primary/90",
-        variant === "secondary" &&
-          "border border-border-strong bg-surface-2 text-text-primary hover:border-text-tertiary",
-        variant === "ghost" && "text-text-secondary hover:bg-surface-2 hover:text-text-primary",
-        className
-      )}
-      {...props}
-    />
-  );
+  return <button type={type} className={buttonClass({ variant, size, className })} {...props} />;
 }

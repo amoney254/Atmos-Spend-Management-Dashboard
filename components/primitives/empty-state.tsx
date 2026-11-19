@@ -1,6 +1,19 @@
+import Image from "next/image";
 import type { LucideIcon } from "lucide-react";
 import { Card } from "./card";
 import { cn } from "@/lib/utils";
+import { PHOTOS } from "@/lib/photos";
+
+const OLIVE = PHOTOS["olive-light"];
+
+/** The olive-light portrait beside one short factual line: empty states, all-clear and not-found. */
+export function AtmospherePhoto({ className, sizes = "160px" }: { className?: string; sizes?: string }) {
+  return (
+    <span className={cn("relative block overflow-hidden rounded-[16px]", className)} style={{ backgroundColor: OLIVE.averageColor }} aria-hidden>
+      <Image src={OLIVE.src} alt="" fill sizes={sizes} className="object-cover" />
+    </span>
+  );
+}
 
 export function EmptyState({
   icon: Icon,
@@ -14,19 +27,30 @@ export function EmptyState({
   title: string;
   description?: string;
   action?: React.ReactNode;
-  /** Renders without the Card wrapper, for use inside an existing card. */
+  /** Renders without the Card wrapper (and without the photo), for use inside an existing card. */
   bare?: boolean;
   className?: string;
 }) {
-  const body = (
-    <div className={cn("flex flex-col items-center justify-center gap-2 px-6 py-12 text-center", className)}>
-      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 text-text-tertiary">
-        <Icon size={15} strokeWidth={2} />
-      </span>
-      <p className="text-[13px] font-medium text-text-primary">{title}</p>
-      {description && <p className="text-[12px] text-text-secondary">{description}</p>}
-      {action && <div className="mt-2">{action}</div>}
-    </div>
+  if (bare) {
+    return (
+      <div className={cn("flex flex-col items-center justify-center gap-2 px-6 py-12 text-center", className)}>
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-2 text-text-tertiary">
+          <Icon size={16} strokeWidth={1.75} />
+        </span>
+        <p className="text-[14px] font-medium text-text-primary">{title}</p>
+        {description && <p className="max-w-sm text-[13px] text-text-secondary">{description}</p>}
+        {action && <div className="mt-2">{action}</div>}
+      </div>
+    );
+  }
+  return (
+    <Card className={cn("flex items-center gap-6 p-4", className)}>
+      <AtmospherePhoto className="h-[150px] w-[120px] shrink-0" />
+      <div className="flex min-w-0 flex-col items-start gap-1.5 py-2 pr-4">
+        <p className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">{title}</p>
+        {description && <p className="text-[14px] text-text-secondary">{description}</p>}
+        {action && <div className="mt-3">{action}</div>}
+      </div>
+    </Card>
   );
-  return bare ? body : <Card className="p-0">{body}</Card>;
 }

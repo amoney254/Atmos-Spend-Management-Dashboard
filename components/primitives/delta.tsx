@@ -6,7 +6,7 @@ export type DeltaTone = "positive" | "negative" | "warning" | "neutral";
 const TONE_CLASS: Record<DeltaTone, string> = {
   positive: "text-positive",
   negative: "text-negative",
-  warning: "text-warning",
+  warning: "text-accent-ink",
   neutral: "text-text-tertiary",
 };
 
@@ -54,6 +54,17 @@ export function DeltaLine({
   return (
     <span className={cn("inline-flex items-center gap-1 text-[12px] tabular-nums", TONE_CLASS[tone], className)} title={title}>
       <Arrow size={12} strokeWidth={2.5} className="shrink-0" />
+      {children}
+    </span>
+  );
+}
+
+/** Neutral delta pill ("↑ 4.2% vs same days last month"): a grey capsule, no judgement. */
+export function DeltaPill({ value, children, className }: { value: number; children: React.ReactNode; className?: string }) {
+  const Arrow = value > 0 ? ArrowUp : value < 0 ? ArrowDown : Minus;
+  return (
+    <span className={cn("inline-flex h-[22px] items-center gap-1 whitespace-nowrap rounded-full bg-surface-2 px-2.5 text-[12px] tabular-nums text-text-secondary", className)}>
+      <Arrow size={11} strokeWidth={2.25} className="shrink-0" aria-hidden />
       {children}
     </span>
   );

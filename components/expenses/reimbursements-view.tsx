@@ -22,7 +22,7 @@ export function ReimbursementsView() {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-[13px]">
             <thead>
-              <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-text-tertiary">
+              <tr className="border-b border-border text-left text-[12px] font-normal text-text-tertiary">
                 <th scope="col" className="w-10 px-4 py-2.5" />
                 <th scope="col" className="px-4 py-2.5 font-medium">Batch</th>
                 <th scope="col" className="px-4 py-2.5 font-medium">Employees</th>

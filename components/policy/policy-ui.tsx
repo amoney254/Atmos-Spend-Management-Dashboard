@@ -27,7 +27,7 @@ export function SourceChip({ source }: { source: string }) {
 export function CitedSentence({ doc, clause }: { doc: PolicyDocument; clause: PolicyClause }) {
   return (
     <figure>
-      <figcaption className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-text-tertiary">
+      <figcaption className="mb-1.5 text-[12px] text-text-tertiary">
         {doc.scope === "card" ? "Card" : "Expense"} policy v{doc.version} · Sentence {clause.sentenceIndex}
       </figcaption>
       <blockquote className="rounded-lg bg-surface-2 px-4 py-3 text-[13px] text-text-primary">{clause.sourceText}</blockquote>

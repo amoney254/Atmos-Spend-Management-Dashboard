@@ -194,7 +194,7 @@ export function MyNotifications({ user }: { user: User }) {
           <div className="mt-3 grid grid-cols-1 gap-4 rounded-lg bg-surface-2 p-4 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-label="Properties">
             {STATES.filter((st) => visibleProps.some((p) => p.state === st)).map((st) => (
               <fieldset key={st} className="flex flex-col gap-1.5">
-                <legend className="mb-1 text-[11px] uppercase tracking-wider text-text-tertiary">{st}</legend>
+                <legend className="mb-1 text-[12px] font-normal text-text-tertiary">{st}</legend>
                 {visibleProps
                   .filter((p) => p.state === st)
                   .map((p) => (

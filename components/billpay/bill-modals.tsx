@@ -37,7 +37,7 @@ export function PaymentLines({ bills }: { bills: Bill[] }) {
       <div className="overflow-hidden rounded-lg border border-border">
         <table className="w-full text-[12px]">
           <thead className="bg-surface-1">
-            <tr className="text-left text-[11px] uppercase tracking-wider text-text-tertiary">
+            <tr className="text-left text-[12px] font-normal text-text-tertiary">
               <th scope="col" className="px-3 py-2 font-medium">Bill</th>
               <th scope="col" className="px-3 py-2 font-medium">Pay with</th>
               <th scope="col" className="px-3 py-2 font-medium">Pays on</th>

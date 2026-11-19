@@ -1,12 +1,27 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, ChevronsUpDown, Info } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, ChevronRight, ChevronsUpDown, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatNumber } from "@/lib/format";
 import { Checkbox } from "./checkbox";
 import { SkeletonRows } from "./skeleton";
 import { Tooltip } from "./tooltip";
+import { Avatar } from "./avatar";
+import type { LucideIcon } from "lucide-react";
+
+/** First-column pattern: avatar, name, and a grey second line ("Invoice #2041"). */
+export function EntityCell({ name, sub, avatarName, icon, thumb, className }: { name: React.ReactNode; sub?: React.ReactNode; avatarName?: string; icon?: LucideIcon; thumb?: React.ReactNode; className?: string }) {
+  return (
+    <span className={cn("flex min-w-0 items-center gap-3", className)}>
+      {thumb ?? (avatarName ? <Avatar name={avatarName} icon={icon} /> : null)}
+      <span className="min-w-0">
+        <span className="block truncate text-[14px] font-medium text-text-primary">{name}</span>
+        {sub && <span className="block truncate text-[12px] font-normal text-text-tertiary">{sub}</span>}
+      </span>
+    </span>
+  );
+}
 
 export type Column<T> = {
   key: string;
@@ -155,16 +170,17 @@ export function DataTable<T>({
     onSelectionChange?.(next);
   }
 
-  const colCount = columns.length + (selectable ? 1 : 0);
+  const colCount = columns.length + (selectable ? 1 : 0) + (onRowClick ? 1 : 0);
+  const rowHeight = density === "compact" ? 40 : 56;
 
   return (
     <div className="flex w-full flex-col">
-      <div className="w-full overflow-x-auto">
-        <table className="w-full border-collapse text-[13px]" aria-label={ariaLabel}>
+      <div className="w-full overflow-x-auto px-2">
+        <table className="w-full border-separate border-spacing-0 text-[14px]" aria-label={ariaLabel}>
           <thead className="sticky top-0 z-10 bg-surface-1">
-            <tr className="border-b border-border">
+            <tr>
               {selectable && (
-                <th scope="col" className="w-10 px-4 py-2.5 text-left">
+                <th scope="col" className="w-10 border-b border-border px-4 py-3 text-left">
                   <Checkbox
                     label="Select all on this page"
                     hideLabel
@@ -182,7 +198,7 @@ export function DataTable<T>({
                   style={{ width: col.width }}
                   aria-sort={sortKey === col.key ? (sortDir === "asc" ? "ascending" : "descending") : undefined}
                   className={cn(
-                    "whitespace-nowrap px-4 py-2.5 text-left text-[11px] font-medium uppercase tracking-wider text-text-tertiary",
+                    "whitespace-nowrap border-b border-border px-4 py-3 text-left text-[12px] font-normal text-text-tertiary",
                     col.align === "right" && "text-right",
                     col.align === "center" && "text-center"
                   )}
@@ -193,7 +209,7 @@ export function DataTable<T>({
                       type="button"
                       onClick={() => toggleSort(col.key)}
                       className={cn(
-                        "inline-flex items-center gap-1 uppercase hover:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30",
+                        "inline-flex items-center gap-1 rounded-md hover:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30",
                         col.align === "right" && "flex-row-reverse"
                       )}
                     >
@@ -216,6 +232,7 @@ export function DataTable<T>({
                   </span>
                 </th>
               ))}
+              {onRowClick && <td aria-hidden className="w-12 border-b border-border" />}
             </tr>
           </thead>
           <tbody>
@@ -228,7 +245,7 @@ export function DataTable<T>({
             )}
             {!loading && sorted.length === 0 && (
               <tr>
-                <td colSpan={colCount} className="px-4 py-10 text-center text-[13px] text-text-tertiary">
+                <td colSpan={colCount} className="px-4 py-12 text-center text-[13px] text-text-tertiary">
                   {emptyContent ?? emptyMessage}
                 </td>
               </tr>
@@ -237,6 +254,7 @@ export function DataTable<T>({
               pageRows.map((row) => {
                 const key = rowKey(row);
                 const canSelect = isRowSelectable ? isRowSelectable(row) : true;
+                const selected = selection.has(key);
                 return (
                   <tr
                     key={key}
@@ -248,13 +266,9 @@ export function DataTable<T>({
                       }
                     }}
                     tabIndex={onRowClick ? 0 : undefined}
-                    className={cn(
-                      "border-b border-border transition-colors focus-visible:bg-surface-2 focus-visible:outline-none",
-                      onRowClick && "cursor-pointer hover:bg-surface-2",
-                      selection.has(key) && "bg-surface-2/60",
-                      rowClassName?.(row)
-                    )}
-                    style={{ height: density === "compact" ? 32 : 44 }}
+                    data-selected={selected || undefined}
+                    className={cn("table-row-x focus-visible:outline-none", onRowClick && "cursor-pointer", rowClassName?.(row))}
+                    style={{ height: rowHeight }}
                   >
                     {selectable && (
                       <td className="w-10 px-4">
@@ -265,7 +279,7 @@ export function DataTable<T>({
                       <td
                         key={col.key}
                         className={cn(
-                          "px-4 py-1.5 tabular-nums text-text-primary",
+                          "px-4 py-2 tabular-nums text-text-primary",
                           col.align === "right" && "text-right",
                           col.align === "center" && "text-center"
                         )}
@@ -273,19 +287,30 @@ export function DataTable<T>({
                         {col.render(row)}
                       </td>
                     ))}
+                    {onRowClick && (
+                      <td aria-hidden className="w-12 pr-3 text-right">
+                        <span className="row-action relative ml-auto flex h-7 w-7 items-center justify-center">
+                          <ChevronRight size={16} className="row-chevron text-text-tertiary" />
+                          <span className="row-button absolute inset-0 flex items-center justify-center rounded-full bg-text-primary text-white">
+                            <ArrowRight size={14} />
+                          </span>
+                        </span>
+                      </td>
+                    )}
                   </tr>
                 );
               })}
           </tbody>
           {footer && !loading && (
             <tfoot className="sticky bottom-0 z-[1]">
-              <tr className="border-t border-border-strong bg-surface-2" data-testid="table-footer" style={{ height: density === "compact" ? 32 : 48 }}>
-                {selectable && <td className="w-10 px-4" />}
+              <tr className="bg-surface-1" data-testid="table-footer" style={{ height: density === "compact" ? 40 : 52 }}>
+                {selectable && <td className="w-10 border-t border-border-strong px-4" />}
                 {columns.map((col) => (
-                  <td key={col.key} className={cn("px-4 py-1.5 font-medium tabular-nums text-text-primary", col.align === "right" && "text-right", col.align === "center" && "text-center")}>
+                  <td key={col.key} className={cn("border-t border-border-strong px-4 py-2 font-medium tabular-nums text-text-primary", col.align === "right" && "text-right", col.align === "center" && "text-center")}>
                     {footer[col.key] ?? null}
                   </td>
                 ))}
+                {onRowClick && <td aria-hidden className="border-t border-border-strong" />}
               </tr>
             </tfoot>
           )}
@@ -293,7 +318,7 @@ export function DataTable<T>({
       </div>
 
       {pageSize !== undefined && !loading && sorted.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
           <span className="text-[12px] text-text-tertiary">
             Showing {formatNumber((currentPage - 1) * pageSize + 1)}–{formatNumber(Math.min(currentPage * pageSize, sorted.length))} of{" "}
             {formatNumber(sorted.length)}
@@ -303,7 +328,7 @@ export function DataTable<T>({
               type="button"
               onClick={() => goToPage(currentPage - 1)}
               disabled={currentPage <= 1}
-              className="rounded-lg border border-border-strong px-2.5 py-1 text-[12px] text-text-secondary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 disabled:cursor-not-allowed disabled:opacity-40"
+              className="press h-8 rounded-full bg-surface-1 px-3.5 text-[12px] font-medium text-text-secondary shadow-[0_0_0_1px_var(--color-border-strong)] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Prev
             </button>
@@ -317,7 +342,7 @@ export function DataTable<T>({
                   if (e.key === "Enter") goToPage(Number(pageInput) || 1);
                 }}
                 aria-label="Jump to page"
-                className="w-10 rounded-lg border border-border-strong bg-surface-elevated px-1.5 py-1 text-center text-[12px] tabular-nums text-text-primary focus:border-text-tertiary focus:outline-none"
+                className="h-8 w-11 rounded-full bg-surface-2 px-1.5 text-center text-[12px] tabular-nums text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
               />
               of {formatNumber(totalPages)}
             </span>
@@ -325,7 +350,7 @@ export function DataTable<T>({
               type="button"
               onClick={() => goToPage(currentPage + 1)}
               disabled={currentPage >= totalPages}
-              className="rounded-lg border border-border-strong px-2.5 py-1 text-[12px] text-text-secondary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 disabled:cursor-not-allowed disabled:opacity-40"
+              className="press h-8 rounded-full bg-surface-1 px-3.5 text-[12px] font-medium text-text-secondary shadow-[0_0_0_1px_var(--color-border-strong)] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next
             </button>
@@ -339,7 +364,7 @@ export function DataTable<T>({
 /** Info icon beside a column header. A separate control from the sort button: the tooltip trigger is focusable and stops the click, so it never sorts. */
 function ColumnInfo({ label, text }: { label: string; text: string }) {
   return (
-    <span className="inline-flex normal-case tracking-normal" data-testid="column-info">
+    <span className="inline-flex" data-testid="column-info">
       <Tooltip title={label} label={text}>
         <Info size={11} className="text-text-tertiary hover:text-text-secondary" aria-label={`About ${label}`} />
       </Tooltip>

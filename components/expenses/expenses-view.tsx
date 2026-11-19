@@ -77,7 +77,7 @@ export function ExpensesView({ lockedPropertyCode }: { lockedPropertyCode?: Prop
   const month = scoped.filter((e) => e.date.startsWith(TODAY.slice(0, 7)));
   const awaiting = scoped.filter((e) => e.reimbursement && e.reimbursement.status !== "paid" && e.policyStatus !== "category-not-allowed");
   const columns: Column<Expense>[] = [
-    { key: "emp", header: "Employee", render: (e) => <span className="flex min-w-[160px] items-center gap-2"><Avatar name={e.employeeName} className="h-6 w-6 text-[10px]" />{e.employeeName}</span>, sortValue: (e) => e.employeeName },
+    { key: "emp", header: "Employee", render: (e) => <span className="flex min-w-[160px] items-center gap-2"><Avatar name={e.employeeName} size="sm" />{e.employeeName}</span>, sortValue: (e) => e.employeeName },
     {
       key: "merchant",
       header: "Merchant",

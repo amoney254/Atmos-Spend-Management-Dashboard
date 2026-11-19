@@ -142,10 +142,10 @@ function RuleBuilder({ initial, onClose }: { initial: WorkflowRule; onClose: () 
         <div className="flex flex-col gap-3">
           {rule.conditionGroups.map((g, gi) => (
             <div key={gi} className="flex flex-col gap-2 rounded-lg bg-surface-2 p-3">
-              {gi > 0 && <p className="text-[11px] uppercase tracking-wider text-text-tertiary">Or</p>}
+              {gi > 0 && <p className="text-[12px] font-normal text-text-tertiary">Or</p>}
               {g.map((c, ci) => (
                 <div key={ci} className="flex flex-col gap-1">
-                  {ci > 0 && <p className="text-[11px] uppercase tracking-wider text-text-tertiary">And</p>}
+                  {ci > 0 && <p className="text-[12px] font-normal text-text-tertiary">And</p>}
                   <ConditionEditor
                     c={c}
                     onChange={(nc) => setGroups(rule.conditionGroups.map((gg, i) => (i === gi ? gg.map((cc, j) => (j === ci ? nc : cc)) : gg)))}

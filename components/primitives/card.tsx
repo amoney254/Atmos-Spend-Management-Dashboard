@@ -5,19 +5,38 @@ import type { HTMLAttributes } from "react";
 // padding only applies when the caller doesn't pass its own p-*.
 const HAS_PADDING = /(^|\s)p-/;
 
-export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-xl border border-border bg-surface-1", !HAS_PADDING.test(className ?? "") && "p-6", className)} {...props} />;
-}
-
-export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("mb-4 flex items-start justify-between gap-4", className)} {...props} />;
-}
-
-export function CardLabel({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {
+/**
+ * White card: radius 22, no border, a soft two-layer shadow, 24px padding.
+ * Enters with the page's card stagger. `interactive` cards lift 2px on hover;
+ * static cards never move.
+ */
+export function Card({ className, interactive = false, ...props }: HTMLAttributes<HTMLDivElement> & { interactive?: boolean }) {
+  // The old 20px card padding becomes the new 24px.
+  const cls = (className ?? "").replace(/(^|\s)p-5(?=\s|$)/, "$1p-6");
   return (
-    <p
-      className={cn("text-[10px] font-medium uppercase tracking-[0.08em] leading-[1.3] text-text-tertiary", className)}
+    <div
+      data-card=""
+      className={cn("rounded-[22px] bg-surface-1 shadow-card", !HAS_PADDING.test(cls) && "p-6", interactive && "card-lift cursor-pointer", cls)}
       {...props}
     />
   );
+}
+
+export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+  return <div className={cn("mb-5 flex items-start justify-between gap-4", className)} {...props} />;
+}
+
+/** Card title: 17px / 600 / -0.01em. */
+export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
+  return <h2 className={cn("text-[17px] font-semibold leading-snug tracking-[-0.01em] text-text-primary", className)} {...props} />;
+}
+
+/** Small grey label above a figure, sentence case. */
+export function CardLabel({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {
+  return <p className={cn("text-[13px] leading-[1.3] text-text-secondary", className)} {...props} />;
+}
+
+/** Inner tile on a card: radius 16, warm canvas fill. */
+export function InnerTile({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+  return <div className={cn("rounded-[16px] bg-surface-2 p-4", className)} {...props} />;
 }

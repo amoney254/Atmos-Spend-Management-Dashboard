@@ -17,7 +17,7 @@ describe("bill detail", () => {
     const payWith = screen.getByRole("group", { name: "Pay with" });
     fireEvent.click(within(payWith).getByLabelText(/FlexPay 60/));
     expect(within(payWith).getByLabelText(/FlexPay 60/)).toBeChecked();
-    const card = payWith.closest("div.rounded-xl")!;
+    const card = payWith.closest("[data-card]")!;
     expect(within(card as HTMLElement).getAllByText("$528.58").length).toBeGreaterThan(0);
     expect(within(card as HTMLElement).getByText(/Dec 28, 2026/)).toBeInTheDocument();
     expect(within(card as HTMLElement).getByText(/\$17,308\.98/)).toBeInTheDocument();

@@ -74,19 +74,19 @@ export function DatePicker({
           setMonth(startOfMonth(value));
           setOpen((o) => !o);
         }}
-        className="flex h-9 w-full items-center gap-2 rounded-lg border border-border-strong bg-surface-elevated px-3 text-left text-[13px] tabular-nums text-text-primary hover:border-text-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
+        className="flex h-9 w-full items-center gap-2 rounded-[12px] border border-border-strong bg-surface-elevated px-3 text-left text-[14px] tabular-nums text-text-primary transition-colors hover:border-[#d2cec8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
       >
         <Calendar size={13} className="text-text-tertiary" />
         <span className="flex-1">{formatDateLong(value)}</span>
       </button>
       {open && (
-        <div role="dialog" aria-label={`${label} calendar`} className="absolute left-0 top-[calc(100%+6px)] z-40 w-[264px] rounded-xl border border-border-strong bg-surface-elevated p-3 shadow-card">
+        <div role="dialog" aria-label={`${label} calendar`} className="absolute left-0 top-[calc(100%+6px)] z-40 w-[280px] animate-drop-in rounded-[18px] bg-surface-elevated p-3 shadow-pop">
           <div className="mb-2 flex items-center justify-between">
-            <button type="button" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))} className="rounded-md p-1 text-text-secondary hover:bg-surface-2">
+            <button type="button" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))} className="press flex h-7 w-7 items-center justify-center rounded-full text-text-secondary hover:bg-surface-2">
               <ChevronLeft size={14} />
             </button>
             <span className="text-[13px] font-medium text-text-primary">{formatMonth(month)}</span>
-            <button type="button" aria-label="Next month" onClick={() => setMonth(addMonths(month, 1))} className="rounded-md p-1 text-text-secondary hover:bg-surface-2">
+            <button type="button" aria-label="Next month" onClick={() => setMonth(addMonths(month, 1))} className="press flex h-7 w-7 items-center justify-center rounded-full text-text-secondary hover:bg-surface-2">
               <ChevronRight size={14} />
             </button>
           </div>

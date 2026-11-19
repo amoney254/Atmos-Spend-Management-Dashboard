@@ -27,7 +27,7 @@ describe("Policy editor", () => {
 
     await waitFor(() => {
       const tile = screen.getByText("Changed from current policy").closest("div")!.parentElement!;
-      expect(Number(within(tile).getByText(/^\d[\d,]*$/).textContent!.replace(/,/g, ""))).toBeGreaterThanOrEqual(1);
+      expect(Number(within(tile).getByText(/^\d[\d,]*$/, { selector: ".sr-only" }).textContent!.replace(/,/g, ""))).toBeGreaterThanOrEqual(1);
     });
     expect(within(screen.getByRole("table", { name: "Changed results" })).getByText("Marlowe's Steakhouse")).toBeInTheDocument();
 

@@ -84,7 +84,7 @@ export function CodingCard({ bill, editable }: { bill: Bill; editable: boolean }
             </Field>
             <table className="w-full text-[12px]">
               <thead>
-                <tr className="text-left text-[11px] uppercase tracking-wider text-text-tertiary">
+                <tr className="text-left text-[12px] font-normal text-text-tertiary">
                   <th scope="col" className="pb-1.5 font-medium">Property</th>
                   <th scope="col" className="pb-1.5 text-right font-medium">Percent</th>
                   <th scope="col" className="pb-1.5 text-right font-medium">Amount</th>

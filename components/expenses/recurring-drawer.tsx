@@ -34,7 +34,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="mb-2 text-[12px] font-medium uppercase tracking-wider text-text-tertiary">{children}</h3>;
+  return <h3 className="mb-2 text-[13px] font-medium text-text-tertiary">{children}</h3>;
 }
 
 function ChargesChart({ item }: { item: RecurringItem }) {
@@ -261,7 +261,7 @@ function RecurringDetail({ item, onClose }: { item: RecurringItem; onClose: () =
       <section>
         <table className="w-full text-[13px]" aria-label="Charges">
           <thead>
-            <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-text-tertiary">
+            <tr className="border-b border-border text-left text-[12px] font-normal text-text-tertiary">
               <th scope="col" className="py-2 font-medium">Date</th>
               <th scope="col" className="py-2 text-right font-medium">Amount</th>
               <th scope="col" className="py-2 pl-4 font-medium">Status</th>

@@ -116,7 +116,7 @@ export function txnColumns(results?: Map<string, PolicyResult>): Column<CardTran
       header: "Cardholder",
       render: (t) => (
         <span className="flex min-w-[150px] items-center gap-2">
-          <Avatar name={t.cardholderName} className="h-6 w-6 text-[10px]" />
+          <Avatar name={t.cardholderName} size="sm" />
           {t.cardholderName}
         </span>
       ),

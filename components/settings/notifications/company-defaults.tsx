@@ -54,7 +54,7 @@ export function RoutingCard({ kind, title, rules, channels, description, groups 
       <div className="mt-3 overflow-x-auto">
         <table className="w-full text-[13px]" aria-label={`${title} rules`}>
           <thead>
-            <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-text-tertiary">
+            <tr className="border-b border-border text-left text-[12px] font-normal text-text-tertiary">
               <th scope="col" className="px-5 py-2.5 font-medium">Event or category</th>
               <th scope="col" className="px-4 py-2.5 font-medium">Properties</th>
               <th scope="col" className="px-4 py-2.5 font-medium">{label}</th>

@@ -321,6 +321,90 @@ html[data-daypart="night"] .backdrop::after {
   backdrop-filter: blur(20px) saturate(1.2);
 }
 
+/* ---------- Figures ---------- */
+
+.figure {
+  display: block;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+}
+.figure-hero,
+.figure-hero-long,
+.figure-hero-longer {
+  font-weight: 300;
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+}
+.figure-hero {
+  font-size: clamp(56px, 6.2vw, 96px);
+}
+.figure-hero-long {
+  font-size: clamp(48px, 5.2vw, 80px);
+}
+.figure-hero-longer {
+  font-size: clamp(40px, 4.4vw, 68px);
+}
+.figure-tile,
+.figure-tile-long,
+.figure-tile-longer {
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+.figure-tile {
+  font-size: 40px;
+}
+.figure-tile-long {
+  font-size: 34px;
+}
+.figure-tile-longer {
+  font-size: 28px;
+}
+.figure-stat,
+.figure-stat-long,
+.figure-stat-longer {
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.figure-stat {
+  font-size: 32px;
+}
+.figure-stat-long {
+  font-size: 27px;
+}
+.figure-stat-longer {
+  font-size: 23px;
+}
+/* Symbol and cents: half size, raised so their tops meet the digits' cap height. */
+.figure-symbol,
+.figure-cents {
+  position: relative;
+  top: -0.7em;
+  font-size: 0.5em;
+  opacity: 0.65;
+  letter-spacing: 0;
+}
+.figure-symbol {
+  margin-right: 0.06em;
+}
+.figure-cents {
+  margin-left: 0.03em;
+}
+.figure-suffix {
+  font-size: 0.6em;
+  opacity: 0.65;
+  margin-left: 0.02em;
+  letter-spacing: 0;
+}
+.figure-unit {
+  font-size: 0.4em;
+  font-weight: 400;
+  opacity: 0.65;
+  letter-spacing: 0;
+}
+
 /* ---------- Glass (photo tiles only) ---------- */
 
 .glass-button {
@@ -345,6 +429,89 @@ html[data-daypart="night"] .backdrop::after {
   background: rgba(255, 255, 255, 0.28);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
+}
+
+/* ---------- Table rows ---------- */
+
+.table-row-x > td {
+  border-bottom: 1px solid var(--color-border);
+  transition: background-color 120ms var(--ease-out);
+}
+.table-row-x:last-child > td {
+  border-bottom-color: transparent;
+}
+.table-row-x > td:first-child {
+  border-top-left-radius: 14px;
+  border-bottom-left-radius: 14px;
+}
+.table-row-x > td:last-child {
+  border-top-right-radius: 14px;
+  border-bottom-right-radius: 14px;
+}
+.table-row-x:hover > td,
+.table-row-x:focus-visible > td,
+.table-row-x[data-selected] > td {
+  background-color: #f2f1ee;
+}
+.row-chevron {
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+.row-button {
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+.table-row-x:hover .row-chevron,
+.table-row-x:focus-visible .row-chevron {
+  transform: translateX(2px);
+  opacity: 0;
+}
+.table-row-x:hover .row-button,
+.table-row-x:focus-visible .row-button,
+.table-row-x[data-selected] .row-button {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ---------- Photo tiles ---------- */
+
+.photo-tile-img {
+  opacity: 0;
+  transform: scale(1.06);
+  transition:
+    opacity 900ms var(--ease-out),
+    transform 900ms var(--ease-out);
+}
+.photo-tile-img[data-loaded] {
+  opacity: 1;
+  transform: scale(1);
+}
+html:not(.js) .photo-tile-img {
+  opacity: 1;
+  transform: none;
+}
+.photo-tile:hover .photo-tile-img[data-loaded] {
+  transform: scale(1.04);
+  transition: transform 1200ms var(--ease-out);
+}
+
+/* Segment bars grow left to right on mount. */
+@keyframes seg-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.js .seg-grow {
+  transform-origin: left center;
+  animation: seg-grow 600ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
 }
 
 /* ---------- Skeleton: warm shimmer ---------- */
@@ -412,14 +579,21 @@ html[data-daypart="night"] .backdrop::after {
 .js .route-enter {
   animation: route-in var(--dur-slow) var(--ease-out) backwards;
 }
-.js .route-enter [data-card] {
+.js .route-enter [data-card][data-enter] {
   animation: card-in var(--dur-slow) var(--ease-out) backwards;
   animation-delay: calc(var(--card-i, 0) * 40ms);
+}
+/* Cards that arrive after the route mounted (skeleton → content) crossfade, with no movement. */
+.js .route-enter [data-card]:not([data-enter]) {
+  animation: fade-only 200ms var(--ease-out) backwards;
 }
 
 /* Count-up: hidden until counting starts; without JS the final value shows. */
 .js [data-countup="pending"] {
   visibility: hidden;
+}
+.js [data-countup="running"] {
+  animation: fade-only 160ms var(--ease-out);
 }
 
 /* Clickable cards lift; static cards never move. */
@@ -481,7 +655,7 @@ html[data-daypart="night"] .backdrop::after {
     transition-delay: 0ms !important;
   }
   .js .route-enter,
-  .js .route-enter [data-card] {
+  .js .route-enter [data-card][data-enter] {
     animation-name: fade-only;
   }
   .card-lift:hover,
@@ -489,6 +663,8 @@ html[data-daypart="night"] .backdrop::after {
     transform: none;
   }
   .photo-tile:hover .glass-button svg,
+  .photo-tile:hover .photo-tile-img[data-loaded],
+  .photo-tile-img,
   .glass-button:hover svg,
   .avatar-stack:hover > span {
     transform: none !important;

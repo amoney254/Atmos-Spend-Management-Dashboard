@@ -106,7 +106,7 @@ export function EventTable({
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[720px] text-[13px]" aria-label={`${CATEGORY_LABEL[category]} notifications`}>
           <thead>
-            <tr className="border-b border-border text-[11px] uppercase tracking-wider text-text-tertiary">
+            <tr className="border-b border-border text-[12px] font-normal text-text-tertiary">
               <th scope="col" className="sticky left-0 z-[1] bg-surface-1 px-5 py-2.5 text-left font-medium">
                 Event
               </th>

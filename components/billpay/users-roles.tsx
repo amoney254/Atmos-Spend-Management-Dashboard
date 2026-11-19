@@ -192,7 +192,7 @@ export function RolesMatrix() {
       <div className="mt-4 overflow-x-auto">
         <table className="w-full text-[13px]">
           <thead>
-            <tr className="border-b border-border text-[11px] uppercase tracking-wider text-text-tertiary">
+            <tr className="border-b border-border text-[12px] font-normal text-text-tertiary">
               <th scope="col" className="sticky left-0 bg-surface-1 px-4 py-2.5 text-left font-medium">Permission</th>
               {cols.map((c) => (
                 <th key={c.name} scope="col" className="whitespace-nowrap px-3 py-2.5 text-center font-medium">
