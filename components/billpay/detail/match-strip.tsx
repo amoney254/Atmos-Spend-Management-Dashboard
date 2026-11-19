@@ -1,10 +1,10 @@
 "use client";
 
+import { paymentLabel } from "@/lib/logic/rails";
 import { ArrowRight, Landmark, Receipt } from "lucide-react";
 import { Card, CardLabel } from "@/components/primitives/card";
 import { Avatar } from "@/components/primitives/avatar";
 import { formatDate, money } from "@/lib/format";
-import { METHOD_LABEL } from "@/lib/data/bills";
 import { virtualAccountShortLabel } from "@/lib/data/banking";
 import { usePayCheck } from "@/lib/stores/derived";
 import type { Bill, Vendor } from "@/lib/types";
@@ -36,7 +36,7 @@ export function BillMatchStrip({ bill, vendor }: { bill: Bill; vendor: Vendor | 
       <Card className="flex items-center gap-4 md:pl-10">
         <Avatar name={pay ? virtualAccountShortLabel(pay.account) : "Account"} icon={Landmark} size="lg" />
         <div className="min-w-0">
-          <CardLabel>Pay with {METHOD_LABEL[bill.payment.method]}</CardLabel>
+          <CardLabel>Pay with {paymentLabel(bill.payment)}</CardLabel>
           <p className="mt-1 text-[20px] font-medium tabular-nums tracking-[-0.015em] text-text-primary">{formatDate(bill.payment.payDate)}</p>
           <p className="truncate text-[13px] text-text-tertiary">
             {pay ? `From ${virtualAccountShortLabel(pay.account)}` : "No paying account"}

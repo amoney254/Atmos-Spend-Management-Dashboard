@@ -103,6 +103,8 @@ export type SagePeriod = { id: string; name: string; status: "open" | "closed"; 
 export type SageData = { accounts: GlAccount[]; locations: SageLocation[]; vendors: SageVendor[]; periods: SagePeriod[] };
 
 export type PaymentMethod = "ach" | "flexpay30" | "flexpay60";
+/** The bank rail for a payment that isn't FlexPay. Every rail is a direct payment from the virtual account (method "ach"). */
+export type PaymentRail = "ach-standard" | "ach-same-day" | "wire-domestic" | "wire-international" | "echeck" | "paper-check";
 export type FlexPayTerm = 30 | 60;
 
 export type NetTerms = "Due on receipt" | "Net 7" | "Net 10" | "Net 15" | "Net 30" | "Net 45" | "Net 60";
@@ -154,6 +156,8 @@ export type FlexPayQuote = { term: FlexPayTerm; rate: number; fee: number; repay
 
 export type BillPayment = {
   method: PaymentMethod;
+  /** Bank rail when method is "ach". Missing means standard ACH. */
+  rail?: PaymentRail;
   payDate: ISODate;
   vendorArrivalDate: ISODate;
   flexpay?: FlexPayQuote;

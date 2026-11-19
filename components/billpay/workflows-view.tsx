@@ -1,5 +1,6 @@
 "use client";
 
+import { paymentLabel } from "@/lib/logic/rails";
 import { useMemo, useState } from "react";
 import { ArrowRight, Plus, Trash2 } from "lucide-react";
 import { Card } from "@/components/primitives/card";
@@ -13,7 +14,7 @@ import { formatCurrency, money } from "@/lib/format";
 import { DEPARTMENTS, DEPARTMENT_LABEL } from "@/lib/config/usali";
 import { PROPERTIES, propertyName } from "@/lib/data/properties";
 import { actorName } from "@/lib/data/users";
-import { METHOD_LABEL, vendorOf } from "@/lib/data/bills";
+import { vendorOf } from "@/lib/data/bills";
 import { ROLE_ORDER } from "@/lib/logic/approvals";
 import { chainForBill, saveRule, setRuleActive, useBills, useRules, useUsers, useVendors } from "@/lib/stores/billpay-store";
 import { toast } from "@/lib/stores/toast-store";
@@ -304,7 +305,7 @@ export function WorkflowsView() {
           {testBill && (
             <>
               <p className="mt-3 text-[12px] text-text-secondary">
-                {DEPARTMENT_LABEL[testBill.department]} · {METHOD_LABEL[testBill.payment.method]} · {testBill.propertyCode ? propertyName(testBill.propertyCode) : "Portfolio"}
+                {DEPARTMENT_LABEL[testBill.department]} · {paymentLabel(testBill.payment)} · {testBill.propertyCode ? propertyName(testBill.propertyCode) : "Portfolio"}
               </p>
               <ol className="mt-4 flex flex-col gap-3">
                 {chain.map((s, i) => (

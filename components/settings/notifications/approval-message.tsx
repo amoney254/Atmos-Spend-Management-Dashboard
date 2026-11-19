@@ -1,5 +1,6 @@
 "use client";
 
+import { paymentLabel } from "@/lib/logic/rails";
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/primitives/button";
@@ -8,7 +9,7 @@ import { Select } from "@/components/primitives/input";
 import { Tooltip } from "@/components/primitives/tooltip";
 import { SendBackModal, approvalToast } from "@/components/billpay/bill-modals";
 import { formatDate, money } from "@/lib/format";
-import { METHOD_LABEL, billPropertyLabel, vendorOf } from "@/lib/data/bills";
+import { billPropertyLabel, vendorOf } from "@/lib/data/bills";
 import { virtualAccountShortLabel } from "@/lib/data/banking";
 import { CURRENT_USER } from "@/lib/data/users";
 import { canApprove, cannotApproveReason, currentApproverId } from "@/lib/logic/approvals";
@@ -37,7 +38,7 @@ export function ApprovalMessage({ bill, via }: { bill: Bill; via: Via }) {
     ["Property", billPropertyLabel(bill)],
     ["Amount", money(bill.total)],
     ["Due", formatDate(bill.dueDate)],
-    ["Pay with", METHOD_LABEL[bill.payment.method]],
+    ["Pay with", paymentLabel(bill.payment)],
     ["Pays from", pay ? virtualAccountShortLabel(pay.account) : "—"],
   ];
 

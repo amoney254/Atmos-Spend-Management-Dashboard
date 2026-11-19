@@ -50,7 +50,7 @@ All money is USD.
 
 ## Product rules
 
-- BillPay pays by ACH, FlexPay 30 or FlexPay 60. A bill can never be paid with the Atmos Card. Virtual cards are only for merchants that charge a card directly.
+- BillPay pays by ACH (standard or same-day), wire (domestic or international), check (e-Check or paper check) or FlexPay (30 or 60 days). Pay with shows those four choices; picking one shows its two options. Every rail other than FlexPay pays directly from the bill's routed virtual account (`lib/logic/rails.ts`); arrival days for rails other than standard ACH are in `lib/config/banking.ts` (`RAIL_ARRIVAL_BUSINESS_DAYS`). A bill can never be paid with the Atmos Card. Virtual cards are only for merchants that charge a card directly.
 - Bills pay from the property's Operating virtual account, capex from its Reserve account, allocated bills from Operating · Group. Payroll accounts never pay bills.
 - FlexPay: 1.57% for 30 days, 3.15% for 60 days. Atmos pays the vendor in full by ACH on the pay date; the hotel repays the bill plus the fee on the repayment date (rolled forward to a business day).
 - Atmos shows facts and makes no suggestions. `__tests__/copy.test.ts` enforces the wording rules.

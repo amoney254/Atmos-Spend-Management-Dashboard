@@ -1,11 +1,12 @@
 "use client";
 
+import { paymentLabel } from "@/lib/logic/rails";
 import type { Column } from "@/components/primitives/table";
 import { Avatar } from "@/components/primitives/avatar";
 import { Tooltip } from "@/components/primitives/tooltip";
 import { cn } from "@/lib/utils";
 import { formatDate, formatDueRelative, money, formatPercent } from "@/lib/format";
-import { METHOD_LABEL, billPropertyLabel, isOverdue, vendorOf } from "@/lib/data/bills";
+import { billPropertyLabel, isOverdue, vendorOf } from "@/lib/data/bills";
 import { propertyName } from "@/lib/data/properties";
 import { DEPARTMENT_LABEL } from "@/lib/config/usali";
 import { TODAY } from "@/lib/seed/now";
@@ -51,7 +52,7 @@ export function DueCell({ bill }: { bill: Bill }) {
 export function PayWithCell({ bill }: { bill: Bill }) {
   return (
     <span className="block whitespace-nowrap">
-      <span className="block text-[13px] text-text-primary">{METHOD_LABEL[bill.payment.method]}</span>
+      <span className="block text-[13px] text-text-primary">{paymentLabel(bill.payment)}</span>
       {bill.payment.flexpay && <span className="block text-[12px] text-text-tertiary">Fee {money(bill.payment.flexpay.fee)}</span>}
       <span className="block text-[12px] text-text-tertiary">{routedAccountShortLabel(bill)}</span>
     </span>

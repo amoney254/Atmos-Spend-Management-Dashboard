@@ -1,7 +1,9 @@
 "use client";
 
+import { paymentLabel, railArrivalDate } from "@/lib/logic/rails";
+
 import { useMemo } from "react";
-import type { Allocation, ApprovalStep, Bill, Connection, Department, DraftField, PaymentMethod, PropertyCode, RecurringBill, User, Vendor, VendorRequest, WorkflowRule } from "@/lib/types";
+import type { Allocation, ApprovalStep, Bill, Connection, Department, DraftField, PaymentMethod, PaymentRail, PropertyCode, RecurringBill, User, Vendor, VendorRequest, WorkflowRule } from "@/lib/types";
 import { BILLS, VENDORS } from "@/lib/seed/bills";
 import { VENDOR_REQUESTS } from "@/lib/seed/vendor-requests";
 import { RECURRING_BILLS } from "@/lib/seed/recurring";
@@ -75,9 +77,10 @@ function rechain(bill: Bill): ApprovalStep[] {
   });
 }
 
-export function paymentFor(total: number, method: PaymentMethod, payDate: ISODate): Bill["payment"] {
+export function paymentFor(total: number, method: PaymentMethod, payDate: ISODate, rail?: PaymentRail): Bill["payment"] {
   const term = termOf(method);
-  return { method, payDate, vendorArrivalDate: achArrivalDate(payDate), flexpay: term ? computeFlexPay(total, term, payDate) : undefined };
+  const r = method === "ach" && rail && rail !== "ach-standard" ? rail : undefined;
+  return { method, ...(r ? { rail: r } : {}), payDate, vendorArrivalDate: r ? railArrivalDate(r, payDate) : achArrivalDate(payDate), flexpay: term ? computeFlexPay(total, term, payDate) : undefined };
 }
 
 const METHOD_LABEL: Record<PaymentMethod, string> = { ach: "ACH", flexpay30: "FlexPay 30", flexpay60: "FlexPay 60" };
@@ -91,12 +94,12 @@ function history(b: Bill, actor: string, action: string, detail?: string): Bill[
 }
 
 /** Changes pay method and/or pay date. Fees and dates come from computeFlexPay. */
-export function setBillPayment(id: string, method: PaymentMethod, payDate: ISODate, actor = "u-amanda") {
+export function setBillPayment(id: string, method: PaymentMethod, payDate: ISODate, actor = "u-amanda", rail?: PaymentRail) {
   patchBill(id, (b) => {
-    const next = { ...b, payment: paymentFor(b.total, method, payDate) };
-    const changed = b.payment.method !== method;
+    const next = { ...b, payment: paymentFor(b.total, method, payDate, rail) };
+    const changed = paymentLabel(b.payment) !== paymentLabel(next.payment);
     next.approvals = b.status === "needs-approval" ? rechain(next) : b.approvals;
-    if (changed || b.payment.payDate !== payDate) next.history = history(b, actor, changed ? `Changed pay method to ${METHOD_LABEL[method]}` : `Changed pay date to ${shortDate(payDate)}`);
+    if (changed || b.payment.payDate !== payDate) next.history = history(b, actor, changed ? `Changed pay method to ${paymentLabel(next.payment)}` : `Changed pay date to ${shortDate(payDate)}`);
     return next;
   });
 }
@@ -125,7 +128,7 @@ export function approveBill(id: string, actor: string, via?: string): ApproveOut
         approvals,
         status: "scheduled",
         paymentStatus: "scheduled",
-        history: [{ actor: "system", action: `Scheduled ${METHOD_LABEL[b.payment.method]} for ${shortDate(b.payment.payDate)}`, timestamp: ts, detail: b.payment.flexpay ? `Fee $${b.payment.flexpay.fee.toFixed(2)} · repay ${shortDate(b.payment.flexpay.repayDate)}` : undefined }, ...h],
+        history: [{ actor: "system", action: `Scheduled ${paymentLabel(b.payment)} for ${shortDate(b.payment.payDate)}`, timestamp: ts, detail: b.payment.flexpay ? `Fee $${b.payment.flexpay.fee.toFixed(2)} · repay ${shortDate(b.payment.flexpay.repayDate)}` : undefined }, ...h],
       };
       outcome = { kind: "scheduled", bill: next };
     }

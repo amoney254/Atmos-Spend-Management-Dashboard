@@ -1,5 +1,6 @@
 "use client";
 
+import { paymentLabel } from "@/lib/logic/rails";
 import { useState } from "react";
 import { Modal } from "@/components/primitives/modal";
 import { Button } from "@/components/primitives/button";
@@ -52,7 +53,7 @@ export function PaymentLines({ bills }: { bills: Bill[] }) {
                   <span className="block text-text-primary">{vendorOf(b, vendors)?.name ?? "Unknown vendor"}</span>
                   <span className="text-text-tertiary">{b.invoiceNumber}</span>
                 </td>
-                <td className="px-3 py-2 text-text-secondary">{METHOD_LABEL[b.payment.method]}</td>
+                <td className="px-3 py-2 text-text-secondary">{paymentLabel(b.payment)}</td>
                 <td className="px-3 py-2 tabular-nums text-text-secondary">{formatDate(b.payment.payDate)}</td>
                 <td className="px-3 py-2 text-right tabular-nums text-text-secondary">{money(b.payment.flexpay?.fee ?? 0)}</td>
                 <td className="px-3 py-2 text-right tabular-nums text-text-primary">{money(b.total)}</td>

@@ -37,6 +37,7 @@ function RadioDot({
   checked,
   disabled,
   onChange,
+  ariaLabel,
 }: {
   id: string;
   name: string;
@@ -44,6 +45,7 @@ function RadioDot({
   checked: boolean;
   disabled?: boolean;
   onChange: (value: string) => void;
+  ariaLabel?: string;
 }) {
   return (
     <span className="relative inline-flex h-4 w-4 shrink-0">
@@ -55,6 +57,7 @@ function RadioDot({
         checked={checked}
         disabled={disabled}
         onChange={() => onChange(value)}
+        aria-label={ariaLabel}
         className="peer absolute inset-0 h-4 w-4 cursor-pointer opacity-0 disabled:cursor-not-allowed"
       />
       <span
@@ -81,6 +84,8 @@ export function RadioCard({
   right,
   disabled,
   disabledReason,
+  ariaLabel,
+  compact = false,
 }: {
   name: string;
   value: string;
@@ -91,22 +96,26 @@ export function RadioCard({
   right?: React.ReactNode;
   disabled?: boolean;
   disabledReason?: string;
+  /** The radio's accessible name, when the title alone should name it. */
+  ariaLabel?: string;
+  compact?: boolean;
 }) {
   const id = useId();
   return (
     <label
       htmlFor={id}
       className={cn(
-        "flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors",
+        "flex cursor-pointer items-start gap-3 rounded-[16px] border transition-colors duration-[140ms]",
+        compact ? "p-3" : "p-4",
         checked ? "border-text-primary bg-surface-elevated" : "border-border bg-surface-1 hover:border-border-strong",
         disabled && "cursor-not-allowed"
       )}
     >
       <span className="pt-0.5">
-        <RadioDot id={id} name={name} value={value} checked={checked} disabled={disabled} onChange={onChange} />
+        <RadioDot id={id} name={name} value={value} checked={checked} disabled={disabled} onChange={onChange} ariaLabel={ariaLabel} />
       </span>
       <span className={cn("min-w-0 flex-1", disabled && "opacity-60")}>
-        <span className="block text-[13px] font-medium text-text-primary">{title}</span>
+        <span className="block text-[14px] font-medium text-text-primary">{title}</span>
         <span className="mt-0.5 block text-[12px] text-text-secondary">{description}</span>
         {disabled && disabledReason && <span className="mt-1 block text-[12px] text-negative">{disabledReason}</span>}
       </span>

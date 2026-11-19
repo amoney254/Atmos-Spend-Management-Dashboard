@@ -11,3 +11,11 @@ export const PAYROLL_FUNDING_LEAD_DAYS = 2;
 
 /** ACH company entry description: "HTLFY {PROPERTY CODE} {INVOICE NUMBER}". */
 export const ACH_DESCRIPTION_PREFIX = "HTLFY";
+
+/**
+ * Business days from the pay date until the vendor has the money, for rails
+ * other than standard ACH (which follows achArrivalDate and the 3:00 PM ET
+ * cutoff). Same-day ACH and domestic wires arrive on the pay date. Set these
+ * to the bank's terms.
+ */
+export const RAIL_ARRIVAL_BUSINESS_DAYS = { "ach-same-day": 0, "wire-domestic": 0, "wire-international": 2, echeck: 2, "paper-check": 7 } as const;

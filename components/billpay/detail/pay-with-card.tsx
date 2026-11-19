@@ -9,7 +9,8 @@ import { FLEXPAY_RATES } from "@/lib/config/credit";
 import { diffDays } from "@/lib/dates";
 import { formatDate, formatDateLong, formatPercent, money } from "@/lib/format";
 import { METHOD_LABEL } from "@/lib/data/bills";
-import { achArrivalDate, earliestPayDate } from "@/lib/logic/business-days";
+import { earliestPayDate } from "@/lib/logic/business-days";
+import { PAY_GROUPS, RAIL_LABEL, groupOf, paymentLabel, railArrivalDate, railOf, type PayGroup } from "@/lib/logic/rails";
 import { computeFlexPay, flexPayAvailability, termOf } from "@/lib/logic/flexpay";
 import { SEED_NOW } from "@/lib/seed/now";
 import { usePayCheck } from "@/lib/stores/derived";
@@ -17,25 +18,23 @@ import { virtualAccountLabel } from "@/lib/data/banking";
 import { routingRuleFor } from "@/lib/logic/routing";
 import { formatCurrency } from "@/lib/format";
 import type { PropertyFlexPayRoom } from "@/lib/logic/flexpay";
-import type { Bill, PaymentMethod, Vendor } from "@/lib/types";
+import type { Bill, PaymentMethod, PaymentRail, Vendor } from "@/lib/types";
 import type { ISODate } from "@/lib/dates";
-
-const METHODS: PaymentMethod[] = ["ach", "flexpay30", "flexpay60"];
 
 export function PaymentSummary({ bill, method, payDate }: { bill: Bill; method: PaymentMethod; payDate: ISODate }) {
   const pay = usePayCheck(bill);
   const term = termOf(method);
   const quote = term ? computeFlexPay(bill.total, term, payDate) : null;
-  const arrival = achArrivalDate(payDate);
+  const arrival = railArrivalDate(railOf({ method, rail: bill.payment.rail }), payDate);
   const lateBy = diffDays(bill.dueDate, arrival);
   const rows: [string, string][] = [
-    [quote ? "Atmos pays the vendor" : "Vendor paid", formatDateLong(payDate)],
+    [quote ? "Atmos pays the vendor" : `Sent by ${paymentLabel({ method, rail: bill.payment.rail })}`, formatDateLong(payDate)],
     ["Vendor receives", formatDateLong(arrival)],
     ["Bill amount", money(bill.total)],
     ["FlexPay fee", money(quote?.fee ?? 0)],
   ];
   return (
-    <div className="rounded-lg bg-surface-2 p-4">
+    <div className="rounded-[16px] bg-surface-2 p-4">
       <dl className="flex flex-col gap-1.5 text-[13px]">
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4">
@@ -74,7 +73,12 @@ export function PaymentSummary({ bill, method, payDate }: { bill: Bill; method: 
   );
 }
 
-/** Pay with: ACH, FlexPay 30 or FlexPay 60. Every number comes from computeFlexPay. */
+/**
+ * Pay with: four choices, ACH, Wire, Check and FlexPay. Picking one shows its
+ * two options underneath (standard or same-day ACH, domestic or international
+ * wire, e-Check or paper check, FlexPay 30 or 60). FlexPay numbers come from
+ * computeFlexPay; arrival dates from railArrivalDate.
+ */
 export function PayWithCard({
   bill,
   vendor,
@@ -94,34 +98,79 @@ export function PayWithCard({
   editable: boolean;
   method: PaymentMethod;
   payDate: ISODate;
-  onChange: (method: PaymentMethod, payDate: ISODate) => void;
+  onChange: (method: PaymentMethod, payDate: ISODate, rail?: PaymentRail) => void;
 }) {
-  const shown = editable ? METHODS : [method];
+  const current = { method, rail: bill.payment.rail };
+  const group = groupOf(current);
+  const rail = railOf(current);
+  const flexAvailability = flexPayAvailability(bill, vendor ?? null, available, ownOutstanding, propertyRooms);
+  const groups = editable ? PAY_GROUPS : PAY_GROUPS.filter((g) => g.id === group);
+
+  function pickGroup(id: PayGroup) {
+    if (id === group) return;
+    if (id === "flexpay") onChange("flexpay30", payDate);
+    else onChange("ach", payDate, PAY_GROUPS.find((g) => g.id === id)!.rails![0]);
+  }
+
   return (
     <Card className="p-5">
-      <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4 text-text-primary">Pay with</h2>
+      <h2 className="mb-4 text-[17px] font-semibold tracking-[-0.01em] text-text-primary">Pay with</h2>
       <fieldset className="flex flex-col gap-2" disabled={!editable}>
         <legend className="sr-only">Pay with</legend>
-        {shown.map((m) => {
-          const term = termOf(m);
-          const quote = term ? computeFlexPay(bill.total, term, payDate) : null;
-          const availability = term ? flexPayAvailability(bill, vendor ?? null, available, ownOutstanding, propertyRooms) : { available: true as const };
-          const description = quote
-            ? `${formatPercent(FLEXPAY_RATES[quote.term] * 100, 2)} fee · you repay ${formatDate(quote.repayDate)}`
-            : `No fee · vendor receives ${formatDate(achArrivalDate(payDate))}`;
+        {groups.map((g) => {
+          const isFlex = g.id === "flexpay";
+          const groupDisabled = !editable || (isFlex && !flexAvailability.available);
           return (
-            <RadioCard
-              key={m}
-              name={`pay-with-${bill.id}`}
-              value={m}
-              checked={method === m}
-              onChange={(v) => onChange(v as PaymentMethod, payDate)}
-              title={METHOD_LABEL[m]}
-              description={description}
-              right={money(quote?.fee ?? 0)}
-              disabled={!editable || !availability.available}
-              disabledReason={availability.available ? undefined : availability.reason}
-            />
+            <div key={g.id} className="flex flex-col gap-2">
+              <RadioCard
+                name={`pay-group-${bill.id}`}
+                value={g.id}
+                ariaLabel={g.label}
+                checked={group === g.id}
+                onChange={(v) => pickGroup(v as PayGroup)}
+                title={g.label}
+                description={g.description}
+                disabled={groupDisabled}
+                disabledReason={isFlex && !flexAvailability.available ? flexAvailability.reason : undefined}
+              />
+              {group === g.id && (
+                <div role="radiogroup" aria-label={`${g.label} options`} className="ml-7 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {isFlex
+                    ? (["flexpay30", "flexpay60"] as PaymentMethod[]).map((m) => {
+                        const quote = computeFlexPay(bill.total, termOf(m)!, payDate);
+                        return (
+                          <RadioCard
+                            key={m}
+                            compact
+                            name={`pay-option-${bill.id}`}
+                            value={m}
+                            ariaLabel={METHOD_LABEL[m]}
+                            checked={method === m}
+                            onChange={(v) => onChange(v as PaymentMethod, payDate)}
+                            title={METHOD_LABEL[m]}
+                            description={`${formatPercent(FLEXPAY_RATES[quote.term] * 100, 2)} fee · you repay ${formatDate(quote.repayDate)}`}
+                            right={money(quote.fee)}
+                            disabled={!editable || !flexAvailability.available}
+                          />
+                        );
+                      })
+                    : g.rails!.map((r) => (
+                        <RadioCard
+                          key={r}
+                          compact
+                          name={`pay-option-${bill.id}`}
+                          value={r}
+                          ariaLabel={RAIL_LABEL[r]}
+                          checked={rail === r}
+                          onChange={(v) => onChange("ach", payDate, v as PaymentRail)}
+                          title={RAIL_LABEL[r]}
+                          description={`${r === "ach-standard" ? "No fee · " : ""}vendor receives ${formatDate(railArrivalDate(r, payDate))}`}
+                          disabled={!editable}
+                        />
+                      ))}
+                </div>
+              )}
+            </div>
           );
         })}
       </fieldset>
@@ -131,7 +180,7 @@ export function PayWithCard({
           Pay date
         </p>
         {editable ? (
-          <DatePicker label="Pay date" value={payDate} onChange={(d) => onChange(method, d)} businessDaysOnly min={earliestPayDate(SEED_NOW)} />
+          <DatePicker label="Pay date" value={payDate} onChange={(d) => onChange(method, d, bill.payment.rail)} businessDaysOnly min={earliestPayDate(SEED_NOW)} />
         ) : (
           <p id={`pay-date-${bill.id}`} className="text-[13px] tabular-nums text-text-primary">
             {formatDateLong(payDate)}

@@ -33,7 +33,7 @@ import { useVirtualAccounts } from "@/lib/stores/payments-store";
 import { payingAccountFor, virtualAccountLabel, virtualAccountShortLabel } from "@/lib/data/banking";
 import { toast } from "@/lib/stores/toast-store";
 import { useScopedHref } from "@/lib/stores/scope-store";
-import type { Bill, DraftField, PaymentMethod } from "@/lib/types";
+import type { Bill, DraftField, PaymentMethod, PaymentRail } from "@/lib/types";
 import type { ISODate } from "@/lib/dates";
 import { BillIssuePills, BillStatusPill } from "../bill-pills";
 import { PaymentLines, SendBackModal, approvalToast } from "../bill-modals";
@@ -84,8 +84,8 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
   const postingProblems = usePostingProblems(bill);
   const blockers = [...postingProblems.map((p) => p.message), ...(allocationValid ? [] : ["Custom splits must total 100.00%."]), ...(pay?.check.problems ?? [])];
 
-  function changePayment(method: PaymentMethod, payDate: ISODate) {
-    setBillPayment(bill.id, method, payDate);
+  function changePayment(method: PaymentMethod, payDate: ISODate, rail?: PaymentRail) {
+    setBillPayment(bill.id, method, payDate, CURRENT_USER_ID, rail);
   }
 
   function confirmApprove() {
