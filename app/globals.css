@@ -514,6 +514,77 @@ html:not(.js) .photo-tile-img {
   animation-delay: calc(var(--i, 0) * 60ms);
 }
 
+/* ---------- Charts: entrances run once per mount; changes tween ---------- */
+
+.capsule-fill {
+  transform: translateY(var(--y, 100%));
+  transition: transform 500ms var(--ease-out);
+}
+@keyframes capsule-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+.js .capsule-fill {
+  animation: capsule-rise 700ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+
+@keyframes chart-tip {
+  from {
+    opacity: 0;
+    transform: translate(var(--tx, -50%), 4px);
+  }
+}
+.chart-tooltip {
+  transform: translate(var(--tx, -50%), 0);
+  animation: chart-tip 150ms var(--ease-out);
+}
+
+@keyframes dot-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+.js .dot-in {
+  animation: dot-in 360ms var(--ease-out) backwards;
+  animation-delay: calc(var(--c, 0) * 20ms);
+}
+
+@keyframes stem-in {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes head-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+.js .stem-in {
+  transform-origin: bottom center;
+  animation: stem-in 400ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 25ms);
+}
+.js .head-in {
+  animation: head-in 240ms var(--ease-out) backwards;
+  animation-delay: calc(400ms + var(--i, 0) * 25ms);
+}
+
+@keyframes tick-in {
+  from {
+    opacity: 0;
+    transform: scaleY(0.4);
+  }
+}
+.js .tick-in {
+  transform-origin: bottom center;
+  animation: tick-in 240ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 15ms);
+}
+
 /* ---------- Skeleton: warm shimmer ---------- */
 
 .skeleton {
@@ -646,6 +717,19 @@ html:not(.js) .photo-tile-img {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .js .capsule-fill,
+  .js .dot-in,
+  .js .stem-in,
+  .js .head-in,
+  .js .tick-in,
+  .js .seg-grow,
+  .chart-tooltip,
+  [data-countup="running"] {
+    animation-name: fade-only !important;
+  }
+  .chart-tooltip {
+    transform: translate(var(--tx, -50%), 0);
+  }
   *,
   *::before,
   *::after {
