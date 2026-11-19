@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip as RTooltip, XAxis, YAxis } from "recharts";
 import { Building, Upload } from "lucide-react";
 import { Card } from "@/components/primitives/card";
 import { Button } from "@/components/primitives/button";
@@ -12,12 +11,12 @@ import { Drawer } from "@/components/primitives/drawer";
 import { Field, Input } from "@/components/primitives/input";
 import { EmptyState } from "@/components/primitives/empty-state";
 import { Pill } from "@/components/primitives/pill";
-import { PageBody, PageHeader, SectionHeader } from "@/components/shared/page-header";
+import { BackLink, PageBody, PageHeader, SectionHeader } from "@/components/shared/page-header";
+import { CardLabel, CardTitle } from "@/components/primitives/card";
+import { Figure } from "@/components/primitives/figure";
+import { CapsuleColumns, INK, Legend, Lollipop, ORANGE } from "@/components/charts/grammar";
 import { PageTabs } from "@/components/shared/page-tabs";
-import { StatRow, StatTile } from "@/components/shared/stat-tile";
 import { DateRangePill } from "@/components/shared/date-range-pill";
-import { ChartTooltipBox } from "@/components/charts/chart-bits";
-import { useChartColors } from "@/components/charts/use-chart-colors";
 import { useQueryState } from "@/hooks/use-query-state";
 import { formatCurrency, formatDate, formatDateLong, formatMonth, formatNumber, money } from "@/lib/format";
 import { DEPARTMENT_LABEL } from "@/lib/config/usali";
@@ -26,7 +25,7 @@ import { dateRangeFor, DATE_RANGE_KEYS, type DateRangeKey } from "@/lib/date-ran
 import { METHOD_LABEL } from "@/lib/data/bills";
 import { propertyName } from "@/lib/data/properties";
 import { CURRENT_USER_ID } from "@/lib/data/users";
-import { vendorBills, vendorMonthlySpend, vendorSpendInRange, vendorStats } from "@/lib/data/vendors";
+import { vendorBills, vendorMonthlySpend, vendorSpendInRange, vendorStats, vendorDaysToPay, netTermsDays } from "@/lib/data/vendors";
 import { LEDGER_TYPE_LABEL } from "@/lib/data/ledger";
 import { requestBankChange, useBills, useVendorRequests, useVendors } from "@/lib/stores/billpay-store";
 import { useLedger } from "@/lib/stores/derived";
@@ -71,7 +70,6 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
   const router = useRouter();
   const bills = useBills();
   const ledger = useLedger();
-  const colors = useChartColors();
   const [tab, setTab] = useQueryState<Tab>("tab", "overview", TABS);
   const [range, setRange] = useQueryState<DateRangeKey>("range", "mtd", DATE_RANGE_KEYS);
   const [changing, setChanging] = useState(false);
@@ -80,6 +78,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
   const r = dateRangeFor(range, TODAY);
   const spend = vendorSpendInRange(vendor, bills, r.start, r.end);
   const months = vendorMonthlySpend(vendor, bills, 12);
+  const daysToPay = useMemo(() => vendorDaysToPay(vendor, bills), [vendor, bills]);
   const payments = ledger.filter((e) => e.billId && mine.some((b) => b.id === e.billId) && e.type !== "flexpay-repayment");
   const requests = useVendorRequests();
   const pendingChange = requests.some((x) => x.vendorId === vendor.id && x.status === "pending" && x.type === "bank-details-changed");
@@ -96,26 +95,53 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
 
   return (
     <PageBody>
-      <PageHeader
-        back={{ href: "/billpay/vendors", label: "Vendors" }}
-        leading={<Avatar name={vendor.name} initials={vendor.initials} className="mt-1.5 h-10 w-10 text-[13px]" />}
-        title={vendor.name}
-        status={<VendorStatusPill status={vendor.status} />}
-        subtitle={`${DEPARTMENT_LABEL[vendor.category]} · ${vendor.city}, ${vendor.state} · Vendor since ${formatMonth(vendor.createdAt)}`}
-        right={<DateRangePill value={range} onChange={setRange} />}
-      />
-      <StatRow>
-        <StatTile label={`Total spend, ${r.label.toLowerCase()}`} value={formatCurrency(spend, { compact: true })} caption={`Lifetime ${formatCurrency(vendor.totalSpend, { compact: true })}`} />
-        <StatTile label="Spend last 30 days" value={formatCurrency(stats.spendLast30, { compact: true })} />
-        <StatTile label="Open bills" value={formatCurrency(stats.openTotal, { compact: true })} caption={`${stats.openCount} ${stats.openCount === 1 ? "bill" : "bills"}`} />
-        <StatTile label="Average days to pay" value={stats.avgDaysToPay === null ? "—" : `${formatNumber(stats.avgDaysToPay, 1)} days`} caption="Invoice date to settlement" />
-      </StatRow>
+      <BackLink href="/billpay/vendors" label="Vendors" />
+      <Card className="p-0">
+        <div className="flex flex-wrap items-start justify-between gap-4 px-6 pb-5 pt-6">
+          <div className="flex min-w-0 items-center gap-4">
+            <Avatar name={vendor.name} initials={vendor.initials} size="xl" />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-[28px] font-medium leading-tight tracking-[-0.02em] text-text-primary">{vendor.name}</h1>
+                <VendorStatusPill status={vendor.status} />
+              </div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {[DEPARTMENT_LABEL[vendor.category], `${vendor.city}, ${vendor.state}`, vendor.netTerms, `Vendor since ${formatMonth(vendor.createdAt)}`].map((chip) => (
+                  <span key={chip} className="rounded-full bg-surface-2 px-2.5 py-0.5 text-[12px] text-text-secondary">
+                    {chip}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+          <DateRangePill value={range} onChange={setRange} />
+        </div>
+        <div className="grid grid-cols-1 border-t border-border sm:grid-cols-3">
+          <div className="px-6 py-5 sm:border-r sm:border-border">
+            <CardLabel>Total spend, {r.label.toLowerCase()}</CardLabel>
+            <Figure value={formatCurrency(spend, { compact: true })} className="mt-2" />
+            <p className="mt-2 text-[12px] text-text-tertiary">
+              Last 30 days {formatCurrency(stats.spendLast30, { compact: true })} · lifetime {formatCurrency(vendor.totalSpend, { compact: true })}
+            </p>
+          </div>
+          <div className="border-t border-border px-6 py-5 sm:border-r sm:border-t-0">
+            <CardLabel>Open bills</CardLabel>
+            <Figure value={formatCurrency(stats.openTotal, { compact: true })} className="mt-2" />
+            <p className="mt-2 text-[12px] text-text-tertiary">{`${stats.openCount} ${stats.openCount === 1 ? "bill" : "bills"}`}</p>
+          </div>
+          <div className="border-t border-border px-6 py-5 sm:border-t-0">
+            <CardLabel>Average days to pay</CardLabel>
+            <Figure value={stats.avgDaysToPay === null ? "—" : `${formatNumber(stats.avgDaysToPay, 1)} days`} className="mt-2" />
+            <p className="mt-2 text-[12px] text-text-tertiary">Invoice date to settlement</p>
+          </div>
+        </div>
+      </Card>
       <PageTabs tabs={TABS.map((t) => ({ id: t, label: TAB_LABEL[t], count: t === "bills" ? mine.length : undefined }))} active={tab} onChange={setTab} />
 
       {tab === "overview" && (
-        <div className="flex flex-wrap gap-6">
-          <Card className="min-w-0 flex-1 basis-[360px] p-5">
-            <h2 className="mb-4 text-[13px] font-medium">Details</h2>
+        <div className="flex flex-wrap gap-4">
+          <Card className="min-w-0 flex-1 basis-[360px]">
+            <CardTitle className="mb-4">Details</CardTitle>
             <Facts
               rows={[
                 ["Contact", `${vendor.contact.name}`],
@@ -129,20 +155,46 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
               ]}
             />
           </Card>
-          <Card className="min-w-0 flex-[1.4] basis-[420px] p-5">
-            <h2 className="text-[13px] font-medium">Spend by month</h2>
-            <p className="mt-0.5 text-[12px] text-text-tertiary">Last 12 months · paid bills, from Sage Intacct before Aug 2026</p>
-            <div className="mt-4 h-[220px]" role="img" aria-label={`Monthly spend with ${vendor.name}: ${months.map((m) => `${formatMonth(m.month)} ${formatCurrency(m.amount)}`).join(", ")}`}>
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={months} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
-                  <CartesianGrid vertical={false} stroke={colors.gridline} />
-                  <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fill: colors.axisText, fontSize: 11 }} tickFormatter={(m) => formatMonth(m).split(" ")[0]} />
-                  <YAxis tickLine={false} axisLine={false} width={52} tick={{ fill: colors.axisText, fontSize: 11 }} tickFormatter={(v) => formatCurrency(v, { compact: true })} />
-                  <RTooltip cursor={{ fill: colors.surface2 }} content={({ active, payload }) => (active && payload?.length ? <ChartTooltipBox title={formatMonth(String(payload[0].payload.month))} rows={[{ label: "Spend", value: money(Number(payload[0].value)), color: colors.primary }]} /> : null)} />
-                  <Bar dataKey="amount" fill={colors.primary} radius={[3, 3, 0, 0]} maxBarSize={28} />
-                </BarChart>
-              </ResponsiveContainer>
+          <Card className="min-w-0 flex-[1.4] basis-[420px]">
+            <CardTitle>Spend by month</CardTitle>
+            <p className="mt-1 text-[13px] text-text-tertiary">Last 12 months · paid bills, from Sage Intacct before Aug 2026</p>
+            <CapsuleColumns
+              className="mt-5"
+              height={150}
+              ariaLabel={`Monthly spend with ${vendor.name}: ${months.map((m) => `${formatMonth(m.month)} ${formatCurrency(m.amount)}`).join(", ")}`}
+              todayLabel="This month"
+              data={months.map((m) => ({
+                key: m.month,
+                label: formatMonth(m.month).split(" ")[0],
+                value: m.amount,
+                state: m.month === TODAY.slice(0, 7) ? ("current" as const) : ("past" as const),
+                valueLabel: formatCurrency(m.amount, { compact: true }).replace(/K$/, "k"),
+                tooltip: { title: formatMonth(m.month), amount: money(m.amount), fact: "Paid bills" },
+              }))}
+            />
+          </Card>
+          <Card className="min-w-0 basis-full">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <CardTitle>Days from invoice to payment</CardTitle>
+                <p className="mt-1 text-[13px] text-text-tertiary">
+                  Last {daysToPay.length} paid bills · {vendor.netTerms}
+                </p>
+              </div>
+              <Legend items={[{ label: "Within terms", color: INK }, { label: "After terms", color: ORANGE }]} />
             </div>
+            {daysToPay.length === 0 ? (
+              <p className="mt-6 text-[13px] text-text-tertiary">No paid bills yet.</p>
+            ) : (
+              <Lollipop
+                className="mt-6"
+                height={170}
+                reference={netTermsDays(vendor.netTerms)}
+                referenceLabel={`${vendor.netTerms} · ${netTermsDays(vendor.netTerms)} days`}
+                ariaLabel={`Days from invoice to payment for the last ${daysToPay.length} paid bills`}
+                points={daysToPay.map((d) => ({ key: d.billId, value: d.days, late: d.late, label: formatDate(d.invoiceDate), detail: `${d.invoiceNumber} · invoiced ${formatDate(d.invoiceDate)}, paid ${formatDate(d.paidDate)}` }))}
+              />
+            )}
           </Card>
         </div>
       )}

@@ -38,6 +38,7 @@ import type { ISODate } from "@/lib/dates";
 import { BillIssuePills, BillStatusPill } from "../bill-pills";
 import { PaymentLines, SendBackModal, approvalToast } from "../bill-modals";
 import { InvoiceCard } from "./invoice-card";
+import { BillMatchStrip } from "./match-strip";
 import { ChecksCard } from "./checks-card";
 import { ActivityCard } from "./activity-card";
 import { CodingCard } from "./coding-card";
@@ -114,7 +115,7 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
         subtitle={meta}
         right={
           <div className="text-right">
-            <KpiNumber>{money(bill.total)}</KpiNumber>
+            <KpiNumber size="tile">{money(bill.total)}</KpiNumber>
             <p className="mt-1 text-[12px] text-text-tertiary">
               {bill.netTerms} · Due {formatDate(bill.dueDate)}
             </p>
@@ -122,13 +123,14 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
         }
       />
 
-      <div className="flex flex-wrap items-start gap-6">
-        <div className="flex min-w-0 flex-[2] basis-[480px] flex-col gap-6">
+      {!isDraft && <BillMatchStrip bill={bill} vendor={vendor} />}
+      <div className="flex flex-wrap items-start gap-4">
+        <div className="flex min-w-0 flex-[2] basis-[480px] flex-col gap-4">
           {isDraft ? <DraftFieldsCard bill={bill} /> : <InvoiceCard bill={bill} vendor={vendor} />}
           <ChecksCard bill={bill} vendor={vendor} duplicate={duplicate} />
           <ActivityCard billId={bill.id} history={bill.history} />
         </div>
-        <div className="flex min-w-0 flex-1 basis-[360px] flex-col gap-6">
+        <div className="flex min-w-0 flex-1 basis-[360px] flex-col gap-4">
           <PmsFactsCard context={ctx} />
           <CodingCard key={`${bill.id}-${bill.allocation?.rule ?? "single"}`} bill={bill} editable={editable} />
           <PayWithCard bill={bill} vendor={vendor} available={available} ownOutstanding={ownLoan?.totalRepay ?? 0} propertyRooms={flexPayRoomsForBill(bill, byProperty, ownLoan)} editable={editable} method={bill.payment.method} payDate={bill.payment.payDate} onChange={changePayment} />

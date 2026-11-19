@@ -14,6 +14,9 @@ import { EmptyState } from "@/components/primitives/empty-state";
 import { SkeletonTiles } from "@/components/primitives/skeleton";
 import { PageHeader, SectionHeader } from "@/components/shared/page-header";
 import { PageTabs } from "@/components/shared/page-tabs";
+import { CardTitle } from "@/components/primitives/card";
+import { DotGrid, Legend, INK, LAVENDER, ORANGE } from "@/components/charts/grammar";
+import { niceDotUnit } from "@/lib/data/overview";
 import { StatRow, StatTile } from "@/components/shared/stat-tile";
 import { DateRangePill } from "@/components/shared/date-range-pill";
 import { PropertyScopePill, usePropertyScope } from "@/components/shared/property-scope-pill";
@@ -124,6 +127,18 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
     };
   }, [scoped, bills, scope, rangeKey]);
 
+  // Aging: unpaid bills in scope by due date against today, one dot for a round amount.
+  const aging = useMemo(() => {
+    const unpaid = scoped.filter((b) => UNPAID_STATUSES.includes(b.status));
+    const buckets = (Object.keys(DUE_LABEL) as DueBucket[]).map((d) => {
+      const list = unpaid.filter((b) => dueBucket(b.dueDate) === d);
+      return { d, count: list.length, total: sum(list.map((b) => billAmountInScope(b, scope))) };
+    });
+    const total = sum(buckets.map((b) => b.total));
+    const unit = niceDotUnit(total, 90);
+    return { buckets, total, unit, count: unpaid.length };
+  }, [scoped, scope]);
+
   const counts = useMemo(() => Object.fromEntries(TABS.map((t) => [t, scoped.filter((b) => inTab(b, t)).length])) as Record<TabId, number>, [scoped]);
 
   const filtered = useMemo(() => {
@@ -176,27 +191,24 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
           <>
             <PropertyScopePill />
             <DateRangePill value={rangeKey} onChange={(v) => set({ range: v === "mtd" ? null : v })} />
-          </>
-        }
-      />
-      )}
-      {!locked && (
-      <div className="-mt-2 flex justify-end gap-2">
-        <Button onClick={() => setModal("upload")}>
+            <Button size="sm" onClick={() => setModal("upload")}>
           <Upload size={14} />
           Upload bill
         </Button>
-        <Button
-          variant="primary"
-          onClick={() => {
-            const d = createBlankDraft();
-            router.push(`/billpay/bills/${d.id}`);
-          }}
-        >
-          <Plus size={14} />
-          New bill
-        </Button>
-      </div>
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() => {
+                const d = createBlankDraft();
+                router.push(`/billpay/bills/${d.id}`);
+              }}
+            >
+              <Plus size={14} />
+              New bill
+            </Button>
+          </>
+        }
+      />
       )}
 
       {locked ? null : loading ? (
@@ -219,6 +231,32 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
         </StatRow>
       )}
 
+      {!locked && !loading && (
+        <Card>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <CardTitle>Aging</CardTitle>
+              <p className="mt-1 text-[13px] text-text-tertiary">
+                {plural(aging.count, "unpaid bill")} · {formatCurrency(aging.total, { compact: true }).replace(/K$/, "k")} by due date
+              </p>
+            </div>
+            <Legend items={[{ label: "Overdue", color: ORANGE }, { label: "Due in 7 days", color: INK }, { label: "Due later", color: LAVENDER }]} />
+          </div>
+          <DotGrid
+            className="mt-6"
+            rows={5}
+            ariaLabel={`Unpaid bills by due date: ${aging.buckets.map((b) => `${DUE_LABEL[b.d]} ${money(b.total)}`).join(", ")}`}
+            unitNote={`Each dot is about ${formatCurrency(aging.unit, { compact: true }).replace(/K$/, "k")}`}
+            groups={aging.buckets.map((b) => ({
+              key: b.d,
+              label: `${DUE_LABEL[b.d]} · ${plural(b.count, "bill")}`,
+              amount: money(b.total),
+              dots: Math.round(b.total / aging.unit),
+              color: b.d === "overdue" ? ORANGE : b.d === "next7" ? INK : LAVENDER,
+            }))}
+          />
+        </Card>
+      )}
       <PageTabs
         tabs={TABS.map((t) => ({ id: t, label: TAB_LABEL[t], count: counts[t] }))}
         active={tab}

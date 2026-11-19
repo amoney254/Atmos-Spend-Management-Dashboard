@@ -103,7 +103,7 @@ export function CapsuleColumns({
             >
               <div className="flex h-[38px] flex-col items-center justify-end gap-1">
                 {d.state === "current" && (
-                  <span className={cn("rounded-full px-2 py-[1px] text-[11px] font-medium", glass ? "bg-white text-text-primary" : "bg-accent-tint text-accent-ink")}>{todayLabel}</span>
+                  <span className={cn("whitespace-nowrap rounded-full px-2 py-[1px] text-[11px] font-medium", glass ? "bg-white text-text-primary" : "bg-accent-tint text-accent-ink")}>{todayLabel}</span>
                 )}
                 {showValues && !dense && d.valueLabel && <span className={cn("whitespace-nowrap text-[11px] tabular-nums", data.length > 6 && "max-sm:hidden", glass ? "text-white/80" : "text-text-tertiary")}>{d.valueLabel}</span>}
               </div>
@@ -256,7 +256,7 @@ export function Lollipop({
       <div role="img" aria-label={ariaLabel} className="relative" style={{ height }}>
         {reference !== undefined && (
           <div className="absolute inset-x-0 border-t border-dashed border-text-tertiary/60" style={{ top: y(reference) }}>
-            {referenceLabel && <span className="absolute -top-[18px] right-0 bg-surface-1 pl-1.5 text-[11px] text-text-tertiary">{referenceLabel}</span>}
+            {referenceLabel && <span className="absolute -top-[18px] left-0 bg-surface-1 pr-1.5 text-[11px] text-text-tertiary">{referenceLabel}</span>}
           </div>
         )}
         <div className="absolute inset-0 flex items-end justify-between px-1">

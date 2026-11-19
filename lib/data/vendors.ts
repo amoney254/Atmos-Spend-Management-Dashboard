@@ -52,3 +52,25 @@ export function vendorMonthlySpend(v: Vendor, bills: Bill[], n = 12): { month: s
     return { month, amount: sum([fromBills, fromHistory]) };
   });
 }
+
+/** Days a vendor's net terms allow: "Net 30" → 30, "Due on receipt" → 0. */
+export function netTermsDays(terms: Vendor["netTerms"]): number {
+  const m = /(\d+)/.exec(terms);
+  return m ? Number(m[1]) : 0;
+}
+
+/**
+ * Days from invoice date to payment for a vendor's most recent paid bills,
+ * oldest first: the same measure vendorStats averages.
+ */
+export function vendorDaysToPay(v: Vendor, bills: Bill[], n = 14): { billId: string; invoiceNumber: string; invoiceDate: ISODate; paidDate: ISODate; days: number; late: boolean }[] {
+  const terms = netTermsDays(v.netTerms);
+  return paidOf(vendorBills(v.id, bills))
+    .map((b) => {
+      const paidDate = b.payment.settledDate ?? b.payment.vendorArrivalDate;
+      const days = diffDays(b.invoiceDate, paidDate);
+      return { billId: b.id, invoiceNumber: b.invoiceNumber, invoiceDate: b.invoiceDate, paidDate, days, late: days > terms };
+    })
+    .sort((a, b) => a.invoiceDate.localeCompare(b.invoiceDate))
+    .slice(-n);
+}
