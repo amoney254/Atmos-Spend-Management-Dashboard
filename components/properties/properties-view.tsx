@@ -3,7 +3,11 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { SearchX } from "lucide-react";
+import { Building2, SearchX } from "lucide-react";
+import { Avatar } from "@/components/primitives/avatar";
+import { Figure } from "@/components/primitives/figure";
+import { TickMeter } from "@/components/charts/grammar";
+import { useCardBalance } from "@/lib/stores/derived";
 import { Card } from "@/components/primitives/card";
 import { Button } from "@/components/primitives/button";
 import { DataTable, type Column } from "@/components/primitives/table";
@@ -17,9 +21,9 @@ import { TrendSparkline } from "@/components/primitives/trend-sparkline";
 import { PageBody, PageHeader } from "@/components/shared/page-header";
 import { useQueryParams } from "@/hooks/use-query-state";
 import { cn } from "@/lib/utils";
-import { formatCurrency, formatSignedPercent } from "@/lib/format";
+import { formatCurrency, formatSignedPercent, money } from "@/lib/format";
 import { PROPERTIES } from "@/lib/data/properties";
-import { attentionBreakdown, attentionTab, hasFlaggedBill, type AttentionItem, type PaceSeries, type SpendSeries } from "@/lib/data/property-spend";
+import { attentionBreakdown, attentionTab, type AttentionItem, type PaceSeries, type SpendSeries } from "@/lib/data/property-spend";
 import { totalOf, usePropertyRows, type PropertyRow } from "./use-property-data";
 
 export const PROPERTY_COLUMN_INFO = {
@@ -142,7 +146,7 @@ export function CporCell({ cpor, budget, pct }: { cpor: number; budget: number; 
   return (
     <span className="block whitespace-nowrap">
       <span className="block text-[13px] tabular-nums text-text-primary">{formatCurrency(cpor, { cents: true })}</span>
-      <span className={cn("block text-[12px] tabular-nums", pct > 0 ? "text-negative" : "text-positive")}>
+      <span className={cn("block text-[12px] tabular-nums", pct > 0 ? "text-accent-ink" : "text-text-tertiary")}>
         {formatSignedPercent(pct)} vs {formatCurrency(budget, { cents: true })} budget
       </span>
     </span>
@@ -152,7 +156,7 @@ export function CporCell({ cpor, budget, pct }: { cpor: number; budget: number; 
 export function AttentionPill({ items, href }: { items: AttentionItem[]; href?: string }) {
   const router = useRouter();
   if (items.length === 0) return <span className="text-[13px] text-text-tertiary">None</span>;
-  const pill = <Pill tone={hasFlaggedBill(items) ? "negative" : "warning"}>{items.length} open</Pill>;
+  const pill = <Pill tone="warning">{items.length} open</Pill>;
   return (
     <Tooltip title="Needs attention" label={attentionBreakdown(items)}>
       {href ? (
@@ -289,6 +293,7 @@ export function PropertiesView() {
         {brand && <FilterChip label={`Brand: ${brand}`} onRemove={() => set({ brand: null })} />}
         {pms && <FilterChip label={`PMS: ${pms}`} onRemove={() => set({ pms: null })} />}
       </div>
+      {filtered.length > 0 && <PropertyCards rows={filtered} />}
       <Card className="p-0">
         <DataTable
           ariaLabel="Properties"
@@ -314,5 +319,51 @@ export function PropertiesView() {
         />
       </Card>
     </PageBody>
+  );
+}
+
+/** One card per property: avatar, city, month-to-date spend, cost per occupied room and card sub-limit use. */
+function PropertyCards({ rows }: { rows: PropertyRow[] }) {
+  const card = useCardBalance();
+  return (
+    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" aria-label="Property cards">
+      {rows.map((r) => {
+        const sub = card.byProperty.find((b) => b.owner === r.p.code);
+        return (
+          <li key={r.p.code}>
+            <Link href={`/properties/${r.p.code}`} className="block h-full rounded-[22px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
+              <Card interactive className="flex h-full flex-col gap-4">
+                <span className="flex items-center gap-3">
+                  <Avatar name={r.p.name} icon={Building2} />
+                  <span className="min-w-0">
+                    <span className="block truncate text-[14px] font-medium text-text-primary">{r.p.name}</span>
+                    <span className="block truncate text-[12px] text-text-tertiary">
+                      {r.p.city}, {r.p.state} · {r.p.brand}
+                    </span>
+                  </span>
+                </span>
+                <span>
+                  <span className="block text-[12px] text-text-tertiary">Spend, MTD</span>
+                  <Figure value={formatCurrency(r.spendMtd)} size="stat" className="mt-1" />
+                </span>
+                <span className="flex items-baseline justify-between gap-3 text-[13px]">
+                  <span className="text-text-secondary">Cost per occupied room</span>
+                  <span className="tabular-nums text-text-primary">{money(r.cpor)}</span>
+                </span>
+                {sub && (
+                  <span className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3.5">
+                    <span className="text-[12px] text-text-tertiary">Card sub-limit</span>
+                    <span className="flex items-center gap-2.5">
+                      <TickMeter used={sub.used} limit={sub.limit} ariaLabel={`${r.p.name} card sub-limit: ${money(sub.used)} of ${money(sub.limit)}`} />
+                      <span className="text-[12px] tabular-nums text-text-tertiary">{Math.round((sub.used / sub.limit) * 100)}%</span>
+                    </span>
+                  </span>
+                )}
+              </Card>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

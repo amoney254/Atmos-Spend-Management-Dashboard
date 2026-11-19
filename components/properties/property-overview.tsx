@@ -265,7 +265,7 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
                   <td className="px-5 text-text-primary">{DEPARTMENT_LABEL[r.d]}</td>
                   <td className="px-4 text-right tabular-nums">{money(r.spend)}</td>
                   <td className="px-4 text-right tabular-nums text-text-secondary">{money(r.budget)}</td>
-                  <td className={cn("px-4 text-right tabular-nums", r.variance > 0 ? "text-negative" : "text-text-secondary")}>
+                  <td className={cn("px-4 text-right tabular-nums", r.variance > 0 ? "text-accent-ink" : "text-text-secondary")}>
                     {r.variance > 0 ? "+" : "−"}
                     {money(Math.abs(r.variance))} · {formatSignedPercent(r.variancePct)}
                   </td>

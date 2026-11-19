@@ -42,7 +42,7 @@ export function DueCell({ bill }: { bill: Bill }) {
   const overdue = isOverdue(bill);
   return (
     <span className="block whitespace-nowrap">
-      <span className={cn("block text-[13px]", overdue ? "text-negative" : "text-text-primary")}>{formatDate(bill.dueDate)}</span>
+      <span className={cn("block text-[13px]", overdue ? "text-accent-ink" : "text-text-primary")}>{formatDate(bill.dueDate)}</span>
       <span className="block text-[12px] text-text-tertiary">{formatDueRelative(bill.dueDate, TODAY)}</span>
     </span>
   );

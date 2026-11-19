@@ -281,7 +281,7 @@ export function PaymentsOutView() {
                   <td className="px-4 text-right tabular-nums">{money(r.reserve)}</td>
                   <td className="px-4 text-right tabular-nums">{money(r.out)}</td>
                   <td className="px-4 text-right tabular-nums">{money(r.rev)}</td>
-                  <td className={cn("px-4 text-right tabular-nums", r.coverage < COVERAGE_THRESHOLD ? "text-negative" : "text-text-primary")}>{formatMultiple(r.coverage)}</td>
+                  <td className={cn("px-4 text-right tabular-nums", r.coverage < COVERAGE_THRESHOLD ? "text-accent-ink" : "text-text-primary")}>{formatMultiple(r.coverage)}</td>
                   <td className="px-4">
                     <TrendSparkline data={r.p.revenueOnBooksByWeek} label={r.p.name} valueFormatter={(v) => formatCurrency(v, { compact: true })} />
                   </td>

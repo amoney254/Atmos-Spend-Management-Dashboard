@@ -3,9 +3,12 @@ import { cn } from "@/lib/utils";
 
 export type DeltaTone = "positive" | "negative" | "warning" | "neutral";
 
+// Deltas state facts, not verdicts: a move in the better direction is drawn
+// in neutral grey and one in the worse direction in orange (needs attention).
+// Green is kept for matched/synced and red for failures and negative values.
 const TONE_CLASS: Record<DeltaTone, string> = {
-  positive: "text-positive",
-  negative: "text-negative",
+  positive: "text-text-secondary",
+  negative: "text-accent-ink",
   warning: "text-accent-ink",
   neutral: "text-text-tertiary",
 };

@@ -214,7 +214,7 @@ function VirtualAccountDetail({ va }: { va: VirtualAccount }) {
                   <td className="whitespace-nowrap py-2 pr-2 tabular-nums">{formatDate(t.date)}</td>
                   <td className="py-2 pr-2">{t.billId ? <Link href={`/billpay/bills/${t.billId}`} className="underline underline-offset-2">{t.description}</Link> : t.description}{t.transferId && <span className="block text-[11px] text-text-tertiary">Transfer {t.transferId}</span>}</td>
                   <td className="py-2 pr-2 text-text-secondary">{t.counterparty}</td>
-                  <td className={cn("whitespace-nowrap py-2 text-right tabular-nums", t.direction === "in" ? "text-positive" : "text-text-primary")}>
+                  <td className={cn("whitespace-nowrap py-2 text-right tabular-nums", "text-text-primary")}>
                     {t.direction === "in" ? "+" : "−"}
                     {money(t.amount)}
                   </td>

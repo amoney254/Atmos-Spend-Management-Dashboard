@@ -108,7 +108,7 @@ export function PropertyCash({ p }: { p: Property }) {
         </div>
         <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-[12px]" aria-label="Coverage by week">
           {weeks.map((w) => (
-            <li key={w.weekStart} className={cn("tabular-nums", w.coverage < COVERAGE_THRESHOLD ? "text-negative" : "text-text-secondary")}>
+            <li key={w.weekStart} className={cn("tabular-nums", w.coverage < COVERAGE_THRESHOLD ? "text-accent-ink" : "text-text-secondary")}>
               Wk of {formatDate(w.weekStart)} · {multiple(w.coverage)}
             </li>
           ))}

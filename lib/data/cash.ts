@@ -4,7 +4,7 @@ import { TODAY } from "@/lib/seed/now";
 import { PROPERTIES } from "./properties";
 import { billAmountInScope, billInScope, sum } from "./bills";
 
-/** Coverage below this is shown in red. */
+/** Coverage below this is shown in orange (needs attention). */
 export const COVERAGE_THRESHOLD = 2.0;
 
 export type CashWeek = {
