@@ -28,14 +28,16 @@ import { useSimulatedLoading } from "@/hooks/use-simulated-loading";
 import { PageHeader, todayEyebrow } from "@/components/shared/page-header";
 import { Card, CardLabel, CardTitle } from "@/components/primitives/card";
 import { Figure } from "@/components/primitives/figure";
-import { PhotoBar, PhotoLegend, PhotoTile } from "@/components/primitives/photo-tile";
+import { PhotoLegend, PhotoTile } from "@/components/primitives/photo-tile";
 import { Pill } from "@/components/primitives/pill";
 import { DeltaPill } from "@/components/primitives/delta";
 import { Avatar } from "@/components/primitives/avatar";
 import { Skeleton } from "@/components/primitives/skeleton";
 import { AtmospherePhoto } from "@/components/primitives/empty-state";
 import { DataTable, EntityCell, type Column } from "@/components/primitives/table";
-import { CapsuleColumns, DotHistogram, INK, LAVENDER, Legend, ORANGE, SegmentBar, TickMeter } from "@/components/charts/grammar";
+import { CapsuleColumns, DotHistogram, INK, LAVENDER, Legend, ORANGE, SegmentBar } from "@/components/charts/grammar";
+import { UsageBar } from "@/components/primitives/usage-bar";
+import { urgencyColor, urgencyFor } from "@/lib/chart-colors";
 
 /** Compact money with a lowercase k, as the hero draws it ("$164.0k"). */
 const compact = (v: number) => formatCurrency(v, { compact: true }).replace(/K$/, "k");
@@ -129,14 +131,7 @@ function CardBalanceHero() {
           { label: `${compact(b.available)} available${b.scoped ? " on sub-limit" : ""}`, color: "rgba(255,255,255,.35)" },
         ]}
       />
-      <PhotoBar
-        label={`${compact(b.posted)} posted, ${compact(b.pending)} pending, ${compact(b.available)} available of ${compact(b.limit)}`}
-        segments={[
-          { value: b.posted, color: "#fff" },
-          { value: b.pending, color: "var(--color-accent)" },
-          { value: b.available, color: "rgba(255,255,255,.25)" },
-        ]}
-      />
+      <UsageBar onPhoto className="mt-3" used={b.balance} limit={b.limit} ariaLabel={b.scoped ? "Card sub-limit used" : "Card limit used"} />
     </PhotoTile>
   );
 }
@@ -280,7 +275,8 @@ function StatementDue({ loading, className }: { loading: boolean; className?: st
                 return (
                   <span
                     key={d}
-                    className={cn("relative rounded-full", isDue ? "h-2.5 w-2.5 bg-accent ring-4 ring-accent-tint" : isToday ? "h-2 w-2 bg-text-primary" : weekStart ? "h-1.5 w-1.5 bg-text-tertiary" : "h-1 w-1 bg-border-strong")}
+                    style={isDue ? { backgroundColor: urgencyColor(urgencyFor(days)), boxShadow: `0 0 0 4px color-mix(in srgb, ${urgencyColor(urgencyFor(days))} 18%, transparent)` } : undefined}
+                    className={cn("relative rounded-full", isDue ? "h-2.5 w-2.5" : isToday ? "h-2 w-2 bg-text-primary" : weekStart ? "h-1.5 w-1.5 bg-text-tertiary" : "h-1 w-1 bg-border-strong")}
                     aria-hidden
                   />
                 );
@@ -288,7 +284,7 @@ function StatementDue({ loading, className }: { loading: boolean; className?: st
             </div>
             <div className="mt-2 flex justify-between text-[11px] text-text-tertiary">
               <span>Today</span>
-              <span className="font-medium text-accent-ink">{formatDate(card.dueDate)}</span>
+              <span className="font-medium text-text-primary">{formatDate(card.dueDate)}</span>
             </div>
           </div>
         </>
@@ -481,12 +477,7 @@ function PropertiesStrip({ loading, className }: { loading: boolean; className?:
       key: "card",
       header: "Card sub-limit",
       render: (r) => (
-        <span className="flex items-center gap-3">
-          <TickMeter used={r.used} limit={r.limit} ariaLabel={`${r.name} card sub-limit: ${compact(r.used)} of ${compact(r.limit)}`} />
-          <span className="whitespace-nowrap text-[12px] tabular-nums text-text-tertiary">
-            {compact(r.used)} of {compact(r.limit)}
-          </span>
-        </span>
+        <UsageBar size="sm" used={r.used} limit={r.limit} showLabel className="min-w-[200px] max-w-[260px]" ariaLabel={`${r.name} card sub-limit`} />
       ),
       sortValue: (r) => (r.limit ? r.used / r.limit : 0),
     },

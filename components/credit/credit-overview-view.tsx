@@ -6,7 +6,8 @@ import Link from "next/link";
 import { Card, CardLabel, CardTitle } from "@/components/primitives/card";
 import { Figure } from "@/components/primitives/figure";
 import { PageBody, PageHeader, SectionHeader } from "@/components/shared/page-header";
-import { CapsuleColumns, DotGrid, INK, LAVENDER, Legend, ORANGE } from "@/components/charts/grammar";
+import { CapsuleColumns, DotGrid, LAVENDER, Legend, ORANGE } from "@/components/charts/grammar";
+import { urgencyColor } from "@/lib/chart-colors";
 import { niceDotUnit } from "@/lib/data/overview";
 import { addDays, diffDays, startOfWeek } from "@/lib/dates";
 import { TODAY } from "@/lib/seed/now";
@@ -17,15 +18,13 @@ import { useCardBalance, useFlexPaySummary, useRepayments } from "@/lib/stores/d
 import { RepaymentsTable } from "@/components/payments/repayments-table";
 
 /** One product's line under the Available credit hero: limit, used and available, with its Details link. */
-function ProductRow({ title, limit, used, available, usedLabel, extra, href, color }: { title: string; limit: number; used: number; available: number; usedLabel: string; extra?: string; href: string; color: string }) {
+function ProductRow({ title, limit, used, available, usedLabel, extra, href }: { title: string; limit: number; used: number; available: number; usedLabel: string; extra?: string; href: string }) {
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border py-3.5 first:border-t-0">
-      <span className="flex min-w-[180px] flex-1 items-center gap-2.5">
-        <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden />
-        <span>
-          <span className="block text-[14px] font-medium text-text-primary">{title}</span>
-          {extra && <span className="block text-[12px] text-text-tertiary">{extra}</span>}
-        </span>
+      <span className="min-w-[180px] flex-1">
+        <span className="block text-[14px] font-medium text-text-primary">{title}</span>
+        {extra && <span className="block text-[12px] text-text-tertiary">{extra}</span>}
+        <UsageBar size="sm" className="mt-2 max-w-[240px]" used={used} limit={limit} ariaLabel={`${title} limit`} />
       </span>
       <dl className="grid grid-cols-3 gap-6 text-[13px] tabular-nums">
         <div>
@@ -48,12 +47,14 @@ function ProductRow({ title, limit, used, available, usedLabel, extra, href, col
   );
 }
 
+// FlexPay repayments by when they fall due, colored on the urgency scale.
 const FLEX_BUCKETS = [
-  { key: "overdue", label: "Overdue", color: "var(--color-negative)" },
-  { key: "week", label: "This week", color: ORANGE },
-  { key: "30", label: "Next 30 days", color: LAVENDER },
-  { key: "60", label: "31–60 days", color: LAVENDER },
-  { key: "later", label: "Later", color: LAVENDER },
+  { key: "31plus", label: "31+ days past due", color: urgencyColor("longOverdue") },
+  { key: "overdue", label: "1–30 days past due", color: urgencyColor("overdue") },
+  { key: "week", label: "This week", color: urgencyColor("dueThisWeek") },
+  { key: "30", label: "Next 30 days", color: urgencyColor("notDue") },
+  { key: "60", label: "31–60 days", color: urgencyColor("notDue") },
+  { key: "later", label: "Later", color: urgencyColor("notDue") },
 ] as const;
 
 export function CreditOverviewView() {
@@ -74,15 +75,15 @@ export function CreditOverviewView() {
   const flexDue = useMemo(() => {
     const rows = repayments.filter((r) => r.kind === "flexpay");
     const bucketOf = (r: (typeof rows)[number]) => {
-      if (r.status === "overdue") return "overdue";
       const d = diffDays(TODAY, r.dueDate);
+      if (r.status === "overdue" || d < 0) return d < -30 ? "31plus" : "overdue";
       if (r.dueDate <= addDays(startOfWeek(TODAY), 6)) return "week";
       return d <= 30 ? "30" : d <= 60 ? "60" : "later";
     };
     const groups = FLEX_BUCKETS.map((b) => {
       const list = rows.filter((r) => bucketOf(r) === b.key);
       return { ...b, count: list.length, total: sum(list.map((r) => r.amount)) };
-    }).filter((g) => g.count > 0 || g.key !== "overdue");
+    }).filter((g) => g.count > 0 || !["31plus", "overdue"].includes(g.key));
     const unit = niceDotUnit(sum(groups.map((g) => g.total)), 70);
     return { groups, unit, total: sum(groups.map((g) => g.total)), count: rows.length };
   }, [repayments]);
@@ -93,26 +94,15 @@ export function CreditOverviewView() {
         <Card className="lg:col-span-7">
           <div className="flex items-start justify-between gap-3">
             <CardLabel>Available credit</CardLabel>
-            <Legend items={[{ label: "Card balance", color: INK }, { label: "FlexPay outstanding", color: LAVENDER }, { label: "Available", color: "var(--color-track)" }]} />
           </div>
           <Figure value={money(totalAvailable)} size="tile" className="mt-3" />
           <p className="mt-2 text-[13px] text-text-tertiary">
             of {formatCurrency(totalLimit, { compact: true })} across the card and FlexPay · {formatPercent(((totalLimit - totalAvailable) / totalLimit) * 100)} used
           </p>
-          <div className="mt-5 flex h-3.5 w-full gap-1" role="img" aria-label={`Card balance ${money(card.balance)}, FlexPay outstanding ${money(outstanding)}, available ${money(totalAvailable)}`}>
-            {[
-              { v: card.balance, c: INK },
-              { v: outstanding, c: LAVENDER },
-              { v: totalAvailable, c: "var(--color-track)" },
-            ]
-              .filter((x) => x.v > 0)
-              .map((x, i) => (
-                <span key={i} className="seg-grow h-full rounded-full" style={{ width: `${(x.v / totalLimit) * 100}%`, backgroundColor: x.c, ["--i" as string]: i }} />
-              ))}
-          </div>
+          <UsageBar className="mt-5" used={totalLimit - totalAvailable} limit={totalLimit} ariaLabel="Credit used across the card and FlexPay" />
           <div className="mt-4">
-            <ProductRow title="Atmos Corporate Card" limit={CARD_LIMIT} used={card.balance} available={card.available} usedLabel="Balance" href="/card/transactions" color={INK} />
-            <ProductRow title="FlexPay" limit={FLEXPAY_LIMIT} used={outstanding} available={available} usedLabel="Outstanding" extra={`30 days ${formatPercent(FLEXPAY_RATES[30] * 100, 2)} · 60 days ${formatPercent(FLEXPAY_RATES[60] * 100, 2)}`} href="/credit/flexpay" color={LAVENDER} />
+            <ProductRow title="Atmos Corporate Card" limit={CARD_LIMIT} used={card.balance} available={card.available} usedLabel="Balance" href="/card/transactions" />
+            <ProductRow title="FlexPay" limit={FLEXPAY_LIMIT} used={outstanding} available={available} usedLabel="Outstanding" extra={`30 days ${formatPercent(FLEXPAY_RATES[30] * 100, 2)} · 60 days ${formatPercent(FLEXPAY_RATES[60] * 100, 2)}`} href="/credit/flexpay" />
           </div>
         </Card>
         <Card className="lg:col-span-5">

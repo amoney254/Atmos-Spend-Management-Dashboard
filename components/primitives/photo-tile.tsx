@@ -113,15 +113,3 @@ export function PhotoLegend({ items }: { items: { label: React.ReactNode; color:
     </ul>
   );
 }
-
-/** The 4px segmented bar under a photo-tile legend, spanning the inner width. */
-export function PhotoBar({ segments, label }: { segments: { value: number; color: string }[]; label: string }) {
-  const total = segments.reduce((s, x) => s + Math.max(0, x.value), 0) || 1;
-  return (
-    <div className="mt-3 flex h-1 w-full gap-[3px] overflow-hidden" role="img" aria-label={label}>
-      {segments.map((s, i) =>
-        s.value > 0 ? <span key={i} className="seg-grow h-full rounded-full" style={{ width: `${(s.value / total) * 100}%`, backgroundColor: s.color, ["--i" as string]: i }} /> : null
-      )}
-    </div>
-  );
-}

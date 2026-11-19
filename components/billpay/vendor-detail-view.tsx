@@ -14,7 +14,8 @@ import { Pill } from "@/components/primitives/pill";
 import { BackLink, PageBody, PageHeader, SectionHeader } from "@/components/shared/page-header";
 import { CardLabel, CardTitle } from "@/components/primitives/card";
 import { Figure } from "@/components/primitives/figure";
-import { CapsuleColumns, INK, Legend, Lollipop, ORANGE } from "@/components/charts/grammar";
+import { CapsuleColumns, Legend, Lollipop } from "@/components/charts/grammar";
+import { paymentTimingColor, urgencyColor } from "@/lib/chart-colors";
 import { PageTabs } from "@/components/shared/page-tabs";
 import { DateRangePill } from "@/components/shared/date-range-pill";
 import { useQueryState } from "@/hooks/use-query-state";
@@ -181,7 +182,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
                   Last {daysToPay.length} paid bills · {vendor.netTerms}
                 </p>
               </div>
-              <Legend items={[{ label: "Within terms", color: INK }, { label: "After terms", color: ORANGE }]} />
+              <Legend items={[{ label: "Within terms", color: urgencyColor("notDue") }, { label: "Near terms", color: urgencyColor("dueThisWeek") }, { label: "1–30 days late", color: urgencyColor("overdue") }, { label: "31+ days late", color: urgencyColor("longOverdue") }]} />
             </div>
             {daysToPay.length === 0 ? (
               <p className="mt-6 text-[13px] text-text-tertiary">No paid bills yet.</p>
@@ -192,7 +193,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
                 reference={netTermsDays(vendor.netTerms)}
                 referenceLabel={`${vendor.netTerms} · ${netTermsDays(vendor.netTerms)} days`}
                 ariaLabel={`Days from invoice to payment for the last ${daysToPay.length} paid bills`}
-                points={daysToPay.map((d) => ({ key: d.billId, value: d.days, late: d.late, label: formatDate(d.invoiceDate), detail: `${d.invoiceNumber} · invoiced ${formatDate(d.invoiceDate)}, paid ${formatDate(d.paidDate)}` }))}
+                points={daysToPay.map((d) => ({ key: d.billId, value: d.days, late: d.late, color: paymentTimingColor(d.days, netTermsDays(vendor.netTerms)), label: formatDate(d.invoiceDate), detail: `${d.invoiceNumber} · invoiced ${formatDate(d.invoiceDate)}, paid ${formatDate(d.paidDate)}` }))}
               />
             )}
           </Card>

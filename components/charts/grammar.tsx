@@ -225,7 +225,7 @@ export function DotHistogram({ columns, maxDots, ariaLabel, className, dot = 5, 
 
 // ---------- Lollipop ----------
 
-export type LollipopPoint = { key: string; value: number; late: boolean; label: string; detail?: string };
+export type LollipopPoint = { key: string; value: number; late: boolean; label: string; detail?: string; /** Overrides the ink / orange coloring (e.g. an urgency color). */ color?: string };
 
 /**
  * Lollipop: 1.5px stems with 8px heads, ink on time and orange late, a dashed
@@ -262,7 +262,7 @@ export function Lollipop({
         <div className="absolute inset-0 flex items-end justify-between px-1">
           {points.map((p, i) => {
             const isSel = p.key === selected;
-            const color = p.late ? ORANGE : INK;
+            const color = p.color ?? (p.late ? ORANGE : INK);
             return (
               <button
                 key={p.key}
@@ -328,21 +328,5 @@ export function SegmentBar({ segments, ariaLabel, className, rows = true, compac
         </ul>
       )}
     </div>
-  );
-}
-
-// ---------- Tick meter ----------
-
-/** About 20 narrow ticks; the used share fills in ink, orange above 80% of the limit. */
-export function TickMeter({ used, limit, ticks = 20, ariaLabel, className, height = 16 }: { used: number; limit: number; ticks?: number; ariaLabel: string; className?: string; height?: number }) {
-  const share = limit > 0 ? Math.max(0, used) / limit : 0;
-  const filled = Math.min(ticks, Math.round(share * ticks));
-  const color = share > 1 ? "var(--color-negative)" : share > 0.8 ? ORANGE : INK;
-  return (
-    <span role="meter" aria-label={ariaLabel} aria-valuemin={0} aria-valuemax={limit} aria-valuenow={used} className={cn("inline-flex items-end gap-[2px]", className)} style={{ height }}>
-      {Array.from({ length: ticks }, (_, i) => (
-        <span key={i} className={cn("w-[3px] rounded-full", i < filled && "tick-in")} style={{ height: "100%", backgroundColor: i < filled ? color : TRACK, ["--i" as string]: i }} />
-      ))}
-    </span>
   );
 }

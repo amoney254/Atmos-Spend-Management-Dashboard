@@ -586,17 +586,6 @@ html:not(.js) .photo-tile-img {
   animation-delay: calc(400ms + var(--i, 0) * 25ms);
 }
 
-@keyframes tick-in {
-  from {
-    opacity: 0;
-    transform: scaleY(0.4);
-  }
-}
-.js .tick-in {
-  transform-origin: bottom center;
-  animation: tick-in 240ms var(--ease-out) backwards;
-  animation-delay: calc(var(--i, 0) * 15ms);
-}
 
 /* ---------- Card face: tilts toward the pointer with a soft moving sheen ---------- */
 
@@ -609,6 +598,36 @@ html:not(.js) .photo-tile-img {
   background: radial-gradient(60% 60% at var(--sx, 50%) var(--sy, 0%), rgba(255, 255, 255, 0.22), transparent 70%);
   opacity: var(--sheen, 0);
   transition: opacity 400ms var(--ease-out);
+}
+
+/* ---------- Progress bars: grow from 0 on first view ----------
+   The gradient is sized to the whole track, so as the fill is revealed its
+   leading edge shifts from green toward amber or red. */
+
+@keyframes bar-grow {
+  from {
+    clip-path: inset(0 100% 0 0 round 999px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 999px);
+  }
+}
+.js .bar-fill[data-grow="pending"] {
+  clip-path: inset(0 100% 0 0 round 999px);
+}
+.js .bar-fill[data-grow="run"] {
+  animation: bar-grow 700ms var(--ease-out) both;
+}
+
+@keyframes dash-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+.js .dash-in {
+  transform-origin: left center;
+  animation: dash-in 700ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
 }
 
 /* ---------- Skeleton: warm shimmer ---------- */
@@ -743,11 +762,17 @@ html:not(.js) .photo-tile-img {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .js .dash-in {
+    animation: none;
+  }
+  .js .bar-fill[data-grow] {
+    clip-path: none;
+    animation: none;
+  }
   .js .capsule-fill,
   .js .dot-in,
   .js .stem-in,
   .js .head-in,
-  .js .tick-in,
   .js .seg-grow,
   .chart-tooltip,
   [data-countup="running"] {

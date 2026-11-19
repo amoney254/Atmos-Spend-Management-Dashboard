@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Building2, SearchX } from "lucide-react";
 import { Avatar } from "@/components/primitives/avatar";
 import { Figure } from "@/components/primitives/figure";
-import { TickMeter } from "@/components/charts/grammar";
+import { UsageBar } from "@/components/primitives/usage-bar";
 import { useCardBalance } from "@/lib/stores/derived";
 import { Card } from "@/components/primitives/card";
 import { Button } from "@/components/primitives/button";
@@ -351,12 +351,9 @@ function PropertyCards({ rows }: { rows: PropertyRow[] }) {
                   <span className="tabular-nums text-text-primary">{money(r.cpor)}</span>
                 </span>
                 {sub && (
-                  <span className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3.5">
+                  <span className="mt-auto block border-t border-border pt-3.5">
                     <span className="text-[12px] text-text-tertiary">Card sub-limit</span>
-                    <span className="flex items-center gap-2.5">
-                      <TickMeter used={sub.used} limit={sub.limit} ariaLabel={`${r.p.name} card sub-limit: ${money(sub.used)} of ${money(sub.limit)}`} />
-                      <span className="text-[12px] tabular-nums text-text-tertiary">{Math.round((sub.used / sub.limit) * 100)}%</span>
-                    </span>
+                    <UsageBar size="sm" used={sub.used} limit={sub.limit} showLabel className="mt-2" ariaLabel={`${r.p.name} card sub-limit`} />
                   </span>
                 )}
               </Card>

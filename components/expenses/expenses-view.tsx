@@ -7,6 +7,7 @@ import { Card } from "@/components/primitives/card";
 import { Button } from "@/components/primitives/button";
 import { Input } from "@/components/primitives/input";
 import { DataTable, type Column } from "@/components/primitives/table";
+import { CompletionBar } from "@/components/primitives/usage-bar";
 import { Avatar } from "@/components/primitives/avatar";
 import { Tooltip } from "@/components/primitives/tooltip";
 import { EmptyState } from "@/components/primitives/empty-state";
@@ -112,7 +113,9 @@ export function ExpensesView({ lockedPropertyCode }: { lockedPropertyCode?: Prop
       {!locked && (
       <StatRow>
         <StatTile label="This month" value={formatCurrency(sum(month.map((e) => e.amount)), { compact: true })} caption={`${month.length} expenses`} />
-        <StatTile label="Missing receipts" value={String(scoped.filter((e) => e.receipt === "missing").length)} caption={money(sum(scoped.filter((e) => e.receipt === "missing").map((e) => e.amount)))} />
+        <StatTile label="Missing receipts" value={String(scoped.filter((e) => e.receipt === "missing").length)} caption={`${money(sum(scoped.filter((e) => e.receipt === "missing").map((e) => e.amount)))} · ${scoped.filter((e) => e.receipt === "attached").length} of ${scoped.length} receipts collected`}>
+          <CompletionBar size="sm" done={scoped.filter((e) => e.receipt === "attached").length} total={scoped.length} ariaLabel="Receipts collected" />
+        </StatTile>
         <StatTile label="Outside policy" value={String(outsideMonth.length)} caption={`${money(sum(outsideMonth.map((e) => e.amount)))} this month`} />
         <StatTile label="Awaiting reimbursement" value={formatCurrency(sum(awaiting.map((e) => e.amount)), { cents: true })} caption={`${awaiting.length} out-of-pocket expenses`} />
       </StatRow>

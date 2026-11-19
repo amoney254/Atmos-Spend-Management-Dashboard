@@ -15,7 +15,8 @@ import { SkeletonTiles } from "@/components/primitives/skeleton";
 import { PageHeader, SectionHeader } from "@/components/shared/page-header";
 import { PageTabs } from "@/components/shared/page-tabs";
 import { CardTitle } from "@/components/primitives/card";
-import { DotGrid, Legend, INK, LAVENDER, ORANGE } from "@/components/charts/grammar";
+import { DotGrid, Legend } from "@/components/charts/grammar";
+import { urgencyColor, type Urgency } from "@/lib/chart-colors";
 import { niceDotUnit } from "@/lib/data/overview";
 import { StatRow, StatTile } from "@/components/shared/stat-tile";
 import { DateRangePill } from "@/components/shared/date-range-pill";
@@ -73,6 +74,15 @@ function inTab(b: Bill, tab: TabId): boolean {
   }
 }
 
+/** Aging buckets by days until due (negative = past due), colored on the urgency scale. */
+const AGING_BUCKETS: { key: string; label: string; urgency: Urgency; test: (d: number) => boolean }[] = [
+  { key: "31plus", label: "31+ days past due", urgency: "longOverdue", test: (d) => d < -30 },
+  { key: "1to30", label: "1–30 days past due", urgency: "overdue", test: (d) => d < 0 && d >= -30 },
+  { key: "week", label: "Due this week", urgency: "dueThisWeek", test: (d) => d >= 0 && d <= 7 },
+  { key: "month", label: "Due in 8–30 days", urgency: "notDue", test: (d) => d > 7 && d <= 30 },
+  { key: "later", label: "Due later", urgency: "notDue", test: (d) => d > 30 },
+];
+
 const RANGE_SHORT: Record<DateRangeKey, string> = { mtd: "MTD", "last-month": "last month", "90d": "last 90 days", qtd: "QTD", ytd: "YTD" };
 
 export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCode?: PropertyCode } = {}) {
@@ -127,12 +137,12 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
     };
   }, [scoped, bills, scope, rangeKey]);
 
-  // Aging: unpaid bills in scope by due date against today, one dot for a round amount.
+  // Aging: unpaid bills in scope by how close or far past due they are, one dot for a round amount.
   const aging = useMemo(() => {
     const unpaid = scoped.filter((b) => UNPAID_STATUSES.includes(b.status));
-    const buckets = (Object.keys(DUE_LABEL) as DueBucket[]).map((d) => {
-      const list = unpaid.filter((b) => dueBucket(b.dueDate) === d);
-      return { d, count: list.length, total: sum(list.map((b) => billAmountInScope(b, scope))) };
+    const buckets = AGING_BUCKETS.map((g) => {
+      const list = unpaid.filter((b) => g.test(diffDays(TODAY, b.dueDate)));
+      return { ...g, count: list.length, total: sum(list.map((b) => billAmountInScope(b, scope))) };
     });
     const total = sum(buckets.map((b) => b.total));
     const unit = niceDotUnit(total, 90);
@@ -240,19 +250,19 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
                 {plural(aging.count, "unpaid bill")} · {formatCurrency(aging.total, { compact: true }).replace(/K$/, "k")} by due date
               </p>
             </div>
-            <Legend items={[{ label: "Overdue", color: ORANGE }, { label: "Due in 7 days", color: INK }, { label: "Due later", color: LAVENDER }]} />
+            <Legend items={[{ label: "Not due", color: urgencyColor("notDue") }, { label: "Due this week", color: urgencyColor("dueThisWeek") }, { label: "1–30 days past", color: urgencyColor("overdue") }, { label: "31+ days past", color: urgencyColor("longOverdue") }]} />
           </div>
           <DotGrid
             className="mt-6"
             rows={5}
-            ariaLabel={`Unpaid bills by due date: ${aging.buckets.map((b) => `${DUE_LABEL[b.d]} ${money(b.total)}`).join(", ")}`}
+            ariaLabel={`Unpaid bills by due date: ${aging.buckets.map((b) => `${b.label} ${money(b.total)}`).join(", ")}`}
             unitNote={`Each dot is about ${formatCurrency(aging.unit, { compact: true }).replace(/K$/, "k")}`}
             groups={aging.buckets.map((b) => ({
-              key: b.d,
-              label: `${DUE_LABEL[b.d]} · ${plural(b.count, "bill")}`,
+              key: b.key,
+              label: `${b.label} · ${plural(b.count, "bill")}`,
               amount: money(b.total),
               dots: Math.round(b.total / aging.unit),
-              color: b.d === "overdue" ? ORANGE : b.d === "next7" ? INK : LAVENDER,
+              color: urgencyColor(b.urgency),
             }))}
           />
         </Card>

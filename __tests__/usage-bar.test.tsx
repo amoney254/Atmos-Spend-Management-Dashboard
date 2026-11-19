@@ -5,12 +5,11 @@ import { UsageBar, usageFillStyle, usageTone } from "@/components/primitives/usa
 describe("UsageBar", () => {
   afterEach(cleanup);
 
-  it("fills to the used share in ink, orange above 80% of the limit", () => {
-    expect(usageFillStyle(10, 100)).toMatchObject({ width: "10%", backgroundColor: "var(--color-text-primary)" });
-    expect(usageFillStyle(50, 100)).toMatchObject({ width: "50%", backgroundColor: "var(--color-text-primary)" });
-    expect(usageFillStyle(85, 100)).toMatchObject({ width: "85%", backgroundColor: "var(--color-accent)" });
-    expect(usageFillStyle(100, 100)).toMatchObject({ width: "100%" });
-    expect(usageFillStyle(50, 100).backgroundImage).toBeUndefined();
+  it("scales the gradient to the whole track", () => {
+    expect(usageFillStyle(10, 100)).toMatchObject({ width: "10%", backgroundSize: "1000% 100%" });
+    expect(usageFillStyle(50, 100)).toMatchObject({ width: "50%", backgroundSize: "200% 100%" });
+    expect(usageFillStyle(100, 100)).toMatchObject({ width: "100%", backgroundSize: "100% 100%" });
+    expect(String(usageFillStyle(50, 100).backgroundImage)).toMatch(/^linear-gradient\(to right, hsl/);
   });
 
   it("renders the over-limit state", () => {

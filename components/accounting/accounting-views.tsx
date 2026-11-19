@@ -6,6 +6,7 @@ import { Card } from "@/components/primitives/card";
 import { DataTable, type Column } from "@/components/primitives/table";
 import { Select } from "@/components/primitives/input";
 import { Pill } from "@/components/primitives/pill";
+import { CompletionBar } from "@/components/primitives/usage-bar";
 import { FilterChip } from "@/components/primitives/filter-chip";
 import { PageBody, PageHeader, SectionHeader } from "@/components/shared/page-header";
 import { StatRow, StatTile } from "@/components/shared/stat-tile";
@@ -79,7 +80,9 @@ export function SyncStatusView() {
       <StatRow>
         <StatTile label="Posted today" value={formatNumber(postedToday)} caption={`${SYNCS_TODAY} syncs since midnight`} />
         <StatTile label="Posted this month" value={formatNumber(postedMonth)} caption={`Oct 1–${Number(TODAY.slice(8, 10))}`} />
-        <StatTile label="Pending sync" value={formatNumber(pending.length)} caption={pending.length ? `Next sync in ${nextSyncIn} min` : "Nothing queued"} />
+        <StatTile label="Pending sync" value={formatNumber(pending.length)} caption={`${pending.length ? `Next sync in ${nextSyncIn} min` : "Nothing queued"} · ${formatNumber(postedToday)} of ${formatNumber(postedToday + pending.length)} today synced`}>
+          <CompletionBar size="sm" done={postedToday} total={postedToday + pending.length} ariaLabel="Today's lines synced" />
+        </StatTile>
         <StatTile label="Last sync" value={formatAgo(LAST_SYNC_AT)} caption={formatTimestamp(LAST_SYNC_AT)} />
       </StatRow>
 
