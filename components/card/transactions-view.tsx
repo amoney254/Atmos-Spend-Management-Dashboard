@@ -27,8 +27,9 @@ import { cn } from "@/lib/utils";
 import { formatCurrency, formatDateLong, formatWeekday, money } from "@/lib/format";
 import { TODAY } from "@/lib/seed/now";
 import { dateRangeFor, isDateRangeKey, type DateRangeKey } from "@/lib/date-range";
-import { DEPARTMENTS, DEPARTMENT_LABEL } from "@/lib/config/usali";
+import { DEPARTMENTS, DEPARTMENT_LABEL, DEPARTMENT_SHORT } from "@/lib/config/usali";
 import { departmentOfGl } from "@/lib/data/accounts";
+import { DEPT_COLOR } from "@/lib/card-art";
 import { GlSelect } from "@/components/shared/gl-select";
 import { PROPERTIES, propertyName } from "@/lib/data/properties";
 import { TXN_STATUS_LABEL, txnDisplayStatus, txnMissing, txnOwnerLabel, type TxnDisplayStatus } from "@/lib/data/card";
@@ -89,8 +90,12 @@ export function txnColumns(results?: Map<string, PolicyResult>): Column<CardTran
         <span className="flex min-w-[180px] items-center gap-2.5">
           <Avatar name={t.merchant} />
           <span>
-            <span className="block text-text-primary">{t.merchant}</span>
-            <span className="block text-[12px] text-text-tertiary">{t.category}</span>
+            <span className="block font-medium text-text-primary">{t.merchant}</span>
+            <span className="flex items-center gap-1.5 whitespace-nowrap text-[12px] text-text-tertiary">
+              {t.category} ·
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: DEPT_COLOR[t.department] }} aria-hidden />
+              {DEPARTMENT_SHORT[t.department]}
+            </span>
           </span>
         </span>
       ),

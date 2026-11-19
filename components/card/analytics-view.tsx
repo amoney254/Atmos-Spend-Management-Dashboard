@@ -5,7 +5,8 @@ import { Line, LineChart, ResponsiveContainer, Tooltip as RTooltip, XAxis, YAxis
 import { Card, CardTitle } from "@/components/primitives/card";
 import { SegmentedControl } from "@/components/primitives/segmented";
 import { CapsuleColumns, Legend, SegmentBar, INK, ORANGE } from "@/components/charts/grammar";
-import { SERIES_PALETTE } from "@/lib/chart-colors";
+import { DEPT_COLOR, deptShares } from "@/lib/card-art";
+import { DEPARTMENT_LABEL } from "@/lib/config/usali";
 import { Select } from "@/components/primitives/input";
 import { DeltaLine } from "@/components/primitives/delta";
 import { PageBody, PageHeader } from "@/components/shared/page-header";
@@ -21,7 +22,7 @@ import { TODAY } from "@/lib/seed/now";
 import { mulberry32 } from "@/lib/seed/rng";
 import { DATE_RANGE_KEYS, dateRangeFor, type DateRangeKey } from "@/lib/date-range";
 import { formatCurrency, formatDate, formatSignedPercent, money } from "@/lib/format";
-import { CARD_CATEGORIES, CASH_BACK_ARCHIVE_2026, matchesCardKind } from "@/lib/data/card";
+import { CARD_CATEGORIES, CASH_BACK_ARCHIVE_2026, departmentSpend, matchesCardKind } from "@/lib/data/card";
 import { PROPERTIES } from "@/lib/data/properties";
 import { sum } from "@/lib/data/bills";
 import { useCards, useCardTxns, useStatements } from "@/lib/stores/card-store";
@@ -111,14 +112,8 @@ export function AnalyticsView() {
   const merchants = [...merchantTxns.reduce((m, t) => m.set(t.merchant, (m.get(t.merchant) ?? 0) + t.amount), new Map<string, number>()).entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
   const byProperty = PROPERTIES.map((p) => ({ p, v: sum(cur.filter((t) => t.propertyCode === p.code).map((t) => t.amount)) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
   const compLabel = compare === "previous" ? "Previous period" : "Same period last year";
-  // Seven categories keep their own color in fixed order; the rest fold into "Other" (no cycled hues).
-  const byCategory = categories.map((c) => ({ c, v: sum(cur.filter((t) => t.category === c).map((t) => t.amount)) })).sort((a, b) => b.v - a.v);
-  const shown = byCategory.slice(0, 7);
-  const other = byCategory.slice(7);
-  const categorySegments = [
-    ...shown.map((x, i) => ({ key: x.c, label: x.c, value: x.v, amount: money(x.v), color: SERIES_PALETTE[i] })),
-    ...(other.length ? [{ key: "other", label: `Other (${other.length} categories)`, value: sum(other.map((x) => x.v)), amount: money(sum(other.map((x) => x.v))), color: SERIES_PALETTE[7] }] : []),
-  ];
+  // Card spend by department, in the same department colors as the card face.
+  const deptSegments = deptShares(departmentSpend(cur)).map((d) => ({ key: d.dept, label: DEPARTMENT_LABEL[d.dept], value: d.amount, amount: money(d.amount), color: DEPT_COLOR[d.dept] }));
   const bucketLabel = (b: string) => (interval === "monthly" ? formatDate(b).split(" ")[0] : formatDate(b));
   const summary = `Cumulative card spend by category, ${range.label.toLowerCase()}: ${formatCurrency(spend)} against ${formatCurrency(prevSpend)} for the ${compLabel.toLowerCase()}. ` + categories.map((c) => `${c} ${formatCurrency(sum(cur.filter((t) => t.category === c).map((t) => t.amount)))}`).join(", ");
 
@@ -217,11 +212,11 @@ export function AnalyticsView() {
           )}
         </Card>
         <Card className="xl:col-span-4">
-          <CardTitle>Spend by category</CardTitle>
+          <CardTitle>Spend by department</CardTitle>
           <p className="mt-1 text-[13px] text-text-tertiary">
-            {range.label} · {categories.length} categories
+            {range.label} · {deptSegments.length} departments · {categories.length} categories
           </p>
-          <SegmentBar className="mt-5" compact ariaLabel={`Card spend by category, ${range.label.toLowerCase()}`} segments={categorySegments} />
+          <SegmentBar className="mt-5" compact ariaLabel={`Card spend by department, ${range.label.toLowerCase()}`} segments={deptSegments} />
         </Card>
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

@@ -1,4 +1,4 @@
-import type { AtmosCard, CardTransaction } from "@/lib/types";
+import type { AtmosCard, CardTransaction, Department } from "@/lib/types";
 import { CARD_CATEGORIES, CASH_BACK_ARCHIVE_2026, KNOWN_MERCHANTS, OPEN_STATEMENT_ID } from "@/lib/seed/card";
 import { sum } from "./bills";
 
@@ -28,6 +28,25 @@ export const TXN_STATUS_LABEL: Record<TxnDisplayStatus, string> = { pending: "Pe
 /** Spend this statement cycle on a card (cleared + pending). */
 export function cardCycleSpend(card: AtmosCard, txns: CardTransaction[], periodStart: string): number {
   return sum(txns.filter((t) => t.cardId === card.id && t.status !== "declined" && t.date >= periodStart).map((t) => t.amount));
+}
+
+/**
+ * A card's current-cycle spend split by USALI department (declined charges
+ * don't count). The same transactions as cardCycleSpend, so the parts always
+ * sum to it.
+ */
+export function cardDepartmentSpend(card: Pick<AtmosCard, "id">, txns: CardTransaction[], periodStart: string): Partial<Record<Department, number>> {
+  return departmentSpend(txns.filter((t) => t.cardId === card.id && t.status !== "declined" && t.date >= periodStart));
+}
+
+/** Spend by department for a set of transactions (declined charges excluded). */
+export function departmentSpend(txns: CardTransaction[]): Partial<Record<Department, number>> {
+  const out: Partial<Record<Department, number>> = {};
+  for (const t of txns) {
+    if (t.status === "declined") continue;
+    out[t.department] = Math.round(((out[t.department] ?? 0) + t.amount) * 100) / 100;
+  }
+  return out;
 }
 
 export function cardCycleCashBack(card: AtmosCard, txns: CardTransaction[], periodStart: string): number {

@@ -8,7 +8,8 @@ import { Pill } from "@/components/primitives/pill";
 import { PageBody, PageHeader, SectionHeader } from "@/components/shared/page-header";
 import { useSimulatedLoading } from "@/hooks/use-simulated-loading";
 import { formatDateLong, formatMonth, money } from "@/lib/format";
-import { CASH_BACK_ARCHIVE_2026, OPEN_STATEMENT_ID } from "@/lib/data/card";
+import { CASH_BACK_ARCHIVE_2026, OPEN_STATEMENT_ID, departmentSpend } from "@/lib/data/card";
+import { CardFace, CardSpendLegend } from "./card-face";
 import { StatRow, StatTile } from "@/components/shared/stat-tile";
 import { SkeletonTiles } from "@/components/primitives/skeleton";
 import { TODAY } from "@/lib/seed/now";
@@ -58,6 +59,18 @@ export function StatementsView() {
           <StatTile label="Cash back earned, year to date" value={money(cashBackYtd)} caption={`${money(shownCashBack)} across the 6 statements below`} />
           <StatTile label="Next payment due" value={`${daysToDue} days`} caption={`${formatDateLong(open.dueDate)} · autopay ${autopay.cardStatements ? "on" : "off"}`} />
         </StatRow>
+      )}
+      {!loading && (
+        <Card className="flex flex-wrap items-center gap-6">
+          <CardFace cardId="atmos-company-card" spend={departmentSpend(balance.openTxns)} name="Hotelify Group" last4="0001" className="w-[280px] max-w-full sm:w-[340px]" />
+          <div className="min-w-[220px] flex-1">
+            <p className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">Open statement by department</p>
+            <p className="mt-1 text-[13px] text-text-tertiary">
+              {formatMonth(open.periodStart)} · {money(open.balance)}
+            </p>
+            <CardSpendLegend spend={departmentSpend(balance.openTxns)} className="mt-3" />
+          </div>
+        </Card>
       )}
       <Card className="p-0">
         <SectionHeader title="Statements" description="May – Oct 2026" />

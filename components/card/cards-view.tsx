@@ -24,7 +24,7 @@ import { useSimulatedLoading } from "@/hooks/use-simulated-loading";
 import { formatDate, money } from "@/lib/format";
 import { RecurringLink } from "@/components/expenses/recurring-bits";
 import { useRecurringItems } from "@/lib/stores/recurring-store";
-import { CARD_CATEGORIES, CARD_TYPE_LABEL, FREQUENCY_LABEL, KNOWN_MERCHANTS, OPEN_STATEMENT_ID, cardCycleSpend, cardOwnerLabel, isVirtual } from "@/lib/data/card";
+import { CARD_CATEGORIES, CARD_TYPE_LABEL, FREQUENCY_LABEL, KNOWN_MERCHANTS, OPEN_STATEMENT_ID, cardCycleSpend, cardDepartmentSpend, cardOwnerLabel, isVirtual } from "@/lib/data/card";
 import { PROPERTIES, propertyName } from "@/lib/data/properties";
 import { issueCard, useCards, useCardTxns, useStatements } from "@/lib/stores/card-store";
 import { useUsers } from "@/lib/stores/billpay-store";
@@ -340,7 +340,7 @@ export function CardsView() {
     header: "Card",
     render: (c) => (
       <span className="flex items-center gap-3 whitespace-nowrap">
-        <CardThumb virtual={isVirtual(c)} />
+        <CardThumb cardId={c.id} spend={cardDepartmentSpend(c, txns, periodStart)} state={c.status === "frozen" ? "frozen" : c.status === "closed" ? "closed" : "active"} />
         <span>
           <span className="block font-medium tabular-nums text-text-primary">•••• {c.last4}</span>
           <span className="block text-[12px] text-text-tertiary">{CARD_TYPE_LABEL[c.type]}</span>

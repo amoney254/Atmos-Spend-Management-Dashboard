@@ -49,6 +49,18 @@
   --color-series-rose: #e2a8a0;
   --color-series-stone: #b8b4ae;
 
+  /* USALI department colors (Apple system hues), used only for card spend:
+     the card face, its legend and card spend by department. */
+  --dept-fnb: #ff9500;
+  --dept-rooms: #32ade6;
+  --dept-pom: #007aff;
+  --dept-its: #af52de;
+  --dept-sm: #ff2d55;
+  --dept-ag: #ffcc00;
+  --dept-utilities: #34c759;
+  --dept-capex: #5856d6;
+  --dept-nonop: #8e8e93;
+
   /* Property-tier colors (avatars only). */
   --color-tier-prestige: #8a6a3a;
   --color-tier-select: #3a5a72;
@@ -630,6 +642,14 @@ html:not(.js) .photo-tile-img {
   animation-delay: calc(var(--i, 0) * 60ms);
 }
 
+.card-blooms {
+  transform: translate(var(--bx, 0px), var(--by, 0px));
+  transition: transform 500ms var(--ease-out);
+}
+.card-bloom-in {
+  animation: fade-only 600ms var(--ease-in-out) both;
+}
+
 /* ---------- Skeleton: warm shimmer ---------- */
 
 .skeleton {
@@ -798,6 +818,7 @@ html:not(.js) .photo-tile-img {
     transform: none;
   }
   .card-face,
+  .card-blooms,
   .photo-tile:hover .glass-button svg,
   .photo-tile:hover .photo-tile-img[data-loaded],
   .photo-tile-img,

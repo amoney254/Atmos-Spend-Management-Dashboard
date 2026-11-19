@@ -14,7 +14,7 @@ import { PageBody, PageHeader, SectionHeader } from "@/components/shared/page-he
 import { StatRow, StatTile } from "@/components/shared/stat-tile";
 import { useQueryState } from "@/hooks/use-query-state";
 import { formatCurrency, money } from "@/lib/format";
-import { CARD_TYPE_LABEL, FREQUENCY_LABEL, OPEN_STATEMENT_ID, cardCycleCashBack, cardCycleSpend, cardOwnerLabel, isVirtual } from "@/lib/data/card";
+import { CARD_TYPE_LABEL, FREQUENCY_LABEL, OPEN_STATEMENT_ID, cardCycleCashBack, cardCycleSpend, cardDepartmentSpend, cardOwnerLabel, isVirtual } from "@/lib/data/card";
 import { propertyName } from "@/lib/data/properties";
 import { replaceCard, updateCard, useCards, useCardTxns, useStatements } from "@/lib/stores/card-store";
 import { toast } from "@/lib/stores/toast-store";
@@ -30,12 +30,29 @@ import { formatDate } from "@/lib/format";
 import { TODAY } from "@/lib/seed/now";
 import type { CardFrequency } from "@/lib/types";
 import { TxnDrawer, txnColumns } from "./transactions-view";
-import { CardFace } from "./card-face";
+import { CardFace, CardSpendLegend } from "./card-face";
 import { RecurringLink } from "@/components/expenses/recurring-bits";
 import { useRecurringItems } from "@/lib/stores/recurring-store";
 
+/** The card face with this cycle's spend by department beside it. */
 function CardVisual({ card }: { card: AtmosCard }) {
-  return <CardFace virtual={isVirtual(card)} name={card.merchantLock ? card.merchantLock.merchantName : card.cardholderName} last4={card.last4} className="w-full max-w-[380px] sm:w-[340px]" />;
+  const txns = useCardTxns();
+  const statements = useStatements();
+  const periodStart = statements.find((s) => s.id === OPEN_STATEMENT_ID)!.periodStart;
+  const spend = cardDepartmentSpend(card, txns, periodStart);
+  const state = card.status === "frozen" ? "frozen" : card.status === "closed" ? "closed" : "active";
+  return (
+    <Card className="flex min-w-0 flex-[2] basis-[620px] flex-wrap items-center gap-6">
+      <div className="flex flex-col items-start gap-2.5">
+        <CardFace cardId={card.id} spend={spend} virtual={isVirtual(card)} state={state} name={card.merchantLock ? card.merchantLock.merchantName : card.cardholderName} last4={card.last4} className="w-[300px] max-w-full sm:w-[380px]" />
+        {state === "frozen" && <Pill tone="warning">Frozen</Pill>}
+      </div>
+      <div className="min-w-[220px] flex-1">
+        <p className="text-[13px] text-text-secondary">This cycle by department</p>
+        <CardSpendLegend spend={spend} className="mt-2" />
+      </div>
+    </Card>
+  );
 }
 
 export function CardDetailView({ cardId }: { cardId: string }) {

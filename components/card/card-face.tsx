@@ -1,22 +1,59 @@
 "use client";
 
-import { useRef } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { PHOTOS } from "@/lib/photos";
+import { bloomBackground, cardBlooms, deptShares, DEPT_COLOR } from "@/lib/card-art";
+import { DEPARTMENT_SHORT } from "@/lib/config/usali";
+import { money } from "@/lib/format";
+import type { Department } from "@/lib/types";
 
-const FLARE = PHOTOS.flare;
 const MAX_TILT = 4;
+const CROSSFADE_MS = 600;
+const PEARL = "linear-gradient(118deg, rgba(255,255,255,0) 28%, rgba(255,255,255,0.32) 44%, rgba(236,232,255,0.18) 52%, rgba(255,240,228,0.12) 58%, rgba(255,255,255,0) 72%)";
+
+export type CardState = "active" | "frozen" | "closed";
+
+type Layer = { key: string; background: string };
 
 /**
- * The face of an Atmos card (1.586:1, radius 18). Physical cards wear the
- * flare photo with a small letter-spaced "ΛTMOS" wordmark, the cardholder and
- * the last four. Virtual cards get a frosted face instead: white with a
- * lavender wash and a hairline. No network logos and no spend on the face.
- * The full-size face tilts toward the pointer (max 4°) with a soft sheen.
+ * The Atmos card, colored by spend like Apple Card. A warm white face with a
+ * faint pearl sheen; each department with spend this cycle adds soft blooms
+ * of its color, sized by its share. White when nothing is spent. Tilts toward
+ * the pointer (max 4°) while the blooms drift the other way, like light
+ * moving across it; when the mix changes, the colors crossfade.
  */
-export function CardFace({ virtual, name, last4, className }: { virtual: boolean; name: string; last4: string; className?: string }) {
+export function CardFace({
+  cardId,
+  spend,
+  name,
+  last4,
+  virtual = false,
+  state = "active",
+  size = "lg",
+  className,
+}: {
+  cardId: string;
+  spend: Partial<Record<Department, number>>;
+  name: string;
+  last4: string;
+  virtual?: boolean;
+  state?: CardState;
+  size?: "lg" | "md";
+  className?: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
+  const blooms = state === "closed" ? [] : cardBlooms(cardId, spend);
+  const background = bloomBackground(blooms);
+  const colored = blooms.length > 0;
+
+  // Crossfade: keep the previous mix underneath while the new one fades in.
+  const [layers, setLayers] = useState<Layer[]>([{ key: background, background }]);
+  if (layers[layers.length - 1].key !== background) setLayers([layers[layers.length - 1], { key: background, background }]);
+  useEffect(() => {
+    if (layers.length < 2) return;
+    const t = setTimeout(() => setLayers((l) => l.slice(-1)), CROSSFADE_MS + 50);
+    return () => clearTimeout(t);
+  }, [layers]);
 
   function onMove(e: React.PointerEvent<HTMLDivElement>) {
     const el = ref.current;
@@ -26,6 +63,8 @@ export function CardFace({ virtual, name, last4, className }: { virtual: boolean
     const y = (e.clientY - r.top) / r.height;
     el.style.setProperty("--rx", `${(0.5 - y) * 2 * MAX_TILT}deg`);
     el.style.setProperty("--ry", `${(x - 0.5) * 2 * MAX_TILT}deg`);
+    el.style.setProperty("--bx", `${(0.5 - x) * 14}px`);
+    el.style.setProperty("--by", `${(0.5 - y) * 10}px`);
     el.style.setProperty("--sx", `${x * 100}%`);
     el.style.setProperty("--sy", `${y * 100}%`);
     el.style.setProperty("--sheen", "1");
@@ -33,11 +72,12 @@ export function CardFace({ virtual, name, last4, className }: { virtual: boolean
   function onLeave() {
     const el = ref.current;
     if (!el) return;
-    el.style.setProperty("--rx", "0deg");
-    el.style.setProperty("--ry", "0deg");
+    for (const p of ["--rx", "--ry"]) el.style.setProperty(p, "0deg");
+    for (const p of ["--bx", "--by"]) el.style.setProperty(p, "0px");
     el.style.setProperty("--sheen", "0");
   }
 
+  const ink = colored ? "text-white" : "text-[#78766F]";
   return (
     <div className={cn("card-face-wrap shrink-0", className)} style={{ perspective: 900 }}>
       <div
@@ -45,25 +85,35 @@ export function CardFace({ virtual, name, last4, className }: { virtual: boolean
         onPointerMove={onMove}
         onPointerLeave={onLeave}
         role="img"
-        aria-label={`${virtual ? "Virtual" : "Physical"} card ending ${last4}, ${name}`}
+        aria-label={`${virtual ? "Virtual" : "Physical"} card ending ${last4}, ${name}${state !== "active" ? `, ${state}` : ""}`}
+        data-blooms={blooms.length}
+        data-state={state}
         className={cn(
-          "card-face relative flex aspect-[1.586/1] w-full flex-col justify-between overflow-hidden rounded-[18px] p-5",
-          virtual ? "bg-surface-1 text-text-primary shadow-[inset_0_0_0_1px_var(--color-border-strong)]" : "text-white shadow-card"
+          "card-face relative flex aspect-[1.586/1] w-full flex-col justify-between overflow-hidden rounded-[18px] bg-[#FAF9F7] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.04),0_14px_34px_-16px_rgba(0,0,0,0.22)]",
+          size === "lg" ? "p-5" : "p-4",
+          state === "frozen" && "saturate-[0.15]",
+          state === "closed" && "opacity-60"
         )}
-        style={virtual ? undefined : { backgroundColor: FLARE.averageColor }}
       >
-        {virtual ? (
-          <span className="absolute inset-0 bg-[radial-gradient(120%_90%_at_100%_0%,var(--color-lavender-tint),transparent_70%)]" aria-hidden />
-        ) : (
-          <Image src={FLARE.src} alt="" fill sizes="380px" className="object-cover" aria-hidden />
-        )}
+        <span className="card-blooms pointer-events-none absolute -inset-[8%]" aria-hidden>
+          {layers.map((l, i) => (
+            <span
+              key={l.key || "white"}
+              className={cn("absolute inset-0", i > 0 && "card-bloom-in")}
+              style={{ backgroundImage: l.background || undefined, filter: size === "lg" ? "blur(14px) saturate(1.08)" : "blur(9px)" }}
+            />
+          ))}
+        </span>
+        <span className="pointer-events-none absolute inset-0" style={{ backgroundImage: PEARL }} aria-hidden />
         <span className="card-sheen pointer-events-none absolute inset-0" aria-hidden />
         <div className="relative flex items-start justify-between">
-          <span className={cn("text-[12px] font-medium tracking-[0.32em]", virtual ? "text-text-primary" : "text-white")}>ΛTMOS</span>
-          {virtual && <span className="rounded-full bg-lavender-tint px-2 py-0.5 text-[11px] font-medium text-lavender-ink">Virtual</span>}
+          <span className={cn("text-[12px] font-medium tracking-[0.32em]", ink)} style={colored ? { textShadow: "0 1px 10px rgba(0,0,0,.18)" } : undefined}>
+            ΛTMOS
+          </span>
+          {virtual && <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", colored ? "bg-white/30 text-white" : "bg-black/[0.05] text-[#78766F]")}>Virtual</span>}
         </div>
-        <div className="relative text-[13px]">
-          <p className={cn("truncate", virtual ? "text-text-secondary" : "text-white/90")}>{name}</p>
+        <div className={cn("relative text-[13px]", ink)} style={colored ? { textShadow: "0 1px 10px rgba(0,0,0,.2)" } : undefined}>
+          <p className="truncate">{name}</p>
           <p className="tabular-nums tracking-[0.08em]">•••• {last4}</p>
         </div>
       </div>
@@ -71,19 +121,35 @@ export function CardFace({ virtual, name, last4, className }: { virtual: boolean
   );
 }
 
-/** 40×25 thumbnail of a card face, for the first column of card lists. */
-export function CardThumb({ virtual }: { virtual: boolean }) {
+/** 40×25 card face for list rows: the same blooms, no marks, cheap to draw. */
+export function CardThumb({ cardId, spend, state = "active" }: { cardId: string; spend: Partial<Record<Department, number>>; state?: CardState }) {
+  const blooms = state === "closed" ? [] : cardBlooms(cardId, spend);
   return (
     <span
-      className={cn("relative inline-block h-[25px] w-10 shrink-0 overflow-hidden rounded-[5px]", virtual ? "bg-surface-1 shadow-[inset_0_0_0_1px_var(--color-border-strong)]" : "shadow-thumb")}
-      style={virtual ? undefined : { backgroundColor: FLARE.averageColor }}
+      className={cn("relative inline-block h-[25px] w-10 shrink-0 overflow-hidden rounded-[4px] bg-[#FAF9F7] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)]", state === "frozen" && "saturate-[0.15]", state === "closed" && "opacity-60")}
+      data-blooms={blooms.length}
       aria-hidden
     >
-      {virtual ? (
-        <span className="absolute inset-0 bg-[radial-gradient(120%_90%_at_100%_0%,var(--color-lavender-tint),transparent_70%)]" />
-      ) : (
-        <Image src={FLARE.src} alt="" fill sizes="40px" className="object-cover" />
-      )}
+      <span className="absolute -inset-[10%]" style={{ backgroundImage: bloomBackground(blooms) || undefined }} />
+      <span className="absolute inset-0" style={{ backgroundImage: PEARL }} />
     </span>
+  );
+}
+
+/** The legend beside a card face: department dot, short label, amount and share. */
+export function CardSpendLegend({ spend, className }: { spend: Partial<Record<Department, number>>; className?: string }) {
+  const shares = deptShares(spend);
+  if (shares.length === 0) return <p className={cn("text-[13px] text-text-tertiary", className)}>No spend this cycle.</p>;
+  return (
+    <ul className={cn("flex flex-col", className)} aria-label="Spend by department">
+      {shares.map((s) => (
+        <li key={s.dept} className="flex items-center gap-3 border-b border-border py-2 text-[13px] last:border-b-0">
+          <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: DEPT_COLOR[s.dept] }} aria-hidden />
+          <span className="min-w-0 flex-1 truncate text-text-primary">{DEPARTMENT_SHORT[s.dept]}</span>
+          <span className="tabular-nums text-text-primary">{money(s.amount)}</span>
+          <span className="w-10 text-right tabular-nums text-text-tertiary">{Math.round(s.share * 100)}%</span>
+        </li>
+      ))}
+    </ul>
   );
 }
