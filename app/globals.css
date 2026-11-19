@@ -194,8 +194,9 @@ html {
   background: #c1a176;
 }
 
+/* No min-height on body: the window sets its own, and the window's top margin
+   collapses through body, so a 100vh body would make every page 24px too tall. */
 body {
-  min-height: 100vh;
   background: transparent;
   color: var(--color-text-primary);
   font-family: var(--font-display);

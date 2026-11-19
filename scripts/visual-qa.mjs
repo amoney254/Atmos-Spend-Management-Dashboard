@@ -58,9 +58,14 @@ for (const dir of ["1440", "1280", "390", "dayparts", "reduced-motion", "video"]
 // Every route at 1440×900.
 for (const route of routes) await shoot(browser, { route, width: 1440, height: 900, file: path.join(OUT, "1440", `${slug(route)}.jpg`) });
 
-// Key pages at 1280×800 and 390×844.
+// A card detail page (not in ALL_PAGES) at 1440×900.
+await shoot(browser, { route: "/card/cards/C-01", width: 1440, height: 900, file: path.join(OUT, "1440", "card-cards-C-01.jpg") });
+
+// Key pages at 1280×800, and those plus Card › Cards and a card detail at 390×844.
 for (const route of ["/overview", "/billpay/approvals", "/card/transactions"]) {
   await shoot(browser, { route, width: 1280, height: 800, file: path.join(OUT, "1280", `${slug(route)}.jpg`) });
+}
+for (const route of ["/overview", "/billpay/approvals", "/card/transactions", "/card/cards", "/card/cards/C-01"]) {
   await shoot(browser, { route, width: 390, height: 844, file: path.join(OUT, "390", `${slug(route)}.jpg`) });
 }
 
@@ -113,6 +118,19 @@ for (const [name, hour] of [["morning", 8], ["day", 13], ["dusk", 18], ["night",
   for (const name of ["Card", "BillPay", "Payments", "Overview"]) {
     await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name }).click();
     await page.waitForTimeout(1700);
+  }
+  // Tilt a card face: it leans toward the pointer while its colors drift the other way.
+  await page.goto(BASE + "/card/cards/C-01", { waitUntil: "networkidle" });
+  await page.waitForTimeout(1200);
+  const face = await page.locator(".card-face").first().boundingBox();
+  if (face) {
+    const points = [[0.15, 0.2], [0.85, 0.2], [0.85, 0.85], [0.15, 0.85], [0.5, 0.5]];
+    for (const [x, y] of points) {
+      await page.mouse.move(face.x + face.width * x, face.y + face.height * y, { steps: 24 });
+      await page.waitForTimeout(350);
+    }
+    await page.mouse.move(face.x + face.width + 200, face.y, { steps: 10 });
+    await page.waitForTimeout(800);
   }
   const video = page.video();
   await ctx.close();

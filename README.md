@@ -2,7 +2,7 @@
 
 Bills, payments, card and credit for Hotelify Group, a US hotel management company with 12 properties. Atmos connects to each hotel's PMS (Opera Cloud or Mews), POS (Micros), payroll (ADP) and GL (Sage Intacct), so every bill, payment and number is shown next to the operating facts behind it: occupancy, occupied room nights, groups on the books, covers and headcount.
 
-This is a sibling of the Atmos Operations Dashboard: same stack, fonts, color tokens, primitives, sidebar, top bar, tables, pills, KPI tiles and page headers. It is light mode only.
+This is the same product as the Atmos Payments Dashboard, rebuilt with a new visual design, top navigation, motion and an Overview page (see [Design](#design)). It is light mode only.
 
 Built with Next.js App Router, React, TypeScript and Tailwind CSS 4 (theme in `app/globals.css` via `@theme inline`, no Tailwind config file). Charts via Recharts, icons via Lucide. UI primitives (Button, Card, DataTable, Drawer, Modal, Pill, Tooltip, DatePicker, RadioCard, Checkbox and others) are hand-built in `components/primitives`, with no component library.
 
@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). `/` redirects to Card > Transactions.
+Open [http://localhost:3000](http://localhost:3000). `/` redirects to the Overview.
 
 ```bash
 npm run lint    # eslint
@@ -60,6 +60,7 @@ All money is USD.
 
 | Section | Page | Route |
 | --- | --- | --- |
+| Overview | Overview | `/overview` (`/` redirects here) |
 | Card | Transactions | `/card/transactions` |
 | | Analytics | `/card/analytics` |
 | | Cards (All, Physical, Virtual) | `/card/cards?tab=`, `/card/cards/[cardId]` |
@@ -90,8 +91,8 @@ All money is USD.
 | | Sync Log | `/accounting/log` |
 | Credit | Overview | `/credit` |
 | | FlexPay | `/credit/flexpay`, `/credit/flexpay/[id]` |
-| | Properties | `/properties?spend=mtd\|12mo`, `/properties/[code]?tab=overview\|bills\|card\|expenses\|cash\|flexpay` |
-| | Team | `/team` |
+| Properties | Properties | `/properties?spend=mtd\|12mo`, `/properties/[code]?tab=overview\|bills\|card\|expenses\|cash\|flexpay` |
+| Account menu | Team | `/team` |
 | | Settings (Company, Properties, Connections, Notifications, Security) | `/settings?tab=` · `/billpay/connections` redirects to `/settings?tab=connections` |
 
 Tabs, filters, sort, page and the property scope (`?property=CODE`) live in the query string, so any view can be shared.
@@ -99,8 +100,50 @@ Tabs, filters, sort, page and the property scope (`?property=CODE`) live in the 
 ## Structure
 
 - `app/`: routes (each page renders a view from `components/`).
-- `components/layout/`: top bar, two-level sidebar, command palette (⌘K).
+- `components/layout/`: the app window, top bar with the pill nav, the level-2 sub-page control (`sub-nav.tsx`), the Menu sheet below 1024px, the daypart backdrop, route motion and the command palette (⌘K). `nav-config.ts` holds the IA, `HOME_HREF` and `matchNav`.
 - `components/shared/`: page header, PageTabs, StatTile, DateRangePill, PropertyScopePill, PMS facts card, toasts.
-- `components/billpay/`, `card/`, `credit/`, `payments/`, `expenses/`, `accounting/`: section views.
-- `components/charts/`: `useChartColors()` (reads the CSS tokens) and shared legend and tooltip.
+- `components/overview/`, `billpay/`, `card/`, `credit/`, `payments/`, `expenses/`, `accounting/`: section views. `card/card-face.tsx` is the Atmos card.
+- `components/charts/`: the chart grammar (`grammar.tsx`), `useChartColors()` and the Recharts legend and tooltip.
+- `lib/data/overview.ts`: the Overview's selectors, including `weeklyPaidOut` (past weeks of cash out).
+- `lib/photos.ts`, `lib/card-art.ts`, `lib/figure.ts`, `lib/daypart.ts`: photo plan, card colors, figure parsing and the viewer's daypart.
+- `scripts/build-photos.py` (prepares the photos) and `scripts/visual-qa.mjs` (screenshots and video into `design/screenshots/`).
 - `__tests__/`: vitest suites for the logic modules, navigation, bill detail and copy rules.
+
+## Design
+
+Calm, warm and quiet: lots of air, few colors, photos used sparingly. The full brief and its update are in `design/BRIEF.md`; photo preparation and credits in `design/README.md`; visual QA in `design/screenshots/`.
+
+### Shell and navigation
+
+The app sits in a floating glass window over a photo backdrop chosen by the viewer's own clock (morning reeds-amber, day dune-grass, dusk horizon, night ember). An inline script in `<head>` sets `data-daypart` and a `js` class before first paint, so CSS loads one backdrop and the Overview greeting never flickers; data dates still come from `SEED_NOW`. Level 1 is the pill nav (Overview, Card, Expenses, BillPay, Payments, Accounting, Credit, Properties) with an orange dot when a section has items needing action; level 2 is a segmented control of the section's pages (at most six, the rest under More; BillPay's More holds Approval Workflows, Roles and Permissions and BillPay Settings); level 3 is in-page tabs as a compact segmented control. Team and Settings live in the account menu. Below 1024px one Menu capsule opens a sheet of every section and page.
+
+### Type
+
+System fonts only (`-apple-system`, SF Pro, Segoe UI Variable, Roboto, Helvetica Neue), tabular numerals for every figure, nothing above weight 600, no uppercase. Page title 44/500, card title 17/600, body 14, meta 13, small 12. Every hero, tile and stat number is a `<Figure>` (`components/primitives/figure.tsx`): the currency symbol and cents are drawn at half size and raised to the digits' cap height, a compact suffix is a lowercase "k"/"M" at 0.6em, a unit word at 0.4em. Hero 56–96px Light (photo tiles only), tile 40px, stat 32px; long values step down a size.
+
+### Tokens and color meaning
+
+Tokens are in `app/globals.css`: canvas `#F2F1EE`, white cards (radius 22, soft two-layer shadow, 24px padding), hairlines `#ECEAE6`, ink `#1C1C1E`, orange accent `#E67856` (tint `#FBE8DF`, ink `#B4522B`), lavender `#C6C1E7`, green `#2E8A4E`, red `#D70015`, track `#ECEBE8`, plus motion (`--ease-out`, `--dur-fast/base/slow`).
+
+- Ink = actual, posted, paid. Orange = this period, or needs attention (needs-action badges are orange, never red). Lavender = scheduled, future, projected. Green = matched or synced. Grey = empty. Red = failed, declined, errors and negative values only. Deltas state facts: better is grey, worse is orange.
+- Series: ink, orange, lavender, then muted sage, sand, slate, rose and stone. No gradients in charts.
+- Progress uses the Atmos gradient (`gradientAt` in `lib/chart-colors.ts`), sized to the whole track so the end of a fill shows the color for its level: use of a limit runs green → amber → red (`UsageBar`, percent label secondary under 70%, warning 70–90%, negative above, solid red over the limit); completion runs the other way (`CompletionBar`, approval dashes); deadlines and aging use urgency (green not due, yellow due this week, orange 1–30 days past, red 31+ days past) for the aging and FlexPay-due dot grids, vendor payment timing and the statement due date. Trend sparklines keep their gradient.
+- Card spend by USALI department uses Apple system hues (`--dept-*`), only for the card face, its legend, transaction department dots and Card › Analytics.
+
+### The Atmos card
+
+Colored by spend, like Apple Card (`components/card/card-face.tsx`, `lib/card-art.ts`). A warm white face with a pearl sheen; under it, an 8×5 color field in which each department with spend this cycle owns cells in proportion to its share (largest remainder, every department at least one cell), so each color's area on the face matches its share of spend within 2.5%. Each department's cells cluster around a seed (the largest share near the middle, the rest spread by the golden angle, seeded from the card id) and a heavy blur turns them into soft patches. White with no spend, desaturated when frozen, plain white when closed. The face tilts toward the pointer while the blooms drift the other way, and crossfades when the mix changes. Shown on card detail with a department legend, as 40×25 faces in card lists, and as the company card for the open statement.
+
+### Chart grammar
+
+`components/charts/grammar.tsx`: capsule columns (past ink, current orange with a Today pill, future lavender; glass capsules on photo tiles), dot grids (one dot is a stated amount), dot-column histograms (actual ink, projected lavender), lollipops with a dashed terms line, segment bars with labeled rows, and dot legends. Every chart carries visible labels or labeled rows and a screen-reader summary. Recharts remains only for the cumulative line and property detail charts.
+
+### Motion
+
+Short, eased, never bouncy. Route content fades up 8px; cards stagger 40ms on client navigations; content that replaces a skeleton crossfades in 200ms. Figures count up from 0 the first time they are 30% visible and tween on change (final value for screen readers, without JS and under tests). Capsules rise, dots and stems enter once per mount, progress bars and approval dashes grow on first view, and data changes tween. Clickable cards lift 2px, photo tiles zoom slowly, table rows tint with a trailing action, buttons press to .97, and the nav pill and segmented thumbs slide. `prefers-reduced-motion` keeps only short fades and shows final values.
+
+### Photos
+
+Seven pre-blurred photos, each with one job (`design/photos.json` → `lib/photos.ts`): four backdrops (reeds-amber, dune-grass, horizon, ember), two number tiles (sunset-clouds for the Overview card balance, reeds-dusk for Payments › Going out this week; the only photos that hold figures) and one atmosphere photo (olive-light, for empty states, the all-clear and not-found). Held-back photos in `design/photos-held/` are never served.
+
+Photo credits (Unsplash License): reeds-amber, reeds-dusk and sunset-clouds by Allec Gomes; dune-grass by Annie Spratt; ember by Mohammad Mortoza; horizon by Philipp Hubert; olive-light by Sara Cottle. Held: flare by Universtock and one by Plasmanica Generator. Links are in `design/README.md`.

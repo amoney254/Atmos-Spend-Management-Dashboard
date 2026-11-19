@@ -1,0 +1,343 @@
+[
+  {
+    "route": "/overview",
+    "width": 1440,
+    "file": "1440/overview.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/card/transactions",
+    "width": 1440,
+    "file": "1440/card-transactions.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/card/analytics",
+    "width": 1440,
+    "file": "1440/card-analytics.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/card/cards",
+    "width": 1440,
+    "file": "1440/card-cards.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/card/statements",
+    "width": 1440,
+    "file": "1440/card-statements.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/card/policies",
+    "width": 1440,
+    "file": "1440/card-policies.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/expenses",
+    "width": 1440,
+    "file": "1440/expenses.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/expenses/recurring",
+    "width": 1440,
+    "file": "1440/expenses-recurring.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/expenses/reimbursements",
+    "width": 1440,
+    "file": "1440/expenses-reimbursements.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/expenses/receipts",
+    "width": 1440,
+    "file": "1440/expenses-receipts.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/expenses/policies",
+    "width": 1440,
+    "file": "1440/expenses-policies.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/billpay/approvals",
+    "width": 1440,
+    "file": "1440/billpay-approvals.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/billpay/drafts",
+    "width": 1440,
+    "file": "1440/billpay-drafts.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/billpay/payments-out",
+    "width": 1440,
+    "file": "1440/billpay-payments-out.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/billpay/recurring",
+    "width": 1440,
+    "file": "1440/billpay-recurring.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/billpay/vendors",
+    "width": 1440,
+    "file": "1440/billpay-vendors.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/billpay/vendors/approvals",
+    "width": 1440,
+    "file": "1440/billpay-vendors-approvals.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/billpay/workflows",
+    "width": 1440,
+    "file": "1440/billpay-workflows.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/billpay/roles",
+    "width": 1440,
+    "file": "1440/billpay-roles.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/billpay/settings",
+    "width": 1440,
+    "file": "1440/billpay-settings.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/payments",
+    "width": 1440,
+    "file": "1440/payments.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/payments/new",
+    "width": 1440,
+    "file": "1440/payments-new.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/payments/history",
+    "width": 1440,
+    "file": "1440/payments-history.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/payments/autopay",
+    "width": 1440,
+    "file": "1440/payments-autopay.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/payments/bank-accounts",
+    "width": 1440,
+    "file": "1440/payments-bank-accounts.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/accounting",
+    "width": 1440,
+    "file": "1440/accounting.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/accounting/accounts",
+    "width": 1440,
+    "file": "1440/accounting-accounts.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/accounting/usali",
+    "width": 1440,
+    "file": "1440/accounting-usali.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/accounting/log",
+    "width": 1440,
+    "file": "1440/accounting-log.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/credit",
+    "width": 1440,
+    "file": "1440/credit.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/credit/flexpay",
+    "width": 1440,
+    "file": "1440/credit-flexpay.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/properties",
+    "width": 1440,
+    "file": "1440/properties.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/team",
+    "width": 1440,
+    "file": "1440/team.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/settings",
+    "width": 1440,
+    "file": "1440/settings.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/card/cards/C-01",
+    "width": 1440,
+    "file": "1440/card-cards-C-01.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/overview",
+    "width": 1280,
+    "file": "1280/overview.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/billpay/approvals",
+    "width": 1280,
+    "file": "1280/billpay-approvals.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/card/transactions",
+    "width": 1280,
+    "file": "1280/card-transactions.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/overview",
+    "width": 390,
+    "file": "390/overview.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/billpay/approvals",
+    "width": 390,
+    "file": "390/billpay-approvals.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/card/transactions",
+    "width": 390,
+    "file": "390/card-transactions.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/card/cards",
+    "width": 390,
+    "file": "390/card-cards.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/card/cards/C-01",
+    "width": 390,
+    "file": "390/card-cards-C-01.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/overview",
+    "width": 1440,
+    "file": "dayparts/overview-morning.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/overview",
+    "width": 1440,
+    "file": "dayparts/overview-day.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/overview",
+    "width": 1440,
+    "file": "dayparts/overview-dusk.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/overview",
+    "width": 1440,
+    "file": "dayparts/overview-night.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/overview",
+    "reducedMotion": {
+      "countups": [
+        "done",
+        "done",
+        "done"
+      ],
+      "capsuleAnimation": "fade-only",
+      "routeAnimation": "fade-only"
+    }
+  }
+]
