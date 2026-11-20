@@ -64,8 +64,8 @@ export function ExpenseDetailView({ expenseId }: { expenseId: string }) {
             </label>
           )}
           {followUp && (
-            <section aria-label="Atmos receipt follow-up" className="mt-5">
-              <p className="mb-2 text-[12px] text-text-secondary">Atmos is on it</p>
+            <section aria-label="ΛTMOS receipt follow-up" className="mt-5">
+              <p className="mb-2 text-[12px] text-text-secondary">ΛTMOS is on it</p>
               <AgentTimeline followUp={followUp} />
             </section>
           )}

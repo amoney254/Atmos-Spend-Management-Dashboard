@@ -52,7 +52,7 @@ export function addTierRequest(requests: TierRequest[], t: Pick<CardTransaction,
 }
 
 export function requestStatusText(r: TierRequest): string {
-  if (r.status === "review") return "With Atmos for review";
+  if (r.status === "review") return "With ΛTMOS for review";
   if (r.status === "approved") return `Approved · $${(r.added ?? 0).toFixed(2)} added`;
   return "Stays at Everything else";
 }

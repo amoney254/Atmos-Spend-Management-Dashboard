@@ -23,7 +23,7 @@ describe("agent timeline states", () => {
     expect(kinds(24 * 5 + 1)).toEqual(["request", "reminder", "reminder", "escalated"]);
     const f = buildFollowUp(subject("T-X", posted), { received: false, now: at(24 * 5 + 1) });
     expect(f.status).toBe("waiting");
-    expect(f.events[0].label).toBe({ sms: "Atmos texted Maria Lopez", email: "Atmos emailed Maria Lopez", slack: "Atmos messaged Maria Lopez on Slack", teams: "Atmos messaged Maria Lopez on Teams" }[f.events[0].channel!]);
+    expect(f.events[0].label).toBe({ sms: "ΛTMOS texted Maria Lopez", email: "ΛTMOS emailed Maria Lopez", slack: "ΛTMOS messaged Maria Lopez on Slack", teams: "ΛTMOS messaged Maria Lopez on Teams" }[f.events[0].channel!]);
     expect(f.events[3].label).toBe(`Let ${f.manager} know`);
   });
 
@@ -83,7 +83,7 @@ describe("/agents", () => {
 
   it("shows the three agents with status toggles and the follow-up settings", () => {
     render(<AgentsView />);
-    expect(screen.getByText("Receipts collected by Atmos this month")).toBeInTheDocument();
+    expect(screen.getByText("Receipts collected by ΛTMOS this month")).toBeInTheDocument();
     for (const id of ["receipts", "coding", "capture"]) expect(screen.getByTestId(`agent-${id}`)).toBeInTheDocument();
     const receipts = screen.getByTestId("agent-receipts");
     fireEvent.click(within(receipts).getByRole("switch"));

@@ -28,7 +28,7 @@ export function PaymentSummary({ bill, method, payDate }: { bill: Bill; method: 
   const arrival = railArrivalDate(railOf({ method, rail: bill.payment.rail }), payDate);
   const lateBy = diffDays(bill.dueDate, arrival);
   const rows: [string, string][] = [
-    [quote ? "Atmos pays the vendor" : `Sent by ${paymentLabel({ method, rail: bill.payment.rail })}`, formatDateLong(payDate)],
+    [quote ? "ΛTMOS pays the vendor" : `Sent by ${paymentLabel({ method, rail: bill.payment.rail })}`, formatDateLong(payDate)],
     ["Vendor receives", formatDateLong(arrival)],
     ["Invoice amount", money(bill.total)],
     ["FlexPay fee", money(quote?.fee ?? 0)],

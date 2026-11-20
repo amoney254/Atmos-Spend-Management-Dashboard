@@ -259,7 +259,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
                     {h.bankName} ••{h.accountLast4}
                   </span>
                   <span className="text-text-tertiary">
-                    {formatDateLong(h.at)} · {h.changedBy.startsWith("u-") ? "Atmos user" : h.changedBy}
+                    {formatDateLong(h.at)} · {h.changedBy.startsWith("u-") ? "ΛTMOS user" : h.changedBy}
                   </span>
                 </li>
               ))}

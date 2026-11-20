@@ -6,7 +6,7 @@ export type PolicyScope = "card" | "expense" | "approvals";
 
 export type PolicyDocument = { id: string; scope: PolicyScope; text: string; version: number; editedBy: string; editedAt: string };
 
-export type EvidenceSource = "Receipt" | "Card network" | "Atmos" | "Card policy" | "Expense policy";
+export type EvidenceSource = "Receipt" | "Card network" | "ΛTMOS" | "Card policy" | "Expense policy";
 
 export type PolicyAppliesTo =
   | { kind: "everyone"; label?: string }

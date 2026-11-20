@@ -14,7 +14,7 @@ export function AutopayView() {
   ];
   return (
     <PageBody>
-      <PageHeader title="Autopay" subtitle="Repay Atmos automatically from each property's virtual accounts." />
+      <PageHeader title="Autopay" subtitle="Repay ΛTMOS automatically from each property's virtual accounts." />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {rows.map((r) => (
           <Card key={r.key} className="p-5">

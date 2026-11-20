@@ -182,8 +182,8 @@ export function AgentsView() {
 
   return (
     <PageBody>
-      <PageHeader title="Agents" subtitle="What Atmos handles on its own, and how it is going this month." />
-      <NumberTile photo="sorbet" label="Receipts collected by Atmos this month" value={String(stats.collected)} caption={`Median time to receipt ${formatHours(stats.medianHours).toLowerCase()} · ${stats.afterOneReminder} of ${stats.collected} after one reminder or less`} />
+      <PageHeader title="Agents" subtitle="What ΛTMOS handles on its own, and how it is going this month." />
+      <NumberTile photo="sorbet" label="Receipts collected by ΛTMOS this month" value={String(stats.collected)} caption={`Median time to receipt ${formatHours(stats.medianHours).toLowerCase()} · ${stats.afterOneReminder} of ${stats.collected} after one reminder or less`} />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <AgentCard
           id="receipts"

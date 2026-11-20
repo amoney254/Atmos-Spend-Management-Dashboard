@@ -18,7 +18,7 @@ python3 scripts/build-photos.py
 | reeds-dusk | Number tile (bottom scrim) | Payments › Upcoming › Going out this week |
 | olive-light | Atmosphere (portrait) | Empty states, "Needs you" all clear, not found |
 | flare | Number tile (bottom scrim, white text) | Card › Transactions › Current balance |
-| sorbet | Number tile (ink text, lightened) | Agents › Receipts collected by Atmos this month |
+| sorbet | Number tile (ink text, lightened) | Agents › Receipts collected by ΛTMOS this month |
 | fur-umber | Number tile, not in the repo yet | Expenses › This month (white card until added) |
 | meadow | Number tile, not in the repo yet | Card › Rewards › Cash back earned this year (white card until added) |
 | avocado-glow | Number tile (ink text), not in the repo yet | Credit › Available credit (white card until added) |

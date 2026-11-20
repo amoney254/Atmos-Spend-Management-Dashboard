@@ -33,7 +33,7 @@ export function FlexPayDetailView({ id }: { id: string }) {
   const quote = computeFlexPay(loan.amount, loan.term, loan.vendorPaidDate);
   const steps = [
     { label: "Invoice approved", date: formatTimestamp(loan.approvedAt), done: true },
-    { label: `Atmos paid ${vendor?.name ?? "the vendor"}`, date: formatDateLong(loan.vendorPaidDate), done: loan.status !== "scheduled" },
+    { label: `ΛTMOS paid ${vendor?.name ?? "the vendor"}`, date: formatDateLong(loan.vendorPaidDate), done: loan.status !== "scheduled" },
     { label: "Repayment due", date: formatDateLong(loan.repayDate), done: loan.repayDate <= TODAY, negative: loan.status === "overdue" },
     { label: "Repaid", date: loan.repaidDate ? formatDateLong(loan.repaidDate) : "—", done: loan.status === "repaid" },
   ];

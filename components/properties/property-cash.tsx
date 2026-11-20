@@ -34,7 +34,7 @@ export function PropertyCash({ p }: { p: Property }) {
   const scheduled = ledger.filter((e) => e.status === "scheduled" && e.billId && (e.type === "ach-bill-payment" || e.type === "flexpay-disbursement" || e.type === "flexpay-repayment") && billInScope(byBill.get(e.billId)!, p.code)).sort((a, b) => a.date.localeCompare(b.date));
   const columns: Column<LedgerEntry>[] = [
     { key: "date", header: "Pays on", render: (e) => <span className="whitespace-nowrap">{formatDate(e.date)}</span>, sortValue: (e) => e.date },
-    { key: "vendor", header: "Vendor", render: (e) => <span className="block min-w-[160px]">{e.type === "flexpay-repayment" ? "Atmos · FlexPay repayment" : e.counterparty}<span className="block text-[12px] text-text-tertiary">{e.billId}</span></span>, sortValue: (e) => e.counterparty },
+    { key: "vendor", header: "Vendor", render: (e) => <span className="block min-w-[160px]">{e.type === "flexpay-repayment" ? "ΛTMOS · FlexPay repayment" : e.counterparty}<span className="block text-[12px] text-text-tertiary">{e.billId}</span></span>, sortValue: (e) => e.counterparty },
     { key: "method", header: "Method", render: (e) => <span className="whitespace-nowrap">{e.type === "flexpay-repayment" ? "FlexPay repayment" : e.method ? METHOD_LABEL[e.method] : "ACH"}</span> },
     { key: "from", header: "From account", render: (e) => <span className="whitespace-nowrap">{accountLabel(e.accountId, accounts, true)}</span> },
     { key: "amount", header: "Amount", align: "right", render: (e) => money(e.amount), sortValue: (e) => e.amount },

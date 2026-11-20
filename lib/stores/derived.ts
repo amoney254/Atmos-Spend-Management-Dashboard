@@ -113,7 +113,7 @@ export function useLedger(): LedgerEntry[] {
       direction: "out",
       status: "scheduled",
       accountId: p.accountId,
-      counterparty: "Atmos",
+      counterparty: "ΛTMOS",
       reference: p.kind === "card" ? "Card balance · Oct 2026" : p.loanIds.join(", "),
       propertyLabel: "All properties",
       traceNumber: null,

@@ -17,7 +17,7 @@ describe("rewards: tiers and requests", () => {
     expect(TIER_REQUESTS.map((r) => [r.txnId, requestStatusText(r)])).toEqual([
       ["T-5101", "Approved · $6.38 added"],
       ["T-5103", "Approved · $4.13 added"],
-      ["T-5102", "With Atmos for review"],
+      ["T-5102", "With ΛTMOS for review"],
       ["T-5006", "Stays at Everything else"],
     ]);
     expect(TIER_REQUESTS.find((r) => r.txnId === "T-5006")?.reason).toBe("Gift cards don't qualify.");
@@ -32,7 +32,7 @@ describe("rewards: tiers and requests", () => {
     expect(tierOf(txn("T-5102"), TIER_REQUESTS)).toBe("everything-else");
   });
 
-  it("gates requests on the receipt, and new requests wait with Atmos", () => {
+  it("gates requests on the receipt, and new requests wait with ΛTMOS", () => {
     const noReceipt = txn("T-5104");
     expect(canRequestTier(noReceipt, TIER_REQUESTS)).toEqual({ ok: false, reason: "needs-receipt", message: "Attach the receipt first" });
     expect(addTierRequest(TIER_REQUESTS, noReceipt, { category: "Guest amenities", note: "", requestedBy: "A", at: "x" }).ok).toBe(false);
@@ -65,7 +65,7 @@ describe("Card › Rewards page", () => {
     expect(screen.getByText("Cash back earned this year")).toBeInTheDocument();
   });
 
-  it("attach the receipt, then send: the request stays with Atmos for review", () => {
+  it("attach the receipt, then send: the request stays with ΛTMOS for review", () => {
     navState.search = "request=T-5104";
     render(<RewardsView />);
     const send = screen.getByRole("button", { name: "Attach the receipt first" });

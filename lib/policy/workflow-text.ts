@@ -78,7 +78,7 @@ export function parseWorkflowSentence(text: string, id: string): { rule: Workflo
   const named = USERS.filter((u) => lower.includes(u.name.toLowerCase()));
   if (named.length) found.push({ at: lower.indexOf(named[0].name.toLowerCase()), step: { kind: "users", userIds: named.map((u) => u.id), mode: /\ball of\b|\bboth\b/.test(lower) ? "all" : "any" } });
   found.sort((a, b) => a.at - b.at).forEach((f) => steps.push(f.step));
-  if (steps.length === 0) return { rule: null, problem: "Atmos can't tell who approves in this sentence. Name a role or a person." };
+  if (steps.length === 0) return { rule: null, problem: "ΛTMOS can't tell who approves in this sentence. Name a role or a person." };
 
   // The subject (before "need") lists alternatives: "Bills over $100,000, and any capital expenditure".
   const verb = lower.search(/\b(?:also\s+)?needs?\b/);

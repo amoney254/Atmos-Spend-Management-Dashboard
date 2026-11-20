@@ -274,9 +274,9 @@ function AtmosIsOnIt() {
   const waiting = scoped.filter((f) => f.status === "waiting").sort((a, b) => (b.events.at(-1)?.at ?? "").localeCompare(a.events.at(-1)?.at ?? ""));
   const stats = receiptAgentStats(scoped, TODAY.slice(0, 7));
   return (
-    <section aria-label="Atmos is on it" className="mt-4 border-t border-border pt-4">
+    <section aria-label="ΛTMOS is on it" className="mt-4 border-t border-border pt-4">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-[14px] font-semibold text-text-primary">Atmos is on it</h3>
+        <h3 className="text-[14px] font-semibold text-text-primary">ΛTMOS is on it</h3>
         <Link href="/agents" className="text-[12px] text-text-secondary hover:text-text-primary">
           Agents
         </Link>

@@ -157,7 +157,7 @@ export function PolicyEditor({ scope, title, controls }: { scope: Exclude<Policy
     <PageBody>
       <PageHeader
         title={title}
-        subtitle="Written in plain English. Atmos checks every transaction against it."
+        subtitle="Written in plain English. ΛTMOS checks every transaction against it."
         right={
           <>
             <Pill>
@@ -219,7 +219,7 @@ export function PolicyEditor({ scope, title, controls }: { scope: Exclude<Policy
           </div>
         </Card>
         <Card className="min-w-0 flex-[2] basis-[320px] p-5">
-          <h2 className="text-[17px] font-semibold tracking-[-0.01em]">How Atmos reads this</h2>
+          <h2 className="text-[17px] font-semibold tracking-[-0.01em]">How ΛTMOS reads this</h2>
           <p className="mt-0.5 text-[12px] text-text-tertiary">
             {clauses.filter((c) => c.check).length} of {clauses.length} sentences mapped to checks
           </p>

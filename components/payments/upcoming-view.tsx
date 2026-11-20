@@ -48,7 +48,7 @@ export function UpcomingView() {
     <PageBody>
       <PageHeader
         title="Upcoming"
-        subtitle="What you owe Atmos: card statements and FlexPay repayments."
+        subtitle="What you owe ΛTMOS: card statements and FlexPay repayments."
         right={
           <PayButton href="/payments/new">Make a payment</PayButton>
         }
@@ -84,11 +84,11 @@ export function UpcomingView() {
           <PhotoLegend items={[{ label: `${weekCount} payments`, color: "#fff" }, { label: `${compactK(weekAch)} ACH invoices`, color: "rgba(255,255,255,.6)" }]} />
         </PhotoTile>
         <Card className="lg:col-span-5">
-          <CardTitle>Owed to Atmos, next 30 days</CardTitle>
+          <CardTitle>Owed to ΛTMOS, next 30 days</CardTitle>
           <p className="mt-1 text-[13px] text-text-tertiary">{money(card30 + flexDue30)} · {in30.length} lines</p>
           <SegmentBar
             className="mt-5"
-            ariaLabel="Owed to Atmos in the next 30 days by kind"
+            ariaLabel="Owed to ΛTMOS in the next 30 days by kind"
             segments={[
               { key: "card", label: "Card statement", value: card30, amount: money(card30), color: INK },
               { key: "flexpay", label: "FlexPay repayments", value: flexDue30, amount: money(flexDue30), color: LAVENDER },

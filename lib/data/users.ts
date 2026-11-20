@@ -11,7 +11,7 @@ export function userById(id: string, users: User[] = USERS): User | undefined {
 
 /** Display name for an actor id ("system" → "Atmos"). */
 export function actorName(id: string, users: User[] = USERS): string {
-  if (id === "system") return "Atmos";
+  if (id === "system") return "ΛTMOS";
   return userById(id, users)?.name ?? id;
 }
 

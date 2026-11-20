@@ -147,7 +147,7 @@ export function MyNotifications({ user }: { user: User }) {
               Change number
             </Button>
           </ChannelRow>
-          <ChannelRow name="Push" detail={`Atmos app · ${contact.pushDevices.length} ${contact.pushDevices.length === 1 ? "device" : "devices"}${contact.pushDevices.length ? ` (${contact.pushDevices.join(", ")})` : ""}`}>
+          <ChannelRow name="Push" detail={`ΛTMOS app · ${contact.pushDevices.length} ${contact.pushDevices.length === 1 ? "device" : "devices"}${contact.pushDevices.length ? ` (${contact.pushDevices.join(", ")})` : ""}`}>
             <Button size="sm" onClick={test("push")} disabled={!contact.pushDevices.length}>
               Send test
             </Button>
@@ -179,7 +179,7 @@ export function MyNotifications({ user }: { user: User }) {
               </>
             )}
           </ChannelRow>
-          <ChannelRow name="In-app" detail="Always available in the bell at the top of Atmos" />
+          <ChannelRow name="In-app" detail="Always available in the bell at the top of ΛTMOS" />
         </ul>
       </Card>
 

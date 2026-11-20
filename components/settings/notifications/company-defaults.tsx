@@ -37,7 +37,7 @@ export function RoutingCard({ kind, title, rules, channels, description, groups 
   const [target, setTarget] = useState("bill-approval");
   const [props, setProps] = useState<PropertyCode[] | "all">("all");
   const [channel, setChannel] = useState(channels[0]);
-  const [message, setMessage] = useState("Test message from Atmos.");
+  const [message, setMessage] = useState("Test message from ΛTMOS.");
   const label = kind === "slack" ? "Slack channel" : "Teams channel";
   return (
     <Card className="p-0" data-testid={`${kind}-routing`}>

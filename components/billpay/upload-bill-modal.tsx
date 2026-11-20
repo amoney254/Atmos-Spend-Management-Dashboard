@@ -73,7 +73,7 @@ export function UploadBillModal({ open, onClose }: { open: boolean; onClose: () 
       >
         <UploadCloud size={20} className="text-text-tertiary" />
         <p className="text-[13px] text-text-primary">Drop a PDF or image here</p>
-        <p className="text-[12px] text-text-tertiary">Atmos reads the vendor, amounts and dates into a draft.</p>
+        <p className="text-[12px] text-text-tertiary">ΛTMOS reads the vendor, amounts and dates into a draft.</p>
         <Button size="sm" className="mt-2" onClick={() => inputRef.current?.click()} data-autofocus>
           Choose file
         </Button>

@@ -91,7 +91,7 @@ export function CreditOverviewView() {
   }, [repayments]);
   return (
     <PageBody>
-      <PageHeader title="Credit" subtitle="Your Atmos Corporate Card and FlexPay limits, and what's due back." />
+      <PageHeader title="Credit" subtitle="Your ΛTMOS Corporate Card and FlexPay limits, and what's due back." />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-7">
         {hasPhoto("avocado-glow") ? (
@@ -114,7 +114,7 @@ export function CreditOverviewView() {
             </>
           )}
           <div className={hasPhoto("avocado-glow") ? "" : "mt-4"}>
-            <ProductRow title="Atmos Corporate Card" limit={CARD_LIMIT} used={card.balance} available={card.available} usedLabel="Balance" href="/card/transactions" />
+            <ProductRow title="ΛTMOS Corporate Card" limit={CARD_LIMIT} used={card.balance} available={card.available} usedLabel="Balance" href="/card/transactions" />
             <ProductRow title="FlexPay" limit={FLEXPAY_LIMIT} used={outstanding} available={available} usedLabel="Outstanding" extra={`30 days ${formatPercent(FLEXPAY_RATES[30] * 100, 2)} · 60 days ${formatPercent(FLEXPAY_RATES[60] * 100, 2)}`} href="/credit/flexpay" />
           </div>
         </Card>

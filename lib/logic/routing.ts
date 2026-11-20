@@ -26,7 +26,7 @@ export const ROUTING_RULES: RoutingRule[] = [
   { id: "default", text: "Invoices pay from the property's Operating virtual account." },
   { id: "capex", text: "Capex invoices (GL 1610 FF&E, 1620 Building improvements) pay from the property's Reserve virtual account." },
   { id: "allocated", text: "Invoices allocated across properties pay from Operating · Group. Each property's share still posts to its own P&L through the allocation journal entries." },
-  { id: "flexpay", text: "FlexPay: Atmos pays the vendor. The repayment is debited from the account that would have paid the invoice." },
+  { id: "flexpay", text: "FlexPay: ΛTMOS pays the vendor. The repayment is debited from the account that would have paid the invoice." },
   { id: "payroll", text: "Payroll virtual accounts never pay invoices. They are funded before each payroll run and debited for payroll only." },
 ];
 

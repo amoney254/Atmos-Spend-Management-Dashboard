@@ -92,7 +92,7 @@ await frame(browser, "/card/rewards?tier=everything-else&request=T-5104", "card-
   before: async (page) => {
     await page.getByRole("button", { name: /Attach receipt/ }).click();
     await page.getByLabel("What was it?").selectOption("Guest amenities");
-    await page.getByLabel("Note for Atmos").fill("Travel-size toothpaste for the front desk.");
+    await page.getByLabel("Note for ΛTMOS").fill("Travel-size toothpaste for the front desk.");
     await page.waitForTimeout(300);
   },
 });

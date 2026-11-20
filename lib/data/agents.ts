@@ -123,7 +123,7 @@ export function buildFollowUp(subject: FollowUpSubject, opts: { received: boolea
 
   const req = outsideQuietHours(posted + 10 * 60_000, settings.quietHours);
   if (req <= until) {
-    events.push({ kind: "request", at: at(req), channel: c1, label: `Atmos ${CHANNEL_VERB[c1][0]} ${name}${CHANNEL_VERB[c1][1]}`, message: `Hi ${first(name)}, it's Atmos. Could you send the receipt for ${what}? A photo is fine. Just reply here.` });
+    events.push({ kind: "request", at: at(req), channel: c1, label: `ΛTMOS ${CHANNEL_VERB[c1][0]} ${name}${CHANNEL_VERB[c1][1]}`, message: `Hi ${first(name)}, it's ΛTMOS. Could you send the receipt for ${what}? A photo is fine. Just reply here.` });
   }
   const r1 = outsideQuietHours(posted + settings.firstReminderHours * HOUR, settings.quietHours);
   if (r1 <= until && !opts.paused) events.push({ kind: "reminder", at: at(r1), channel: c2, label: `Reminder ${CHANNEL_ON[c2]}`, message: `Quick reminder about the ${subject.merchant} receipt for ${usd(subject.amount)}. Reply with a photo and it's done.` });

@@ -100,8 +100,8 @@ function evalSpecific(c: PolicyClause, item: PolicyItem, ctx: PolicyContext, d: 
   const fail = () => (status = "outside");
   const ask = () => (status = status === "outside" ? status : "needs-info");
 
-  if (check.appliesTo.kind === "departments" && emp) evidence.push({ label: `Cardholder department: ${emp.department}`, source: "Atmos" });
-  if (check.appliesTo.kind === "roles" && emp) evidence.push({ label: `Cardholder role: ${emp.role}`, source: "Atmos" });
+  if (check.appliesTo.kind === "departments" && emp) evidence.push({ label: `Cardholder department: ${emp.department}`, source: "ΛTMOS" });
+  if (check.appliesTo.kind === "roles" && emp) evidence.push({ label: `Cardholder role: ${emp.role}`, source: "ΛTMOS" });
 
   for (const cond of check.conditions) {
     switch (cond.kind) {
@@ -120,17 +120,17 @@ function evalSpecific(c: PolicyClause, item: PolicyItem, ctx: PolicyContext, d: 
         if (near && near.miles <= cond.miles) {
           if (d.stayedAtHotelify) evidence.push({ label: `Stayed at ${ctx.propertyNames[near.code]}`, source: "Receipt" });
           else {
-            evidence.push({ label: `${ctx.propertyNames[near.code]} is ${Math.round(near.miles)} miles from ${city}`, source: "Atmos" });
+            evidence.push({ label: `${ctx.propertyNames[near.code]} is ${Math.round(near.miles)} miles from ${city}`, source: "ΛTMOS" });
             fail();
           }
           return { status, clauseId: c.id, evidence, missing };
         }
-        evidence.push({ label: `No Hotelify property within ${cond.miles} miles of ${city}`, source: "Atmos" });
+        evidence.push({ label: `No Hotelify property within ${cond.miles} miles of ${city}`, source: "ΛTMOS" });
         break;
       }
       case "not-home-commute":
         if (d.homeCommute) {
-          evidence.push({ label: `Trip to home property ${emp ? ctx.propertyNames[emp.homeProperty] : ""}`.trim(), source: "Atmos" });
+          evidence.push({ label: `Trip to home property ${emp ? ctx.propertyNames[emp.homeProperty] : ""}`.trim(), source: "ΛTMOS" });
           fail();
         }
         break;
@@ -142,9 +142,9 @@ function evalSpecific(c: PolicyClause, item: PolicyItem, ctx: PolicyContext, d: 
   const l = check.limits;
   if (l.perPurchase !== undefined) {
     if (item.amount > l.perPurchase) {
-      evidence.push({ label: `${money(item.amount)} is ${money(item.amount - l.perPurchase)} over the ${wholeMoney(l.perPurchase)} limit`, source: "Atmos" });
+      evidence.push({ label: `${money(item.amount)} is ${money(item.amount - l.perPurchase)} over the ${wholeMoney(l.perPurchase)} limit`, source: "ΛTMOS" });
       fail();
-    } else evidence.push({ label: `${money(item.amount)} is under the ${wholeMoney(l.perPurchase)} limit`, source: "Atmos" });
+    } else evidence.push({ label: `${money(item.amount)} is under the ${wholeMoney(l.perPurchase)} limit`, source: "ΛTMOS" });
   }
   if (l.perPerson !== undefined) {
     const n = d.attendees?.length ?? 0;
@@ -164,16 +164,16 @@ function evalSpecific(c: PolicyClause, item: PolicyItem, ctx: PolicyContext, d: 
     const limit = l.perDayByCity?.[city] ?? l.perDay;
     evidence.push({ label: `Destination ${city || "unknown"} · daily limit ${wholeMoney(limit)}`, source: ctx.scopeLabel });
     if (item.amount > limit) {
-      evidence.push({ label: `${money(item.amount)} is ${money(item.amount - limit)} over the daily limit`, source: "Atmos" });
+      evidence.push({ label: `${money(item.amount)} is ${money(item.amount - limit)} over the daily limit`, source: "ΛTMOS" });
       fail();
     }
   }
   if (l.perNight !== undefined) {
     const nightly = Math.round((item.amount / (d.nights ?? 1)) * 100) / 100;
     if (nightly > l.perNight) {
-      evidence.push({ label: `${money(nightly)} a night is ${money(nightly - l.perNight)} over the ${wholeMoney(l.perNight)} limit`, source: "Atmos" });
+      evidence.push({ label: `${money(nightly)} a night is ${money(nightly - l.perNight)} over the ${wholeMoney(l.perNight)} limit`, source: "ΛTMOS" });
       fail();
-    } else evidence.push({ label: `${money(nightly)} a night is within the ${wholeMoney(l.perNight)} limit`, source: "Atmos" });
+    } else evidence.push({ label: `${money(nightly)} a night is within the ${wholeMoney(l.perNight)} limit`, source: "ΛTMOS" });
   }
   if (l.perMile === "configured" && ctx.mileageRate === null) {
     missing.push("Mileage rate not set in policy settings");
@@ -189,9 +189,9 @@ function evalSpecific(c: PolicyClause, item: PolicyItem, ctx: PolicyContext, d: 
     const a = ctx.approvals.find((x) => x.itemId === item.id && x.approverRole === r.priorApprovalByRole && x.at.slice(0, 10) <= item.date);
     if (a) {
       const role = a.approverRole === "General Manager" ? "GM" : a.approverRole;
-      evidence.push({ label: `Approved by ${role} ${ctx.employees[a.approverId]?.name ?? a.approverId} on ${short(a.at.slice(0, 10))}`, source: "Atmos" });
+      evidence.push({ label: `Approved by ${role} ${ctx.employees[a.approverId]?.name ?? a.approverId} on ${short(a.at.slice(0, 10))}`, source: "ΛTMOS" });
     } else {
-      evidence.push({ label: `No ${r.priorApprovalByRole} approval before ${short(item.date)}`, source: "Atmos" });
+      evidence.push({ label: `No ${r.priorApprovalByRole} approval before ${short(item.date)}`, source: "ΛTMOS" });
       fail();
     }
   }
@@ -225,7 +225,7 @@ function evalGeneral(c: PolicyClause, item: PolicyItem, ctx: PolicyContext, d: I
     triggered = true;
     const days = diffDays(item.date, item.submittedAt.slice(0, 10));
     if (days > r.submitWithinDays) {
-      evidence.push({ label: `Submitted ${days} days after the expense`, source: "Atmos" });
+      evidence.push({ label: `Submitted ${days} days after the expense`, source: "ΛTMOS" });
       status = "outside";
     }
   }

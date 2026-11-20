@@ -85,7 +85,7 @@ export function PaymentsOutView() {
       header: "Vendor",
       render: (e) => (
         <span className="block min-w-[170px]">
-          <span className="block text-text-primary">{e.type === "flexpay-repayment" ? `Atmos · repays ${e.reference.split(" · ")[1]}` : e.counterparty}</span>
+          <span className="block text-text-primary">{e.type === "flexpay-repayment" ? `ΛTMOS · repays ${e.reference.split(" · ")[1]}` : e.counterparty}</span>
           <span className="block text-[12px] text-text-tertiary">{e.billId}</span>
         </span>
       ),

@@ -102,22 +102,22 @@ export const SEEDED_INTERPRETATIONS: SeededInterpretation[] = [
   {
     sentence: "Kitchen and F&B staff can buy food and beverage supplies from our approved distributors (Sysco, US Foods and Restaurant Depot) with no per-purchase limit.",
     params: [],
-    check: { appliesTo: { kind: "departments", departments: ["Kitchen", "Food & Beverage"], label: "Kitchen and F&B staff" }, subject: { kind: "merchants", merchants: ["Sysco", "US Foods", "Restaurant Depot"], label: "approved distributors" }, conditions: [], limits: {}, requirements: {}, effect: "allow", summary: "Kitchen and F&B staff · approved distributors · no per-purchase limit", context: ["Atmos", "Card network"] },
+    check: { appliesTo: { kind: "departments", departments: ["Kitchen", "Food & Beverage"], label: "Kitchen and F&B staff" }, subject: { kind: "merchants", merchants: ["Sysco", "US Foods", "Restaurant Depot"], label: "approved distributors" }, conditions: [], limits: {}, requirements: {}, effect: "allow", summary: "Kitchen and F&B staff · approved distributors · no per-purchase limit", context: ["ΛTMOS", "Card network"] },
   },
   {
     sentence: "Grocery store purchases are allowed up to $500 each.",
     params: ["limits.perPurchase"],
-    check: { appliesTo: everyone, subject: { kind: "mcc", mccs: ["5411"], label: "Grocery stores" }, conditions: [], limits: { perPurchase: 500 }, requirements: {}, effect: "allow", summary: "Grocery stores · up to {$0} each", context: ["Card network", "Atmos"] },
+    check: { appliesTo: everyone, subject: { kind: "mcc", mccs: ["5411"], label: "Grocery stores" }, conditions: [], limits: { perPurchase: 500 }, requirements: {}, effect: "allow", summary: "Grocery stores · up to {$0} each", context: ["Card network", "ΛTMOS"] },
   },
   {
     sentence: "Alcohol over $200 needs GM approval before purchase.",
     params: ["requirements.priorApprovalAbove"],
-    check: { appliesTo: everyone, subject: { kind: "alcohol", label: "Alcohol" }, conditions: [], limits: {}, requirements: { priorApprovalByRole: "General Manager", priorApprovalAbove: 200 }, effect: "allow", summary: "Alcohol over {$0} · GM approval before purchase", context: ["Card network", "Atmos"] },
+    check: { appliesTo: everyone, subject: { kind: "alcohol", label: "Alcohol" }, conditions: [], limits: {}, requirements: { priorApprovalByRole: "General Manager", priorApprovalAbove: 200 }, effect: "allow", summary: "Alcohol over {$0} · GM approval before purchase", context: ["Card network", "ΛTMOS"] },
   },
   {
     sentence: "General managers can use rideshare to travel between Hotelify properties in the same city.",
     params: [],
-    check: { appliesTo: { kind: "roles", roles: ["General Manager"], label: "General managers" }, subject: { kind: "ride", label: "Rideshare" }, conditions: [{ kind: "same-city-properties" }], limits: {}, requirements: {}, effect: "allow", summary: "General managers · rideshare between properties in the same city", context: ["Atmos", "Receipt"] },
+    check: { appliesTo: { kind: "roles", roles: ["General Manager"], label: "General managers" }, subject: { kind: "ride", label: "Rideshare" }, conditions: [{ kind: "same-city-properties" }], limits: {}, requirements: {}, effect: "allow", summary: "General managers · rideshare between properties in the same city", context: ["ΛTMOS", "Receipt"] },
   },
   {
     sentence: "Meals with vendors or guests need the names of everyone attending and must stay under $75 per person, including tip.",
@@ -137,22 +137,22 @@ export const SEEDED_INTERPRETATIONS: SeededInterpretation[] = [
   {
     sentence: "Employees traveling between properties for work get a $65 daily meal allowance, or $85 in New York and San Francisco.",
     params: ["limits.perDay", "limits.perDayByCity.*"],
-    check: { appliesTo: everyone, subject: { kind: "meal", label: "Meals while traveling between properties" }, conditions: [{ kind: "traveling-between-properties" }], limits: { perDay: 65, perDayByCity: { "New York": 85, "San Francisco": 85 } }, requirements: {}, effect: "allow", summary: "Meals while traveling between properties · {$0} a day · {$1} in New York and San Francisco", context: ["Receipt", "Atmos"] },
+    check: { appliesTo: everyone, subject: { kind: "meal", label: "Meals while traveling between properties" }, conditions: [{ kind: "traveling-between-properties" }], limits: { perDay: 65, perDayByCity: { "New York": 85, "San Francisco": 85 } }, requirements: {}, effect: "allow", summary: "Meals while traveling between properties · {$0} a day · {$1} in New York and San Francisco", context: ["Receipt", "ΛTMOS"] },
   },
   {
     sentence: "Overnight stays must be at a Hotelify property when one is within 25 miles; otherwise up to $250 a night.",
     params: ["conditions.0.miles", "limits.perNight"],
-    check: { appliesTo: everyone, subject: { kind: "lodging", label: "Overnight stays" }, conditions: [{ kind: "hotelify-property-within-miles", miles: 25 }], limits: { perNight: 250 }, requirements: {}, effect: "allow", summary: "Overnight stays · a Hotelify property within {0} miles · otherwise up to {$1} a night", context: ["Atmos", "Receipt"] },
+    check: { appliesTo: everyone, subject: { kind: "lodging", label: "Overnight stays" }, conditions: [{ kind: "hotelify-property-within-miles", miles: 25 }], limits: { perNight: 250 }, requirements: {}, effect: "allow", summary: "Overnight stays · a Hotelify property within {0} miles · otherwise up to {$1} a night", context: ["ΛTMOS", "Receipt"] },
   },
   {
     sentence: "Mileage between properties is reimbursed at [IRS MILEAGE RATE] per mile. Commuting to your home property is not reimbursed.",
     params: [],
-    check: { appliesTo: everyone, subject: { kind: "mileage", label: "Mileage between properties" }, conditions: [{ kind: "not-home-commute" }], limits: { perMile: "configured" }, requirements: {}, effect: "allow", summary: "Mileage between properties · the mileage rate in policy settings · no commuting to the home property", context: ["Atmos"] },
+    check: { appliesTo: everyone, subject: { kind: "mileage", label: "Mileage between properties" }, conditions: [{ kind: "not-home-commute" }], limits: { perMile: "configured" }, requirements: {}, effect: "allow", summary: "Mileage between properties · the mileage rate in policy settings · no commuting to the home property", context: ["ΛTMOS"] },
   },
   {
     sentence: "Training and certifications over $500 need GM approval before purchase.",
     params: ["requirements.priorApprovalAbove"],
-    check: { appliesTo: everyone, subject: { kind: "training", label: "Training and certifications" }, conditions: [], limits: {}, requirements: { priorApprovalByRole: "General Manager", priorApprovalAbove: 500 }, effect: "allow", summary: "Training and certifications over {$0} · GM approval before purchase", context: ["Atmos"] },
+    check: { appliesTo: everyone, subject: { kind: "training", label: "Training and certifications" }, conditions: [], limits: {}, requirements: { priorApprovalByRole: "General Manager", priorApprovalAbove: 500 }, effect: "allow", summary: "Training and certifications over {$0} · GM approval before purchase", context: ["ΛTMOS"] },
   },
   {
     sentence: "Receipts are required for anything over $25.",
@@ -162,6 +162,6 @@ export const SEEDED_INTERPRETATIONS: SeededInterpretation[] = [
   {
     sentence: "Expenses must be submitted within 30 days.",
     params: ["requirements.submitWithinDays"],
-    check: { appliesTo: everyone, subject: { kind: "any", label: "Every expense" }, conditions: [], limits: {}, requirements: { submitWithinDays: 30 }, effect: "allow", summary: "Every expense · submitted within {0} days", context: ["Atmos"] },
+    check: { appliesTo: everyone, subject: { kind: "any", label: "Every expense" }, conditions: [], limits: {}, requirements: { submitWithinDays: 30 }, effect: "allow", summary: "Every expense · submitted within {0} days", context: ["ΛTMOS"] },
   },
 ];

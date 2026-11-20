@@ -10,7 +10,7 @@ const raw: [string, string, GlAccount["type"], GlAccount["department"], boolean?
   ["1620", "Building improvements", "asset", "capex"],
   ["2010", "Accounts payable", "liability", null],
   ["2050", "FlexPay payable", "liability", null],
-  ["2060", "Atmos Card payable", "liability", null],
+  ["2060", "ΛTMOS Card payable", "liability", null],
   ["5220", "Guest supplies and amenities", "expense", "rooms"],
   ["5230", "Laundry and linen", "expense", "rooms"],
   ["5240", "Cleaning supplies", "expense", "rooms"],

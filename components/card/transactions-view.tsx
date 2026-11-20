@@ -396,8 +396,8 @@ export function TxnDrawer({
             )}
           </div>
           {followUp && (
-            <section aria-label="Atmos receipt follow-up">
-              <p className="mb-2 text-[12px] text-text-secondary">{followUp.status === "received" ? "Atmos collected the receipt" : "Atmos is on it"}</p>
+            <section aria-label="ΛTMOS receipt follow-up">
+              <p className="mb-2 text-[12px] text-text-secondary">{followUp.status === "received" ? "ΛTMOS collected the receipt" : "ΛTMOS is on it"}</p>
               <AgentTimeline followUp={followUp} />
             </section>
           )}
@@ -630,7 +630,7 @@ export function TransactionsView({
       {!locked && (
         <PageHeader
           title="Transactions"
-          subtitle="Atmos Corporate Card spend across every property."
+          subtitle="ΛTMOS Corporate Card spend across every property."
           right={<PropertyScopePill />}
         />
       )}
@@ -670,7 +670,7 @@ export function TransactionsView({
               { label: `${formatCurrency(balance.available)} available of ${formatCurrency(balance.limit)}`, color: "rgba(255,255,255,.4)" },
             ]}
           />
-          <UsageBar onPhoto className="mt-3 max-w-md" used={balance.balance} limit={balance.limit} ariaLabel="Atmos Corporate Card balance against the card limit" />
+          <UsageBar onPhoto className="mt-3 max-w-md" used={balance.balance} limit={balance.limit} ariaLabel="ΛTMOS Corporate Card balance against the card limit" />
           {scopeLimit && (
             <div className="mt-4 max-w-md" data-testid="property-sub-limit">
               <p className="mb-1.5 text-[12px] text-white/85">{scopeLimit.name} sub-limit</p>

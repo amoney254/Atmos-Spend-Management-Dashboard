@@ -58,7 +58,7 @@ function TierRequestDrawer({ txn, requests, onClose }: { txn: CardTransaction | 
   return (
     <Drawer open onClose={onClose} title="Request hotel operations tier" subtitle={`${txn.merchant} · ${money(txn.amount)} · ${formatDate(txn.date)}`} width={480}>
       <div className="flex flex-col gap-4">
-        <p className="text-[13px] text-text-secondary">Atmos reviews the receipt. If the purchase is hotel operations supplies, the charge moves to Hotel operations and the difference is added to this cycle&apos;s cash back.</p>
+        <p className="text-[13px] text-text-secondary">ΛTMOS reviews the receipt. If the purchase is hotel operations supplies, the charge moves to Hotel operations and the difference is added to this cycle&apos;s cash back.</p>
         <Field label="What was it?" htmlFor="tier-cat">
           <Select id="tier-cat" value={category} onChange={(e) => setCategory(e.target.value)}>
             <option value="">Choose a category</option>
@@ -69,7 +69,7 @@ function TierRequestDrawer({ txn, requests, onClose }: { txn: CardTransaction | 
             ))}
           </Select>
         </Field>
-        <Field label="Note for Atmos" htmlFor="tier-note">
+        <Field label="Note for ΛTMOS" htmlFor="tier-note">
           <Textarea id="tier-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Bath towels for the fourth-floor refresh." />
         </Field>
         <div className="flex items-center justify-between gap-3 rounded-[14px] bg-surface-2 px-4 py-3 text-[13px]">
@@ -95,7 +95,7 @@ function TierRequestDrawer({ txn, requests, onClose }: { txn: CardTransaction | 
             onClick={() => {
               const r = requestHotelOpsTier(txn, category, note);
               if (!r.ok) return toast(r.message);
-              toast(`${txn.merchant} is with Atmos for review.`);
+              toast(`${txn.merchant} is with ΛTMOS for review.`);
               setCategory("");
               setNote("");
               onClose();
@@ -189,13 +189,13 @@ export function RewardsView() {
 
   return (
     <PageBody>
-      <PageHeader title="Rewards" subtitle="Cash back earned on the Atmos Corporate Card." right={<PropertyScopePill />} />
+      <PageHeader title="Rewards" subtitle="Cash back earned on the ΛTMOS Corporate Card." right={<PropertyScopePill />} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <NumberTile photo="meadow" className="lg:col-span-6" label="Cash back earned this year" value={money(ytd)} caption={`Through ${formatDate(TODAY)}`} />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6">
           <StatTile label="This cycle" value={money(thisCycle)} caption={`Since ${formatDate(cycleStart)}`} />
           <StatTile label="Lifetime" value={lifetime === null ? "—" : money(lifetime)} caption={lifetime === null ? "Shown without filters" : "Since the card program started in 2024"} />
-          <StatTile label="With Atmos for review" value={String(inReview.length)} caption={inReview.length ? `${money(inReview.reduce((s, r) => s + (txns.find((t) => t.id === r.txnId)?.amount ?? 0), 0))} in charges` : "Nothing waiting"} />
+          <StatTile label="With ΛTMOS for review" value={String(inReview.length)} caption={inReview.length ? `${money(inReview.reduce((s, r) => s + (txns.find((t) => t.id === r.txnId)?.amount ?? 0), 0))} in charges` : "Nothing waiting"} />
           <Card>
             <CardTitle>By tier</CardTitle>
             <p className="mt-1 text-[13px] text-text-tertiary">This cycle</p>

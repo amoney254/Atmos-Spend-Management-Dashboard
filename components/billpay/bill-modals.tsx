@@ -25,7 +25,7 @@ export function approvalToast(outcome: ReturnType<typeof approveBill>, vendorNam
   if (!outcome) return "Nothing to approve.";
   if (outcome.kind === "next") return `Approved. Sent to ${actorName(outcome.nextApproverId)} for approval.`;
   const p = outcome.bill.payment;
-  if (p.flexpay) return `Approved. Atmos pays ${vendorName} ${formatDate(p.payDate)} · you repay ${formatDate(p.flexpay.repayDate)}.`;
+  if (p.flexpay) return `Approved. ΛTMOS pays ${vendorName} ${formatDate(p.payDate)} · you repay ${formatDate(p.flexpay.repayDate)}.`;
   return `Approved. Pays ${formatDate(p.payDate)} by ACH.`;
 }
 

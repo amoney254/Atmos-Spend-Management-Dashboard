@@ -256,7 +256,7 @@ function finishBill(d: Draft, opts: { status: BillStatus; approvedCount?: number
   }
   if (opts.status === "processing" || opts.status === "paid" || opts.status === "failed") {
     payment.traceNumber = trace(rng);
-    history.push({ actor: "system", action: payment.flexpay ? "Atmos paid the vendor by ACH" : "ACH payment sent", timestamp: at(payment.payDate, 14, 30), detail: `Trace ${payment.traceNumber}` });
+    history.push({ actor: "system", action: payment.flexpay ? "ΛTMOS paid the vendor by ACH" : "ACH payment sent", timestamp: at(payment.payDate, 14, 30), detail: `Trace ${payment.traceNumber}` });
   }
   if (opts.status === "paid") {
     payment.settledDate = payment.vendorArrivalDate;

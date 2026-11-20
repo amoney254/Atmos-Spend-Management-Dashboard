@@ -154,7 +154,7 @@ export function MakePaymentView() {
           </>
         }
       >
-        {money(amount)} leaves {kind === "card" ? "each property's Operating virtual account" : fromText} on {formatDateLong(date)} by ACH to Atmos.
+        {money(amount)} leaves {kind === "card" ? "each property's Operating virtual account" : fromText} on {formatDateLong(date)} by ACH to ΛTMOS.
       </Modal>
     </PageBody>
   );

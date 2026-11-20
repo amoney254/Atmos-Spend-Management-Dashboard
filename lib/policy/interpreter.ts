@@ -158,9 +158,9 @@ export function parseSentence(sentence: string, known: { merchants: string[]; ca
   if (!hasLimit && !hasReq && !block && appliesTo.kind === "everyone" && subject.kind !== "merchants") return null;
 
   if (receipt || requirements.attendeeNames) context.add("Receipt");
-  if (appliesTo.kind !== "everyone") context.add("Atmos");
+  if (appliesTo.kind !== "everyone") context.add("ΛTMOS");
   if (subject.kind === "merchants" || subject.kind === "mcc") context.add("Card network");
-  if (requirements.priorApprovalByRole || requirements.submitWithinDays) context.add("Atmos");
+  if (requirements.priorApprovalByRole || requirements.submitWithinDays) context.add("ΛTMOS");
 
   const parts = [appliesTo.kind === "everyone" ? null : appliesTo.label, subject.label];
   if (limits.perPurchase) parts.push(`up to ${money(limits.perPurchase)} each`);

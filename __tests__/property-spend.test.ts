@@ -52,7 +52,7 @@ describe("property spend", () => {
     }
   });
 
-  it("has no occupancy for the open month: Atmos isn't connected to a PMS", () => {
+  it("has no occupancy for the open month: ΛTMOS isn't connected to a PMS", () => {
     for (const p of PROPERTIES) expect(occupiedRoomNights(p, MONTH_START, TODAY)).toBe(0);
   });
 

@@ -63,7 +63,7 @@ export function FlexPayView({ lockedPropertyCode }: { lockedPropertyCode?: Prope
   ];
   return (
     <ViewBody embedded={locked}>
-      {!locked && <PageHeader title="FlexPay" subtitle="Atmos pays the vendor in full by ACH. You repay the invoice plus the fee on the repayment date." right={<PropertyScopePill />} />}
+      {!locked && <PageHeader title="FlexPay" subtitle="ΛTMOS pays the vendor in full by ACH. You repay the invoice plus the fee on the repayment date." right={<PropertyScopePill />} />}
       {!locked && (
       <StatRow>
         <StatTile label="FlexPay balance" value={formatCurrency(outstanding, { compact: true })} caption="Scheduled, active and overdue" />

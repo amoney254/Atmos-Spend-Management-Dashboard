@@ -6,7 +6,7 @@ import { UsersPanel } from "@/components/billpay/users-roles";
 export default function TeamPage() {
   return (
     <PageBody>
-      <PageHeader title="Team" subtitle="Everyone with access to Atmos at Hotelify Group." />
+      <PageHeader title="Team" subtitle="Everyone with access to ΛTMOS at Hotelify Group." />
       <UsersPanel allowDeactivate />
     </PageBody>
   );

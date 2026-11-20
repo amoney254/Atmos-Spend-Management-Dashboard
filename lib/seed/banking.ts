@@ -162,7 +162,7 @@ function buildActivity(): { accounts: VirtualAccount[]; txns: VirtualAccountTxn[
     if (b.payment.flexpay) {
       const loan = loanForBill(b, "", OVERDUE_FLEXPAY_BILL_IDS);
       if (loan?.status === "repaid" && loan.repayDate >= ACTIVITY_START && loan.repayDate <= TODAY)
-        push(purpose, owner, { date: loan.repayDate, kind: "flexpay-repayment", description: `FlexPay repayment · ${b.invoiceNumber}`, direction: "out", amount: loan.totalRepay, counterparty: "Atmos", billId: b.id });
+        push(purpose, owner, { date: loan.repayDate, kind: "flexpay-repayment", description: `FlexPay repayment · ${b.invoiceNumber}`, direction: "out", amount: loan.totalRepay, counterparty: "ΛTMOS", billId: b.id });
     } else if ((b.status === "paid" || b.status === "processing") && b.payment.payDate >= ACTIVITY_START && b.payment.payDate <= TODAY) {
       push(purpose, owner, { date: b.payment.payDate, kind: "bill-payment", description: `ACH ${owner === "GROUP" ? "HTLFY GROUP" : `HTLFY ${owner}`} ${b.invoiceNumber}`, direction: "out", amount: b.total, counterparty: VENDORS.find((v) => v.id === b.vendorId)?.name ?? "Vendor", billId: b.id });
     }
@@ -171,7 +171,7 @@ function buildActivity(): { accounts: VirtualAccount[]; txns: VirtualAccountTxn[
   // Card statement autopay: each property's share from its Operating account.
   for (const s of CARD_STATEMENTS) {
     if (s.status !== "paid" || !s.paidDate || s.paidDate < ACTIVITY_START || s.paidDate > TODAY) continue;
-    for (const share of statementShares(s.id)) push("operating", share.owner, { date: s.paidDate, kind: "card-autopay", description: `Atmos card statement · ${s.periodStart.slice(0, 7)}`, direction: "out", amount: share.amount, counterparty: "Atmos" });
+    for (const share of statementShares(s.id)) push("operating", share.owner, { date: s.paidDate, kind: "card-autopay", description: `ΛTMOS card statement · ${s.periodStart.slice(0, 7)}`, direction: "out", amount: share.amount, counterparty: "ΛTMOS" });
   }
 
   for (const batch of REIMBURSEMENT_BATCHES) {

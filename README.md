@@ -1,8 +1,8 @@
-# Atmos Payments Dashboard
+# ΛTMOS Payments Dashboard
 
-Bills, payments, card and credit for Hotelify Group, a US hotel management company with 12 properties. Atmos connects to each hotel's PMS (Opera Cloud or Mews), POS (Micros), payroll (ADP) and GL (Sage Intacct), so every bill, payment and number is shown next to the operating facts behind it: occupancy, occupied room nights, groups on the books, covers and headcount.
+Bills, payments, card and credit for Hotelify Group, a US hotel management company with 12 properties. ΛTMOS connects to each hotel's PMS (Opera Cloud or Mews), POS (Micros), payroll (ADP) and GL (Sage Intacct), so every bill, payment and number is shown next to the operating facts behind it: occupancy, occupied room nights, groups on the books, covers and headcount.
 
-This is the same product as the Atmos Payments Dashboard, rebuilt with a new visual design, top navigation, motion and an Overview page (see [Design](#design)). It is light mode only.
+This is the same product as the ΛTMOS Payments Dashboard, rebuilt with a new visual design, top navigation, motion and an Overview page (see [Design](#design)). It is light mode only.
 
 Built with Next.js App Router, React, TypeScript and Tailwind CSS 4 (theme in `app/globals.css` via `@theme inline`, no Tailwind config file). Charts via Recharts, icons via Lucide. UI primitives (Button, Card, DataTable, Drawer, Modal, Pill, Tooltip, DatePicker, RadioCard, Checkbox and others) are hand-built in `components/primitives`, with no component library.
 
@@ -40,9 +40,9 @@ All money is USD.
 - **Banking:** `lib/config/banking.ts` (bank name, 4% reserve funding on the 5th, payroll funding lead days, ACH description prefix). The 3 accounts, 37 virtual accounts and their 90 days of activity are seeded in `lib/seed/banking.ts`. Which virtual account pays a bill, and whether it can, is `lib/logic/routing.ts` (`resolvePayingAccount`, `canPayFrom`).
 - **Virtual cards:** seeded in `lib/seed/card.ts` (`VIRTUAL_CARDS`); charges are coded from the card's GL and property or allocation.
 - **Bank holidays and ACH timing:** `lib/logic/business-days.ts`.
-- **Sage Intacct data (accounts, locations, vendors, periods):** `lib/seed/sage.ts`. Atmos validates every bill against it before approval (`lib/logic/accounting-validation.ts`).
+- **Sage Intacct data (accounts, locations, vendors, periods):** `lib/seed/sage.ts`. ΛTMOS validates every bill against it before approval (`lib/logic/accounting-validation.ts`).
 - **Approval workflow seed rules:** `lib/seed/workflow-rules.ts`. The Plain English view reads and writes them through `lib/policy/workflow-text.ts`.
-- **Card and expense policies:** the seeded text and versions are in `lib/seed/policies.ts`. Sentences are read by `lib/policy/interpreter.ts` and checked by `lib/policy/evaluate.ts`, using context from `lib/seed/policy-context.ts` (the team directory kept in Atmos, receipts and trip details on them). Policy constants such as the IRS mileage rate live in `lib/config/policy.ts`; the rate is unset until the business enters it.
+- **Card and expense policies:** the seeded text and versions are in `lib/seed/policies.ts`. Sentences are read by `lib/policy/interpreter.ts` and checked by `lib/policy/evaluate.ts`, using context from `lib/seed/policy-context.ts` (the team directory kept in ΛTMOS, receipts and trip details on them). Policy constants such as the IRS mileage rate live in `lib/config/policy.ts`; the rate is unset until the business enters it.
 - **Property spend:** the definition (bills by invoice date, card by date, out-of-pocket expenses; allocations by share; capex excluded) is `lib/logic/spend.ts`, used by `lib/data/property-spend.ts` for the Properties pages and by `lib/seed/spend-history.ts` for Oct 2025 – Sep 2026 history (Aug and Sep summed from the records).
 - **Recurring spend outside BillPay:** items are built in `lib/seed/recurring.ts` (every recurring virtual card, physical-card charges found by `lib/logic/recurring-detection.ts`, and stipends from `lib/seed/stipends.ts`). Detection rules (≥3 charges, intervals ±3 days of 7/30/91/365, amounts ±10% for fixed) are constants in `recurring-detection.ts`; price change (>5%), missed charge (5 days) and run rate are in `lib/logic/recurring.ts`. Stipends are paid in the first reimbursement batch of each month (`lib/seed/expenses.ts`). Invoice-based recurring vendors stay in BillPay › Recurring Invoices.
 - **Notifications:** the event catalog (categories, audiences, default channels, required and urgent events, thresholds) is `lib/config/notification-events.ts`; seeded preferences, company defaults, routing rules and Amanda's in-app notifications are `lib/seed/notifications.ts`; `lib/notifications-store.ts` holds saved and draft preferences; quiet hours are `lib/logic/quiet-hours.ts`. Microsoft Teams is connected (workspace Hotelify Group) with channel routing; bill approval messages in Teams and Slack can be approved from the preview, recorded as "Approved from Microsoft Teams". Settings › Notifications has My notifications and, for Admin and CFO, Company defaults (`?tab=notifications&view=company`).
@@ -50,10 +50,10 @@ All money is USD.
 
 ## Product rules
 
-- BillPay pays by ACH (standard or same-day), wire (domestic or international), check (e-Check or paper check) or FlexPay (30 or 60 days). Pay with shows those four choices; picking one shows its two options. Every rail other than FlexPay pays directly from the bill's routed virtual account (`lib/logic/rails.ts`); arrival days for rails other than standard ACH are in `lib/config/banking.ts` (`RAIL_ARRIVAL_BUSINESS_DAYS`). A bill can never be paid with the Atmos Card. Virtual cards are only for merchants that charge a card directly.
+- BillPay pays by ACH (standard or same-day), wire (domestic or international), check (e-Check or paper check) or FlexPay (30 or 60 days). Pay with shows those four choices; picking one shows its two options. Every rail other than FlexPay pays directly from the bill's routed virtual account (`lib/logic/rails.ts`); arrival days for rails other than standard ACH are in `lib/config/banking.ts` (`RAIL_ARRIVAL_BUSINESS_DAYS`). A bill can never be paid with the ΛTMOS Card. Virtual cards are only for merchants that charge a card directly.
 - Bills pay from the property's Operating virtual account, capex from its Reserve account, allocated bills from Operating · Group. Payroll accounts never pay bills.
-- FlexPay: 1.57% for 30 days, 3.15% for 60 days. Atmos pays the vendor in full by ACH on the pay date; the hotel repays the bill plus the fee on the repayment date (rolled forward to a business day).
-- Atmos shows facts and makes no suggestions. `__tests__/copy.test.ts` enforces the wording rules.
+- FlexPay: 1.57% for 30 days, 3.15% for 60 days. ΛTMOS pays the vendor in full by ACH on the pay date; the hotel repays the bill plus the fee on the repayment date (rolled forward to a business day).
+- ΛTMOS shows facts and makes no suggestions. `__tests__/copy.test.ts` enforces the wording rules.
 - BillPay is payables only.
 
 ## Route map
@@ -104,7 +104,7 @@ Tabs, filters, sort, page and the property scope (`?property=CODE`) live in the 
 - `app/`: routes (each page renders a view from `components/`).
 - `components/layout/`: the app window, top bar with the pill nav, the level-2 sub-page control (`sub-nav.tsx`), the Menu sheet below 1024px, the daypart backdrop, route motion and the command palette (⌘K). `nav-config.ts` holds the IA, `HOME_HREF` and `matchNav`.
 - `components/shared/`: page header, PageTabs, StatTile, DateRangePill, PropertyScopePill, toasts.
-- `components/overview/`, `billpay/`, `card/`, `credit/`, `payments/`, `expenses/`, `accounting/`, `agents/`: section views. `card/card-face.tsx` is the Atmos card.
+- `components/overview/`, `billpay/`, `card/`, `credit/`, `payments/`, `expenses/`, `accounting/`, `agents/`: section views. `card/card-face.tsx` is the ΛTMOS card.
 - `components/charts/`: the chart grammar (`grammar.tsx`), `useChartColors()` and the Recharts legend and tooltip.
 - `lib/data/overview.ts`: the Overview's selectors, including `weeklyPaidOut` (past weeks of cash out).
 - `lib/photos.ts`, `lib/card-art.ts`, `lib/figure.ts`, `lib/daypart.ts`: photo plan, card colors, figure parsing and the viewer's daypart.
@@ -129,10 +129,10 @@ Tokens are in `app/globals.css`: canvas `#F2F1EE`, white cards (radius 22, soft 
 
 - Ink = actual, posted, paid. Orange = this period, or needs attention (needs-action badges are orange, never red). Lavender = scheduled, future, projected. Green = matched or synced. Grey = empty. Red = failed, declined, errors and negative values only. Deltas state facts: better is grey, worse is orange.
 - Series: ink, orange, lavender, then muted sage, sand, slate, rose and stone. No gradients in charts.
-- Progress uses the Atmos gradient (`gradientAt` in `lib/chart-colors.ts`), sized to the whole track so the end of a fill shows the color for its level: use of a limit runs green → amber → red (`UsageBar`, percent label secondary under 70%, warning 70–90%, negative above, solid red over the limit); completion runs the other way (`CompletionBar`, approval dashes); deadlines and aging use urgency (green not due, yellow due this week, orange 1–30 days past, red 31+ days past) for the aging and FlexPay-due dot grids, vendor payment timing and the statement due date. Trend sparklines keep their gradient.
+- Progress uses the ΛTMOS gradient (`gradientAt` in `lib/chart-colors.ts`), sized to the whole track so the end of a fill shows the color for its level: use of a limit runs green → amber → red (`UsageBar`, percent label secondary under 70%, warning 70–90%, negative above, solid red over the limit); completion runs the other way (`CompletionBar`, approval dashes); deadlines and aging use urgency (green not due, yellow due this week, orange 1–30 days past, red 31+ days past) for the aging and FlexPay-due dot grids, vendor payment timing and the statement due date. Trend sparklines keep their gradient.
 - Card spend by USALI department uses Apple system hues (`--dept-*`), only for the card face, its legend, transaction department dots and Card › Analytics.
 
-### The Atmos card
+### The ΛTMOS card
 
 Colored by spend, like Apple Card (`components/card/card-face.tsx`, `lib/card-art.ts`). A warm white face with a pearl sheen; under it, an 8×5 color field in which each department with spend this cycle owns cells in proportion to its share (largest remainder, every department at least one cell), so each color's area on the face matches its share of spend within 2.5%. Each department's cells cluster around a seed (the largest share near the middle, the rest spread by the golden angle, seeded from the card id) and a heavy blur turns them into soft patches. White with no spend, desaturated when frozen, plain white when closed. The face tilts toward the pointer while the blooms drift the other way, and crossfades when the mix changes. Shown on card detail with a department legend, as 40×25 faces in card lists, and as the company card for the open statement.
 
@@ -163,7 +163,7 @@ Settings › Appearance picks the wallpaper (Dynamic; Morning, Day, Dusk and Nig
 - **Teams**: Card › Cards by People, Departments or Properties, and Settings › Departments (`lib/data/teams.ts`, `lib/stores/teams-store.ts`).
 - **Rewards**: Card › Rewards with Hotel operations and Everything else tiers and tier reviews (`lib/data/rewards.ts`, `lib/seed/tier-requests.ts`).
 - **Agents**: receipt follow-ups with a channel timeline, USALI coding and invoice capture (`lib/data/agents.ts`, `/agents`).
-- **Connections**: Atmos connects to Sage Intacct, the bank, email, SMS, Slack and Microsoft Teams only; occupancy and cost per occupied room come from Sage Intacct statistical accounts for closed months.
+- **Connections**: ΛTMOS connects to Sage Intacct, the bank, email, SMS, Slack and Microsoft Teams only; occupancy and cost per occupied room come from Sage Intacct statistical accounts for closed months.
 - **Realism**: a well-run portfolio with a few ordinary exceptions; `__tests__/realism.test.ts` keeps failures, overdue FlexPay and degraded connections out of the seed.
 - **Wording**: the UI says invoice, not bill; BillPay keeps its name.
 - Screenshots and video: `design/screenshots/update-2/`.

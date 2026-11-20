@@ -28,7 +28,7 @@ export function MessagePreview({ followUp, className }: { followUp: FollowUp; cl
         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-surface-1 text-text-secondary shadow-[0_0_0_1px_var(--color-border)]">
           <Icon size={12} strokeWidth={2} />
         </span>
-        <span className="font-medium text-text-secondary">Atmos</span>
+        <span className="font-medium text-text-secondary">ΛTMOS</span>
         <span>
           {CHANNEL_LABEL[sent.channel]} to {followUp.subject.personName} · {formatAgentDay(sent.at)}, {formatAgentTime(sent.at)}
         </span>
@@ -76,7 +76,7 @@ export function AgentTimeline({ followUp, showPreview = true, showActions = true
             disabled={followUp.status === "paused"}
             onClick={() => {
               agentActions.nudge(id);
-              toast(`Atmos nudged ${followUp.subject.personName}.`);
+              toast(`ΛTMOS nudged ${followUp.subject.personName}.`);
             }}
           >
             <Send size={13} />
@@ -103,7 +103,7 @@ export function AgentTimeline({ followUp, showPreview = true, showActions = true
 export function AgentStatusLine({ followUp }: { followUp: FollowUp }) {
   const last = followUp.events.at(-1);
   if (followUp.status === "received" && last) return <span className="text-[12px] text-positive">Receipt received and matched · {formatAgentDay(last.at)}</span>;
-  if (!last) return <span className="text-[12px] text-text-tertiary">Atmos asks shortly</span>;
+  if (!last) return <span className="text-[12px] text-text-tertiary">ΛTMOS asks shortly</span>;
   return (
     <span className="inline-flex items-center gap-1.5 text-[12px] text-text-secondary">
       {createElement(eventIcon(last), { size: 12, className: "shrink-0", "aria-hidden": true })}

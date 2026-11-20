@@ -79,7 +79,7 @@ export const CONNECTIONS: Connection[] = [
     lastSyncAt: iso(NOW_MS - 11 * 60_000),
     lastSuccessfulSyncAt: iso(NOW_MS - 11 * 60_000),
     recordsToday: 37,
-    coverage: "Atmos messaging number · 38 cardholders opted in",
+    coverage: "ΛTMOS messaging number · 38 cardholders opted in",
     properties: all,
     supplies: ["Texts receipt requests", "Receives receipt photos by reply"],
     note: "Connected by Priya Raman · Aug 12, 2026",

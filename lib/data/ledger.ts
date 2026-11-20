@@ -86,7 +86,7 @@ export function buildLedger(bills: Bill[], vendors: Vendor[], loans: FlexPayLoan
       direction: "out",
       status,
       accountId: l.repaymentAccountId,
-      counterparty: "Atmos",
+      counterparty: "ΛTMOS",
       reference: `${l.id} · ${vendorName(l.vendorId)} · ${l.billId}`,
       loanId: l.id,
       billId: l.billId,
@@ -98,11 +98,11 @@ export function buildLedger(bills: Bill[], vendors: Vendor[], loans: FlexPayLoan
 
   for (const s of statements) {
     if (s.status === "paid" && s.paidDate) {
-      out.push({ id: `L-${s.id}`, type: "card-statement-payment", date: s.paidDate, amount: s.balance, direction: "out", status: "settled", accountId: SPLIT_OPERATING, counterparty: "Atmos", reference: `Card statement · ${formatMonth(s.periodStart)}`, statementId: s.id, propertyLabel: "All properties", traceNumber: traceFrom(s.id) });
+      out.push({ id: `L-${s.id}`, type: "card-statement-payment", date: s.paidDate, amount: s.balance, direction: "out", status: "settled", accountId: SPLIT_OPERATING, counterparty: "ΛTMOS", reference: `Card statement · ${formatMonth(s.periodStart)}`, statementId: s.id, propertyLabel: "All properties", traceNumber: traceFrom(s.id) });
     }
   }
   if (statementDraft && statementDraft.amount > 0) {
-    out.push({ id: "L-S-2026-10", type: "card-statement-payment", date: statementDraft.dueDate, amount: statementDraft.amount, direction: "out", status: "scheduled", accountId: SPLIT_OPERATING, counterparty: "Atmos", reference: "Card statement · Oct 2026", statementId: "S-2026-10", propertyLabel: "All properties", traceNumber: null });
+    out.push({ id: "L-S-2026-10", type: "card-statement-payment", date: statementDraft.dueDate, amount: statementDraft.amount, direction: "out", status: "scheduled", accountId: SPLIT_OPERATING, counterparty: "ΛTMOS", reference: "Card statement · Oct 2026", statementId: "S-2026-10", propertyLabel: "All properties", traceNumber: null });
   }
 
   for (const b of batches) {

@@ -30,7 +30,7 @@ export function virtualAccountShortLabel(va: Pick<VirtualAccount, "purpose" | "p
 
 export function accountLabel(id: string, accounts: VirtualAccount[], short = false): string {
   if (id === SPLIT_OPERATING) return "Operating · by property";
-  if (id === "atmos") return "Paid by Atmos";
+  if (id === "atmos") return "Paid by ΛTMOS";
   const va = accounts.find((a) => a.id === id);
   return va ? (short ? virtualAccountShortLabel(va) : virtualAccountLabel(va)) : "—";
 }
@@ -94,7 +94,7 @@ export function scheduledFlows(bills: Bill[], loans: FlexPayLoan[], horizonDays 
   }
   const open = CARD_STATEMENTS.find((s) => s.id === OPEN_STATEMENT_ID);
   if (open && open.dueDate > today && open.dueDate <= end) {
-    for (const share of statementShares(open.id)) out.push({ virtualAccountId: virtualAccountId("operating", share.owner), date: open.dueDate, amount: share.amount, direction: "out", certain: true, kind: "card-autopay", description: "Atmos card statement autopay" });
+    for (const share of statementShares(open.id)) out.push({ virtualAccountId: virtualAccountId("operating", share.owner), date: open.dueDate, amount: share.amount, direction: "out", certain: true, kind: "card-autopay", description: "ΛTMOS card statement autopay" });
   }
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }

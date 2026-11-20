@@ -10,7 +10,7 @@ import { CardFace, CardThumb } from "@/components/card/card-face";
 const periodStart = CARD_STATEMENTS.find((s) => s.id === OPEN_STATEMENT_ID)!.periodStart;
 const round = (n: number) => Math.round(n * 100) / 100;
 
-describe("Atmos card colored by spend", () => {
+describe("ΛTMOS card colored by spend", () => {
   afterEach(cleanup);
 
   it("department shares sum to each card's cycle spend, without declined charges", () => {
