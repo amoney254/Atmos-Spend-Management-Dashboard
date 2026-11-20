@@ -63,7 +63,7 @@ function PropertyDetail({ p }: { p: Property }) {
         back={{ href: "/properties", label: "Properties" }}
         title={p.name}
         status={items.length ? <Pill tone={hasFlaggedBill(items) ? "negative" : "warning"}>{items.length} open</Pill> : <Pill tone="positive">All clear</Pill>}
-        subtitle={`${p.code} · ${p.brand} · ${p.city}, ${p.state} · ${formatNumber(p.rooms)} rooms · ${p.pms}`}
+        subtitle={`${p.code} · ${p.brand} · ${p.city}, ${p.state} · ${formatNumber(p.rooms)} rooms`}
         right={<DateRangePill value={rangeKey} onChange={setRange} />}
       />
       <PageTabs

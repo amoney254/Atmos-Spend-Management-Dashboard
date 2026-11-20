@@ -27,24 +27,24 @@ describe("Settings and connections", () => {
     expect(redirect).toHaveBeenCalledWith("/settings?tab=connections");
   });
 
-  it("the Connections tab renders all 8 connection cards, Microsoft Teams connected", () => {
+  it("the Connections tab renders the 6 connections, all connected", () => {
     navState.pathname = "/settings";
     navState.search = "tab=connections";
     render(<SettingsView />);
     const cards = screen.getAllByTestId("connection-card");
-    expect(cards).toHaveLength(8);
+    expect(cards).toHaveLength(6);
     const titles = cards.map((c) => within(c).getByRole("heading").textContent);
-    expect(titles).toEqual(["Opera Cloud", "Mews", "Micros POS", "ADP", "Sage Intacct", "First Harbor Bank", "Microsoft 365 calendars", "Microsoft Teams"]);
-    expect(within(cards[7]).getByText("Connected")).toBeInTheDocument();
-    expect(within(cards[7]).getByText("Connected by Priya Raman · Sep 3, 2026")).toBeInTheDocument();
-    expect(within(cards[7]).getByText("6 min ago")).toBeInTheDocument();
-    expect(within(cards[1]).getByText("Degraded")).toBeInTheDocument();
-    expect(within(cards[5]).getByText("3 accounts · 37 virtual accounts")).toBeInTheDocument();
+    expect(titles).toEqual(["Sage Intacct", "First Harbor Bank", "Email", "SMS", "Slack", "Microsoft Teams"]);
+    expect(within(cards[5]).getByText("Connected")).toBeInTheDocument();
+    expect(within(cards[5]).getByText("Connected by Priya Raman · Sep 3, 2026")).toBeInTheDocument();
+    expect(within(cards[5]).getByText("6 min ago")).toBeInTheDocument();
+    for (const c of cards) expect(within(c).getByText("Connected")).toBeInTheDocument();
+    expect(within(cards[1]).getByText("3 accounts · 37 virtual accounts")).toBeInTheDocument();
   });
 
   it("opens a connection's sync history from the URL", () => {
     navState.pathname = "/settings";
-    navState.search = "tab=connections&connection=mews";
+    navState.search = "tab=connections&connection=sage";
     render(<SettingsView />);
     expect(screen.getByRole("button", { name: /Sync now/ })).toBeInTheDocument();
   });

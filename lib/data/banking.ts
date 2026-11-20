@@ -47,7 +47,7 @@ export function propertyAccounts(code: PropertyCode | "GROUP", accounts: Virtual
 /**
  * Everything dated after today that will move money on a virtual account:
  * bill payments and FlexPay repayments (from the routed account), payroll
- * funding and ADP runs, reserve and Group funding, and card statement autopay
+ * funding and payroll runs, reserve and Group funding, and card statement autopay
  * split by property. Transfers are certain; nothing here is a card settlement.
  */
 export function scheduledFlows(bills: Bill[], loans: FlexPayLoan[], horizonDays = 56, today: ISODate = TODAY): ScheduledFlow[] {
@@ -69,10 +69,10 @@ export function scheduledFlows(bills: Bill[], loans: FlexPayLoan[], horizonDays 
     const fund = payrollFundingDate(run);
     for (const p of PROPERTIES) {
       if (fund > today && fund <= end) {
-        out.push({ virtualAccountId: virtualAccountId("operating", p.code), date: fund, amount: PAYROLL_PER_RUN[p.code], direction: "out", certain: true, kind: "transfer", description: `Payroll funding · ADP run ${run}` });
-        out.push({ virtualAccountId: virtualAccountId("payroll", p.code), date: fund, amount: PAYROLL_PER_RUN[p.code], direction: "in", certain: true, kind: "transfer", description: `Payroll funding · ADP run ${run}` });
+        out.push({ virtualAccountId: virtualAccountId("operating", p.code), date: fund, amount: PAYROLL_PER_RUN[p.code], direction: "out", certain: true, kind: "transfer", description: `Payroll funding · payroll run ${run}` });
+        out.push({ virtualAccountId: virtualAccountId("payroll", p.code), date: fund, amount: PAYROLL_PER_RUN[p.code], direction: "in", certain: true, kind: "transfer", description: `Payroll funding · payroll run ${run}` });
       }
-      if (run > today && run <= end) out.push({ virtualAccountId: virtualAccountId("payroll", p.code), date: run, amount: PAYROLL_PER_RUN[p.code], direction: "out", certain: true, kind: "payroll-run", description: "ADP payroll" });
+      if (run > today && run <= end) out.push({ virtualAccountId: virtualAccountId("payroll", p.code), date: run, amount: PAYROLL_PER_RUN[p.code], direction: "out", certain: true, kind: "payroll-run", description: "Payroll run" });
     }
   }
   for (let m = 1; m <= Math.ceil(horizonDays / 28) + 1; m++) {

@@ -5,7 +5,7 @@ import { EXPENSES } from "@/lib/seed/expenses";
 import { PROPERTIES } from "@/lib/seed/properties";
 import { SPEND_HISTORY } from "@/lib/seed/spend-history";
 import { toCents } from "@/lib/logic/money";
-import { MONTH_START, cumulative, dailySpend, costPerOccupiedRoom, needsAttention, occupiedRoomNights, records, spendOf } from "@/lib/data/property-spend";
+import { CLOSED_MONTH, MONTH_START, cumulative, dailySpend, costPerOccupiedRoom, needsAttention, occupiedRoomNights, records, spendOf } from "@/lib/data/property-spend";
 import type { Bill } from "@/lib/types";
 
 const inputs = { bills: BILLS, txns: CARD_TRANSACTIONS, expenses: EXPENSES, vendors: VENDORS };
@@ -44,12 +44,16 @@ describe("property spend", () => {
     expect(toCents(spendOf(mtd, "GROUP"))).toBeGreaterThan(0);
   });
 
-  it("cost per occupied room = spend ÷ occupied room nights", () => {
+  it("cost per occupied room = closed-month spend ÷ closed-month occupied room nights (Sage Intacct)", () => {
     for (const p of PROPERTIES) {
-      const nights = occupiedRoomNights(p, MONTH_START, TODAY);
-      expect(nights).toBe(p.occupiedRoomNightsMtd);
+      const nights = occupiedRoomNights(p, CLOSED_MONTH.start, CLOSED_MONTH.end);
+      expect(Math.abs(nights - p.occupiedRoomNightsClosedMonth)).toBeLessThanOrEqual(1);
       expect(costPerOccupiedRoom(spendOf(mtd, p.code), nights)).toBe(Math.round((spendOf(mtd, p.code) / nights) * 100) / 100);
     }
+  });
+
+  it("has no occupancy for the open month: Atmos isn't connected to a PMS", () => {
+    for (const p of PROPERTIES) expect(occupiedRoomNights(p, MONTH_START, TODAY)).toBe(0);
   });
 
   it("counts each needs-attention item once", () => {

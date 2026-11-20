@@ -32,7 +32,6 @@ function PropertiesPanel() {
     { key: "name", header: "Property", render: (p) => p.name },
     { key: "city", header: "City", render: (p) => `${p.city}, ${p.state}` },
     { key: "rooms", header: "Rooms", align: "right", render: (p) => formatNumber(p.rooms) },
-    { key: "pms", header: "PMS", render: (p) => p.pms },
     { key: "sage", header: "Sage Intacct location", render: (p) => SAGE.locations.find((l) => l.id === p.code)?.id ?? "—" },
     {
       key: "accounts",
@@ -49,7 +48,7 @@ function PropertiesPanel() {
   ];
   return (
     <Card className="p-0">
-      <SectionHeader title="Properties" description="From the PMS and Sage Intacct. Read only." />
+      <SectionHeader title="Properties" description="From Sage Intacct. Read only." />
       <div className="mt-4">
         <DataTable ariaLabel="Properties" columns={columns} data={PROPERTIES} rowKey={(p) => p.code} density="compact" />
       </div>

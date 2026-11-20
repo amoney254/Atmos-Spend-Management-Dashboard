@@ -33,14 +33,13 @@ export const PROPERTY_COLUMN_INFO = {
     mtd: "Operating spend so far in October, day by day: bills, card and expenses combined, excluding capital expenditures. The dotted line is September over the same days. Green is below September's pace; red is above it. Switch to 12 mo for the monthly trend.",
     "12mo": "Monthly operating spend for the last 12 months: bills, card and expenses combined, excluding capital expenditures. October is projected from spend to date and drawn dashed. Green is below this property's trend; red is above it. Switch to MTD for October day by day.",
   },
-  cpor: "October-to-date operating spend divided by occupied room nights from the PMS, compared with this property's budget.",
+  cpor: "September operating spend divided by September occupied room nights, from Sage Intacct statistical accounts, compared with this property's budget. September is the last closed month.",
   attention: "Bills waiting for approval or with a flag or missing item, plus card transactions and expenses outside policy or missing information.",
   current: "Operating spend so far in October — bills, card and expenses combined, excluding capital expenditures. Compared with September at the same day of the month.",
 };
 
 const STATES = [...new Set(PROPERTIES.map((p) => p.state))].sort();
 const BRANDS = [...new Set(PROPERTIES.map((p) => p.brand))];
-const PMS = [...new Set(PROPERTIES.map((p) => p.pms))];
 
 export function SpendSparkline({ series, label }: { series: SpendSeries; label: string }) {
   return (
@@ -196,7 +195,6 @@ export function PropertiesView() {
   const q = get("q") ?? "";
   const state = get("state") ?? "";
   const brand = get("brand") ?? "";
-  const pms = get("pms") ?? "";
   const view: SpendView = get("spend") === "12mo" ? "12mo" : "mtd";
   const setView = (v: SpendView) => set({ spend: v === "mtd" ? null : v });
   const toggleView = () => setView(view === "mtd" ? "12mo" : "mtd");
@@ -205,15 +203,14 @@ export function PropertiesView() {
       rows.filter((r) => {
         if (state && r.p.state !== state) return false;
         if (brand && r.p.brand !== brand) return false;
-        if (pms && r.p.pms !== pms) return false;
         if (q && !`${r.p.name} ${r.p.code} ${r.p.city}`.toLowerCase().includes(q.trim().toLowerCase())) return false;
         return true;
       }),
-    [rows, q, state, brand, pms]
+    [rows, q, state, brand]
   );
-  const filtersActive = !!(q || state || brand || pms);
+  const filtersActive = !!(q || state || brand);
   const total = totalOf(filtered, group);
-  const clearAll = () => set({ q: null, state: null, brand: null, pms: null });
+  const clearAll = () => set({ q: null, state: null, brand: null });
 
   const columns: Column<PropertyRow>[] = [
     {
@@ -280,18 +277,9 @@ export function PropertiesView() {
             </option>
           ))}
         </Select>
-        <Select aria-label="PMS" value={pms} onChange={(e) => set({ pms: e.target.value || null })}>
-          <option value="">All PMS</option>
-          {PMS.map((b) => (
-            <option key={b} value={b}>
-              {b}
-            </option>
-          ))}
-        </Select>
         {q && <FilterChip label={`Search: ${q}`} onRemove={() => set({ q: null })} />}
         {state && <FilterChip label={`State: ${state}`} onRemove={() => set({ state: null })} />}
         {brand && <FilterChip label={`Brand: ${brand}`} onRemove={() => set({ brand: null })} />}
-        {pms && <FilterChip label={`PMS: ${pms}`} onRemove={() => set({ pms: null })} />}
       </div>
       {filtered.length > 0 && <PropertyCards rows={filtered} />}
       <Card className="p-0">

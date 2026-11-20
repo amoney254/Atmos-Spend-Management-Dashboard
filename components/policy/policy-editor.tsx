@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { formatDate, formatNumber, formatTimestamp, money } from "@/lib/format";
 import { actorName, CURRENT_USER_ID } from "@/lib/data/users";
 import type { PolicyCheck, PolicyClause, PolicyResult, PolicyScope } from "@/lib/policy/types";
-import { cardItemsInWindow, detailsStore, evaluateExpenses, evaluateTxns, policyInterpreter, savePolicyVersion, tripsStore, useCurrentPolicy, usePolicyVersions } from "@/lib/stores/policy-store";
+import { cardItemsInWindow, detailsStore, evaluateExpenses, evaluateTxns, policyInterpreter, savePolicyVersion, useCurrentPolicy, usePolicyVersions } from "@/lib/stores/policy-store";
 import { useCardTxns } from "@/lib/stores/card-store";
 import { useExpenses } from "@/lib/stores/expenses-store";
 import { toast } from "@/lib/stores/toast-store";
@@ -30,7 +30,7 @@ export function checkFacts(check: PolicyCheck): { appliesTo: string; limit: stri
   const l = check.limits;
   const limits = [l.perPurchase && `${money0(l.perPurchase)} each`, l.perPerson && `${money0(l.perPerson)} per person`, l.perDay && `${money0(l.perDay)} a day${l.perDayByCity ? ` (${Object.entries(l.perDayByCity).map(([c, v]) => `${money0(v)} in ${c}`).join(", ")})` : ""}`, l.perNight && `${money0(l.perNight)} a night`, l.perMonth && `${money0(l.perMonth)} a month`, l.perMile && "Mileage rate in policy settings"].filter(Boolean);
   const r = check.requirements;
-  const reqs = [r.itemizedReceiptAbove !== undefined && `Itemized receipt over ${money0(r.itemizedReceiptAbove)}${r.receiptWithinDays ? ` within ${r.receiptWithinDays} days` : ""}`, r.receiptAbove !== undefined && `Receipt over ${money0(r.receiptAbove)}`, r.attendeeNames && "Attendee names", r.priorApprovalByRole && `${r.priorApprovalByRole} approval before purchase${r.priorApprovalAbove ? ` over ${money0(r.priorApprovalAbove)}` : ""}`, r.submitWithinDays && `Submitted within ${r.submitWithinDays} days`, ...check.conditions.map((c) => (c.kind === "group-on-books" ? `Group or banquet within ${c.daysBefore} days` : c.kind === "beo-bar-package" ? "BEO with a bar package" : c.kind === "business-trip-for-airport" ? "Calendar trip for airport rides" : c.kind === "hotelify-property-within-miles" ? `Hotelify property within ${c.miles} miles` : c.kind === "traveling-between-properties" ? "Travel between properties" : c.kind === "not-home-commute" ? "Not a commute to the home property" : "Same-city properties"))].filter(Boolean);
+  const reqs = [r.itemizedReceiptAbove !== undefined && `Itemized receipt over ${money0(r.itemizedReceiptAbove)}${r.receiptWithinDays ? ` within ${r.receiptWithinDays} days` : ""}`, r.receiptAbove !== undefined && `Receipt over ${money0(r.receiptAbove)}`, r.attendeeNames && "Attendee names", r.priorApprovalByRole && `${r.priorApprovalByRole} approval before purchase${r.priorApprovalAbove ? ` over ${money0(r.priorApprovalAbove)}` : ""}`, r.submitWithinDays && `Submitted within ${r.submitWithinDays} days`, ...check.conditions.map((c) => (c.kind === "hotelify-property-within-miles" ? `Hotelify property within ${c.miles} miles` : c.kind === "traveling-between-properties" ? "Travel between properties" : c.kind === "not-home-commute" ? "Not a commute to the home property" : "Same-city properties"))].filter(Boolean);
   return { appliesTo, limit: check.effect === "block" ? "Not allowed" : limits.join(" · ") || "None", requires: (reqs as string[]).join(" · ") || "Nothing extra" };
 }
 
@@ -123,12 +123,11 @@ export function PolicyEditor({ scope, title, controls }: { scope: Exclude<Policy
   const txns = useCardTxns();
   const expenses = useExpenses();
   const details = detailsStore.useStore();
-  const trips = tripsStore.useStore();
   const dirty = text !== doc.text;
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
 
   const test = useMemo(() => {
-    const evalWith = (cl: PolicyClause[]) => (scope === "card" ? evaluateTxns(txns, cl, details, trips) : evaluateExpenses(expenses, cl, details, trips));
+    const evalWith = (cl: PolicyClause[]) => (scope === "card" ? evaluateTxns(txns, cl, details) : evaluateExpenses(expenses, cl, details));
     const before = evalWith(currentClauses);
     const after = evalWith(clauses);
     const counts = { within: 0, "needs-info": 0, outside: 0 };
@@ -141,7 +140,7 @@ export function PolicyEditor({ scope, title, controls }: { scope: Exclude<Policy
       if (a.status !== b.status) changed.push({ ...r, before: b, after: a, clause: (a.clauseIds[0] ?? b.clauseIds[0] ?? "").replace("s", "Sentence ") });
     }
     return { counts, changed, total: rows.length };
-  }, [scope, txns, expenses, details, trips, currentClauses, clauses]);
+  }, [scope, txns, expenses, details, currentClauses, clauses]);
 
   const highlight = hover ? { start: hover.start, end: hover.end } : null;
   const changedCols: Column<ChangedRow>[] = [

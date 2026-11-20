@@ -13,16 +13,14 @@ import type { Connection, ConnectionStatus, DataSource } from "@/lib/types";
 
 const TONE: Record<ConnectionStatus, PillTone> = { connected: "positive", degraded: "warning", disconnected: "negative" };
 const LABEL: Record<ConnectionStatus, string> = { connected: "Connected", degraded: "Degraded", disconnected: "Disconnected" };
-const NAME: Record<string, string> = { Micros: "Micros POS" };
+const NAME: Record<string, string> = {};
 
 const CONNECTION_ID: Record<DataSource, string> = {
-  "Opera Cloud": "opera",
-  Mews: "mews",
-  Micros: "micros",
-  ADP: "adp",
   "Sage Intacct": "sage",
   "Bank feeds": "bank",
-  "Microsoft 365 calendars": "m365",
+  Email: "email",
+  SMS: "sms",
+  Slack: "slack",
   "Microsoft Teams": "teams",
 };
 
@@ -53,7 +51,7 @@ export function ConnectionsPanel() {
   const open = connections.find((c) => c.id === openId) ?? null;
   return (
     <>
-      <p className="text-[13px] text-text-secondary">The systems that put every bill in operating context.</p>
+      <p className="text-[13px] text-text-secondary">Atmos connects to your accounting system, your bank and the channels it uses to reach your team.</p>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-4">
         {connections.map((c) => (
           <button key={c.id} type="button" data-testid="connection-card" onClick={() => setOpenId(c.id)} className="rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">

@@ -32,7 +32,6 @@ import { DEPARTMENTS, DEPARTMENT_LABEL } from "@/lib/config/usali";
 import { CURRENT_USER, CURRENT_USER_ID, actorName } from "@/lib/data/users";
 import { PROPERTIES, propertyName } from "@/lib/data/properties";
 import { METHOD_LABEL, UNPAID_STATUSES, billAmountInScope, billInScope, billPropertyCodes, costPerOccupiedRoomForRange, dueBucket, sum, vendorOf, type DueBucket } from "@/lib/data/bills";
-import { pmsHeadline } from "@/lib/data/pms-context";
 import { cannotApproveReason, canApprove, currentApproverId } from "@/lib/logic/approvals";
 import { createBlankDraft, useBills, useVendors } from "@/lib/stores/billpay-store";
 import { useSage } from "@/lib/stores/sage-store";
@@ -168,8 +167,7 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
     });
   }, [scoped, tab, dept, method, due, q, vendors]);
 
-  const headlineFor = useMemo(() => (b: Bill) => pmsHeadline(b, bills, vendorOf(b, vendors)), [bills, vendors]);
-  const columns = useMemo(() => billColumns(vendors, headlineFor).filter((c) => !locked || c.key !== "property"), [vendors, headlineFor, locked]);
+  const columns = useMemo(() => billColumns(vendors).filter((c) => !locked || c.key !== "property"), [vendors, locked]);
 
   const selectedBills = filtered.filter((b) => selected.has(b.id));
   const blocked = selectedBills.map((b) => ({ b, reason: cannotApproveReason(CURRENT_USER, b, (id) => actorName(id)) })).filter((x) => x.reason);
@@ -196,7 +194,7 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
       {!locked && (
       <PageHeader
         title="Bills for Approval"
-        subtitle="Every bill coded, matched and costed against the PMS."
+        subtitle="Every bill coded, matched and checked against Sage Intacct before it is approved."
         right={
           <>
             <PropertyScopePill />
@@ -228,9 +226,10 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
           <StatTile label="Due next 7 days" value={formatCurrency(kpis.due7Total, { compact: true })} caption={`${plural(kpis.due7Count, "bill")} · ${plural(kpis.due7Props, "property", "properties")}`} definition="Unpaid bills due Oct 19–26." />
           <StatTile label="Awaiting your approval" value={formatCurrency(kpis.mineTotal, { compact: true })} caption={`${plural(kpis.mineCount, "bill")} · oldest ${plural(kpis.oldest, "day")}`} />
           <StatTile
-            label={`Cost per occupied room, ${RANGE_SHORT[rangeKey]}`}
+            label={`Cost per occupied room, ${kpis.cpor.start === "2026-09-01" && kpis.cpor.end === "2026-09-30" ? "Sep" : RANGE_SHORT[rangeKey]}`}
             value={formatCurrency(kpis.cpor.value, { cents: true })}
-            definition="Non-capex bill totals for the scope and period divided by occupied room nights from the PMS for the same scope and period."
+            caption="From Sage Intacct"
+            definition="Non-capex bill totals divided by occupied room nights from Sage Intacct statistical accounts, for the closed months in the period. Occupancy exists only for closed months, so month to date uses September."
             delta={
               <DeltaLine value={cporDelta} tone={deltaToneForSign(cporDelta, true)} title="Lower than budget is better">
                 {formatSignedPercent(cporDelta)} vs budget {formatCurrency(kpis.cpor.budget, { cents: true })}

@@ -149,7 +149,7 @@ export function parseSentence(sentence: string, known: { merchants: string[]; ca
     }
   }
   const roles = ROLE_WORDS.filter(([re]) => re.test(s.replace(/(gm|general manager|cfo|regional controller|ap manager) approval/i, ""))).map(([, r]) => r);
-  const appliesTo: PolicyAppliesTo = roles.length ? { kind: "roles", roles, label: roles.join(", ") } : /kitchen|culinary/i.test(s) ? { kind: "departments", departments: ["Culinary", "F&B"], label: "Kitchen and F&B staff" } : { kind: "everyone", label: "Everyone" };
+  const appliesTo: PolicyAppliesTo = roles.length ? { kind: "roles", roles, label: roles.join(", ") } : /kitchen|culinary/i.test(s) ? { kind: "departments", departments: ["Kitchen", "Food & Beverage"], label: "Kitchen and F&B staff" } : { kind: "everyone", label: "Everyone" };
   const block = /not allowed|not permitted|prohibited|^no\b|\bnever\b|not reimbursed/i.test(s);
 
   const hasLimit = Object.keys(limits).length > 0;
@@ -158,7 +158,7 @@ export function parseSentence(sentence: string, known: { merchants: string[]; ca
   if (!hasLimit && !hasReq && !block && appliesTo.kind === "everyone" && subject.kind !== "merchants") return null;
 
   if (receipt || requirements.attendeeNames) context.add("Receipt");
-  if (appliesTo.kind !== "everyone") context.add("ADP");
+  if (appliesTo.kind !== "everyone") context.add("Atmos");
   if (subject.kind === "merchants" || subject.kind === "mcc") context.add("Card network");
   if (requirements.priorApprovalByRole || requirements.submitWithinDays) context.add("Atmos");
 

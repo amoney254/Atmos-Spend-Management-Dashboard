@@ -27,7 +27,7 @@ export const ROUTING_RULES: RoutingRule[] = [
   { id: "capex", text: "Capex bills (GL 1610 FF&E, 1620 Building improvements) pay from the property's Reserve virtual account." },
   { id: "allocated", text: "Bills allocated across properties pay from Operating · Group. Each property's share still posts to its own P&L through the allocation journal entries." },
   { id: "flexpay", text: "FlexPay: Atmos pays the vendor. The repayment is debited from the account that would have paid the bill." },
-  { id: "payroll", text: "Payroll virtual accounts never pay bills. They are funded before each ADP run and debited by ADP only." },
+  { id: "payroll", text: "Payroll virtual accounts never pay bills. They are funded before each payroll run and debited for payroll only." },
 ];
 
 /** The rule that sends a bill to its paying account. */

@@ -43,7 +43,7 @@ function Cell({ va, onOpen }: { va: VirtualAccount | undefined; onOpen: (id: str
       {va.limits.dailyOutgoing !== null ? (
         <UsageBar size="sm" used={va.usedToday} limit={va.limits.dailyOutgoing} ariaLabel={`${virtualAccountLabel(va)} outgoing today`} className="mt-1 max-w-[160px]" />
       ) : (
-        <span className="block text-[11px] text-text-tertiary">ADP debits only</span>
+        <span className="block text-[11px] text-text-tertiary">Payroll debits only</span>
       )}
     </button>
   );
@@ -155,7 +155,7 @@ function VirtualAccountDetail({ va }: { va: VirtualAccount }) {
       <section>
         <h3 className="mb-2 text-[13px] font-medium">Bank limits</h3>
         {va.limits.dailyOutgoing === null ? (
-          <p className="text-text-secondary">No vendor payments. ADP debits only.</p>
+          <p className="text-text-secondary">No vendor payments. Payroll debits only.</p>
         ) : (
           <div className="flex flex-col gap-2">
             <p className="text-text-secondary">

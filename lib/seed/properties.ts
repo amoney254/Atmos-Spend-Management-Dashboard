@@ -1,10 +1,13 @@
-import type { Department, GroupOnBooks, Outlet, Property, PropertyCode } from "@/lib/types";
+import type { Department, Outlet, Property, PropertyCode } from "@/lib/types";
 import { mulberry32, range, rangeInt } from "./rng";
 
 /** Nights completed in October as of SEED_NOW (Oct 1–18). */
 export const DAYS_ELAPSED_MTD = 18;
 
-type Base = Pick<Property, "code" | "name" | "city" | "state" | "region" | "brand" | "rooms" | "pms" | "gmUserId">;
+/** The last month closed in Sage Intacct, so the last month with occupancy statistics. */
+export const LAST_CLOSED_MONTH = "2026-09";
+
+type Base = Pick<Property, "code" | "name" | "city" | "state" | "region" | "brand" | "rooms" | "gmUserId"> & { pms: "Opera Cloud" | "Mews" };
 
 const BASE: Base[] = [
   { code: "NYC-MID", name: "Hotelify Midtown", city: "New York", state: "NY", region: "Northeast", brand: "Hotelify Grand", rooms: 412, pms: "Opera Cloud", gmUserId: "u-dana" },
@@ -50,6 +53,13 @@ const BUDGET_PER_OCC_ROOM: Partial<Record<Department, number>> = {
   nonop: 0.1,
 };
 
+/**
+ * October business pace per property (percent). Seed-only: it shapes the
+ * seeded bank deposits and October revenue booked in Sage Intacct. Atmos
+ * shows no October occupancy, because it isn't connected to a PMS.
+ */
+export const OCTOBER_PACE_SEED = {} as Record<PropertyCode, number>;
+
 function buildProperty(base: Base, i: number): Property {
   const rng = mulberry32(7100 + i * 37);
   const isGrand = base.brand === "Hotelify Grand";
@@ -69,7 +79,8 @@ function buildProperty(base: Base, i: number): Property {
     return Math.round(base.rooms * perRoom * 7);
   });
 
-  const groupsOnBooks: GroupOnBooks[] = [];
+  // Draws kept so the rest of the seed stays the same; Atmos has no PMS, so no groups are kept.
+  const groupsOnBooks: Record<string, unknown>[] = [];
   if (base.code === "NYC-MID") {
     groupsOnBooks.push({ name: "Meridian Pharma", roomsPerNight: 140, arrival: "2026-10-22", departure: "2026-10-25", banquetEvents: 3, banquetCovers: 420 });
     groupsOnBooks.push({ name: "Keystone Bank", roomsPerNight: 38, arrival: "2026-10-28", departure: "2026-10-30", banquetEvents: 1, banquetCovers: 90 });
@@ -93,7 +104,7 @@ function buildProperty(base: Base, i: number): Property {
     }
   }
 
-  const outlets: Outlet[] = OUTLET_NAMES[base.code].map((name, o) => ({
+  const outlets: (Outlet & { coversLast14Days: number })[] = OUTLET_NAMES[base.code].map((name, o) => ({
     id: `${base.code}-${o + 1}`,
     name,
     coversLast14Days: Math.round(base.rooms * range(rng, 2.4, 4.8) * (o === 0 ? 1 : 0.45)),
@@ -115,25 +126,32 @@ function buildProperty(base: Base, i: number): Property {
     occupancyByMonth[`2026-${String(m + 1).padStart(2, "0")}`] = Math.round(Math.min(97, typical + delta + range(rng, -3, 3)) * 10) / 10;
   });
 
+  rangeInt(rng, 0, isGrand ? 9 : 4);
+  OCTOBER_PACE_SEED[base.code] = occupancyMtd;
+  void occupancyNext7;
+  void occupiedRoomNightsMtd;
+  void revenueOnBooksByWeek;
+  void groupsOnBooks;
+  const { pms: _pms, ...rest } = base;
+  void _pms;
+
   return {
-    ...base,
+    ...rest,
     occupancyByMonth,
     shortName: base.name.replace("Hotelify ", ""),
-    occupancyMtd,
-    occupancyNext7,
     typicalOccupancyOctober: typical,
     occupancySameMonthLastYear: lastYear,
-    occupiedRoomNightsMtd,
-    revenueOnBooksByWeek,
-    groupsOnBooks,
-    outlets,
+    occupiedRoomNightsClosedMonth: Math.round((base.rooms * (occupancyByMonth[LAST_CLOSED_MONTH] / 100)) * 30),
+    outlets: outlets.map(({ id, name }) => ({ id, name })),
     headcount,
-    roomsOutOfOrder: rangeInt(rng, 0, isGrand ? 9 : 4),
     budgetCostPerOccupiedRoom,
   };
 }
 
 export const PROPERTIES: Property[] = BASE.map(buildProperty);
+
+/** The PMS software each property subscribes to. Only spend: Atmos sees these as card charges, it isn't connected to them. */
+export const PMS_SOFTWARE: Record<PropertyCode, "Opera Cloud" | "Mews"> = Object.fromEntries(BASE.map((b) => [b.code, b.pms])) as Record<PropertyCode, "Opera Cloud" | "Mews">;
 
 export const PROPERTY_CODES: PropertyCode[] = PROPERTIES.map((p) => p.code);
 

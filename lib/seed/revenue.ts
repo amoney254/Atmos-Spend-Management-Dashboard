@@ -3,9 +3,9 @@ import type { ISODate } from "@/lib/dates";
 import { RESERVE_FUNDING_DAY, RESERVE_FUNDING_RATE } from "@/lib/config/banking";
 import { nextBusinessDay } from "@/lib/logic/business-days";
 import { fromCents, toCents } from "@/lib/logic/money";
-import { PROPERTIES } from "./properties";
+import { PROPERTIES, OCTOBER_PACE_SEED } from "./properties";
 
-// Total revenue by property and month from the PMS. Reserve funding is a
+// Total revenue by property and month, as booked in Sage Intacct. Reserve funding is a
 // share of the prior month's total.
 
 /** Total revenue (rooms, F&B, other) per occupied room, by brand. */
@@ -16,9 +16,9 @@ export function daysIn(month: string): number {
   return new Date(Date.UTC(y, m, 0)).getUTCDate();
 }
 
-/** Total revenue by month from the PMS, "YYYY-MM" → dollars, Jan–Oct 2026 (October on its month-to-date occupancy). */
+/** Total revenue by month as booked in Sage Intacct, "YYYY-MM" → dollars, Jan–Oct 2026. */
 export const REVENUE_BY_MONTH: Record<PropertyCode, Record<string, number>> = Object.fromEntries(
-  PROPERTIES.map((p) => [p.code, Object.fromEntries(Object.entries({ ...p.occupancyByMonth, "2026-10": p.occupancyMtd }).map(([month, occ]) => [month, Math.round(p.rooms * daysIn(month) * (occ / 100) * REVENUE_PER_OCCUPIED_ROOM[p.brand])]))])
+  PROPERTIES.map((p) => [p.code, Object.fromEntries(Object.entries({ ...p.occupancyByMonth, "2026-10": OCTOBER_PACE_SEED[p.code] }).map(([month, occ]) => [month, Math.round(p.rooms * daysIn(month) * (occ / 100) * REVENUE_PER_OCCUPIED_ROOM[p.brand])]))])
 ) as Record<PropertyCode, Record<string, number>>;
 
 /** Reserve funding for a month: RESERVE_FUNDING_RATE of the prior month's total revenue. */

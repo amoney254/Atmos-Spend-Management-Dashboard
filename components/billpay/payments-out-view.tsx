@@ -4,27 +4,23 @@ import { UsageBar } from "@/components/primitives/usage-bar";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip as RTooltip, XAxis, YAxis } from "recharts";
 import { Send } from "lucide-react";
-import { Card } from "@/components/primitives/card";
 import { Button } from "@/components/primitives/button";
 import { DataTable, type Column } from "@/components/primitives/table";
 import { Pill, StatusDot, type PillTone } from "@/components/primitives/pill";
 import { EmptyState } from "@/components/primitives/empty-state";
 import { SkeletonTiles } from "@/components/primitives/skeleton";
-import { TrendSparkline } from "@/components/primitives/trend-sparkline";
 import { PageBody, PageHeader, SectionHeader } from "@/components/shared/page-header";
 import { PageTabs } from "@/components/shared/page-tabs";
 import { StatRow, StatTile } from "@/components/shared/stat-tile";
 import { PropertyScopePill, usePropertyScope } from "@/components/shared/property-scope-pill";
-import { ChartLegend, ChartTooltipBox } from "@/components/charts/chart-bits";
-import { useChartColors } from "@/components/charts/use-chart-colors";
 import { useQueryState } from "@/hooks/use-query-state";
 import { useSimulatedLoading } from "@/hooks/use-simulated-loading";
-import { cn } from "@/lib/utils";
-import { formatCurrency, formatDate, formatMultiple, money } from "@/lib/format";
+import { formatCurrency, formatDate, money } from "@/lib/format";
 import { FLEXPAY_LIMIT } from "@/lib/config/credit";
-import { COVERAGE_THRESHOLD, weeklyCashOut } from "@/lib/data/cash";
+import { weeklyCashOut } from "@/lib/data/cash";
+import { CapsuleColumns, LAVENDER, Legend, ORANGE } from "@/components/charts/grammar";
+import { Card, CardTitle } from "@/components/primitives/card";
 import { LEDGER_STATUS_LABEL, RETURN_CODES } from "@/lib/data/ledger";
 import { METHOD_LABEL, billInScope, sum } from "@/lib/data/bills";
 import { PROPERTIES } from "@/lib/data/properties";
@@ -53,7 +49,6 @@ export function LedgerStatusPill({ status }: { status: LedgerStatus }) {
 export function PaymentsOutView() {
   const router = useRouter();
   const loading = useSimulatedLoading();
-  const colors = useChartColors();
   const bills = useBills();
   const ledger = useLedger();
   const card = useCardBalance();
@@ -81,8 +76,7 @@ export function PaymentsOutView() {
   const counts = Object.fromEntries(TABS.map((t) => [t, rows.filter((r) => r.status === t).length])) as Record<LedgerStatus, number>;
   const tabRows = rows.filter((r) => r.status === tab).sort((a, b) => (tab === "scheduled" ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date)));
 
-  const chartData = weeks.map((w) => ({ ...w, label: formatDate(w.weekStart), coverageLabel: formatMultiple(w.coverage) }));
-  const summary = `Weekly cash out vs revenue on the books for the 6 weeks from ${formatDate(weeks[0].weekStart)}. ` + weeks.map((w) => `Week of ${formatDate(w.weekStart)}: cash out ${formatCurrency(w.cashOut)}, revenue ${formatCurrency(w.revenueOnBooks)}, coverage ${formatMultiple(w.coverage)}`).join("; ");
+  const summary = `Weekly cash out for the 6 weeks from ${formatDate(weeks[0].weekStart)}: ` + weeks.map((w) => `${formatDate(w.weekStart)} ${formatCurrency(w.cashOut)}`).join(", ");
 
   const columns: Column<LedgerEntry>[] = [
     { key: "date", header: "Pays on", render: (e) => <span className="whitespace-nowrap">{formatDate(e.date)}</span>, sortValue: (e) => e.date },
@@ -147,8 +141,8 @@ export function PaymentsOutView() {
     const balance = (purpose: "operating" | "payroll" | "reserve") => accounts.find((a) => a.id === virtualAccountId(purpose, p.code))?.balance ?? 0;
     const opOut = outFrom([virtualAccountId("operating", p.code)]);
     const out = opOut + outFrom([virtualAccountId("reserve", p.code)]);
-    const rev = sum(p.revenueOnBooksByWeek.slice(0, 4));
-    return { p, operating: balance("operating"), payroll: balance("payroll"), reserve: balance("reserve"), out, rev, coverage: opOut > 0 ? rev / opOut : Infinity };
+    void opOut;
+    return { p, operating: balance("operating"), payroll: balance("payroll"), reserve: balance("reserve"), out };
   });
   const inScope = accounts.filter((a) => !scope || a.propertyCode === scope);
   const cashBy = (purpose: "operating" | "payroll" | "reserve") => sum(inScope.filter((a) => a.purpose === purpose).map((a) => a.balance));
@@ -157,81 +151,41 @@ export function PaymentsOutView() {
 
   return (
     <PageBody>
-      <PageHeader title="Payments Out" subtitle="What leaves your accounts, set against revenue on the books in the PMS." right={<PropertyScopePill />} />
+      <PageHeader title="Payments Out" subtitle="What leaves your accounts, and when." right={<PropertyScopePill />} />
       {loading ? (
         <SkeletonTiles />
       ) : (
         <StatRow>
           <StatTile label="Cash on hand" value={formatCurrency(sum(inScope.map((a) => a.balance)), { compact: true })} caption={`Operating ${formatCurrency(cashBy("operating"), { compact: true })} · Payroll ${formatCurrency(cashBy("payroll"), { compact: true })} · Reserve ${formatCurrency(cashBy("reserve"), { compact: true })}`} />
           <StatTile label="Cash out next 4 weeks" value={formatCurrency(cashOut4, { compact: true })} caption={`ACH ${formatCurrency(sum(four.map((w) => w.ach)), { compact: true })} · FlexPay ${formatCurrency(sum(four.map((w) => w.flexpayRepayments)), { compact: true })} · card ${formatCurrency(sum(four.map((w) => w.cardStatement)), { compact: true })}`} />
-          <StatTile label="Revenue on the books next 4 weeks" value={formatCurrency(sum(four.map((w) => w.revenueOnBooks)), { compact: true })} caption="Rooms, groups and F&B from the PMS" />
           <StatTile label="FlexPay available" value={formatCurrency(available, { compact: true })} caption={`of ${formatCurrency(FLEXPAY_LIMIT)}`}>
             <UsageBar used={FLEXPAY_LIMIT - available} limit={FLEXPAY_LIMIT} size="sm" ariaLabel="FlexPay outstanding against the FlexPay limit" />
           </StatTile>
         </StatRow>
       )}
 
-      <Card className="p-5">
-        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">Weekly cash out vs revenue on the books</h2>
-        <div className="mt-3">
-          <ChartLegend
-            items={[
-              { label: "Revenue on the books", color: colors.borderStrong },
-              { label: "ACH bill payments", color: colors.primary },
-              { label: "FlexPay repayments", color: colors.comparison },
-              { label: "Card statement", color: colors.catOrange },
-            ]}
-          />
+      <Card>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <CardTitle>Weekly cash out</CardTitle>
+            <p className="mt-1 text-[13px] text-text-tertiary">ACH bills, FlexPay repayments and the card statement, by the week they leave your accounts</p>
+          </div>
+          <Legend items={[{ label: "This week", color: ORANGE }, { label: "Scheduled", color: LAVENDER }]} />
         </div>
-        <div className="mt-4 h-[300px]" role="img" aria-label={summary}>
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 24, right: 8, left: 0, bottom: 0 }} barGap={4}>
-              <CartesianGrid vertical={false} stroke={colors.gridline} />
-              <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: colors.axisText, fontSize: 11 }} tickFormatter={(v) => `Wk of ${v}`} />
-              <YAxis tickLine={false} axisLine={false} width={56} tick={{ fill: colors.axisText, fontSize: 11 }} tickFormatter={(v) => formatCurrency(v, { compact: true })} />
-              <RTooltip
-                cursor={{ fill: colors.surface2 }}
-                content={({ active, payload }) => {
-                  if (!active || !payload?.length) return null;
-                  const w = payload[0].payload as (typeof chartData)[number];
-                  return (
-                    <ChartTooltipBox
-                      title={`Week of ${formatDate(w.weekStart)} – ${formatDate(w.weekEnd)}`}
-                      rows={[
-                        { label: "Revenue on the books", value: formatCurrency(w.revenueOnBooks), color: colors.borderStrong },
-                        { label: "ACH bill payments", value: formatCurrency(w.ach), color: colors.primary },
-                        { label: "FlexPay repayments", value: formatCurrency(w.flexpayRepayments), color: colors.comparison },
-                        { label: "Card statement", value: formatCurrency(w.cardStatement), color: colors.catOrange },
-                        { label: "Cash out", value: formatCurrency(w.cashOut), strong: true },
-                        { label: "Coverage", value: formatMultiple(w.coverage), strong: true },
-                      ]}
-                    />
-                  );
-                }}
-              />
-              <Bar dataKey="revenueOnBooks" fill={colors.borderStrong} radius={[3, 3, 0, 0]} maxBarSize={36}>
-                <LabelList
-                  dataKey="coverageLabel"
-                  position="top"
-                  content={(props) => {
-                    const { x, y, width, index } = props as { x: number; y: number; width: number; index: number };
-                    const w = chartData[index];
-                    const low = w.coverage < COVERAGE_THRESHOLD;
-                    return (
-                      <text x={x + width / 2} y={y - 8} textAnchor="middle" fontSize={11} fontWeight={500} fill={low ? colors.negative : colors.textSecondary}>
-                        {w.coverageLabel}
-                      </text>
-                    );
-                  }}
-                />
-              </Bar>
-              <Bar dataKey="ach" stackId="out" fill={colors.primary} maxBarSize={36} />
-              <Bar dataKey="flexpayRepayments" stackId="out" fill={colors.comparison} maxBarSize={36} />
-              <Bar dataKey="cardStatement" stackId="out" fill={colors.catOrange} radius={[3, 3, 0, 0]} maxBarSize={36} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-        <p className="mt-3 text-[12px] text-text-tertiary">Coverage is revenue on the books divided by cash out for the same week. FlexPay bills count when you repay them, not when the vendor is paid.</p>
+        <CapsuleColumns
+          className="mt-6"
+          height={170}
+          ariaLabel={summary}
+          data={weeks.map((w, i) => ({
+            key: w.weekStart,
+            label: formatDate(w.weekStart),
+            value: w.cashOut,
+            state: i === 0 ? ("current" as const) : ("future" as const),
+            valueLabel: formatCurrency(w.cashOut, { compact: true }).replace(/K$/, "k"),
+            tooltip: { title: `${formatDate(w.weekStart)} – ${formatDate(w.weekEnd)}`, tag: i === 0 ? "This week" : "Scheduled", amount: money(w.cashOut), fact: `ACH ${formatCurrency(w.ach, { compact: true })} · FlexPay ${formatCurrency(w.flexpayRepayments, { compact: true })} · Card ${formatCurrency(w.cardStatement, { compact: true })}` },
+          }))}
+        />
+        <p className="mt-4 text-[12px] text-text-tertiary">FlexPay bills count when you repay them, not when the vendor is paid.</p>
       </Card>
 
       <PageTabs tabs={TABS.map((t) => ({ id: t, label: LEDGER_STATUS_LABEL[t], count: counts[t], countTone: t === "failed" ? "negative" : "neutral" }))} active={tab} onChange={setTab} />
@@ -257,7 +211,7 @@ export function PaymentsOutView() {
       )}
 
       <Card className="p-0">
-        <SectionHeader title="By property, next 4 weeks" description="Virtual account balances from the bank feed, cash out by the account that pays it, revenue on the books from the PMS. Coverage uses Operating cash out." />
+        <SectionHeader title="By property, next 4 weeks" description="Virtual account balances from the bank feed, and cash out by the account that pays it." />
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-[13px]">
             <thead>
@@ -267,9 +221,6 @@ export function PaymentsOutView() {
                 <th scope="col" className="px-4 py-2.5 text-right font-medium">Payroll</th>
                 <th scope="col" className="px-4 py-2.5 text-right font-medium">Reserve</th>
                 <th scope="col" className="px-4 py-2.5 text-right font-medium">Cash out next 4 weeks</th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">Revenue on the books</th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">Coverage</th>
-                <th scope="col" className="px-4 py-2.5 font-medium">Revenue, 13 weeks</th>
               </tr>
             </thead>
             <tbody>
@@ -280,11 +231,6 @@ export function PaymentsOutView() {
                   <td className="px-4 text-right tabular-nums">{money(r.payroll)}</td>
                   <td className="px-4 text-right tabular-nums">{money(r.reserve)}</td>
                   <td className="px-4 text-right tabular-nums">{money(r.out)}</td>
-                  <td className="px-4 text-right tabular-nums">{money(r.rev)}</td>
-                  <td className={cn("px-4 text-right tabular-nums", r.coverage < COVERAGE_THRESHOLD ? "text-accent-ink" : "text-text-primary")}>{formatMultiple(r.coverage)}</td>
-                  <td className="px-4">
-                    <TrendSparkline data={r.p.revenueOnBooksByWeek} label={r.p.name} valueFormatter={(v) => formatCurrency(v, { compact: true })} />
-                  </td>
                 </tr>
               ))}
             </tbody>

@@ -3,11 +3,11 @@ import { describe, expect, it, beforeEach } from "vitest";
 import { render, screen, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import { CardPoliciesView } from "@/components/card/policies-view";
 import { cardTxnsStore } from "@/lib/stores/card-store";
-import { currentDoc, detailsStore, evaluateTxns, policyInterpreter, policyVersionsStore, resetPolicyStores, tripsStore } from "@/lib/stores/policy-store";
+import { currentDoc, detailsStore, evaluateTxns, policyInterpreter, policyVersionsStore, resetPolicyStores } from "@/lib/stores/policy-store";
 
 function t5004Status() {
   const doc = currentDoc(policyVersionsStore.getState(), "card");
-  return evaluateTxns(cardTxnsStore.getState(), policyInterpreter.interpret(doc.text), detailsStore.getState(), tripsStore.getState()).get("T-5004")?.status;
+  return evaluateTxns(cardTxnsStore.getState(), policyInterpreter.interpret(doc.text), detailsStore.getState()).get("T-5004")?.status;
 }
 
 describe("Policy editor", () => {

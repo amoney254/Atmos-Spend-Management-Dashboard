@@ -20,7 +20,6 @@ import { PageTabs } from "@/components/shared/page-tabs";
 import { DateRangePill } from "@/components/shared/date-range-pill";
 import { PropertyScopePill, usePropertyScope } from "@/components/shared/property-scope-pill";
 import { ScopedNote, ViewBody } from "@/components/shared/embedded";
-import { PmsFactsCard } from "@/components/shared/pms-facts";
 import { useQueryParams } from "@/hooks/use-query-state";
 import { useSimulatedLoading } from "@/hooks/use-simulated-loading";
 import { cn } from "@/lib/utils";
@@ -33,8 +32,6 @@ import { DEPT_COLOR } from "@/lib/card-art";
 import { GlSelect } from "@/components/shared/gl-select";
 import { PROPERTIES, propertyName } from "@/lib/data/properties";
 import { TXN_STATUS_LABEL, txnDisplayStatus, txnMissing, txnOwnerLabel, type TxnDisplayStatus } from "@/lib/data/card";
-import { pmsContextForProperty } from "@/lib/data/pms-context";
-import { useBills } from "@/lib/stores/billpay-store";
 import { updateTxn, useCards, useCardTxns } from "@/lib/stores/card-store";
 import { useAutopay } from "@/lib/stores/payments-store";
 import { useCardBalance } from "@/lib/stores/derived";
@@ -163,7 +160,6 @@ export function TxnOwnerCell({ t }: { t: CardTransaction }) {
 }
 
 export function TxnDrawer({ txn, onClose }: { txn: CardTransaction | null; onClose: () => void }) {
-  const bills = useBills();
   const results = useCardPolicyResults();
   const { doc, clauses } = useCurrentPolicy("card");
   const details = detailsStore.useStore();
@@ -245,7 +241,6 @@ export function TxnDrawer({ txn, onClose }: { txn: CardTransaction | null; onClo
             </div>
           )}
           <PolicySection item={txnItem(t, details[t.id])} result={results.get(t.id)} doc={doc} clauses={clauses} />
-          {t.propertyCode !== "GROUP" && <PmsFactsCard context={pmsContextForProperty(t.propertyCode, t.department, bills)} />}
         </div>
       )}
     </Drawer>

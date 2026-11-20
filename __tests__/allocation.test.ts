@@ -17,7 +17,7 @@ describe("allocate", () => {
 
   it("weights by occupied room nights", () => {
     const splits = allocate(10_000, "occupied-room-nights", PROPERTIES);
-    const biggest = [...PROPERTIES].sort((a, b) => b.occupiedRoomNightsMtd - a.occupiedRoomNightsMtd)[0];
+    const biggest = [...PROPERTIES].sort((a, b) => b.occupiedRoomNightsClosedMonth - a.occupiedRoomNightsClosedMonth)[0];
     expect(splits.find((s) => s.propertyCode === biggest.code)!.amount).toBe(Math.max(...splits.map((s) => s.amount)));
   });
 });

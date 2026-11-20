@@ -18,7 +18,7 @@ describe("LocalPolicyInterpreter", () => {
   it("numbered lines count as one sentence each, with ranges into the text", () => {
     const spans = splitSentences(CARD_POLICY_TEXT);
     expect(spans).toHaveLength(7);
-    expect(CARD_POLICY_TEXT.slice(spans[3].start, spans[3].end)).toMatch(/^General managers can use rideshare.*calendar\.$/);
+    expect(CARD_POLICY_TEXT.slice(spans[3].start, spans[3].end)).toMatch(/^General managers can use rideshare.*same city\.$/);
   });
 
   it("returns not-mapped for a sentence it can't read, and never guesses", () => {

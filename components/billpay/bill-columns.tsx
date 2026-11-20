@@ -14,7 +14,6 @@ import type { Bill, Vendor } from "@/lib/types";
 import { routedAccountShortLabel } from "@/lib/logic/routing";
 import { ApprovalStack } from "./approval-stack";
 import { BillIssuePills, BillStatusPill } from "./bill-pills";
-import { PmsHeadline } from "@/components/shared/pms-facts";
 
 export function VendorCell({ vendor, sub }: { vendor: Vendor | undefined; sub: string }) {
   return (
@@ -59,7 +58,7 @@ export function PayWithCell({ bill }: { bill: Bill }) {
   );
 }
 
-export function billColumns(vendors: Vendor[], headlineFor: (b: Bill) => string): Column<Bill>[] {
+export function billColumns(vendors: Vendor[]): Column<Bill>[] {
   return [
     { key: "vendor", header: "Vendor", render: (b) => <VendorCell vendor={vendorOf(b, vendors)} sub={b.invoiceNumber} />, sortValue: (b) => vendorOf(b, vendors)?.name ?? "" },
     { key: "property", header: "Property", render: (b) => <PropertyCell bill={b} />, sortValue: (b) => billPropertyLabel(b) },
@@ -74,7 +73,6 @@ export function billColumns(vendors: Vendor[], headlineFor: (b: Bill) => string)
       ),
       sortValue: (b) => b.glAccount,
     },
-    { key: "pms", header: "From the PMS", render: (b) => <PmsHeadline text={headlineFor(b)} /> },
     { key: "amount", header: "Amount", align: "right", render: (b) => <span className="whitespace-nowrap">{money(b.total)}</span>, sortValue: (b) => b.total },
     { key: "due", header: "Due", render: (b) => <DueCell bill={b} />, sortValue: (b) => b.dueDate },
     { key: "method", header: "Pay with", render: (b) => <PayWithCell bill={b} />, sortValue: (b) => b.payment.method },

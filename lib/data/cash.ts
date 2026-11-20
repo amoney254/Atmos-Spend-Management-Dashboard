@@ -1,11 +1,7 @@
 import type { Bill, FlexPayLoan, PropertyCode } from "@/lib/types";
 import { addDays, startOfWeek, type ISODate } from "@/lib/dates";
 import { TODAY } from "@/lib/seed/now";
-import { PROPERTIES } from "./properties";
 import { billAmountInScope, billInScope, sum } from "./bills";
-
-/** Coverage below this is shown in orange (needs attention). */
-export const COVERAGE_THRESHOLD = 2.0;
 
 export type CashWeek = {
   weekStart: ISODate;
@@ -14,8 +10,6 @@ export type CashWeek = {
   flexpayRepayments: number;
   cardStatement: number;
   cashOut: number;
-  revenueOnBooks: number;
-  coverage: number;
 };
 
 /** ACH bill payments still to go out (scheduled, processing, or waiting on approval at their planned pay date). */
@@ -49,13 +43,8 @@ function inWeek(date: ISODate, start: ISODate): boolean {
   return date >= start && date <= addDays(start, 6);
 }
 
-export function revenueOnBooksForWeek(weekIndex: number, scope: string | null): number {
-  const props = scope ? PROPERTIES.filter((p) => p.code === scope) : PROPERTIES;
-  return props.reduce((s, p) => s + (p.revenueOnBooksByWeek[weekIndex] ?? 0), 0);
-}
-
 /**
- * Weekly cash out vs revenue on the books, starting the week of TODAY.
+ * Weekly cash out, starting the week of TODAY.
  * Card statement payments are company-wide; with a property scope they are
  * split by that property's share of card spend.
  */
@@ -70,7 +59,6 @@ export function weeklyCashOut(bills: Bill[], loans: FlexPayLoan[], card: { amoun
     const f = sum(flex.filter((x) => inWeek(x.date, weekStart)).map((x) => x.amount));
     const c = inWeek(card.dueDate, weekStart) ? Math.round(cardAmount * 100) / 100 : 0;
     const cashOut = sum([a, f, c]);
-    const revenueOnBooks = revenueOnBooksForWeek(w, scope);
-    return { weekStart, weekEnd: addDays(weekStart, 6), ach: a, flexpayRepayments: f, cardStatement: c, cashOut, revenueOnBooks, coverage: cashOut > 0 ? revenueOnBooks / cashOut : Infinity };
+    return { weekStart, weekEnd: addDays(weekStart, 6), ach: a, flexpayRepayments: f, cardStatement: c, cashOut };
   });
 }

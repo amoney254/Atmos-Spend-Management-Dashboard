@@ -2,7 +2,6 @@ import type { Bill, CardTransaction, Department, Expense, Property, PropertyCode
 import type { PolicyStatus } from "@/lib/policy/types";
 import { addDays, diffDays, type ISODate } from "@/lib/dates";
 import { TODAY } from "@/lib/seed/now";
-import { DAYS_ELAPSED_MTD } from "@/lib/seed/properties";
 import { HISTORY_MONTHS, SPEND_HISTORY, monthTotal, occupancyForMonth, type MonthSpend } from "@/lib/seed/spend-history";
 import { spendRecords, sumAmounts, type SpendRecord, type SpendSource } from "@/lib/logic/spend";
 import { linearRegression } from "@/lib/chart-utils";
@@ -35,13 +34,19 @@ export function spendBySource(recs: SpendRecord[], owner: PropertyOwner | null):
   return { bill: sumAmounts(mine.filter((r) => r.source === "bill")), card: sumAmounts(mine.filter((r) => r.source === "card")), expense: sumAmounts(mine.filter((r) => r.source === "expense")) };
 }
 
-/** Occupied room nights from the PMS between two dates. October counts the nights completed so far. */
+/** The last closed month: occupancy statistics from Sage Intacct stop here. */
+export const CLOSED_MONTH = { start: "2026-09-01", end: "2026-09-30", label: "September" } as const;
+
+/**
+ * Occupied room nights between two dates, from Sage Intacct statistical
+ * accounts, counting closed months only (Atmos has no PMS, so the open month
+ * has no occupancy).
+ */
 export function occupiedRoomNights(p: Property, start: ISODate, end: ISODate): number {
   let nights = 0;
   for (let d = start; d <= end; d = addDays(d, 1)) {
     const month = d.slice(0, 7);
-    if (month === TODAY.slice(0, 7) && Number(d.slice(8)) > DAYS_ELAPSED_MTD) continue;
-    if (d > TODAY) continue;
+    if (d > CLOSED_MONTH.end) continue;
     nights += (p.rooms * occupancyForMonth(p, month)) / 100;
   }
   return Math.round(nights);
@@ -51,7 +56,7 @@ export function occupiedRoomNights(p: Property, start: ISODate, end: ISODate): n
 export function availableRoomNights(p: Property, start: ISODate, end: ISODate): number {
   let nights = 0;
   for (let d = start; d <= end; d = addDays(d, 1)) {
-    if (d > TODAY || (d.slice(0, 7) === TODAY.slice(0, 7) && Number(d.slice(8)) > DAYS_ELAPSED_MTD)) continue;
+    if (d > CLOSED_MONTH.end) continue;
     nights += p.rooms;
   }
   return nights;

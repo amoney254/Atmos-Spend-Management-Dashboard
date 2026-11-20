@@ -18,10 +18,13 @@ const RECORD_MONTHS = ["2026-08", "2026-09"];
 
 export type MonthSpend = { month: string; bills: number; card: number; expenses: number; byDepartment: Partial<Record<Department, number>> };
 
-/** Occupancy from the PMS for a month: 2026 from the PMS history, late 2025 from last year's figures. */
+/**
+ * Occupancy for a closed month, from Sage Intacct statistical accounts: 2026
+ * from the monthly statistics, late 2025 from last year's. Atmos isn't
+ * connected to a PMS, so the open month has none.
+ */
 export function occupancyForMonth(p: Property, month: string): number {
   if (p.occupancyByMonth[month] !== undefined) return p.occupancyByMonth[month];
-  if (month === "2026-10") return p.occupancyMtd;
   if (month === "2025-10") return p.occupancySameMonthLastYear;
   if (month === "2025-11") return Math.round((p.typicalOccupancyOctober - 5) * 10) / 10;
   if (month === "2025-12") return Math.round((p.typicalOccupancyOctober - 8) * 10) / 10;

@@ -11,12 +11,10 @@ import { Field, Input, Select } from "@/components/primitives/input";
 import { DatePicker } from "@/components/primitives/date-picker";
 import { EmptyState } from "@/components/primitives/empty-state";
 import { PageBody, PageHeader } from "@/components/shared/page-header";
-import { PmsFactsCard } from "@/components/shared/pms-facts";
 import { formatDate, formatDateLong, money } from "@/lib/format";
 import { addDays } from "@/lib/dates";
 import { SEED_NOW, TODAY } from "@/lib/seed/now";
 import { billPropertyLabel, outletName, vendorOf } from "@/lib/data/bills";
-import { pmsContextForBill } from "@/lib/data/pms-context";
 import { RETURN_CODES } from "@/lib/data/ledger";
 import { CURRENT_USER, CURRENT_USER_ID, actorName } from "@/lib/data/users";
 import { DRAFT_FIELD_LABEL, draftCompleteness, missingRequiredFields } from "@/lib/data/drafts";
@@ -74,7 +72,6 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
   const editable = EDITABLE.has(bill.status);
   const isDraft = bill.status === "draft";
   const duplicate = bill.duplicateOf ? bills.find((b) => b.id === bill.duplicateOf) : undefined;
-  const ctx = pmsContextForBill(bill, bills, vendor);
   const outlet = outletName(bill);
   const meta = [bill.invoiceNumber || "No invoice number", billPropertyLabel(bill), outlet, `${RECEIVED[bill.receivedVia]} ${formatDate(bill.receivedAt)}`].filter(Boolean).join(" · ");
   const allocationValid = bill.allocation?.rule !== "custom" || customSplitsValid(bill.allocation.splits);
@@ -131,7 +128,6 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
           <ActivityCard billId={bill.id} history={bill.history} />
         </div>
         <div className="flex min-w-0 flex-1 basis-[360px] flex-col gap-4">
-          <PmsFactsCard context={ctx} />
           <CodingCard key={`${bill.id}-${bill.allocation?.rule ?? "single"}`} bill={bill} editable={editable} />
           <PayWithCard bill={bill} vendor={vendor} available={available} ownOutstanding={ownLoan?.totalRepay ?? 0} propertyRooms={flexPayRoomsForBill(bill, byProperty, ownLoan)} editable={editable} method={bill.payment.method} payDate={bill.payment.payDate} onChange={changePayment} />
           {isDraft ? (

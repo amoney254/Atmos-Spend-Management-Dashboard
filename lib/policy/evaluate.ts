@@ -1,17 +1,14 @@
 import type { PolicyAppliesTo, PolicyClause, PolicyEvidence, PolicyItem, PolicyResult, PolicyStatus, PolicySubject } from "./types";
 import { addDays, diffDays, type ISODate } from "@/lib/dates";
-import type { AdpEmployee, CalendarTrip, GroupEvent, ItemDetails, PlaceLocation, PriorApproval } from "@/lib/seed/policy-context";
+import type { DirectoryPerson, ItemDetails, PlaceLocation, PriorApproval } from "@/lib/seed/policy-context";
 
 export type PolicyContext = {
   today: ISODate;
   scopeLabel: "Card policy" | "Expense policy";
-  employees: Record<string, AdpEmployee>;
-  groups: GroupEvent[];
+  employees: Record<string, DirectoryPerson>;
   propertyLocations: Record<string, PlaceLocation>;
   otherCities: Record<string, PlaceLocation>;
   propertyNames: Record<string, string>;
-  calendarConnected: string[];
-  trips: CalendarTrip[];
   details: Record<string, ItemDetails>;
   approvals: PriorApproval[];
   mileageRate: number | null;
@@ -31,12 +28,6 @@ function short(d: ISODate): string {
   return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
 }
 
-function span(a: ISODate, b: ISODate): string {
-  const s = short(a);
-  const e = short(b);
-  return a.slice(0, 7) === b.slice(0, 7) ? `${s}–${e.split(" ")[1]}` : `${s} – ${e}`;
-}
-
 function milesBetween(a: PlaceLocation, b: PlaceLocation): number {
   const toRad = (x: number) => (x * Math.PI) / 180;
   const dLat = toRad(b.lat - a.lat);
@@ -45,7 +36,7 @@ function milesBetween(a: PlaceLocation, b: PlaceLocation): number {
   return 3958.8 * 2 * Math.asin(Math.sqrt(h));
 }
 
-function applies(a: PolicyAppliesTo, item: PolicyItem, emp: AdpEmployee | undefined): boolean {
+function applies(a: PolicyAppliesTo, item: PolicyItem, emp: DirectoryPerson | undefined): boolean {
   switch (a.kind) {
     case "everyone":
       return true;
@@ -101,77 +92,35 @@ function subjectEvidence(s: PolicySubject, item: PolicyItem, src: string): Polic
 }
 
 /** Evaluates one specific (subject-bound) allow clause. Returns null when its scope condition doesn't hold. */
-function evalSpecific(c: PolicyClause, item: PolicyItem, ctx: PolicyContext, d: ItemDetails, emp: AdpEmployee | undefined): Outcome | null {
+function evalSpecific(c: PolicyClause, item: PolicyItem, ctx: PolicyContext, d: ItemDetails, emp: DirectoryPerson | undefined): Outcome | null {
   const check = c.check!;
   const evidence: PolicyEvidence[] = [...subjectEvidence(check.subject, item, ctx.scopeLabel)];
   const missing: string[] = [];
   let status: Outcome["status"] = "within";
   const fail = () => (status = "outside");
   const ask = () => (status = status === "outside" ? status : "needs-info");
-  const trip = ctx.trips.find((t) => t.userId === item.personId && t.start <= item.date && t.end >= item.date);
 
-  if (check.appliesTo.kind === "departments" && emp) evidence.push({ label: `Cardholder department: ${emp.department}`, source: "ADP" });
-  if (check.appliesTo.kind === "roles" && emp) evidence.push({ label: `Cardholder role: ${emp.role}`, source: "ADP" });
+  if (check.appliesTo.kind === "departments" && emp) evidence.push({ label: `Cardholder department: ${emp.department}`, source: "Atmos" });
+  if (check.appliesTo.kind === "roles" && emp) evidence.push({ label: `Cardholder role: ${emp.role}`, source: "Atmos" });
 
   for (const cond of check.conditions) {
     switch (cond.kind) {
       case "traveling-between-properties": {
-        const traveling = !!trip || !!d.tripTo;
-        if (!traveling) return null;
-        const from = d.tripFrom ?? trip?.from;
-        const to = d.tripTo ?? trip?.to;
-        evidence.push({ label: `Trip ${from} → ${to} ${short(trip?.start ?? item.date)}`, source: "Microsoft 365 calendar" });
-        break;
-      }
-      case "group-on-books": {
-        const g = ctx.groups.find((x) => x.propertyCode === item.propertyCode && addDays(x.arrival, -cond.daysBefore) <= item.date && x.departure >= item.date);
-        if (g) {
-          const days = diffDays(item.date, g.arrival);
-          evidence.push({ label: `${g.name} group, ${span(g.arrival, g.departure)} (${days > 0 ? `${days} ${days === 1 ? "day" : "days"} later` : "during the stay"})`, source: g.source });
-        } else {
-          evidence.push({ label: `No group or banquet on the books ${span(item.date, addDays(item.date, cond.daysBefore))}`, source: ctx.groups.find((x) => x.propertyCode === item.propertyCode)?.source ?? "Opera Cloud" });
-          fail();
-        }
-        break;
-      }
-      case "beo-bar-package": {
-        const from = addDays(item.date, -cond.windowDays);
-        const to = addDays(item.date, cond.windowDays);
-        const g = ctx.groups.find((x) => x.propertyCode === item.propertyCode && x.banquet && x.barPackage && x.banquet >= from && x.banquet <= to);
-        const source = ctx.groups.find((x) => x.propertyCode === item.propertyCode)?.source ?? "Opera Cloud";
-        if (g) evidence.push({ label: `BEO for ${g.name} on ${short(g.banquet!)} includes a bar package`, source });
-        else {
-          evidence.push({ label: `No BEO with a bar package ${span(from, to)}`, source });
-          fail();
-        }
-        break;
-      }
-      case "business-trip-for-airport": {
-        const airport = [d.dropoff, d.pickup].find((x) => x && /airport/i.test(x));
-        if (!airport) break;
-        evidence.push({ label: `${d.dropoff === airport ? "Drop-off" : "Pickup"} at ${airport}`, source: "Receipt" });
-        if (!ctx.calendarConnected.includes(item.personId)) {
-          missing.push(`A business trip for ${short(item.date)}; ${item.personName} hasn't connected a Microsoft 365 calendar`);
-          ask();
-        } else if (trip) evidence.push({ label: `${trip.title}, ${span(trip.start, trip.end)}`, source: "Microsoft 365 calendar" });
-        else {
-          evidence.push({ label: `No trip on Microsoft 365 calendar ${span(addDays(item.date, -1), addDays(item.date, 1))}`, source: "Microsoft 365 calendar" });
-          missing.push(`A business trip on ${item.personName}'s calendar for ${short(item.date)}`);
-          ask();
-        }
+        if (!d.tripTo) return null;
+        evidence.push({ label: `Trip ${d.tripFrom} → ${d.tripTo} ${short(item.date)}`, source: "Receipt" });
         break;
       }
       case "hotelify-property-within-miles": {
-        const city = d.destinationCity ?? trip?.destinationCity;
+        const city = d.destinationCity;
         const place = city ? Object.values(ctx.propertyLocations).find((l) => l.city === city) ?? ctx.otherCities[city] : undefined;
         if (!place) break;
         const near = Object.entries(ctx.propertyLocations)
           .map(([code, l]) => ({ code, miles: milesBetween(place, l) }))
           .sort((a, b) => a.miles - b.miles)[0];
         if (near && near.miles <= cond.miles) {
-          if (d.stayedAtHotelify) evidence.push({ label: `Stayed at ${ctx.propertyNames[near.code]}`, source: "Opera Cloud" });
+          if (d.stayedAtHotelify) evidence.push({ label: `Stayed at ${ctx.propertyNames[near.code]}`, source: "Receipt" });
           else {
-            evidence.push({ label: `${ctx.propertyNames[near.code]} is ${Math.round(near.miles)} miles from ${city}`, source: "Opera Cloud" });
+            evidence.push({ label: `${ctx.propertyNames[near.code]} is ${Math.round(near.miles)} miles from ${city}`, source: "Atmos" });
             fail();
           }
           return { status, clauseId: c.id, evidence, missing };
@@ -181,7 +130,7 @@ function evalSpecific(c: PolicyClause, item: PolicyItem, ctx: PolicyContext, d: 
       }
       case "not-home-commute":
         if (d.homeCommute) {
-          evidence.push({ label: `Trip to home property ${emp ? ctx.propertyNames[emp.homeProperty] : ""}`.trim(), source: "ADP" });
+          evidence.push({ label: `Trip to home property ${emp ? ctx.propertyNames[emp.homeProperty] : ""}`.trim(), source: "Atmos" });
           fail();
         }
         break;
@@ -211,7 +160,7 @@ function evalSpecific(c: PolicyClause, item: PolicyItem, ctx: PolicyContext, d: 
     }
   }
   if (l.perDay !== undefined) {
-    const city = d.destinationCity ?? trip?.destinationCity ?? "";
+    const city = d.destinationCity ?? "";
     const limit = l.perDayByCity?.[city] ?? l.perDay;
     evidence.push({ label: `Destination ${city || "unknown"} · daily limit ${wholeMoney(limit)}`, source: ctx.scopeLabel });
     if (item.amount > limit) {

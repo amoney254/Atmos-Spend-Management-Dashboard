@@ -31,11 +31,10 @@ import { LEDGER_TYPE_LABEL } from "@/lib/data/ledger";
 import { requestBankChange, useBills, useVendorRequests, useVendors } from "@/lib/stores/billpay-store";
 import { useLedger } from "@/lib/stores/derived";
 import { toast } from "@/lib/stores/toast-store";
-import type { Bill, LedgerEntry, Vendor } from "@/lib/types";
+import type { LedgerEntry, Vendor } from "@/lib/types";
 import { billColumns } from "./bill-columns";
 import { VendorStatusPill } from "./vendors-view";
 import { LedgerStatusPill } from "./payments-out-view";
-import { pmsHeadline } from "@/lib/data/pms-context";
 
 type Tab = "overview" | "bills" | "payments" | "documents" | "bank";
 const TABS: Tab[] = ["overview", "bills", "payments", "documents", "bank"];
@@ -83,7 +82,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
   const payments = ledger.filter((e) => e.billId && mine.some((b) => b.id === e.billId) && e.type !== "flexpay-repayment");
   const requests = useVendorRequests();
   const pendingChange = requests.some((x) => x.vendorId === vendor.id && x.status === "pending" && x.type === "bank-details-changed");
-  const columns = useMemo(() => billColumns(vendors, (b: Bill) => pmsHeadline(b, bills, vendor)).filter((c) => c.key !== "vendor"), [vendors, bills, vendor]);
+  const columns = useMemo(() => billColumns(vendors).filter((c) => c.key !== "vendor"), [vendors]);
 
   const payCols: Column<LedgerEntry>[] = [
     { key: "date", header: "Date", render: (e) => formatDate(e.date), sortValue: (e) => e.date },

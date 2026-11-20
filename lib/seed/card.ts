@@ -8,7 +8,7 @@ import { CARD_LIMIT, CARD_SUB_LIMITS } from "@/lib/config/credit";
 import { authorizeCardCharge } from "@/lib/logic/card-limits";
 import { detectRecurring } from "@/lib/logic/recurring-detection";
 import { mulberry32, pick, range, rangeInt } from "./rng";
-import { PROPERTIES } from "./properties";
+import { PROPERTIES, PMS_SOFTWARE } from "./properties";
 import { TODAY } from "./now";
 import { USERS } from "./users";
 
@@ -139,8 +139,8 @@ export const TXN_WINDOW_START: ISODate = addDays(TODAY, -89);
 // property or allocation; merchants email receipts.
 type VccSeed = { id: string; merchant: string; mcc: string; category: string; department: Department; gl: string; owner: PropertyOwner; rule?: "rooms"; frequency: CardFrequency; day: number; amount: (code: PropertyOwner) => number; cap: number; monthly: number; holder: string; type?: CardType; skip?: ISODate[] };
 
-const OPERA = PROPERTIES.filter((p) => p.pms === "Opera Cloud");
-const MEWS = PROPERTIES.filter((p) => p.pms === "Mews");
+const OPERA = PROPERTIES.filter((p) => PMS_SOFTWARE[p.code] === "Opera Cloud");
+const MEWS = PROPERTIES.filter((p) => PMS_SOFTWARE[p.code] === "Mews");
 const rooms = (code: PropertyOwner) => PROPERTIES.find((p) => p.code === code)?.rooms ?? 0;
 const gmOf = (code: PropertyOwner) => PROPERTIES.find((p) => p.code === code)?.gmUserId ?? "u-priya";
 /** Per-property licence fees: Opera Cloud $5.80 and Mews $4.90 per room per month (Midtown has a flat $2,400.00 contract). */

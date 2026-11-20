@@ -7,7 +7,7 @@ import { fromCents, toCents } from "@/lib/logic/money";
 import { resolvePayingAccountId, virtualAccountId } from "@/lib/logic/routing";
 import { mulberry32, range } from "./rng";
 import { TODAY } from "./now";
-import { PROPERTIES } from "./properties";
+import { PROPERTIES, OCTOBER_PACE_SEED } from "./properties";
 import { BILLS, OVERDUE_FLEXPAY_BILL_IDS, VENDORS } from "./bills";
 import { loanForBill } from "./flexpay-loans";
 import { CARD_STATEMENTS, CARD_TRANSACTIONS } from "./card";
@@ -28,7 +28,7 @@ const ACCOUNT_META: Record<BankAccountPurpose, { id: string; name: string; last4
 
 export const BANK_ACCOUNT_PURPOSE_TEXT: Record<BankAccountPurpose, string> = {
   operating: "Day-to-day vendor bills, card statements and FlexPay repayments.",
-  payroll: "Funded before each ADP run. ADP debits only.",
+  payroll: "Funded before each payroll run. Payroll debits only.",
   reserve: "FF&E and capital expenditure reserve.",
 };
 
@@ -67,12 +67,12 @@ function targetBalance(purpose: BankAccountPurpose, owner: PropertyCode | "GROUP
   return Math.round((120_000 + size * 480_000 * range(r, 0.85, 1.0)) / 100) * 100;
 }
 
-/** Each property's biweekly ADP payroll, moved to its Payroll virtual account two business days before the run. */
+/** Each property's biweekly payroll, moved to its Payroll virtual account two business days before the run. */
 export const PAYROLL_PER_RUN: Record<PropertyCode, number> = Object.fromEntries(
   PROPERTIES.map((p) => [p.code, Math.round(Math.min(p.headcount * 1_150, targetBalance("operating", p.code) * 0.28) / 10) * 10])
 ) as Record<PropertyCode, number>;
 
-/** ADP runs every other Friday; the anchor run was Oct 9, 2026. */
+/** Payroll runs every other Friday; the anchor run was Oct 9, 2026. */
 export function payrollRuns(from: ISODate, to: ISODate): ISODate[] {
   const out: ISODate[] = [];
   let d: ISODate = "2026-10-09";
@@ -135,12 +135,12 @@ function buildActivity(): { accounts: VirtualAccount[]; txns: VirtualAccountTxn[
     push(to[0], to[1], { date, kind, description, direction: "in", amount, counterparty: `${ACCOUNT_META[from[0]].name} · ${propertyLabel(from[1])}`, transferId: id });
   };
 
-  // Payroll funding and ADP runs.
+  // Payroll funding and payroll runs.
   for (const run of payrollRuns(addDays(ACTIVITY_START, PAYROLL_FUNDING_LEAD_DAYS + 2), TODAY)) {
     const fund = payrollFundingDate(run);
     for (const p of PROPERTIES) {
-      if (fund >= ACTIVITY_START && fund <= TODAY) transfer(`TR-PR-${p.code}-${run}`, fund, "payroll-funding", PAYROLL_PER_RUN[p.code], ["operating", p.code], ["payroll", p.code], `Payroll funding · ADP run ${run}`);
-      if (run <= TODAY) push("payroll", p.code, { date: run, kind: "payroll-run", description: `ADP payroll · ${p.code}`, direction: "out", amount: PAYROLL_PER_RUN[p.code], counterparty: "ADP" });
+      if (fund >= ACTIVITY_START && fund <= TODAY) transfer(`TR-PR-${p.code}-${run}`, fund, "payroll-funding", PAYROLL_PER_RUN[p.code], ["operating", p.code], ["payroll", p.code], `Payroll funding · payroll run ${run}`);
+      if (run <= TODAY) push("payroll", p.code, { date: run, kind: "payroll-run", description: `Payroll · ${p.code}`, direction: "out", amount: PAYROLL_PER_RUN[p.code], counterparty: "Payroll" });
     }
   }
 
@@ -189,7 +189,7 @@ function buildActivity(): { accounts: VirtualAccount[]; txns: VirtualAccountTxn[
     const opening = Math.round(target * range(r, 0.88, 1.02));
     const total = target - opening - net;
     const days = diffDays(ACTIVITY_START, TODAY) + 1;
-    const weights = Array.from({ length: days }, (_, i) => (p.occupancyByMonth[addDays(ACTIVITY_START, i).slice(0, 7)] ?? p.occupancyMtd) * range(r, 0.8, 1.2));
+    const weights = Array.from({ length: days }, (_, i) => (p.occupancyByMonth[addDays(ACTIVITY_START, i).slice(0, 7)] ?? OCTOBER_PACE_SEED[p.code]) * range(r, 0.8, 1.2));
     const wTotal = weights.reduce((a, b) => a + b, 0);
     const merchant = last4For(`MID-${p.code}`);
     let left = total;

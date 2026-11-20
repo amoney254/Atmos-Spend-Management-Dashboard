@@ -6,7 +6,7 @@ export type PolicyScope = "card" | "expense" | "approvals";
 
 export type PolicyDocument = { id: string; scope: PolicyScope; text: string; version: number; editedBy: string; editedAt: string };
 
-export type EvidenceSource = "Receipt" | "Card network" | "Opera Cloud" | "Mews" | "Micros" | "ADP" | "Microsoft 365 calendar" | "Atmos" | "Card policy" | "Expense policy";
+export type EvidenceSource = "Receipt" | "Card network" | "Atmos" | "Card policy" | "Expense policy";
 
 export type PolicyAppliesTo =
   | { kind: "everyone"; label?: string }
@@ -29,9 +29,6 @@ export type PolicySubject =
   | { kind: "gift-card-or-cash"; label?: string };
 
 export type PolicyCondition =
-  | { kind: "group-on-books"; daysBefore: number }
-  | { kind: "beo-bar-package"; windowDays: number }
-  | { kind: "business-trip-for-airport" }
   | { kind: "same-city-properties" }
   | { kind: "traveling-between-properties" }
   | { kind: "hotelify-property-within-miles"; miles: number }
