@@ -88,9 +88,9 @@ function RequestReview({ request, affectedCount, onClose }: { request: VendorReq
   return (
     <div className="flex flex-col gap-5">
       <div className="overflow-hidden rounded-lg border border-border">
-        <table className="w-full text-[12px]">
+        <table className="w-full text-[0.75rem]">
           <thead className="bg-surface-1">
-            <tr className="text-left text-[12px] font-normal text-text-tertiary">
+            <tr className="text-left text-[0.75rem] font-normal text-text-tertiary">
               <th scope="col" className="px-3 py-2 font-medium">Field</th>
               <th scope="col" className="px-3 py-2 font-medium">Current</th>
               <th scope="col" className="px-3 py-2 font-medium">Requested</th>
@@ -110,19 +110,19 @@ function RequestReview({ request, affectedCount, onClose }: { request: VendorReq
           </tbody>
         </table>
       </div>
-      {affectedCount > 0 && <p className="text-[12px] text-text-secondary">{affectedCount} open {affectedCount === 1 ? "invoice is" : "invoices are"} flagged until this is decided.</p>}
+      {affectedCount > 0 && <p className="text-[0.75rem] text-text-secondary">{affectedCount} open {affectedCount === 1 ? "invoice is" : "invoices are"} flagged until this is decided.</p>}
       <div className="flex flex-col gap-3 rounded-lg bg-surface-2 p-4">
-        <p className="text-[12px] text-text-tertiary">Verification</p>
-        <label className="flex items-center justify-between gap-3 text-[13px] text-text-primary">
+        <p className="text-[0.75rem] text-text-tertiary">Verification</p>
+        <label className="flex items-center justify-between gap-3 text-[0.8125rem] text-text-primary">
           Micro-deposit verified
           <Toggle checked={request.microDepositVerified} label="Micro-deposit verified" disabled={!pending} onChange={(on) => setRequestChecks(request.id, { microDepositVerified: on })} />
         </label>
-        <label className="flex items-center justify-between gap-3 text-[13px] text-text-primary">
+        <label className="flex items-center justify-between gap-3 text-[0.8125rem] text-text-primary">
           Callback to vendor&apos;s known phone number recorded
           <Toggle checked={request.callbackRecorded} label="Callback recorded" disabled={!pending} onChange={(on) => setRequestChecks(request.id, { callbackRecorded: on })} />
         </label>
       </div>
-      {request.decisionNote && <p className="text-[13px] text-text-secondary">Note: {request.decisionNote}</p>}
+      {request.decisionNote && <p className="text-[0.8125rem] text-text-secondary">Note: {request.decisionNote}</p>}
       {pending &&
         (rejecting ? (
           <div className="flex flex-col gap-3">

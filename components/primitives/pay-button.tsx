@@ -44,8 +44,8 @@ export function PayButton({ children, onClick, href, size = "md", className, dis
   const inner = (
     <>
       <span className="pay-plane relative inline-block h-4 w-4 shrink-0 overflow-hidden" aria-hidden>
-        <Send size={15} strokeWidth={2} className="pay-plane-a absolute left-0 top-0" />
-        <Send size={15} strokeWidth={2} className="pay-plane-b absolute left-0 top-0" />
+        <Send size="0.9375rem" strokeWidth={2} className="pay-plane-a absolute left-0 top-0" />
+        <Send size="0.9375rem" strokeWidth={2} className="pay-plane-b absolute left-0 top-0" />
       </span>
       {children}
     </>

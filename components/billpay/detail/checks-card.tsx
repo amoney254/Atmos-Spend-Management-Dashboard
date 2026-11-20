@@ -15,10 +15,10 @@ function Row({ label, tone, children }: { label: string; tone: Tone; children: R
   const Icon = ICON[tone];
   return (
     <li className="flex items-start gap-3 border-t border-border py-3 first:border-t-0 first:pt-0">
-      <Icon size={15} strokeWidth={2} className={cn("mt-0.5 shrink-0", TONE_CLASS[tone])} aria-hidden />
+      <Icon size="0.9375rem" strokeWidth={2} className={cn("mt-0.5 shrink-0", TONE_CLASS[tone])} aria-hidden />
       <div className="min-w-0">
-        <p className="text-[12px] text-text-tertiary">{label}</p>
-        <p className={cn("text-[13px]", tone === "negative" ? "text-negative" : tone === "warning" ? "text-warning" : "text-text-primary")}>{children}</p>
+        <p className="text-[0.75rem] text-text-tertiary">{label}</p>
+        <p className={cn("text-[0.8125rem]", tone === "negative" ? "text-negative" : tone === "warning" ? "text-warning" : "text-text-primary")}>{children}</p>
       </div>
     </li>
   );
@@ -34,7 +34,7 @@ export function ChecksCard({ bill, vendor, duplicate }: { bill: Bill; vendor: Ve
 
   return (
     <Card className="p-5">
-      <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4 text-text-primary">Checks</h2>
+      <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] mb-4 text-text-primary">Checks</h2>
       <ul>
         {po ? (
           <Row label="Purchase order" tone="positive">

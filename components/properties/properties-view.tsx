@@ -90,7 +90,7 @@ export function SpendViewToggle({ view, onChange }: { view: SpendView; onChange:
           tabIndex={view === v ? 0 : -1}
           data-view={v}
           onClick={() => onChange(v)}
-          className={cn("h-5 rounded-full px-2 text-[11px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30", view === v ? "bg-text-primary text-white" : "text-text-tertiary hover:text-text-secondary")}
+          className={cn("h-5 rounded-full px-2 text-[0.6875rem] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30", view === v ? "bg-text-primary text-white" : "text-text-tertiary hover:text-text-secondary")}
         >
           {SPEND_VIEW_LABEL[v]}
         </button>
@@ -144,8 +144,8 @@ export function SpendCell({ view, onSwitch, series, pace, label }: { view: Spend
 export function CporCell({ cpor, budget, pct }: { cpor: number; budget: number; pct: number }) {
   return (
     <span className="block whitespace-nowrap">
-      <span className="block text-[13px] tabular-nums text-text-primary">{formatCurrency(cpor, { cents: true })}</span>
-      <span className={cn("block text-[12px] tabular-nums", pct > 0 ? "text-accent-ink" : "text-text-tertiary")}>
+      <span className="block text-[0.8125rem] tabular-nums text-text-primary">{formatCurrency(cpor, { cents: true })}</span>
+      <span className={cn("block text-[0.75rem] tabular-nums", pct > 0 ? "text-accent-ink" : "text-text-tertiary")}>
         {formatSignedPercent(pct)} vs {formatCurrency(budget, { cents: true })} budget
       </span>
     </span>
@@ -154,7 +154,7 @@ export function CporCell({ cpor, budget, pct }: { cpor: number; budget: number; 
 
 export function AttentionPill({ items, href }: { items: AttentionItem[]; href?: string }) {
   const router = useRouter();
-  if (items.length === 0) return <span className="text-[13px] text-text-tertiary">None</span>;
+  if (items.length === 0) return <span className="text-[0.8125rem] text-text-tertiary">None</span>;
   const pill = <Pill tone="warning">{items.length} open</Pill>;
   return (
     <Tooltip title="Needs attention" label={attentionBreakdown(items)}>
@@ -180,7 +180,7 @@ export function AttentionPill({ items, href }: { items: AttentionItem[]; href?: 
 function CurrentCell({ amount, pct }: { amount: number; pct: number }) {
   return (
     <span className="block whitespace-nowrap text-right">
-      <span className="block text-[13px] tabular-nums text-text-primary">{formatCurrency(amount)}</span>
+      <span className="block text-[0.8125rem] tabular-nums text-text-primary">{formatCurrency(amount)}</span>
       <DeltaLine value={pct} tone={deltaToneForSign(pct, true)} title="Lower than September is better">
         {formatSignedPercent(pct)} vs Sep
       </DeltaLine>
@@ -218,18 +218,18 @@ export function PropertiesView() {
       header: "Property",
       info: PROPERTY_COLUMN_INFO.property,
       render: (r) => (
-        <span className="block min-w-[190px]">
-          <Link href={`/properties/${r.p.code}`} onClick={(e) => e.stopPropagation()} className="block rounded text-[13px] text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
+        <span className="block min-w-[11.875rem]">
+          <Link href={`/properties/${r.p.code}`} onClick={(e) => e.stopPropagation()} className="block rounded text-[0.8125rem] text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
             {r.p.name}
           </Link>
-          <span className="block text-[12px] text-text-tertiary">
+          <span className="block text-[0.75rem] text-text-tertiary">
             {r.p.code} · {r.p.brand}
           </span>
         </span>
       ),
       sortValue: (r) => r.p.name,
     },
-    { key: "location", header: "Location", info: PROPERTY_COLUMN_INFO.location, render: (r) => <span className="whitespace-nowrap text-[13px] text-text-secondary">{r.p.city}, {r.p.state}</span>, sortValue: (r) => `${r.p.state} ${r.p.city}` },
+    { key: "location", header: "Location", info: PROPERTY_COLUMN_INFO.location, render: (r) => <span className="whitespace-nowrap text-[0.8125rem] text-text-secondary">{r.p.city}, {r.p.state}</span>, sortValue: (r) => `${r.p.state} ${r.p.city}` },
     {
       key: "spark",
       header: "Spend",
@@ -247,7 +247,7 @@ export function PropertiesView() {
     property: (
       <span className="block" data-testid="total-label">
         {filtersActive ? `Total · ${filtered.length} properties` : `Portfolio · ${filtered.length} properties`}
-        <span className="block text-[12px] font-normal text-text-tertiary">Includes Group-only costs</span>
+        <span className="block text-[0.75rem] font-normal text-text-tertiary">Includes Group-only costs</span>
       </span>
     ),
     spark: <SpendCell view={view} onSwitch={toggleView} series={total.series} pace={total.pace} label={filtersActive ? "Total" : "Portfolio"} />,
@@ -319,28 +319,28 @@ function PropertyCards({ rows }: { rows: PropertyRow[] }) {
         const sub = card.byProperty.find((b) => b.owner === r.p.code);
         return (
           <li key={r.p.code}>
-            <Link href={`/properties/${r.p.code}`} className="block h-full rounded-[22px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
+            <Link href={`/properties/${r.p.code}`} className="block h-full rounded-[1.375rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
               <Card interactive className="flex h-full flex-col gap-4">
                 <span className="flex items-center gap-3">
                   <Avatar name={r.p.name} icon={Building2} />
                   <span className="min-w-0">
-                    <span className="block truncate text-[14px] font-medium text-text-primary">{r.p.name}</span>
-                    <span className="block truncate text-[12px] text-text-tertiary">
+                    <span className="block truncate text-[0.875rem] font-medium text-text-primary">{r.p.name}</span>
+                    <span className="block truncate text-[0.75rem] text-text-tertiary">
                       {r.p.city}, {r.p.state} · {r.p.brand}
                     </span>
                   </span>
                 </span>
                 <span>
-                  <span className="block text-[12px] text-text-tertiary">Spend, MTD</span>
+                  <span className="block text-[0.75rem] text-text-tertiary">Spend, MTD</span>
                   <Figure value={formatCurrency(r.spendMtd)} size="stat" className="mt-1" />
                 </span>
-                <span className="flex items-baseline justify-between gap-3 text-[13px]">
+                <span className="flex items-baseline justify-between gap-3 text-[0.8125rem]">
                   <span className="text-text-secondary">Cost per occupied room</span>
                   <span className="tabular-nums text-text-primary">{money(r.cpor)}</span>
                 </span>
                 {sub && (
                   <span className="mt-auto block border-t border-border pt-3.5">
-                    <span className="text-[12px] text-text-tertiary">Card sub-limit</span>
+                    <span className="text-[0.75rem] text-text-tertiary">Card sub-limit</span>
                     <UsageBar size="sm" used={sub.used} limit={sub.limit} showLabel className="mt-2" ariaLabel={`${r.p.name} card sub-limit`} />
                   </span>
                 )}

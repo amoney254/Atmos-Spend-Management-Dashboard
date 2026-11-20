@@ -15,9 +15,9 @@ export function BackLink({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="press inline-flex h-7 items-center gap-1 self-start rounded-full bg-surface-1 pl-2 pr-3 text-[12px] font-medium text-text-secondary shadow-[0_0_0_1px_var(--color-border)] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
+      className="press inline-flex h-7 items-center gap-1 self-start rounded-full bg-surface-1 pl-2 pr-3 text-[0.75rem] font-medium text-text-secondary shadow-[0_0_0_1px_var(--color-border)] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
     >
-      <ChevronLeft size={14} />
+      <ChevronLeft size="0.875rem" />
       {label}
     </Link>
   );
@@ -53,12 +53,12 @@ export function PageHeader({
         <div className="flex min-w-0 items-start gap-4">
           {leading}
           <div className="min-w-0">
-            {eyebrow !== null && <p className="mb-2 text-[13px] text-text-tertiary">{eyebrow ?? EYEBROW}</p>}
+            {eyebrow !== null && <p className="mb-2 text-[0.8125rem] text-text-tertiary">{eyebrow ?? EYEBROW}</p>}
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-[34px] font-medium leading-[1.05] tracking-[-0.03em] text-text-primary sm:text-[44px]">{title}</h1>
+              <h1 className="text-[2.125rem] font-medium leading-[1.05] tracking-[-0.03em] text-text-primary sm:text-[2.75rem]">{title}</h1>
               {status}
             </div>
-            {subtitle && <p className="mt-2.5 text-[14px] text-text-secondary">{subtitle}</p>}
+            {subtitle && <p className="mt-2.5 text-[0.875rem] text-text-secondary">{subtitle}</p>}
           </div>
         </div>
         {right && <div className="flex flex-wrap items-center gap-2">{right}</div>}
@@ -79,8 +79,8 @@ export function SectionHeader({ title, description, right }: { title: string; de
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 px-6 pb-2 pt-6">
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-1">
-        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">{title}</h2>
-        {description && <p className="text-[13px] text-text-tertiary">{description}</p>}
+        <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-text-primary">{title}</h2>
+        {description && <p className="text-[0.8125rem] text-text-tertiary">{description}</p>}
       </div>
       {right}
     </div>

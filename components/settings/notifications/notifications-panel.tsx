@@ -21,7 +21,7 @@ export function NotificationsPanel({ user = CURRENT_USER }: { user?: User }) {
       {admin && (
         <div role="radiogroup" aria-label="Notification settings" className="flex self-start rounded-lg border border-border-strong p-0.5">
           {(["mine", "company"] as const).map((v) => (
-            <button key={v} type="button" role="radio" aria-checked={shown === v} onClick={() => setView(v)} className={cn("rounded-md px-3 py-1 text-[12px]", shown === v ? "bg-text-primary text-white" : "text-text-secondary hover:text-text-primary")}>
+            <button key={v} type="button" role="radio" aria-checked={shown === v} onClick={() => setView(v)} className={cn("rounded-md px-3 py-1 text-[0.75rem]", shown === v ? "bg-text-primary text-white" : "text-text-secondary hover:text-text-primary")}>
               {v === "mine" ? "My notifications" : "Company defaults"}
             </button>
           ))}

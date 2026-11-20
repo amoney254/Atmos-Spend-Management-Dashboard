@@ -24,7 +24,7 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
       }}
       aria-label={`${label} ${text}`}
     >
-      <Copy size={13} />
+      <Copy size="0.8125rem" />
       {label}
     </Button>
   );
@@ -34,8 +34,8 @@ export function InboxAddress() {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface-2 px-3 py-2.5">
       <div>
-        <p className="text-[12px] text-text-tertiary">Forward invoices to</p>
-        <p className="text-[13px] text-text-primary">{BILL_INBOX_ADDRESS}</p>
+        <p className="text-[0.75rem] text-text-tertiary">Forward invoices to</p>
+        <p className="text-[0.8125rem] text-text-primary">{BILL_INBOX_ADDRESS}</p>
       </div>
       <CopyButton text={BILL_INBOX_ADDRESS} />
     </div>
@@ -71,9 +71,9 @@ export function UploadBillModal({ open, onClose }: { open: boolean; onClose: () 
         }}
         className={cn("flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-6 py-10 text-center transition-colors", dragging ? "border-text-primary bg-surface-2" : "border-border-strong bg-surface-1")}
       >
-        <UploadCloud size={20} className="text-text-tertiary" />
-        <p className="text-[13px] text-text-primary">Drop a PDF or image here</p>
-        <p className="text-[12px] text-text-tertiary">ΛTMOS reads the vendor, amounts and dates into a draft.</p>
+        <UploadCloud size="1.25rem" className="text-text-tertiary" />
+        <p className="text-[0.8125rem] text-text-primary">Drop a PDF or image here</p>
+        <p className="text-[0.75rem] text-text-tertiary">ΛTMOS reads the vendor, amounts and dates into a draft.</p>
         <Button size="sm" className="mt-2" onClick={() => inputRef.current?.click()} data-autofocus>
           Choose file
         </Button>

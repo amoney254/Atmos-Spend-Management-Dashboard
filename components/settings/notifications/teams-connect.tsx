@@ -30,7 +30,7 @@ export function TeamsConnectModal({ open, onClose }: { open: boolean; onClose: (
         </>
       }
     >
-      <p className="text-[13px] text-text-secondary">An admin signs in to Microsoft with an account that can add apps to the Hotelify Group tenant. ΛTMOS then sends notifications and approval requests in Teams, and receives replies with receipts and memos.</p>
+      <p className="text-[0.8125rem] text-text-secondary">An admin signs in to Microsoft with an account that can add apps to the Hotelify Group tenant. ΛTMOS then sends notifications and approval requests in Teams, and receives replies with receipts and memos.</p>
     </Modal>
   );
 }

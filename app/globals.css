@@ -67,14 +67,14 @@
   --color-tier-urban: #4a6a4a;
   --color-tier-group: #7c1f2e;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 30px -14px rgba(0, 0, 0, 0.1);
-  --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.05), 0 18px 40px -16px rgba(0, 0, 0, 0.16);
-  --shadow-pop: 0 2px 6px rgba(0, 0, 0, 0.05), 0 24px 48px -20px rgba(0, 0, 0, 0.22);
-  --shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.06), 0 2px 8px -2px rgba(0, 0, 0, 0.08);
+  --shadow-card: 0 1px 0.125rem rgba(0, 0, 0, 0.04), 0 0.625rem 1.875rem -0.875rem rgba(0, 0, 0, 0.1);
+  --shadow-card-hover: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.05), 0 1.125rem 2.5rem -1rem rgba(0, 0, 0, 0.16);
+  --shadow-pop: 0 0.125rem 0.375rem rgba(0, 0, 0, 0.05), 0 1.5rem 3rem -1.25rem rgba(0, 0, 0, 0.22);
+  --shadow-thumb: 0 1px 0.125rem rgba(0, 0, 0, 0.06), 0 0.125rem 0.5rem -0.125rem rgba(0, 0, 0, 0.08);
 
-  --radius-card: 22px;
-  --radius-tile: 16px;
-  --radius-input: 12px;
+  --radius-card: 1.375rem;
+  --radius-tile: 1rem;
+  --radius-input: 0.75rem;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -157,7 +157,7 @@
   @keyframes fade-in {
     from {
       opacity: 0;
-      transform: translateY(4px);
+      transform: translateY(0.25rem);
     }
     to {
       opacity: 1;
@@ -177,7 +177,7 @@
   @keyframes drop-in {
     from {
       opacity: 0;
-      transform: translateY(-4px);
+      transform: translateY(-0.25rem);
     }
     to {
       opacity: 1;
@@ -190,8 +190,19 @@
   border-color: var(--color-border);
 }
 
+/* One scale for the whole interface. The design size is 1440×900 at a 16px
+   root; every size in the app is in rem, so the interface grows and shrinks
+   with the window, from 85% (13.6px) to 125% (20px) of the design size,
+   whichever of width and height is tighter. Pure CSS, so nothing flickers.
+   Phones keep the 16px mobile layout. */
 html {
   background: #c1a176;
+  font-size: clamp(13.6px, min(calc(100vw / 90), calc(100vh / 56.25)), 20px);
+}
+@media (max-width: 639px) {
+  html {
+    font-size: 16px;
+  }
 }
 
 /* No min-height on body: the window sets its own, and the window's top margin
@@ -200,7 +211,7 @@ body {
   background: transparent;
   color: var(--color-text-primary);
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: 0.875rem;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -292,20 +303,20 @@ html:is([data-wallpaper="stone"], [data-wallpaper="sand"], [data-wallpaper="sage
 
 .app-window {
   position: fixed;
-  inset: 16px;
+  inset: 1rem;
   isolation: isolate;
-  border-radius: 28px;
+  border-radius: 1.75rem;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 30px 80px -30px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 1.875rem 5rem -1.875rem rgba(0, 0, 0, 0.35), 0 0.5rem 1.5rem -0.75rem rgba(0, 0, 0, 0.12);
   /* The canvas: solid by default. */
   background: var(--canvas, rgb(242 241 238));
 }
 @media (min-width: 640px) and (max-width: 1023px) {
   .app-window {
-    inset: 12px;
+    inset: 0.75rem;
   }
 }
 @media (max-width: 639px) {
@@ -341,7 +352,7 @@ html[data-window="frosted"]:is([data-wallpaper="dynamic"][data-daypart="dusk"], 
    inner highlight; anything holding a table or a form stays solid at 94%. */
 html[data-window="frosted"] .info-surface {
   background-color: rgb(255 255 255 / 0.58) !important;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.85), 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -18px rgb(0 0 0 / 0.18) !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.85), 0 1px 0.125rem rgb(0 0 0 / 0.04), 0 0.75rem 2rem -1.125rem rgb(0 0 0 / 0.18) !important;
 }
 html[data-window="frosted"] .info-surface:has(table, form, input, select, textarea) {
   background-color: rgb(255 255 255 / 0.94) !important;
@@ -359,8 +370,8 @@ html[data-window="frosted"] .info-surface:has(table, form, input, select, textar
   inset: 0;
   z-index: -1;
   background: rgb(242 241 238 / var(--topbar-alpha, 0.82));
-  -webkit-backdrop-filter: blur(20px) saturate(1.2);
-  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(1.25rem) saturate(1.2);
+  backdrop-filter: blur(1.25rem) saturate(1.2);
 }
 
 /* ---------- Figures ---------- */
@@ -379,13 +390,13 @@ html[data-window="frosted"] .info-surface:has(table, form, input, select, textar
   line-height: 0.9;
 }
 .figure-hero {
-  font-size: clamp(56px, 6.2vw, 96px);
+  font-size: clamp(3.5rem, 6.2vw, 6rem);
 }
 .figure-hero-long {
-  font-size: clamp(48px, 5.2vw, 80px);
+  font-size: clamp(3rem, 5.2vw, 5rem);
 }
 .figure-hero-longer {
-  font-size: clamp(40px, 4.4vw, 68px);
+  font-size: clamp(2.5rem, 4.4vw, 4.25rem);
 }
 .figure-tile,
 .figure-tile-long,
@@ -395,13 +406,13 @@ html[data-window="frosted"] .info-surface:has(table, form, input, select, textar
   line-height: 1;
 }
 .figure-tile {
-  font-size: 40px;
+  font-size: 2.5rem;
 }
 .figure-tile-long {
-  font-size: 34px;
+  font-size: 2.125rem;
 }
 .figure-tile-longer {
-  font-size: 28px;
+  font-size: 1.75rem;
 }
 .figure-stat,
 .figure-stat-long,
@@ -411,13 +422,13 @@ html[data-window="frosted"] .info-surface:has(table, form, input, select, textar
   line-height: 1.05;
 }
 .figure-stat {
-  font-size: 32px;
+  font-size: 2rem;
 }
 .figure-stat-long {
-  font-size: 27px;
+  font-size: 1.6875rem;
 }
 .figure-stat-longer {
-  font-size: 23px;
+  font-size: 1.4375rem;
 }
 /* Symbol and cents: half size, raised so their tops meet the digits' cap height. */
 .figure-symbol,
@@ -464,8 +475,8 @@ html[data-daypart="night"] .greeting[data-greeting="evening"] {
 
 .glass-button {
   background: rgba(255, 255, 255, 0.22);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(0.75rem);
+  backdrop-filter: blur(0.75rem);
   border: 1px solid rgba(255, 255, 255, 0.35);
   transition: background-color var(--dur-base) var(--ease-out);
 }
@@ -478,12 +489,12 @@ html[data-daypart="night"] .greeting[data-greeting="evening"] {
 }
 .photo-tile:hover .glass-button svg,
 .glass-button:hover svg {
-  transform: translate(2px, -2px);
+  transform: translate(0.125rem, -0.125rem);
 }
 .glass-capsule {
   background: rgba(255, 255, 255, 0.28);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(0.5rem);
+  backdrop-filter: blur(0.5rem);
 }
 
 /* ---------- Table rows ---------- */
@@ -496,12 +507,12 @@ html[data-daypart="night"] .greeting[data-greeting="evening"] {
   border-bottom-color: transparent;
 }
 .table-row-x > td:first-child {
-  border-top-left-radius: 14px;
-  border-bottom-left-radius: 14px;
+  border-top-left-radius: 0.875rem;
+  border-bottom-left-radius: 0.875rem;
 }
 .table-row-x > td:last-child {
-  border-top-right-radius: 14px;
-  border-bottom-right-radius: 14px;
+  border-top-right-radius: 0.875rem;
+  border-bottom-right-radius: 0.875rem;
 }
 .table-row-x:hover > td,
 .table-row-x:focus-visible > td,
@@ -522,7 +533,7 @@ html[data-daypart="night"] .greeting[data-greeting="evening"] {
 }
 .table-row-x:hover .row-chevron,
 .table-row-x:focus-visible .row-chevron {
-  transform: translateX(2px);
+  transform: translateX(0.125rem);
   opacity: 0;
 }
 .table-row-x:hover .row-button,
@@ -588,7 +599,7 @@ html:not(.js) .photo-tile-img {
 @keyframes chart-tip {
   from {
     opacity: 0;
-    transform: translate(var(--tx, -50%), 4px);
+    transform: translate(var(--tx, -50%), 0.25rem);
   }
 }
 .chart-tooltip {
@@ -693,7 +704,7 @@ html:not(.js) .photo-tile-img {
 @keyframes route-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(0.5rem);
   }
   to {
     opacity: 1;
@@ -703,7 +714,7 @@ html:not(.js) .photo-tile-img {
 @keyframes card-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(0.5rem);
   }
   to {
     opacity: 1;
@@ -769,7 +780,7 @@ html:not(.js) .photo-tile-img {
     box-shadow var(--dur-base) var(--ease-out);
 }
 .card-lift:hover {
-  transform: translateY(-2px);
+  transform: translateY(-0.125rem);
   box-shadow: var(--shadow-card-hover);
 }
 
@@ -791,10 +802,10 @@ html:not(.js) .photo-tile-img {
   transition: transform var(--dur-base) var(--ease-out);
 }
 .avatar-stack:hover > span:nth-child(2) {
-  transform: translateX(4px);
+  transform: translateX(0.25rem);
 }
 .avatar-stack:hover > span:nth-child(3) {
-  transform: translateX(8px);
+  transform: translateX(0.5rem);
 }
 
 @media (max-width: 639px) {
@@ -862,16 +873,16 @@ html:not(.js) .photo-tile-img {
 }
 
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 0.625rem;
+  height: 0.625rem;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: var(--color-border-strong);
-  border-radius: 8px;
-  border: 2px solid transparent;
+  border-radius: 0.5rem;
+  border: 0.125rem solid transparent;
   background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover {
@@ -882,24 +893,24 @@ html:not(.js) .photo-tile-img {
    Hover loops: the plane flies up-right (18px, -14px, -8°) and fades by 45%
    of the cycle while a new one glides in from the lower left. Click flies
    it away once. Reduced motion: a 2px nudge. */
-.pay-plane-b { transform: translate(-18px, 14px); opacity: 0; }
+.pay-plane-b { transform: translate(-1.125rem, 0.875rem); opacity: 0; }
 .pay-button:hover .pay-plane-a, .pay-button:focus-visible .pay-plane-a { animation: pay-plane-out 1.1s var(--ease-out) infinite; }
 .pay-button:hover .pay-plane-b, .pay-button:focus-visible .pay-plane-b { animation: pay-plane-in 1.1s var(--ease-out) infinite; }
 .pay-button.pay-flying .pay-plane-a { animation: pay-plane-fly 420ms var(--ease-out) forwards; }
 .pay-button.pay-flying .pay-plane-b { animation: none; opacity: 0; }
 @keyframes pay-plane-out {
   0% { transform: translate(0, 0) rotate(0); opacity: 1; }
-  45%, 100% { transform: translate(18px, -14px) rotate(-8deg); opacity: 0; }
+  45%, 100% { transform: translate(1.125rem, -0.875rem) rotate(-8deg); opacity: 0; }
 }
 @keyframes pay-plane-in {
-  0%, 45% { transform: translate(-18px, 14px); opacity: 0; }
+  0%, 45% { transform: translate(-1.125rem, 0.875rem); opacity: 0; }
   100% { transform: translate(0, 0); opacity: 1; }
 }
 @keyframes pay-plane-fly {
-  to { transform: translate(18px, -14px) rotate(-8deg); opacity: 0; }
+  to { transform: translate(1.125rem, -0.875rem) rotate(-8deg); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pay-button:hover .pay-plane-a, .pay-button:focus-visible .pay-plane-a, .pay-button.pay-flying .pay-plane-a { animation: none; transform: translate(2px, -2px); transition: transform 150ms; }
+  .pay-button:hover .pay-plane-a, .pay-button:focus-visible .pay-plane-a, .pay-button.pay-flying .pay-plane-a { animation: none; transform: translate(0.125rem, -0.125rem); transition: transform 150ms; }
   .pay-button:hover .pay-plane-b, .pay-button:focus-visible .pay-plane-b { animation: none; }
 }
 

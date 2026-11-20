@@ -47,8 +47,8 @@ function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
     <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
       {rows.map(([k, v]) => (
         <div key={k}>
-          <dt className="text-[12px] text-text-tertiary">{k}</dt>
-          <dd className="mt-0.5 text-[13px] text-text-primary">{v}</dd>
+          <dt className="text-[0.75rem] text-text-tertiary">{k}</dt>
+          <dd className="mt-0.5 text-[0.8125rem] text-text-primary">{v}</dd>
         </div>
       ))}
     </dl>
@@ -92,7 +92,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
     { key: "type", header: "Type", render: (e) => LEDGER_TYPE_LABEL[e.type] },
     { key: "amount", header: "Amount", align: "right", render: (e) => money(e.amount), sortValue: (e) => e.amount },
     { key: "status", header: "Status", render: (e) => <LedgerStatusPill status={e.status} /> },
-    { key: "trace", header: "Trace number", render: (e) => <span className="text-[12px] text-text-secondary">{e.traceNumber ?? "—"}</span> },
+    { key: "trace", header: "Trace number", render: (e) => <span className="text-[0.75rem] text-text-secondary">{e.traceNumber ?? "—"}</span> },
   ];
 
   return (
@@ -104,12 +104,12 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
             <Avatar name={vendor.name} initials={vendor.initials} size="xl" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-[28px] font-medium leading-tight tracking-[-0.02em] text-text-primary">{vendor.name}</h1>
+                <h1 className="text-[1.75rem] font-medium leading-tight tracking-[-0.02em] text-text-primary">{vendor.name}</h1>
                 <VendorStatusPill status={vendor.status} />
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {[DEPARTMENT_LABEL[vendor.category], `${vendor.city}, ${vendor.state}`, vendor.netTerms, `Vendor since ${formatMonth(vendor.createdAt)}`].map((chip) => (
-                  <span key={chip} className="rounded-full bg-surface-2 px-2.5 py-0.5 text-[12px] text-text-secondary">
+                  <span key={chip} className="rounded-full bg-surface-2 px-2.5 py-0.5 text-[0.75rem] text-text-secondary">
                     {chip}
                   </span>
                 ))}
@@ -122,19 +122,19 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
           <div className="px-6 py-5 sm:border-r sm:border-border">
             <CardLabel>Total spend, {r.label.toLowerCase()}</CardLabel>
             <Figure value={formatCurrency(spend, { compact: true })} className="mt-2" />
-            <p className="mt-2 text-[12px] text-text-tertiary">
+            <p className="mt-2 text-[0.75rem] text-text-tertiary">
               Last 30 days {formatCurrency(stats.spendLast30, { compact: true })} · lifetime {formatCurrency(vendor.totalSpend, { compact: true })}
             </p>
           </div>
           <div className="border-t border-border px-6 py-5 sm:border-r sm:border-t-0">
             <CardLabel>Open invoices</CardLabel>
             <Figure value={formatCurrency(stats.openTotal, { compact: true })} className="mt-2" />
-            <p className="mt-2 text-[12px] text-text-tertiary">{`${stats.openCount} ${stats.openCount === 1 ? "invoice" : "invoices"}`}</p>
+            <p className="mt-2 text-[0.75rem] text-text-tertiary">{`${stats.openCount} ${stats.openCount === 1 ? "invoice" : "invoices"}`}</p>
           </div>
           <div className="border-t border-border px-6 py-5 sm:border-t-0">
             <CardLabel>Average days to pay</CardLabel>
             <Figure value={stats.avgDaysToPay === null ? "—" : `${formatNumber(stats.avgDaysToPay, 1)} days`} className="mt-2" />
-            <p className="mt-2 text-[12px] text-text-tertiary">Invoice date to settlement</p>
+            <p className="mt-2 text-[0.75rem] text-text-tertiary">Invoice date to settlement</p>
           </div>
         </div>
       </Card>
@@ -144,7 +144,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
         <div className="flex flex-wrap gap-4">
           <Card className="min-w-0 basis-full">
             <CardTitle>Spend by month</CardTitle>
-            <p className="mt-1 text-[13px] text-text-tertiary">Last 12 months · paid invoices, from Sage Intacct before Aug 2026</p>
+            <p className="mt-1 text-[0.8125rem] text-text-tertiary">Last 12 months · paid invoices, from Sage Intacct before Aug 2026</p>
             <CapsuleColumns
               className="mt-5"
               height={150}
@@ -165,7 +165,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
               <Legend items={[{ label: "Within terms", color: urgencyColor("notDue") }, { label: "Near terms", color: urgencyColor("dueThisWeek") }, { label: "1–30 days late", color: urgencyColor("overdue") }, { label: "31+ days late", color: urgencyColor("longOverdue") }]} />
             </div>
             {daysToPay.length === 0 ? (
-              <p className="mt-6 text-[13px] text-text-tertiary">No paid invoices yet.</p>
+              <p className="mt-6 text-[0.8125rem] text-text-tertiary">No paid invoices yet.</p>
             ) : (
               <Lollipop
                 className="mt-6"
@@ -222,11 +222,11 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
             ].map((d) => (
               <li key={d.name} className="flex items-center justify-between gap-3 border-t border-border py-3 first:border-t-0 first:pt-0">
                 <div>
-                  <p className="text-[13px] text-text-primary">{d.name}</p>
-                  <p className={d.status === "on-file" ? "text-[12px] text-text-secondary" : "text-[12px] text-warning"}>{d.detail}</p>
+                  <p className="text-[0.8125rem] text-text-primary">{d.name}</p>
+                  <p className={d.status === "on-file" ? "text-[0.75rem] text-text-secondary" : "text-[0.75rem] text-warning"}>{d.detail}</p>
                 </div>
                 <Button size="sm" onClick={() => toast(`${d.name} uploaded.`)}>
-                  <Upload size={13} />
+                  <Upload size="0.8125rem" />
                   Upload
                 </Button>
               </li>
@@ -239,7 +239,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
         <div className="flex flex-col gap-6">
           <Card className="p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-[17px] font-semibold tracking-[-0.01em]">Current account</h2>
+              <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">Current account</h2>
               {pendingChange ? <Pill tone="negative">Change pending approval</Pill> : <Button onClick={() => setChanging(true)}>Change bank details</Button>}
             </div>
             <Facts
@@ -252,7 +252,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
             />
           </Card>
           <Accordion id="bank-history" title="Change history" summary={vendor.bankHistory.length ? `${plural(vendor.bankHistory.length, "change")} · latest ${formatDateLong(vendor.bankHistory[0].at)}` : "No changes"}>
-            <ul className="flex flex-col gap-2 text-[13px]">
+            <ul className="flex flex-col gap-2 text-[0.8125rem]">
               {vendor.bankHistory.map((h, i) => (
                 <li key={i} className="flex justify-between gap-3">
                   <span className="text-text-primary">

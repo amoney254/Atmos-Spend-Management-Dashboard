@@ -18,9 +18,9 @@ export function RepaymentsTable({ rows, loading, ariaLabel = "Repayments" }: { r
       key: "ref",
       header: "Reference",
       render: (r) => (
-        <span className="block min-w-[200px]">
+        <span className="block min-w-[12.5rem]">
           <span className="block text-text-primary">{r.reference}</span>
-          <span className="block text-[12px] text-text-tertiary">{r.sublabel}</span>
+          <span className="block text-[0.75rem] text-text-tertiary">{r.sublabel}</span>
         </span>
       ),
     },

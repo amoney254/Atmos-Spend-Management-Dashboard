@@ -51,14 +51,14 @@ export function CodingCard({ bill, editable }: { bill: Bill; editable: boolean }
 
   return (
     <Card className="p-5">
-      <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4 text-text-primary">Coding</h2>
+      <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] mb-4 text-text-primary">Coding</h2>
       <div className="flex flex-col gap-4">
         <Field label="GL account" htmlFor={`gl-${bill.id}`}>
           <GlSelect id={`gl-${bill.id}`} value={bill.glAccount} disabled={!editable} invalid={bad("glAccount")} onChange={(code) => updateBillCoding(bill.id, { glAccount: code, department: departmentOfGl(code) })} />
         </Field>
         <div className="flex flex-col gap-1.5">
-          <p className="text-[12px] text-text-secondary">USALI department</p>
-          <p className="text-[13px] text-text-primary">{bill.glAccount ? DEPARTMENT_LABEL[departmentOfGl(bill.glAccount)] : "—"}</p>
+          <p className="text-[0.75rem] text-text-secondary">USALI department</p>
+          <p className="text-[0.8125rem] text-text-primary">{bill.glAccount ? DEPARTMENT_LABEL[departmentOfGl(bill.glAccount)] : "—"}</p>
         </div>
         <Field label="Property" htmlFor={`prop-${bill.id}`}>
           <Select id={`prop-${bill.id}`} value={mode} disabled={!editable} aria-invalid={bad("property") || undefined} className={cn(bad("property") && "border-negative")} onChange={(e) => setMode(e.target.value)}>
@@ -82,9 +82,9 @@ export function CodingCard({ bill, editable }: { bill: Bill; editable: boolean }
                 ))}
               </Select>
             </Field>
-            <table className="w-full text-[12px]">
+            <table className="w-full text-[0.75rem]">
               <thead>
-                <tr className="text-left text-[12px] font-normal text-text-tertiary">
+                <tr className="text-left text-[0.75rem] font-normal text-text-tertiary">
                   <th scope="col" className="pb-1.5 font-medium">Property</th>
                   <th scope="col" className="pb-1.5 text-right font-medium">Percent</th>
                   <th scope="col" className="pb-1.5 text-right font-medium">Amount</th>
@@ -119,7 +119,7 @@ export function CodingCard({ bill, editable }: { bill: Bill; editable: boolean }
                 </tr>
               </tfoot>
             </table>
-            {!valid && <p className="text-[12px] text-negative">Custom splits must total 100.00% before this invoice can be approved.</p>}
+            {!valid && <p className="text-[0.75rem] text-negative">Custom splits must total 100.00% before this invoice can be approved.</p>}
           </div>
         )}
         <Field label="Period" htmlFor={`period-${bill.id}`}>
@@ -136,13 +136,13 @@ export function CodingCard({ bill, editable }: { bill: Bill; editable: boolean }
       {problems.length > 0 && (
         <ul className="mt-4 flex flex-col gap-1" aria-live="polite" aria-label="Sage Intacct checks">
           {problems.map((p) => (
-            <li key={`${p.code}-${p.message}`} className="text-[12px] text-negative">
+            <li key={`${p.code}-${p.message}`} className="text-[0.75rem] text-negative">
               {p.message}
             </li>
           ))}
         </ul>
       )}
-      <p className="mt-4 border-t border-border pt-3 text-[12px] text-text-tertiary">Checked against Sage Intacct. Syncs to Sage Intacct when approved.</p>
+      <p className="mt-4 border-t border-border pt-3 text-[0.75rem] text-text-tertiary">Checked against Sage Intacct. Syncs to Sage Intacct when approved.</p>
     </Card>
   );
 }

@@ -52,7 +52,7 @@ function NewTeam() {
           <DeptSelect id="team-new-dept" value={dept} onChange={setDept} label="Default USALI department" />
         </Field>
         <Button type="submit" variant="secondary">
-          <Plus size={14} />
+          <Plus size="0.875rem" />
           Add department
         </Button>
       </form>
@@ -97,8 +97,8 @@ export function DepartmentsPanel() {
                 </form>
               ) : (
                 <div>
-                  <h3 className="text-[15px] font-medium text-text-primary">{t.name}</h3>
-                  <p className="text-[12px] text-text-tertiary">
+                  <h3 className="text-[0.9375rem] font-medium text-text-primary">{t.name}</h3>
+                  <p className="text-[0.75rem] text-text-tertiary">
                     {people.length} {people.length === 1 ? "person" : "people"} · {cardCount} {cardCount === 1 ? "card" : "cards"}
                     {t.custom ? " · Added by you" : ""}
                   </p>
@@ -127,11 +127,11 @@ export function DepartmentsPanel() {
             {people.length > 0 ? (
               <ul className="mt-3 border-t border-border" aria-label={`${t.name} members`}>
                 {people.map((p) => (
-                  <li key={p.id} className="flex items-center gap-3 border-b border-border px-5 py-2.5 text-[13px] last:border-b-0">
+                  <li key={p.id} className="flex items-center gap-3 border-b border-border px-5 py-2.5 text-[0.8125rem] last:border-b-0">
                     <Avatar name={p.name} size="sm" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-text-primary">{p.name}</span>
-                      <span className="block truncate text-[12px] text-text-tertiary">
+                      <span className="block truncate text-[0.75rem] text-text-tertiary">
                         {p.title}
                         {p.property ? ` · ${propertyName(p.property).replace("Hotelify ", "")}` : " · All properties"}
                       </span>
@@ -147,7 +147,7 @@ export function DepartmentsPanel() {
                 ))}
               </ul>
             ) : (
-              <p className="px-5 pb-5 pt-3 text-[13px] text-text-tertiary">Nobody in this department.</p>
+              <p className="px-5 pb-5 pt-3 text-[0.8125rem] text-text-tertiary">Nobody in this department.</p>
             )}
           </Card>
         );

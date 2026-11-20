@@ -43,7 +43,7 @@ function RequestStatus({ r }: { r: TierRequest }) {
   return (
     <span className="flex flex-col items-start gap-0.5">
       <Pill tone={tone}>{requestStatusText(r)}</Pill>
-      {r.reason && <span className="text-[12px] text-text-tertiary">{r.reason}</span>}
+      {r.reason && <span className="text-[0.75rem] text-text-tertiary">{r.reason}</span>}
     </span>
   );
 }
@@ -58,7 +58,7 @@ function TierRequestDrawer({ txn, requests, onClose }: { txn: CardTransaction | 
   return (
     <Drawer open onClose={onClose} title="Request hotel operations tier" subtitle={`${txn.merchant} · ${money(txn.amount)} · ${formatDate(txn.date)}`} width={480}>
       <div className="flex flex-col gap-4">
-        <p className="text-[13px] text-text-secondary">ΛTMOS reviews the receipt. If the purchase is hotel operations supplies, the charge moves to Hotel operations and the difference is added to this cycle&apos;s cash back.</p>
+        <p className="text-[0.8125rem] text-text-secondary">ΛTMOS reviews the receipt. If the purchase is hotel operations supplies, the charge moves to Hotel operations and the difference is added to this cycle&apos;s cash back.</p>
         <Field label="What was it?" htmlFor="tier-cat">
           <Select id="tier-cat" value={category} onChange={(e) => setCategory(e.target.value)}>
             <option value="">Choose a category</option>
@@ -72,7 +72,7 @@ function TierRequestDrawer({ txn, requests, onClose }: { txn: CardTransaction | 
         <Field label="Note for ΛTMOS" htmlFor="tier-note">
           <Textarea id="tier-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Bath towels for the fourth-floor refresh." />
         </Field>
-        <div className="flex items-center justify-between gap-3 rounded-[14px] bg-surface-2 px-4 py-3 text-[13px]">
+        <div className="flex items-center justify-between gap-3 rounded-[0.875rem] bg-surface-2 px-4 py-3 text-[0.8125rem]">
           <span className="text-text-secondary">{txn.receipt ? "Receipt attached" : "No receipt yet"}</span>
           {!txn.receipt && (
             <Button
@@ -82,7 +82,7 @@ function TierRequestDrawer({ txn, requests, onClose }: { txn: CardTransaction | 
                 toast(`Receipt attached to ${txn.merchant}.`);
               }}
             >
-              <Paperclip size={13} />
+              <Paperclip size="0.8125rem" />
               Attach receipt
             </Button>
           )}
@@ -149,7 +149,7 @@ export function RewardsView() {
 
   const columns: Column<CardTransaction>[] = [
     { key: "date", header: "Date", render: (t) => <span className="whitespace-nowrap tabular-nums">{formatDate(t.date)}</span>, sortValue: (t) => t.date + t.time },
-    { key: "merchant", header: "Merchant", render: (t) => <span className="block min-w-[150px] text-text-primary">{t.merchant}</span>, sortValue: (t) => t.merchant },
+    { key: "merchant", header: "Merchant", render: (t) => <span className="block min-w-[9.375rem] text-text-primary">{t.merchant}</span>, sortValue: (t) => t.merchant },
     { key: "holder", header: "Cardholder", render: (t) => <span className="whitespace-nowrap">{t.cardholderName}</span>, sortValue: (t) => t.cardholderName },
     { key: "property", header: "Property", render: (t) => <span className="whitespace-nowrap">{t.propertyCode === "GROUP" ? "Group" : propertyName(t.propertyCode).replace("Hotelify ", "")}</span> },
     {
@@ -170,12 +170,12 @@ export function RewardsView() {
         const r = requestFor(t, requests);
         const gate = canRequestTier(t, requests);
         return (
-          <span className="flex min-w-[190px] flex-col items-start gap-1">
+          <span className="flex min-w-[11.875rem] flex-col items-start gap-1">
             <span className="whitespace-nowrap">{TIER_LABEL[tierOf(t, requests)]}</span>
             {r ? (
               <RequestStatus r={r} />
             ) : gate.ok || gate.reason === "needs-receipt" ? (
-              <button type="button" onClick={(e) => (e.stopPropagation(), set({ request: t.id }))} className="text-[12px] font-medium text-text-primary underline decoration-border-strong underline-offset-2 hover:decoration-text-primary">
+              <button type="button" onClick={(e) => (e.stopPropagation(), set({ request: t.id }))} className="text-[0.75rem] font-medium text-text-primary underline decoration-border-strong underline-offset-2 hover:decoration-text-primary">
                 Request hotel operations tier
               </button>
             ) : null}
@@ -198,7 +198,7 @@ export function RewardsView() {
           <StatTile label="With ΛTMOS for review" value={String(inReview.length)} caption={inReview.length ? `${money(inReview.reduce((s, r) => s + (txns.find((t) => t.id === r.txnId)?.amount ?? 0), 0))} in charges` : "Nothing waiting"} />
           <Card>
             <CardTitle>By tier</CardTitle>
-            <p className="mt-1 text-[13px] text-text-tertiary">This cycle</p>
+            <p className="mt-1 text-[0.8125rem] text-text-tertiary">This cycle</p>
             <SegmentBar className="mt-4" compact ariaLabel="Cash back this cycle by tier" segments={tiers.map((x) => ({ key: x.key, label: TIER_LABEL[x.key], value: x.amount, amount: money(x.amount), color: TIER_COLOR[x.key] }))} />
           </Card>
         </div>
@@ -219,7 +219,7 @@ export function RewardsView() {
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <Card>
               <CardTitle>By department</CardTitle>
-              <p className="mt-1 text-[13px] text-text-tertiary">This cycle</p>
+              <p className="mt-1 text-[0.8125rem] text-text-tertiary">This cycle</p>
               <SegmentBar className="mt-4" compact ariaLabel="Cash back this cycle by department" segments={depts.map((d) => ({ key: d.key, label: USALI_CHIP_LABEL[d.key], value: d.amount, amount: money(d.amount), color: DEPT_COLOR[d.key] }))} />
             </Card>
             <Card>

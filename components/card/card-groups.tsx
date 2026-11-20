@@ -25,14 +25,14 @@ export function CardGroupGrid({ groups, kind, onOpen }: { groups: GroupSummary[]
           <button
             type="button"
             onClick={() => onOpen(g.id)}
-            className="group flex w-full flex-col gap-4 rounded-[22px] bg-surface-1 p-4 text-left shadow-card transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-18px_rgba(0,0,0,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
+            className="group flex w-full flex-col gap-4 rounded-[1.375rem] bg-surface-1 p-4 text-left shadow-card transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_0.625rem_1.875rem_-1.125rem_rgba(0,0,0,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
             aria-label={`${g.name}: ${g.cards.length} cards, ${money(g.spend)} this cycle. Show its people.`}
           >
             <CardFace cardId={`group-${g.id}`} spend={g.byDept} name={g.name} last4="" caption={`${g.cards.length} ${g.cards.length === 1 ? "card" : "cards"}`} size="md" />
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="truncate text-[14px] font-medium text-text-primary">{g.name}</p>
-                <p className="text-[12px] text-text-tertiary">
+                <p className="truncate text-[0.875rem] font-medium text-text-primary">{g.name}</p>
+                <p className="text-[0.75rem] text-text-tertiary">
                   {g.cards.length} {g.cards.length === 1 ? "card" : "cards"} · {g.people.length} {g.people.length === 1 ? "person" : "people"}
                 </p>
               </div>
@@ -40,11 +40,11 @@ export function CardGroupGrid({ groups, kind, onOpen }: { groups: GroupSummary[]
                 {g.people.slice(0, MAX_AVATARS).map((p) => (
                   <Avatar key={p.id} name={p.name} size="sm" className="ring-2 ring-surface-1" />
                 ))}
-                {g.people.length > MAX_AVATARS && <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-segment-track px-1.5 text-[11px] tabular-nums text-text-secondary ring-2 ring-surface-1">+{g.people.length - MAX_AVATARS}</span>}
+                {g.people.length > MAX_AVATARS && <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-segment-track px-1.5 text-[0.6875rem] tabular-nums text-text-secondary ring-2 ring-surface-1">+{g.people.length - MAX_AVATARS}</span>}
               </span>
             </div>
             <div>
-              <div className="mb-1.5 flex items-baseline justify-between text-[12px]">
+              <div className="mb-1.5 flex items-baseline justify-between text-[0.75rem]">
                 <span className="text-text-secondary">Spend this cycle</span>
                 <span className="tabular-nums text-text-primary">{money(g.spend)}</span>
               </div>

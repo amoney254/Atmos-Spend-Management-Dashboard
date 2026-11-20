@@ -35,11 +35,11 @@ function AgentCard({ id, icon: Icon, name, description, stats, feed, feedSummary
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-text-primary">
-              <Icon size={18} strokeWidth={1.75} />
+              <Icon size="1.125rem" strokeWidth={1.75} />
             </span>
             <div>
               <CardTitle>{name}</CardTitle>
-              <p className="mt-0.5 text-[13px] text-text-secondary">{description}</p>
+              <p className="mt-0.5 text-[0.8125rem] text-text-secondary">{description}</p>
             </div>
           </div>
           <Toggle
@@ -53,13 +53,13 @@ function AgentCard({ id, icon: Icon, name, description, stats, feed, feedSummary
         </div>
         <dl className="grid grid-cols-2 gap-4">
           <div>
-            <dt className="text-[12px] text-text-tertiary">Status</dt>
-            <dd className="mt-1 text-[15px] font-medium text-text-primary">{on ? "On" : "Paused"}</dd>
+            <dt className="text-[0.75rem] text-text-tertiary">Status</dt>
+            <dd className="mt-1 text-[0.9375rem] font-medium text-text-primary">{on ? "On" : "Paused"}</dd>
           </div>
           {stats.map((s) => (
             <div key={s.label}>
-              <dt className="text-[12px] text-text-tertiary">{s.label}</dt>
-              <dd className="mt-1 text-[15px] font-medium tabular-nums text-text-primary">{s.value}</dd>
+              <dt className="text-[0.75rem] text-text-tertiary">{s.label}</dt>
+              <dd className="mt-1 text-[0.9375rem] font-medium tabular-nums text-text-primary">{s.value}</dd>
             </div>
           ))}
         </dl>
@@ -67,7 +67,7 @@ function AgentCard({ id, icon: Icon, name, description, stats, feed, feedSummary
       <Accordion id={`feed-${id}`} title="Activity" summary={feedSummary}>
         <ul className="flex flex-col">
           {feed.map((f) => (
-            <li key={f.id} className="flex items-start justify-between gap-4 border-b border-border py-2.5 text-[13px] last:border-b-0">
+            <li key={f.id} className="flex items-start justify-between gap-4 border-b border-border py-2.5 text-[0.8125rem] last:border-b-0">
               <span className="min-w-0">
                 {f.href ? (
                   <Link href={f.href} className="block truncate text-text-primary hover:underline">
@@ -78,7 +78,7 @@ function AgentCard({ id, icon: Icon, name, description, stats, feed, feedSummary
                 )}
                 {f.detail}
               </span>
-              <span className="shrink-0 text-[12px] tabular-nums text-text-tertiary">{f.at}</span>
+              <span className="shrink-0 text-[0.75rem] tabular-nums text-text-tertiary">{f.at}</span>
             </li>
           ))}
         </ul>
@@ -94,17 +94,17 @@ function FollowUpSettings() {
     <Card className="flex flex-col gap-5" data-testid="followup-settings">
       <div>
         <CardTitle>Follow-up settings</CardTitle>
-        <p className="mt-1 text-[13px] text-text-secondary">How the receipt agent reaches people. Messages are short, friendly and say exactly which charge they are about.</p>
+        <p className="mt-1 text-[0.8125rem] text-text-secondary">How the receipt agent reaches people. Messages are short, friendly and say exactly which charge they are about.</p>
       </div>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-[12px] text-text-secondary">Channels</legend>
+        <legend className="mb-1 text-[0.75rem] text-text-secondary">Channels</legend>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           {(Object.keys(CHANNEL_LABEL) as AgentChannel[]).map((c) => {
             const Icon = CHANNEL_ICON[c];
             return (
               <span key={c} className="inline-flex items-center gap-1.5">
                 <Checkbox label={CHANNEL_LABEL[c]} checked={settings.channels[c]} onChange={(on) => set({ channels: { ...settings.channels, [c]: on } })} />
-                <Icon size={13} className="text-text-tertiary" aria-hidden />
+                <Icon size="0.8125rem" className="text-text-tertiary" aria-hidden />
               </span>
             );
           })}
@@ -123,11 +123,11 @@ function FollowUpSettings() {
       </div>
       <div className="flex flex-wrap items-center gap-4 border-t border-border pt-4">
         <Toggle checked={settings.escalate} label="Let the manager know when a receipt stays open" onChange={(v) => set({ escalate: v })} />
-        <span className="text-[13px] text-text-primary">Let the manager know when a receipt stays open</span>
+        <span className="text-[0.8125rem] text-text-primary">Let the manager know when a receipt stays open</span>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Toggle checked={settings.quietHours.enabled} label="Quiet hours" onChange={(v) => set({ quietHours: { ...settings.quietHours, enabled: v } })} />
-        <span className="text-[13px] text-text-primary">Quiet hours, no messages from</span>
+        <span className="text-[0.8125rem] text-text-primary">Quiet hours, no messages from</span>
         <Select aria-label="Quiet hours start" className="h-8" value={settings.quietHours.start} disabled={!settings.quietHours.enabled} onChange={(e) => set({ quietHours: { ...settings.quietHours, start: Number(e.target.value) } })}>
           {HOURS.map((h) => (
             <option key={h} value={h}>
@@ -135,7 +135,7 @@ function FollowUpSettings() {
             </option>
           ))}
         </Select>
-        <span className="text-[13px] text-text-primary">to</span>
+        <span className="text-[0.8125rem] text-text-primary">to</span>
         <Select aria-label="Quiet hours end" className="h-8" value={settings.quietHours.end} disabled={!settings.quietHours.enabled} onChange={(e) => set({ quietHours: { ...settings.quietHours, end: Number(e.target.value) } })}>
           {HOURS.map((h) => (
             <option key={h} value={h}>
@@ -143,7 +143,7 @@ function FollowUpSettings() {
             </option>
           ))}
         </Select>
-        <span className="text-[13px] text-text-tertiary">in each person&apos;s property time</span>
+        <span className="text-[0.8125rem] text-text-tertiary">in each person&apos;s property time</span>
       </div>
     </Card>
   );
@@ -178,7 +178,7 @@ export function AgentsView() {
   const captureFeed: Feed[] = [...captured]
     .sort((a, b) => b.receivedAt.localeCompare(a.receivedAt))
     .slice(0, 8)
-    .map((b) => ({ id: b.id, text: `${vendorName(b.vendorId)} ${b.invoiceNumber} · ${money(b.total)}`, detail: <span className="text-[12px] text-text-tertiary">{b.status === "draft" ? "Draft ready for review" : "Draft created, now in BillPay"}</span>, at: formatDate(b.receivedAt.slice(0, 10)), href: `/billpay/bills/${b.id}` }));
+    .map((b) => ({ id: b.id, text: `${vendorName(b.vendorId)} ${b.invoiceNumber} · ${money(b.total)}`, detail: <span className="text-[0.75rem] text-text-tertiary">{b.status === "draft" ? "Draft ready for review" : "Draft created, now in BillPay"}</span>, at: formatDate(b.receivedAt.slice(0, 10)), href: `/billpay/bills/${b.id}` }));
 
   return (
     <PageBody>

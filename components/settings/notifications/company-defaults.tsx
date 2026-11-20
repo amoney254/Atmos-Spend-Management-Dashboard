@@ -43,18 +43,18 @@ export function RoutingCard({ kind, title, rules, channels, description, groups 
     <Card className="p-0" data-testid={`${kind}-routing`}>
       <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5">
         <div>
-          <h3 className="text-[13px] font-medium">{title}</h3>
-          <p className="mt-0.5 text-[12px] text-text-tertiary">{description}</p>
+          <h3 className="text-[0.8125rem] font-medium">{title}</h3>
+          <p className="mt-0.5 text-[0.75rem] text-text-tertiary">{description}</p>
         </div>
         <Button size="sm" onClick={() => setAdding(true)}>
-          <Plus size={13} />
+          <Plus size="0.8125rem" />
           Add rule
         </Button>
       </div>
       <div className="mt-3 overflow-x-auto">
-        <table className="w-full text-[13px]" aria-label={`${title} rules`}>
+        <table className="w-full text-[0.8125rem]" aria-label={`${title} rules`}>
           <thead>
-            <tr className="border-b border-border text-left text-[12px] font-normal text-text-tertiary">
+            <tr className="border-b border-border text-left text-[0.75rem] font-normal text-text-tertiary">
               <th scope="col" className="px-5 py-2.5 font-medium">Event or category</th>
               <th scope="col" className="px-4 py-2.5 font-medium">Properties</th>
               <th scope="col" className="px-4 py-2.5 font-medium">{label}</th>
@@ -66,7 +66,7 @@ export function RoutingCard({ kind, title, rules, channels, description, groups 
               <tr key={r.id} className="border-b border-border last:border-b-0" data-testid={`${kind}-rule`}>
                 <td className="px-5 py-3 text-text-primary">{routingTargetLabel(r.target)}</td>
                 <td className="px-4 py-3 text-text-secondary">{scopeLabel(r.propertyScope, groups)}</td>
-                <td className="px-4 py-3 font-mono text-[12px] text-text-primary">{r.channel}</td>
+                <td className="px-4 py-3 font-mono text-[0.75rem] text-text-primary">{r.channel}</td>
                 <td className="px-4 py-3">
                   <Toggle checked={r.active} label={`${routingTargetLabel(r.target)} to ${r.channel}`} onChange={(on) => setRoutingActive(kind, r.id, on)} />
                 </td>
@@ -96,7 +96,7 @@ export function RoutingCard({ kind, title, rules, channels, description, groups 
             </Select>
           </Field>
           <fieldset className="flex flex-col gap-1.5">
-            <legend className="mb-1 text-[12px] text-text-secondary">Properties</legend>
+            <legend className="mb-1 text-[0.75rem] text-text-secondary">Properties</legend>
             <Checkbox label="All properties" checked={props === "all"} onChange={(on) => setProps(on ? "all" : [])} />
             {props !== "all" && (
               <div className="grid grid-cols-2 gap-1.5 pl-6">
@@ -160,17 +160,17 @@ export function CompanyDefaults() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h2 className="text-[15px] font-medium text-text-primary">Company defaults</h2>
-        <p className="text-[12px] text-text-tertiary">Hotelify Group · applies to every user</p>
+        <h2 className="text-[0.9375rem] font-medium text-text-primary">Company defaults</h2>
+        <p className="text-[0.75rem] text-text-tertiary">Hotelify Group · applies to every user</p>
       </div>
       <Card className="p-5">
-        <h3 className="text-[13px] font-medium">Allowed channels</h3>
-        <p className="mt-0.5 text-[12px] text-text-tertiary">A channel turned off here is off for everyone.</p>
+        <h3 className="text-[0.8125rem] font-medium">Allowed channels</h3>
+        <p className="mt-0.5 text-[0.75rem] text-text-tertiary">A channel turned off here is off for everyone.</p>
         <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {CHANNELS.map((c) => (
-            <li key={c} className="flex items-center justify-between gap-3 rounded-lg border border-border px-4 py-3 text-[13px]">
+            <li key={c} className="flex items-center justify-between gap-3 rounded-lg border border-border px-4 py-3 text-[0.8125rem]">
               <span>{c === "teams" ? "Microsoft Teams" : CHANNEL_LABEL[c]}</span>
-              {c === "inApp" ? <span className="text-[12px] text-text-tertiary">Always on</span> : <Toggle checked={company.allowedChannels[c]} label={`Allow ${CHANNEL_LABEL[c]}`} onChange={(on) => editCompany((x) => ({ ...x, allowedChannels: { ...x.allowedChannels, [c]: on } }))} />}
+              {c === "inApp" ? <span className="text-[0.75rem] text-text-tertiary">Always on</span> : <Toggle checked={company.allowedChannels[c]} label={`Allow ${CHANNEL_LABEL[c]}`} onChange={(on) => editCompany((x) => ({ ...x, allowedChannels: { ...x.allowedChannels, [c]: on } }))} />}
             </li>
           ))}
         </ul>
@@ -179,8 +179,8 @@ export function CompanyDefaults() {
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h3 className="text-[13px] font-medium">Defaults by role</h3>
-            <p className="mt-0.5 text-[12px] text-text-tertiary">Channels new users of a role start with. Required makes an event mandatory for that role.</p>
+            <h3 className="text-[0.8125rem] font-medium">Defaults by role</h3>
+            <p className="mt-0.5 text-[0.75rem] text-text-tertiary">Channels new users of a role start with. Required makes an event mandatory for that role.</p>
           </div>
           <Field label="Role" htmlFor="cd-role">
             <Select id="cd-role" value={role} onChange={(e) => setRole(e.target.value as NotificationRole)}>
@@ -210,7 +210,7 @@ export function CompanyDefaults() {
         <div className="flex flex-wrap items-center justify-end gap-3">
           {users.customized.length > 0 && (
             <Tooltip title="Not changed" label={users.customized.map((u) => `${u.name} has customized their preferences`).join("\n")}>
-              <span className="text-[12px] text-text-tertiary underline decoration-dotted">{users.customized.length} customized</span>
+              <span className="text-[0.75rem] text-text-tertiary underline decoration-dotted">{users.customized.length} customized</span>
             </Tooltip>
           )}
           <Button
@@ -231,10 +231,10 @@ export function CompanyDefaults() {
         <Card className="flex flex-wrap items-center justify-between gap-4 p-5" data-testid="teams-card">
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-[13px] font-medium">Microsoft Teams</h3>
+              <h3 className="text-[0.8125rem] font-medium">Microsoft Teams</h3>
               <Pill>Not connected</Pill>
             </div>
-            <p className="mt-0.5 text-[12px] text-text-tertiary">Connecting enables the Teams column for every user.</p>
+            <p className="mt-0.5 text-[0.75rem] text-text-tertiary">Connecting enables the Teams column for every user.</p>
           </div>
           <Button variant="primary" onClick={() => setTeamsModal(true)}>
             Connect Microsoft Teams

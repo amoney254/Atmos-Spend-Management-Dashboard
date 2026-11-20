@@ -49,7 +49,7 @@ export function FlexPayView({ lockedPropertyCode }: { lockedPropertyCode?: Prope
   const rows = scoped.filter((l) => l.status === tab);
   const vendorName = (id: string) => vendors.find((v) => v.id === id)?.name ?? "—";
   const columns: Column<FlexPayLoan>[] = [
-    { key: "name", header: "FlexPay", render: (l) => <span className="block min-w-[220px]">{flexPayLabel(l, vendorName(l.vendorId))}</span>, sortValue: (l) => vendorName(l.vendorId) },
+    { key: "name", header: "FlexPay", render: (l) => <span className="block min-w-[13.75rem]">{flexPayLabel(l, vendorName(l.vendorId))}</span>, sortValue: (l) => vendorName(l.vendorId) },
     { key: "bill", header: "Invoice", render: (l) => <Link href={`/billpay/bills/${l.billId}`} onClick={(e) => e.stopPropagation()} className="whitespace-nowrap underline underline-offset-2">{l.billId}</Link> },
     { key: "prop", header: "Property", render: (l) => <span className="whitespace-nowrap">{l.propertyLabel.replace("Hotelify ", "")}</span> },
     { key: "amount", header: "Amount", align: "right", render: (l) => money(l.amount), sortValue: (l) => l.amount },

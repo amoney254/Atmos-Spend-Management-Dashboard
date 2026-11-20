@@ -29,7 +29,7 @@ export function ReceiptsView() {
     return t ? `Matched to transaction •••• ${t.cardLast4} on ${formatDate(t.date)}` : "Unmatched";
   };
   const columns: Column<ReceiptInboxItem>[] = [
-    { key: "file", header: "Receipt", render: (r) => <span className="block min-w-[200px]"><span className="block text-text-primary">{r.fileName}</span><span className="block text-[12px] text-text-tertiary">{r.uploadedBy} · {formatTimestamp(r.uploadedAt)}</span></span> },
+    { key: "file", header: "Receipt", render: (r) => <span className="block min-w-[12.5rem]"><span className="block text-text-primary">{r.fileName}</span><span className="block text-[0.75rem] text-text-tertiary">{r.uploadedBy} · {formatTimestamp(r.uploadedAt)}</span></span> },
     { key: "merchant", header: "Merchant", render: (r) => r.merchant },
     { key: "amount", header: "Amount", align: "right", render: (r) => money(r.amount) },
     { key: "date", header: "Date", render: (r) => formatDate(r.date), sortValue: (r) => r.date },
@@ -62,8 +62,8 @@ export function ReceiptsView() {
         }
       >
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-[12px] text-text-secondary">Card transactions within 5 days</legend>
-          {candidates.length === 0 && <p className="text-[13px] text-text-secondary">No transactions within 5 days of this receipt.</p>}
+          <legend className="mb-2 text-[0.75rem] text-text-secondary">Card transactions within 5 days</legend>
+          {candidates.length === 0 && <p className="text-[0.8125rem] text-text-secondary">No transactions within 5 days of this receipt.</p>}
           {candidates.map((t) => (
             <Radio key={t.id} name="match" value={t.id} checked={pick === t.id} onChange={setPick} className="rounded-lg border border-border p-3" label={<span className="tabular-nums">{t.merchant} · {money(t.amount)} · {formatDate(t.date)} · •••• {t.cardLast4} · {t.cardholderName}</span>} />
           ))}

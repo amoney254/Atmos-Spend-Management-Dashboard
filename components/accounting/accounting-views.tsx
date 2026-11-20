@@ -35,8 +35,8 @@ function journalColumns(): Column<JournalLine>[] {
     { key: "date", header: "Date", render: (l) => <span className="whitespace-nowrap">{formatDate(l.date)}</span>, sortValue: (l) => l.date },
     { key: "source", header: "Source", render: (l) => <span className="whitespace-nowrap">{JOURNAL_SOURCE_LABEL[l.source]}</span>, sortValue: (l) => l.source },
     { key: "ref", header: "Reference", render: (l) => (l.href ? <Link href={l.href} className="tabular-nums underline underline-offset-2">{l.reference}</Link> : l.reference) },
-    { key: "dr", header: "Debit", render: (l) => <span className="whitespace-nowrap text-[12px]">{accountLabel(l.debit)}</span> },
-    { key: "cr", header: "Credit", render: (l) => <span className="whitespace-nowrap text-[12px]">{accountLabel(l.credit)}</span> },
+    { key: "dr", header: "Debit", render: (l) => <span className="whitespace-nowrap text-[0.75rem]">{accountLabel(l.debit)}</span> },
+    { key: "cr", header: "Credit", render: (l) => <span className="whitespace-nowrap text-[0.75rem]">{accountLabel(l.credit)}</span> },
     { key: "amount", header: "Amount", align: "right", render: (l) => money(l.amount), sortValue: (l) => l.amount },
     { key: "prop", header: "Property", render: (l) => <span className="whitespace-nowrap">{(l.propertyLabel || "—").replace("Hotelify ", "")}</span> },
     { key: "status", header: "Status", render: (l) => <Pill tone={STATUS_TONE[l.status]}>{STATUS_LABEL[l.status]}</Pill> },
@@ -69,13 +69,13 @@ export function SyncStatusView() {
       <Card className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="text-[17px] font-semibold tracking-[-0.01em]">Sage Intacct</h2>
+            <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">Sage Intacct</h2>
             <ConnectionStatusPill status={sage.status} />
             <Pill tone="positive">Synced {formatAgo(LAST_SYNC_AT)}</Pill>
           </div>
-          <p className="mt-1 text-[13px] text-text-secondary">Entity: Hotelify Group LLC · 12 locations · syncs every {SYNC_INTERVAL_MIN} minutes</p>
+          <p className="mt-1 text-[0.8125rem] text-text-secondary">Entity: Hotelify Group LLC · 12 locations · syncs every {SYNC_INTERVAL_MIN} minutes</p>
         </div>
-        <Link href={connectionHref("Sage Intacct")} className="press rounded-full bg-surface-2 px-3.5 py-1.5 text-[13px] font-medium text-text-primary hover:bg-[#ebe9e5]">
+        <Link href={connectionHref("Sage Intacct")} className="press rounded-full bg-surface-2 px-3.5 py-1.5 text-[0.8125rem] font-medium text-text-primary hover:bg-[#ebe9e5]">
           Connection details
         </Link>
       </Card>
@@ -90,17 +90,17 @@ export function SyncStatusView() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card>
-        <h2 className="text-[17px] font-semibold tracking-[-0.01em]">Latest syncs</h2>
+        <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">Latest syncs</h2>
         <ol className="mt-4 flex flex-col" aria-label="Latest syncs">
           {latest.map((l, i) => (
             <li key={l.id} className="relative flex gap-3 pb-4 last:pb-0">
-              {i < latest.length - 1 && <span className="absolute left-[3px] top-3 h-full w-px bg-border" aria-hidden />}
-              <span className="relative mt-1.5 h-[7px] w-[7px] shrink-0 rounded-full bg-positive" aria-hidden />
+              {i < latest.length - 1 && <span className="absolute left-[0.1875rem] top-3 h-full w-px bg-border" aria-hidden />}
+              <span className="relative mt-1.5 h-[0.4375rem] w-[0.4375rem] shrink-0 rounded-full bg-positive" aria-hidden />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] text-text-primary">
+                <span className="block truncate text-[0.8125rem] text-text-primary">
                   {JOURNAL_SOURCE_LABEL[l.source]} · {l.reference} · {money(l.amount)}
                 </span>
-                <span className="block truncate text-[12px] text-text-tertiary">
+                <span className="block truncate text-[0.75rem] text-text-tertiary">
                   Posted as {l.sageDocument} · {formatAgo(l.postedAt!)}
                 </span>
               </span>
@@ -113,7 +113,7 @@ export function SyncStatusView() {
           <SectionHeader title="Pending sync" description="Created since the last sync." />
           <ul className="mt-4 flex flex-col" aria-label="Pending sync">
             {pending.map((l) => (
-              <li key={l.id} data-testid="pending-line" className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-6 py-3 text-[13px]">
+              <li key={l.id} data-testid="pending-line" className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-6 py-3 text-[0.8125rem]">
                 <span className="text-text-primary">
                   {JOURNAL_SOURCE_LABEL[l.source]} ·{" "}
                   {l.href ? (
@@ -125,14 +125,14 @@ export function SyncStatusView() {
                   )}{" "}
                   · {money(l.amount)}
                 </span>
-                <span className="text-[12px] text-text-tertiary">Queued · next sync in {nextSyncIn} min</span>
+                <span className="text-[0.75rem] text-text-tertiary">Queued · next sync in {nextSyncIn} min</span>
               </li>
             ))}
           </ul>
         </Card>
       ) : (
         <Card className="flex items-center">
-          <p className="text-[14px] text-text-secondary">Nothing is waiting to sync.</p>
+          <p className="text-[0.875rem] text-text-secondary">Nothing is waiting to sync.</p>
         </Card>
       )}
       </div>
@@ -172,14 +172,14 @@ export function UsaliMappingView() {
   return (
     <PageBody>
       <PageHeader title="USALI Mapping" subtitle={`Department assignments and locations from Sage Intacct · synced ${formatAgo(LAST_SYNC_AT)}`} />
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-4">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(18.75rem,1fr))] gap-4">
         {DEPARTMENTS.map((d) => {
           const accts = sage.accounts.filter((a) => a.department === d);
           return (
             <Card key={d} className="p-5">
-              <h2 className="text-[17px] font-semibold tracking-[-0.01em]">{DEPARTMENT_LABEL[d]}</h2>
-              <p className="text-[12px] text-text-tertiary">GL {DEPARTMENT_GL_RANGES[d]}</p>
-              <ul className="mt-3 flex flex-col gap-1 text-[12px]">
+              <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">{DEPARTMENT_LABEL[d]}</h2>
+              <p className="text-[0.75rem] text-text-tertiary">GL {DEPARTMENT_GL_RANGES[d]}</p>
+              <ul className="mt-3 flex flex-col gap-1 text-[0.75rem]">
                 {accts.map((a) => (
                   <li key={a.code} className="flex justify-between gap-3">
                     <span className="text-text-primary">
@@ -197,7 +197,7 @@ export function UsaliMappingView() {
         <SectionHeader title="Locations" description="One Sage Intacct location per property." />
         <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2">
           {sage.locations.map((l) => (
-            <li key={l.id} className="flex items-center justify-between gap-3 border-t border-border px-5 py-2.5 text-[13px]">
+            <li key={l.id} className="flex items-center justify-between gap-3 border-t border-border px-5 py-2.5 text-[0.8125rem]">
               <span>
                 <span className="tabular-nums text-text-tertiary">{l.id}</span> {l.name}
               </span>

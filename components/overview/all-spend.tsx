@@ -60,9 +60,9 @@ export function AllSpendThisMonth({ className }: { className?: string }) {
   return (
     <Card className={cn("flex flex-col", className)} data-testid="all-spend-tile">
       <CardLabel>All spend this month</CardLabel>
-      <p className="mt-0.5 text-[12px] text-text-tertiary">card and invoices</p>
+      <p className="mt-0.5 text-[0.75rem] text-text-tertiary">card and invoices</p>
       <Figure value={formatCurrency(s.total)} size="tile" className="mt-3" />
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px] text-text-tertiary">
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-[0.75rem] text-text-tertiary">
         <DeltaPill value={s.deltaPct}>{formatSignedPercent(s.deltaPct)}</DeltaPill>
         vs {formatDate(s.prev.start)} – {formatDate(s.prev.end)}
       </div>
@@ -81,10 +81,10 @@ export function AllSpendThisMonth({ className }: { className?: string }) {
 
 function Insight({ label, title, detail, href, className }: { label: string; title: React.ReactNode; detail: React.ReactNode; href: string; className?: string }) {
   return (
-    <Link href={href} className={cn("info-surface card-lift flex min-h-[124px] flex-col rounded-[22px] bg-surface-1 p-5 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30", className)} data-card="">
-      <span className="text-[12px] text-text-tertiary">{label}</span>
-      <span className="mt-2 line-clamp-2 text-[15px] font-semibold tracking-[-0.01em] text-text-primary">{title}</span>
-      <span className="mt-auto pt-2 text-[12px] tabular-nums text-text-secondary">{detail}</span>
+    <Link href={href} className={cn("info-surface card-lift flex min-h-[7.75rem] flex-col rounded-[1.375rem] bg-surface-1 p-5 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30", className)} data-card="">
+      <span className="text-[0.75rem] text-text-tertiary">{label}</span>
+      <span className="mt-2 line-clamp-2 text-[0.9375rem] font-semibold tracking-[-0.01em] text-text-primary">{title}</span>
+      <span className="mt-auto pt-2 text-[0.75rem] tabular-nums text-text-secondary">{detail}</span>
     </Link>
   );
 }
@@ -133,7 +133,7 @@ export function AllSpendInsights({ className }: { className?: string }) {
             label="Biggest mover vs last month"
             title={
               <span className="inline-flex items-center gap-1.5">
-                {mover.change >= 0 ? <ArrowUpRight size={15} aria-hidden /> : <ArrowDownRight size={15} aria-hidden />}
+                {mover.change >= 0 ? <ArrowUpRight size="0.9375rem" aria-hidden /> : <ArrowDownRight size="0.9375rem" aria-hidden />}
                 {USALI_CHIP_LABEL[mover.department]} {mover.change >= 0 ? "up" : "down"} {money(Math.abs(mover.change))}
               </span>
             }
@@ -187,7 +187,7 @@ export function SpendOverTime({ className }: { className?: string }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <CardTitle>Spend over time</CardTitle>
-          <p className="mt-1 text-[13px] text-text-tertiary">
+          <p className="mt-1 text-[0.8125rem] text-text-tertiary">
             card and invoices · {compact(total)} {view === "day" ? "in the last 30 days" : view === "week" ? "in the last 13 weeks" : "Oct 2025 to date"}
             {current ? ` · ${view === "month" ? "October to date" : view === "week" ? "this week" : "today"} ${compact(current.total)}` : ""}
           </p>
@@ -212,7 +212,7 @@ export function SpendOverTime({ className }: { className?: string }) {
         ariaLabel={`Card and invoice spend by ${view}${scope ? ` at ${propertyName(scope)}` : ""}`}
         data={data}
       />
-      {view === "month" && <p className="mt-4 text-[12px] text-text-tertiary">Seasons by occupancy terciles across the 12 closed months{scope ? "" : ", weighted by rooms"}. Occupancy from Sage Intacct statistical accounts.</p>}
+      {view === "month" && <p className="mt-4 text-[0.75rem] text-text-tertiary">Seasons by occupancy terciles across the 12 closed months{scope ? "" : ", weighted by rooms"}. Occupancy from Sage Intacct statistical accounts.</p>}
     </Card>
   );
 }

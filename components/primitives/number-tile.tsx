@@ -20,17 +20,17 @@ export function NumberTile({ photo, label, value, caption, className, children }
   if (hasPhoto(photo)) {
     return (
       <PhotoTile photo={photo} label={label} value={value} className={className}>
-        {caption && <p className="mt-2 text-[13px] opacity-85">{caption}</p>}
+        {caption && <p className="mt-2 text-[0.8125rem] opacity-85">{caption}</p>}
         {children}
       </PhotoTile>
     );
   }
   return (
-    <Card className={cn("flex min-h-[200px] flex-col", className)} data-photo-fallback={photo}>
+    <Card className={cn("flex min-h-[12.5rem] flex-col", className)} data-photo-fallback={photo}>
       <CardLabel>{label}</CardLabel>
       <div className="mt-auto pt-8">
         <Figure value={value} size="hero" />
-        {caption && <p className="mt-2 text-[13px] text-text-tertiary">{caption}</p>}
+        {caption && <p className="mt-2 text-[0.8125rem] text-text-tertiary">{caption}</p>}
         {children}
       </div>
     </Card>

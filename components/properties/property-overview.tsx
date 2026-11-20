@@ -1,5 +1,7 @@
 "use client";
 
+import { useRootScale } from "@/hooks/use-root-scale";
+
 import { useMemo } from "react";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
@@ -46,6 +48,7 @@ function monthEnd(m: string) {
 }
 
 export function PropertyOverview({ p, range, isMtd, items }: { p: Property; range: DateRange; isMtd: boolean; items: AttentionItem[] }) {
+  const scale = useRootScale();
   const colors = useChartColors();
   const inputs = useSpendInputs();
   const prev = previousPeriod(range.start, range.end, isMtd);
@@ -169,22 +172,22 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
       </StatRow>
 
       <div className="flex flex-wrap items-stretch gap-6">
-      <Card className="min-w-0 flex-[3] basis-[480px] p-5">
-        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">Spend, last 12 months</h2>
+      <Card className="min-w-0 flex-[3] basis-[30rem] p-5">
+        <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-text-primary">Spend, last 12 months</h2>
         <div className="mt-3">
           <ChartLegend items={legend} />
         </div>
         <div
-          className="mt-4 h-[300px]"
+          className="mt-4 h-[18.75rem]"
           role="img"
           aria-label={`Monthly operating spend at ${p.name}, Nov 2025 to Oct 2026: ${monthly.map((m) => `${m.label} ${formatCurrency(m.total)}${m.current ? " to date" : ""}, ${m.cpor === null ? "no occupancy yet" : `${formatCurrency(m.cpor, { cents: true })} per occupied room`}`).join("; ")}`}
         >
           <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={monthly} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+            <ComposedChart data={monthly} margin={{ top: 8 * scale, right: 8 * scale, left: 0, bottom: 0 }}>
               <CartesianGrid vertical={false} stroke={colors.gridline} />
-              <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: colors.axisText, fontSize: 11 }} />
-              <YAxis yAxisId="spend" tickLine={false} axisLine={false} width={56} tick={{ fill: colors.axisText, fontSize: 11 }} tickFormatter={(v) => formatCurrency(v, { compact: true })} />
-              <YAxis yAxisId="cpor" orientation="right" tickLine={false} axisLine={false} width={48} tick={{ fill: colors.axisText, fontSize: 11 }} tickFormatter={(v) => `$${Math.round(v)}`} />
+              <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: colors.axisText, fontSize: "0.6875rem" }} />
+              <YAxis yAxisId="spend" tickLine={false} axisLine={false} width={56 * scale} tick={{ fill: colors.axisText, fontSize: "0.6875rem" }} tickFormatter={(v) => formatCurrency(v, { compact: true })} />
+              <YAxis yAxisId="cpor" orientation="right" tickLine={false} axisLine={false} width={48 * scale} tick={{ fill: colors.axisText, fontSize: "0.6875rem" }} tickFormatter={(v) => `$${Math.round(v)}`} />
               <RTooltip
                 cursor={{ fill: colors.surface2 }}
                 content={({ active, payload }) => {
@@ -216,17 +219,17 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
           </ResponsiveContainer>
         </div>
       </Card>
-      <Card className="min-w-0 flex-[2] basis-[320px] p-5" data-testid="pace-chart">
-        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">Pace this month</h2>
+      <Card className="min-w-0 flex-[2] basis-[20rem] p-5" data-testid="pace-chart">
+        <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-text-primary">Pace this month</h2>
         <div className="mt-3">
           <ChartLegend items={[{ label: "October", color: colors.primary }, { label: "September", color: colors.borderStrong, dashed: true }, { label: "October budget", color: colors.target, dashed: true }]} />
         </div>
-        <div className="mt-4 h-[300px]" role="img" aria-label={`Cumulative operating spend at ${p.name}: October 1–19 ${formatCurrency(pace[18]?.oct ?? 0)}, September 1–19 ${formatCurrency(pace[18]?.sep ?? 0)}, September full month ${formatCurrency(pace[29]?.sep ?? 0)}, October budget ${formatCurrency(pace[30].budget)}.`}>
+        <div className="mt-4 h-[18.75rem]" role="img" aria-label={`Cumulative operating spend at ${p.name}: October 1–19 ${formatCurrency(pace[18]?.oct ?? 0)}, September 1–19 ${formatCurrency(pace[18]?.sep ?? 0)}, September full month ${formatCurrency(pace[29]?.sep ?? 0)}, October budget ${formatCurrency(pace[30].budget)}.`}>
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={pace} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+            <LineChart data={pace} margin={{ top: 8 * scale, right: 8 * scale, left: 0, bottom: 0 }}>
               <CartesianGrid vertical={false} stroke={colors.gridline} />
-              <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fill: colors.axisText, fontSize: 11 }} interval={4} />
-              <YAxis tickLine={false} axisLine={false} width={56} tick={{ fill: colors.axisText, fontSize: 11 }} tickFormatter={(v) => formatCurrency(v, { compact: true })} />
+              <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fill: colors.axisText, fontSize: "0.6875rem" }} interval={4} />
+              <YAxis tickLine={false} axisLine={false} width={56 * scale} tick={{ fill: colors.axisText, fontSize: "0.6875rem" }} tickFormatter={(v) => formatCurrency(v, { compact: true })} />
               <RTooltip
                 content={({ active, payload }) => {
                   if (!active || !payload?.length) return null;
@@ -255,9 +258,9 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
       <Card className="p-0">
         <SectionHeader title="Spend by department" description={`${range.label} · budget is the department's budgeted cost per occupied room times occupied room nights`} />
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-[13px]" aria-label="Spend by department">
+          <table className="w-full text-[0.8125rem]" aria-label="Spend by department">
             <thead>
-              <tr className="border-b border-border text-left text-[12px] font-normal text-text-tertiary">
+              <tr className="border-b border-border text-left text-[0.75rem] font-normal text-text-tertiary">
                 <th scope="col" className="px-5 py-2.5 font-medium">USALI department</th>
                 <th scope="col" className="px-4 py-2.5 text-right font-medium">Spend</th>
                 <th scope="col" className="px-4 py-2.5 text-right font-medium">Budget</th>
@@ -268,7 +271,7 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
             </thead>
             <tbody>
               {deptRows.map((r) => (
-                <tr key={r.d} className="border-b border-border" style={{ height: 44 }}>
+                <tr key={r.d} className="border-b border-border" style={{ height: "2.75rem" }}>
                   <td className="px-5 text-text-primary">{DEPARTMENT_LABEL[r.d]}</td>
                   <td className="px-4 text-right tabular-nums">{money(r.spend)}</td>
                   <td className="px-4 text-right tabular-nums text-text-secondary">{money(r.budget)}</td>
@@ -282,7 +285,7 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
                   </td>
                 </tr>
               ))}
-              <tr className="bg-surface-2 font-medium" style={{ height: 44 }}>
+              <tr className="bg-surface-2 font-medium" style={{ height: "2.75rem" }}>
                 <td className="px-5">Total</td>
                 <td className="px-4 text-right tabular-nums">{money(deptRows.reduce((s, r) => s + r.spend, 0))}</td>
                 <td className="px-4 text-right tabular-nums">{money(deptRows.reduce((s, r) => s + r.budget, 0))}</td>
@@ -296,31 +299,31 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
       </Card>
 
       <div className="flex flex-wrap items-start gap-6">
-        <Card className="min-w-0 flex-1 basis-[360px] p-5">
-          <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4">Top vendors and merchants</h2>
+        <Card className="min-w-0 flex-1 basis-[22.5rem] p-5">
+          <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] mb-4">Top vendors and merchants</h2>
           <BarRowList items={vendors.map(([name, v]) => ({ id: name, label: name, labelExtra: recurringFor(name) ? <RecurringMark item={recurringFor(name)!} /> : undefined, sublabel: v.sources.size > 1 ? "Both" : v.sources.has("bill") ? "Invoice" : "Card", value: v.amount, rightText: money(v.amount) }))} emptyText="No invoices or card spend in this range." />
         </Card>
       </div>
 
       <Card className="p-5">
-        <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4">Accounts and limits</h2>
+        <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] mb-4">Accounts and limits</h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {accounts.map((a) => (
             <Link key={a.id} href={virtualAccountHref(a.id)} className="rounded-lg border border-border p-4 hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30" aria-label={virtualAccountLabel(a)}>
-              <p className="text-[12px] text-text-tertiary">
+              <p className="text-[0.75rem] text-text-tertiary">
                 {PURPOSE_LABEL[a.purpose]} ••{a.accountLast4}
               </p>
-              <p className="mt-1 text-[18px] font-medium tabular-nums text-text-primary">{formatCurrency(a.balance)}</p>
+              <p className="mt-1 text-[1.125rem] font-medium tabular-nums text-text-primary">{formatCurrency(a.balance)}</p>
             </Link>
           ))}
         </div>
         <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
           <div>
-            <p className="mb-1.5 text-[12px] text-text-secondary">Card sub-limit used this cycle</p>
+            <p className="mb-1.5 text-[0.75rem] text-text-secondary">Card sub-limit used this cycle</p>
             <UsageBar used={card.used} limit={card.limit} showLabel ariaLabel={`${p.name} card sub-limit`} />
           </div>
           <div>
-            <p className="mb-1.5 text-[12px] text-text-secondary">FlexPay balance vs sub-limit</p>
+            <p className="mb-1.5 text-[0.75rem] text-text-secondary">FlexPay balance vs sub-limit</p>
             <UsageBar used={flex.used} limit={flex.limit} showLabel ariaLabel={`${p.name} FlexPay sub-limit`} />
           </div>
         </div>
@@ -331,12 +334,12 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
           <SectionHeader title="Capital expenditures" description={`${range.label} · not included in operating spend`} />
           <ul className="mt-4 flex flex-col">
             {capex.map((b) => (
-              <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 text-[13px]">
+              <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 text-[0.8125rem]">
                 <span className="min-w-0">
                   <Link href={`/billpay/bills/${b.id}`} className="text-text-primary underline-offset-2 hover:underline">
                     {inputs.vendors.find((v) => v.id === b.vendorId)?.name} {b.invoiceNumber}
                   </Link>
-                  <span className="block text-[12px] text-text-tertiary">
+                  <span className="block text-[0.75rem] text-text-tertiary">
                     {b.description} · paid from {routedAccountShortLabel(b)}
                   </span>
                 </span>
@@ -346,7 +349,7 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
                 </span>
               </li>
             ))}
-            <li className="flex flex-wrap justify-between gap-3 border-t border-border bg-surface-2 px-5 py-3 text-[13px] font-medium">
+            <li className="flex flex-wrap justify-between gap-3 border-t border-border bg-surface-2 px-5 py-3 text-[0.8125rem] font-medium">
               <span>Total {money(capex.reduce((s, b) => s + b.total, 0))}</span>
               {reserve && <span className="tabular-nums">Reserve after scheduled capex {money(reserve.balance - scheduledCapex)}</span>}
             </li>
@@ -364,16 +367,16 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
           <ul className="mt-4 flex flex-col" aria-label="Needs attention">
             {items.map((i) => (
               <li key={`${i.kind}-${i.id}`}>
-                <Link href={i.href} className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 text-[13px] hover:bg-surface-2">
+                <Link href={i.href} className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 text-[0.8125rem] hover:bg-surface-2">
                   <span className="min-w-0">
                     <span className="text-text-primary">{i.description}</span>
-                    <span className="block text-[12px] text-text-tertiary">
+                    <span className="block text-[0.75rem] text-text-tertiary">
                       {i.kind === "bill" ? "Invoice" : i.kind === "card" ? "Card transaction" : "Expense"} · {i.detail}
                     </span>
                   </span>
                   <span className="flex items-center gap-4 tabular-nums">
                     <span className="text-text-primary">{money(i.amount)}</span>
-                    <span className="w-16 text-right text-[12px] text-text-tertiary">{diffDays(i.date, TODAY)}d old</span>
+                    <span className="w-16 text-right text-[0.75rem] text-text-tertiary">{diffDays(i.date, TODAY)}d old</span>
                   </span>
                 </Link>
               </li>

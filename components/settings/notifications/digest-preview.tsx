@@ -46,8 +46,8 @@ export function DigestPreview({ user, sections }: { user: User; sections: string
     } as Record<string, string[]>;
   }, [bills, vendors, txns, ledger, accounts, connections, cardPolicy, expensePolicy, prefs.thresholds, user.id]);
   return (
-    <div className="flex flex-col gap-4 text-[13px]" data-testid="digest-preview">
-      <p className="text-[12px] text-text-tertiary">
+    <div className="flex flex-col gap-4 text-[0.8125rem]" data-testid="digest-preview">
+      <p className="text-[0.75rem] text-text-tertiary">
         To {user.email} · {formatDate(TODAY)}, {(() => {
           const [h, m] = prefs.digest.daily.time.split(":").map(Number);
           return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
@@ -55,7 +55,7 @@ export function DigestPreview({ user, sections }: { user: User; sections: string
       </p>
       {sections.map((s) => (
         <section key={s} className="rounded-lg border border-border p-4">
-          <h3 className="text-[13px] font-medium text-text-primary">{s}</h3>
+          <h3 className="text-[0.8125rem] font-medium text-text-primary">{s}</h3>
           <ul className="mt-2 flex flex-col gap-1 text-text-secondary">
             {(content[s] ?? []).map((line) => (
               <li key={line}>{line}</li>

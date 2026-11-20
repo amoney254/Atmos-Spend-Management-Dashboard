@@ -94,7 +94,7 @@ function RecurringForm({ initial, onClose }: { initial: RecurringBill; onClose: 
         </Field>
       </div>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-[12px] text-text-secondary">Amount</legend>
+        <legend className="mb-1 text-[0.75rem] text-text-secondary">Amount</legend>
         <Radio name="amount-type" value="fixed" checked={r.amountType === "fixed"} onChange={() => set({ amountType: "fixed", amount: r.amount ?? 0 })} label="Fixed amount · schedules automatically" />
         <Radio name="amount-type" value="variable" checked={r.amountType === "variable"} onChange={() => set({ amountType: "variable", amount: null })} label="Variable · creates a draft each period for review" />
         {r.amountType === "fixed" && <Input aria-label="Fixed amount" inputMode="decimal" value={r.amount ? String(r.amount) : ""} onChange={(e) => set({ amount: Number(e.target.value.replace(/[^\d.]/g, "")) || 0 })} placeholder="0.00" />}
@@ -109,11 +109,11 @@ function RecurringForm({ initial, onClose }: { initial: RecurringBill; onClose: 
         </Select>
       </Field>
       <div>
-        <p className="mb-1.5 text-[12px] text-text-secondary">Next run</p>
+        <p className="mb-1.5 text-[0.75rem] text-text-secondary">Next run</p>
         <DatePicker label="Next run" value={r.nextRun} min={TODAY} onChange={(d) => set({ nextRun: d })} />
       </div>
       <div>
-        <p className="mb-1.5 text-[12px] text-text-secondary">Ends</p>
+        <p className="mb-1.5 text-[0.75rem] text-text-secondary">Ends</p>
         <div className="flex flex-col gap-2">
           <Radio name="ends" value="none" checked={r.endDate === null} onChange={() => set({ endDate: null })} label="No end date" />
           <Radio name="ends" value="date" checked={r.endDate !== null} onChange={() => set({ endDate: addDays(r.nextRun, 365) })} label="On a date" />
@@ -149,8 +149,8 @@ export function RecurringView() {
 
   const columns: Column<RecurringBill>[] = [
     { key: "vendor", header: "Vendor", render: (r) => <VendorCell vendor={vendors.find((v) => v.id === r.vendorId)} sub={r.id} />, sortValue: (r) => vendors.find((v) => v.id === r.vendorId)?.name ?? "" },
-    { key: "property", header: "Property", render: (r) => <span className="block min-w-[140px]">{r.propertyCode ? propertyName(r.propertyCode) : `Portfolio · by ${ALLOCATION_RULE_LABEL[r.allocationRule ?? "equal"].toLowerCase()}`}</span> },
-    { key: "dept", header: "Department", render: (r) => <span className="block min-w-[120px]">{DEPARTMENT_LABEL[r.department]}<span className="block text-[12px] text-text-tertiary">GL {r.glAccount}</span></span> },
+    { key: "property", header: "Property", render: (r) => <span className="block min-w-[8.75rem]">{r.propertyCode ? propertyName(r.propertyCode) : `Portfolio · by ${ALLOCATION_RULE_LABEL[r.allocationRule ?? "equal"].toLowerCase()}`}</span> },
+    { key: "dept", header: "Department", render: (r) => <span className="block min-w-[7.5rem]">{DEPARTMENT_LABEL[r.department]}<span className="block text-[0.75rem] text-text-tertiary">GL {r.glAccount}</span></span> },
     { key: "cadence", header: "Cadence", render: (r) => <span className="whitespace-nowrap">{cadenceLabel(r.cadence, r.dayOfPeriod)}</span>, sortValue: (r) => r.cadence },
     { key: "amount", header: "Amount", align: "right", render: (r) => (r.amountType === "fixed" ? money(r.amount ?? 0) : <span className="text-text-secondary">Variable</span>), sortValue: (r) => r.amount ?? 0 },
     { key: "method", header: "Method", render: (r) => METHOD_LABEL[r.method] },
@@ -183,7 +183,7 @@ export function RecurringView() {
           <>
             <PropertyScopePill />
             <Button variant="primary" onClick={() => setEditing(blank())}>
-              <Plus size={14} />
+              <Plus size="0.875rem" />
               New recurring invoice
             </Button>
           </>

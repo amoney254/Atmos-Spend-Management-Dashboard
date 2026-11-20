@@ -37,14 +37,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-surface-elevated focus:px-4 focus:py-2 focus:text-[13px] focus:shadow-pop">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-surface-elevated focus:px-4 focus:py-2 focus:text-[0.8125rem] focus:shadow-pop">
         Skip to content
       </a>
       <div ref={windowRef} className="app-window" data-app-window="">
         <TopNav onOpenPalette={() => setPaletteOpen(true)} mobileNavOpen={sheetOpen} onToggleMobileNav={() => setSheetOpen((o) => !o)} />
         <SubNav />
         <main id="main" className="px-4 pb-24 pt-6 sm:px-6 lg:px-8">
-          <RouteMotion key={pathname} className="route-enter mx-auto min-w-0 max-w-[1440px]">
+          <RouteMotion key={pathname} className="route-enter mx-auto min-w-0 max-w-[90rem]">
             <Suspense fallback={null}>
               <ScopeUrlSync validCodes={PROPERTY_CODES} />
               {children}

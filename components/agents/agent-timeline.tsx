@@ -23,17 +23,17 @@ export function MessagePreview({ followUp, className }: { followUp: FollowUp; cl
   if (!sent?.channel) return null;
   const Icon = CHANNEL_ICON[sent.channel];
   return (
-    <div className={cn("rounded-[18px] bg-surface-2 p-4", className)} data-testid="message-preview">
-      <div className="flex items-center gap-2 text-[12px] text-text-tertiary">
+    <div className={cn("rounded-[1.125rem] bg-surface-2 p-4", className)} data-testid="message-preview">
+      <div className="flex items-center gap-2 text-[0.75rem] text-text-tertiary">
         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-surface-1 text-text-secondary shadow-[0_0_0_1px_var(--color-border)]">
-          <Icon size={12} strokeWidth={2} />
+          <Icon size="0.75rem" strokeWidth={2} />
         </span>
         <span className="font-medium text-text-secondary">ΛTMOS</span>
         <span>
           {CHANNEL_LABEL[sent.channel]} to {followUp.subject.personName} · {formatAgentDay(sent.at)}, {formatAgentTime(sent.at)}
         </span>
       </div>
-      <p className="mt-2.5 max-w-[46ch] rounded-[16px] rounded-tl-[6px] bg-surface-1 px-3.5 py-2.5 text-[13px] leading-relaxed text-text-primary shadow-[0_1px_2px_rgba(0,0,0,0.05)]">{sent.message}</p>
+      <p className="mt-2.5 max-w-[46ch] rounded-[1rem] rounded-tl-[0.375rem] bg-surface-1 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed text-text-primary shadow-[0_1px_0.125rem_rgba(0,0,0,0.05)]">{sent.message}</p>
     </div>
   );
 }
@@ -47,12 +47,12 @@ export function AgentTimeline({ followUp, showPreview = true, showActions = true
   return (
     <div className={cn("flex flex-col gap-4", className)} data-testid="agent-timeline">
       {showPreview && <MessagePreview followUp={followUp} />}
-      <ol className="relative flex flex-col gap-3 before:absolute before:bottom-3 before:left-[11px] before:top-3 before:w-px before:bg-border" aria-label="Receipt follow-up">
+      <ol className="relative flex flex-col gap-3 before:absolute before:bottom-3 before:left-[0.6875rem] before:top-3 before:w-px before:bg-border" aria-label="Receipt follow-up">
         {followUp.events.map((e, i) => {
           return (
-            <li key={`${e.kind}-${e.at}-${i}`} className="relative flex items-center gap-3 text-[13px]">
+            <li key={`${e.kind}-${e.at}-${i}`} className="relative flex items-center gap-3 text-[0.8125rem]">
               <span className={cn("relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full", e.kind === "received" ? "bg-positive text-white" : "bg-surface-1 text-text-secondary shadow-[0_0_0_1px_var(--color-border-strong)]")}>
-                {createElement(eventIcon(e), { size: 12, strokeWidth: 2 })}
+                {createElement(eventIcon(e), { size: "0.75rem", strokeWidth: 2 })}
               </span>
               <span className="text-text-primary">
                 {e.label} <span className="text-text-tertiary">· {formatAgentDay(e.at)}</span>
@@ -61,9 +61,9 @@ export function AgentTimeline({ followUp, showPreview = true, showActions = true
           );
         })}
         {followUp.status !== "received" && (
-          <li className="relative flex items-center gap-3 text-[13px]">
+          <li className="relative flex items-center gap-3 text-[0.8125rem]">
             <span className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-2 text-text-tertiary">
-              {followUp.status === "paused" ? <Pause size={12} /> : <Clock size={12} />}
+              {followUp.status === "paused" ? <Pause size="0.75rem" /> : <Clock size="0.75rem" />}
             </span>
             <span className="text-text-secondary">{followUp.status === "paused" ? "Follow-ups paused" : "Waiting on reply"}</span>
           </li>
@@ -79,7 +79,7 @@ export function AgentTimeline({ followUp, showPreview = true, showActions = true
               toast(`ΛTMOS nudged ${followUp.subject.personName}.`);
             }}
           >
-            <Send size={13} />
+            <Send size="0.8125rem" />
             Nudge now
           </Button>
           <Button
@@ -90,7 +90,7 @@ export function AgentTimeline({ followUp, showPreview = true, showActions = true
               toast(pausing ? "Follow-ups paused." : "Follow-ups resumed.");
             }}
           >
-            {followUp.status === "paused" ? <Play size={13} /> : <Pause size={13} />}
+            {followUp.status === "paused" ? <Play size="0.8125rem" /> : <Pause size="0.8125rem" />}
             {followUp.status === "paused" ? "Resume follow-ups" : "Pause follow-ups"}
           </Button>
         </div>
@@ -102,11 +102,11 @@ export function AgentTimeline({ followUp, showPreview = true, showActions = true
 /** One line for tables and lists: the latest step. */
 export function AgentStatusLine({ followUp }: { followUp: FollowUp }) {
   const last = followUp.events.at(-1);
-  if (followUp.status === "received" && last) return <span className="text-[12px] text-positive">Receipt received and matched · {formatAgentDay(last.at)}</span>;
-  if (!last) return <span className="text-[12px] text-text-tertiary">ΛTMOS asks shortly</span>;
+  if (followUp.status === "received" && last) return <span className="text-[0.75rem] text-positive">Receipt received and matched · {formatAgentDay(last.at)}</span>;
+  if (!last) return <span className="text-[0.75rem] text-text-tertiary">ΛTMOS asks shortly</span>;
   return (
-    <span className="inline-flex items-center gap-1.5 text-[12px] text-text-secondary">
-      {createElement(eventIcon(last), { size: 12, className: "shrink-0", "aria-hidden": true })}
+    <span className="inline-flex items-center gap-1.5 text-[0.75rem] text-text-secondary">
+      {createElement(eventIcon(last), { size: "0.75rem", className: "shrink-0", "aria-hidden": true })}
       {followUp.status === "paused" ? "Paused" : `${last.label} · ${formatAgentDay(last.at)}`}
     </span>
   );

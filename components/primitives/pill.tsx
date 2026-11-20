@@ -23,8 +23,8 @@ export function Pill({
 }: HTMLAttributes<HTMLSpanElement> & { tone?: PillTone; /** Show "✓" on positive pills (default true). */ check?: boolean }) {
   const showCheck = tone === "positive" && check !== false;
   return (
-    <span className={cn("inline-flex h-[22px] items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[12px] font-medium", TONE_CLASSES[tone], className)} {...props}>
-      {showCheck && <Check size={11} strokeWidth={2.5} className="-ml-0.5 shrink-0" aria-hidden />}
+    <span className={cn("inline-flex h-[1.375rem] items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[0.75rem] font-medium", TONE_CLASSES[tone], className)} {...props}>
+      {showCheck && <Check size="0.6875rem" strokeWidth={2.5} className="-ml-0.5 shrink-0" aria-hidden />}
       {children}
     </span>
   );
@@ -45,7 +45,7 @@ export function StatusDot({ tone = "positive", className }: { tone?: PillTone; c
 /** Row status: a colored dot and plain text. */
 export function StatusText({ tone = "neutral", children, className }: { tone?: PillTone; children: React.ReactNode; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 whitespace-nowrap text-[13px] text-text-secondary", className)}>
+    <span className={cn("inline-flex items-center gap-2 whitespace-nowrap text-[0.8125rem] text-text-secondary", className)}>
       <StatusDot tone={tone} />
       {children}
     </span>

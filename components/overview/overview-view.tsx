@@ -183,7 +183,7 @@ function CashOutByWeek({ loading, className }: { loading: boolean; className?: s
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <CardTitle>Cash out, by week</CardTitle>
-          <p className="mt-1 text-[13px] text-text-tertiary">
+          <p className="mt-1 text-[0.8125rem] text-text-tertiary">
             {compact(paid)} paid in 4 weeks · {compact(scheduled)} to go out in 6
           </p>
         </div>
@@ -228,11 +228,11 @@ function StatementDue({ loading, className }: { loading: boolean; className?: st
       ) : (
         <>
           <Figure value={`${days} days`} size="tile" className="mt-3" />
-          <p className="mt-3 text-[14px] tabular-nums text-text-primary">
+          <p className="mt-3 text-[0.875rem] tabular-nums text-text-primary">
             {money(amount)}
             {scope && <span className="text-text-tertiary"> · {propertyByCode(scope)?.name} share</span>}
           </p>
-          <p className="text-[13px] text-text-tertiary">
+          <p className="text-[0.8125rem] text-text-tertiary">
             {formatMonth("2026-10")} statement · due {formatDate(card.dueDate)}
           </p>
           <div className="mt-auto pt-6">
@@ -246,14 +246,14 @@ function StatementDue({ loading, className }: { loading: boolean; className?: st
                 return (
                   <span
                     key={d}
-                    style={isDue ? { backgroundColor: urgencyColor(urgencyFor(days)), boxShadow: `0 0 0 4px color-mix(in srgb, ${urgencyColor(urgencyFor(days))} 18%, transparent)` } : undefined}
+                    style={isDue ? { backgroundColor: urgencyColor(urgencyFor(days)), boxShadow: `0 0 0 0.25rem color-mix(in srgb, ${urgencyColor(urgencyFor(days))} 18%, transparent)` } : undefined}
                     className={cn("relative rounded-full", isDue ? "h-2.5 w-2.5" : isToday ? "h-2 w-2 bg-text-primary" : weekStart ? "h-1.5 w-1.5 bg-text-tertiary" : "h-1 w-1 bg-border-strong")}
                     aria-hidden
                   />
                 );
               })}
             </div>
-            <div className="mt-2 flex justify-between text-[11px] text-text-tertiary">
+            <div className="mt-2 flex justify-between text-[0.6875rem] text-text-tertiary">
               <span>Today</span>
               <span className="font-medium text-text-primary">{formatDate(card.dueDate)}</span>
             </div>
@@ -276,25 +276,25 @@ function AtmosIsOnIt() {
   return (
     <section aria-label="ΛTMOS is on it" className="mt-4 border-t border-border pt-4">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-[14px] font-semibold text-text-primary">ΛTMOS is on it</h3>
-        <Link href="/agents" className="text-[12px] text-text-secondary hover:text-text-primary">
+        <h3 className="text-[0.875rem] font-semibold text-text-primary">ΛTMOS is on it</h3>
+        <Link href="/agents" className="text-[0.75rem] text-text-secondary hover:text-text-primary">
           Agents
         </Link>
       </div>
-      <p className="mt-1 text-[12px] tabular-nums text-text-tertiary">
+      <p className="mt-1 text-[0.75rem] tabular-nums text-text-tertiary">
         {plural(waiting.length, "receipt")} being collected · {stats.collected} collected this month
       </p>
       <ul className="mt-2 flex flex-col">
         {waiting.slice(0, 3).map((f) => (
           <li key={f.subject.id}>
-            <Link href={f.subject.kind === "txn" ? `/card/transactions?tab=missing&txn=${f.subject.id}` : `/expenses/${f.subject.id}`} className="-mx-3 flex items-center justify-between gap-3 rounded-[12px] px-3 py-2 hover:bg-bg">
+            <Link href={f.subject.kind === "txn" ? `/card/transactions?tab=missing&txn=${f.subject.id}` : `/expenses/${f.subject.id}`} className="-mx-3 flex items-center justify-between gap-3 rounded-[0.75rem] px-3 py-2 hover:bg-bg">
               <span className="min-w-0">
-                <span className="block truncate text-[13px] text-text-primary">
+                <span className="block truncate text-[0.8125rem] text-text-primary">
                   {f.subject.personName} · {f.subject.merchant}
                 </span>
                 <AgentStatusLine followUp={f} />
               </span>
-              <span className="shrink-0 text-[12px] tabular-nums text-text-tertiary">{money(f.subject.amount)}</span>
+              <span className="shrink-0 text-[0.75rem] tabular-nums text-text-tertiary">{money(f.subject.amount)}</span>
             </Link>
           </li>
         ))}
@@ -320,14 +320,14 @@ function WaitingOnYou({ loading, className }: { loading: boolean; className?: st
     <Card className={cn("flex flex-col", className)}>
       <div className="flex items-center justify-between gap-3">
         <CardTitle>Needs you</CardTitle>
-        {total > 0 ? <span className="rounded-full bg-accent-tint px-2.5 py-0.5 text-[12px] font-medium tabular-nums text-accent-ink">{total}</span> : null}
+        {total > 0 ? <span className="rounded-full bg-accent-tint px-2.5 py-0.5 text-[0.75rem] font-medium tabular-nums text-accent-ink">{total}</span> : null}
       </div>
       {loading ? (
         <OverviewSkeleton rows={5} />
       ) : total === 0 ? (
         <div className="mt-5 flex flex-1 items-center gap-5">
-          <AtmospherePhoto className="h-[150px] w-[120px] shrink-0" />
-          <p className="text-[15px] text-text-primary">Nothing is waiting on you</p>
+          <AtmospherePhoto className="h-[9.375rem] w-[7.5rem] shrink-0" />
+          <p className="text-[0.9375rem] text-text-primary">Nothing is waiting on you</p>
         </div>
       ) : (
         <ul className="mt-3 flex flex-col">
@@ -336,18 +336,18 @@ function WaitingOnYou({ loading, className }: { loading: boolean; className?: st
             const red = i.key === "failed" && i.count > 0;
             return (
               <li key={i.key}>
-                <Link href={i.href} className="group -mx-3 flex items-center gap-3 rounded-[14px] px-3 py-2.5 transition-colors duration-[120ms] hover:bg-bg">
+                <Link href={i.href} className="group -mx-3 flex items-center gap-3 rounded-[0.875rem] px-3 py-2.5 transition-colors duration-[120ms] hover:bg-bg">
                   <Avatar name={i.title} icon={Icon} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px] font-medium text-text-primary">{i.title}</span>
-                    <span className="block truncate text-[12px] tabular-nums text-text-tertiary">
+                    <span className="block truncate text-[0.875rem] font-medium text-text-primary">{i.title}</span>
+                    <span className="block truncate text-[0.75rem] tabular-nums text-text-tertiary">
                       {i.amount !== null && i.count > 0 ? `${money(i.amount)} · ` : ""}
                       {i.count === 0 ? "None" : plural(i.count, i.key === "vendors" ? "vendor" : i.key === "card" ? "transaction" : i.key === "failed" ? "payment" : "invoice")}
                     </span>
                   </span>
                   <span
                     className={cn(
-                      "flex h-[22px] min-w-[28px] items-center justify-center rounded-full px-2 text-[12px] font-medium tabular-nums",
+                      "flex h-[1.375rem] min-w-[1.75rem] items-center justify-center rounded-full px-2 text-[0.75rem] font-medium tabular-nums",
                       i.count === 0 ? "bg-surface-2 text-text-tertiary" : red ? "bg-negative-tint text-negative" : "bg-accent-tint text-accent-ink"
                     )}
                   >
@@ -401,17 +401,17 @@ function SinceLastMonday({ loading, className }: { loading: boolean; className?:
         <ol className="relative flex flex-col">
           {items.slice(0, 6).map((n, i, arr) => (
             <li key={n.id} className="relative flex gap-3 pb-4 last:pb-0">
-              {i < arr.length - 1 && <span className="absolute left-[3px] top-3 h-full w-px bg-border" aria-hidden />}
-              <span className="relative mt-1.5 h-[7px] w-[7px] shrink-0 rounded-full" style={{ backgroundColor: DOT_FOR_EVENT[n.eventId] ?? ORANGE }} aria-hidden />
+              {i < arr.length - 1 && <span className="absolute left-[0.1875rem] top-3 h-full w-px bg-border" aria-hidden />}
+              <span className="relative mt-1.5 h-[0.4375rem] w-[0.4375rem] shrink-0 rounded-full" style={{ backgroundColor: DOT_FOR_EVENT[n.eventId] ?? ORANGE }} aria-hidden />
               <Link href={n.href} className="min-w-0 flex-1 rounded-md hover:opacity-80">
-                <span className="block truncate text-[13px] text-text-primary">{eventById(n.eventId).label.replace(/\s*\{threshold\}/, "")}</span>
-                <span className="block truncate text-[12px] text-text-tertiary">
+                <span className="block truncate text-[0.8125rem] text-text-primary">{eventById(n.eventId).label.replace(/\s*\{threshold\}/, "")}</span>
+                <span className="block truncate text-[0.75rem] text-text-tertiary">
                   {n.fact} · {formatAgo(n.at)}
                 </span>
               </Link>
             </li>
           ))}
-          {items.length === 0 && <li className="text-[13px] text-text-tertiary">No activity since {formatDate(lastMonday())}.</li>}
+          {items.length === 0 && <li className="text-[0.8125rem] text-text-tertiary">No activity since {formatDate(lastMonday())}.</li>}
         </ol>
       )}
     </Accordion>
@@ -455,7 +455,7 @@ function PropertiesStrip({ loading, className }: { loading: boolean; className?:
       key: "card",
       header: "Card sub-limit",
       render: (r) => (
-        <UsageBar size="sm" used={r.used} limit={r.limit} showLabel className="min-w-[200px] max-w-[260px]" ariaLabel={`${r.name} card sub-limit`} />
+        <UsageBar size="sm" used={r.used} limit={r.limit} showLabel className="min-w-[12.5rem] max-w-[16.25rem]" ariaLabel={`${r.name} card sub-limit`} />
       ),
       sortValue: (r) => (r.limit ? r.used / r.limit : 0),
     },
@@ -465,13 +465,13 @@ function PropertiesStrip({ loading, className }: { loading: boolean; className?:
       <div className="flex flex-wrap items-center justify-between gap-3 px-6 pb-2 pt-6">
         <div className="flex items-baseline gap-2.5">
           <CardTitle>Properties</CardTitle>
-          <span className="text-[13px] tabular-nums text-text-tertiary">
+          <span className="text-[0.8125rem] tabular-nums text-text-tertiary">
             {plural(rows.length, "property", "properties")} · {compact(rows.reduce((t, r) => t + r.mtd, 0))} MTD
           </span>
         </div>
-        <Link href="/properties" className="press inline-flex h-8 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-[13px] font-medium text-text-primary hover:bg-[#ebe9e5]">
+        <Link href="/properties" className="press inline-flex h-8 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-[0.8125rem] font-medium text-text-primary hover:bg-[#ebe9e5]">
           All properties
-          <ArrowRight size={13} />
+          <ArrowRight size="0.8125rem" />
         </Link>
       </div>
       <div className="pb-3">
@@ -489,12 +489,12 @@ function OverviewSkeleton({ lines = [], chart, rows }: { lines?: number[]; chart
     <div className="mt-3 flex flex-1 flex-col gap-3" role="status" aria-label="Loading">
       {lines.map((h, i) => (
         <div key={i} className="flex items-center" style={{ height: h }}>
-          <Skeleton className={i === 0 ? "h-[75%] w-40 rounded-[10px]" : "h-3 w-32"} />
+          <Skeleton className={i === 0 ? "h-[75%] w-40 rounded-[0.625rem]" : "h-3 w-32"} />
         </div>
       ))}
       {rows !== undefined &&
         Array.from({ length: rows }, (_, i) => (
-          <div key={i} className="flex h-[52px] items-center gap-3">
+          <div key={i} className="flex h-[3.25rem] items-center gap-3">
             <Skeleton className="h-8 w-8 shrink-0" />
             <div className="flex flex-1 flex-col gap-1.5">
               <Skeleton className="h-3 w-2/3" />
@@ -504,7 +504,7 @@ function OverviewSkeleton({ lines = [], chart, rows }: { lines?: number[]; chart
         ))}
       {chart !== undefined && (
         <div className="mt-auto" style={{ height: chart }}>
-          <Skeleton className="h-full w-full rounded-[14px]" />
+          <Skeleton className="h-full w-full rounded-[0.875rem]" />
         </div>
       )}
     </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useRootScale } from "@/hooks/use-root-scale";
+
 import {
   CardSpendSelects,
   NoMatchingSpend,
@@ -85,6 +87,7 @@ function lastYearDaily(date: ISODate, current: number): number {
 }
 
 export function AnalyticsView() {
+  const scale = useRootScale();
   const spendFilters = useCardSpendFilters();
   const { apply: applySpend } = spendFilters;
   const colors = useChartColors();
@@ -379,7 +382,7 @@ export function AnalyticsView() {
                       ? `Spend by ${interval === "daily" ? "day" : interval === "weekly" ? "week" : "month"}`
                       : "Cumulative spend"}
                   </CardTitle>
-                  <p className="mt-1 text-[13px] text-text-tertiary">
+                  <p className="mt-1 text-[0.8125rem] text-text-tertiary">
                     {money(spend)} · {compLabel} {money(prevSpend)}
                   </p>
                 </div>
@@ -429,25 +432,25 @@ export function AnalyticsView() {
                   })}
                 />
               ) : (
-                <div className="mt-6 h-[280px]" role="img" aria-label={summary}>
+                <div className="mt-6 h-[17.5rem]" role="img" aria-label={summary}>
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart
                       data={series}
-                      margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+                      margin={{ top: 8 * scale, right: 8 * scale, left: 0, bottom: 0 }}
                     >
                       <XAxis
                         dataKey="bucket"
                         tickLine={false}
                         axisLine={false}
-                        tick={{ fill: colors.axisText, fontSize: 11 }}
+                        tick={{ fill: colors.axisText, fontSize: "0.6875rem" }}
                         tickFormatter={bucketLabel}
                         minTickGap={24}
                       />
                       <YAxis
                         tickLine={false}
                         axisLine={false}
-                        width={56}
-                        tick={{ fill: colors.axisText, fontSize: 11 }}
+                        width={56 * scale}
+                        tick={{ fill: colors.axisText, fontSize: "0.6875rem" }}
                         tickFormatter={(v) =>
                           formatCurrency(v, { compact: true })
                         }
@@ -518,7 +521,7 @@ export function AnalyticsView() {
             </Card>
             <Card className="xl:col-span-4">
               <CardTitle>Spend by department</CardTitle>
-              <p className="mt-1 text-[13px] text-text-tertiary">
+              <p className="mt-1 text-[0.8125rem] text-text-tertiary">
                 {range.label} · {deptSegments.length} departments ·{" "}
                 {categories.length} categories
               </p>

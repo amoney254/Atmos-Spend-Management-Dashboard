@@ -55,8 +55,8 @@ export function DeltaLine({
 }) {
   const Arrow = value > 0 ? ArrowUp : value < 0 ? ArrowDown : Minus;
   return (
-    <span className={cn("inline-flex items-center gap-1 text-[12px] tabular-nums", TONE_CLASS[tone], className)} title={title}>
-      <Arrow size={12} strokeWidth={2.5} className="shrink-0" />
+    <span className={cn("inline-flex items-center gap-1 text-[0.75rem] tabular-nums", TONE_CLASS[tone], className)} title={title}>
+      <Arrow size="0.75rem" strokeWidth={2.5} className="shrink-0" />
       {children}
     </span>
   );
@@ -66,8 +66,8 @@ export function DeltaLine({
 export function DeltaPill({ value, children, className }: { value: number; children: React.ReactNode; className?: string }) {
   const Arrow = value > 0 ? ArrowUp : value < 0 ? ArrowDown : Minus;
   return (
-    <span className={cn("inline-flex h-[22px] items-center gap-1 whitespace-nowrap rounded-full bg-surface-2 px-2.5 text-[12px] tabular-nums text-text-secondary", className)}>
-      <Arrow size={11} strokeWidth={2.25} className="shrink-0" aria-hidden />
+    <span className={cn("inline-flex h-[1.375rem] items-center gap-1 whitespace-nowrap rounded-full bg-surface-2 px-2.5 text-[0.75rem] tabular-nums text-text-secondary", className)}>
+      <Arrow size="0.6875rem" strokeWidth={2.25} className="shrink-0" aria-hidden />
       {children}
     </span>
   );

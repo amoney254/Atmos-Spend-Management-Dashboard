@@ -43,12 +43,12 @@ export function BarRowList({
         const content = (
           <>
             <div className="flex items-center justify-between pb-2">
-              <span className="text-[13px] text-text-primary">
+              <span className="text-[0.8125rem] text-text-primary">
                 {item.label}
                 {item.labelExtra && <span className="ml-1.5 inline-flex align-middle">{item.labelExtra}</span>}
                 {item.sublabel && <span className="text-text-tertiary"> · {item.sublabel}</span>}
               </span>
-              <span className="tabular-nums text-[13px] text-text-primary">
+              <span className="tabular-nums text-[0.8125rem] text-text-primary">
                 {hasValue ? item.rightText : emptyText}
               </span>
             </div>

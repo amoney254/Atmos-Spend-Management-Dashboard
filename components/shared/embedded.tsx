@@ -7,5 +7,5 @@ export function ViewBody({ embedded, children }: { embedded: boolean; children: 
 }
 
 export function ScopedNote({ code }: { code: string }) {
-  return <p className="-mb-3 text-[12px] text-text-tertiary">Scoped to {propertyName(code)}</p>;
+  return <p className="-mb-3 text-[0.75rem] text-text-tertiary">Scoped to {propertyName(code)}</p>;
 }

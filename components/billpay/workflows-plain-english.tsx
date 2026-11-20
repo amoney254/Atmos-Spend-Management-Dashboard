@@ -34,14 +34,14 @@ export function PlainEnglishWorkflows() {
 
   return (
     <div className="flex flex-wrap items-start gap-6">
-      <Card className="flex min-w-0 flex-[3] basis-[420px] flex-col gap-3 p-5">
-        <label htmlFor="workflow-text" className="text-[13px] font-medium text-text-primary">
+      <Card className="flex min-w-0 flex-[3] basis-[26.25rem] flex-col gap-3 p-5">
+        <label htmlFor="workflow-text" className="text-[0.8125rem] font-medium text-text-primary">
           Approval rules
         </label>
-        <p className="text-[12px] text-text-secondary">One numbered sentence per rule. Steps from every sentence that matches an invoice merge in this order: General Manager, AP Manager, Regional Controller, CFO.</p>
-        <Textarea id="workflow-text" value={text} onChange={(e) => setDraft(e.target.value)} className="min-h-[220px] p-4 text-[14px] leading-relaxed" spellCheck />
+        <p className="text-[0.75rem] text-text-secondary">One numbered sentence per rule. Steps from every sentence that matches an invoice merge in this order: General Manager, AP Manager, Regional Controller, CFO.</p>
+        <Textarea id="workflow-text" value={text} onChange={(e) => setDraft(e.target.value)} className="min-h-[13.75rem] p-4 text-[0.875rem] leading-relaxed" spellCheck />
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[12px] text-text-tertiary">{dirty ? "Unsaved changes" : "Saved"}</p>
+          <p className="text-[0.75rem] text-text-tertiary">{dirty ? "Unsaved changes" : "Saved"}</p>
           <div className="flex gap-2">
             <Button disabled={!dirty} onClick={() => setDraft(null)}>
               Discard changes
@@ -52,25 +52,25 @@ export function PlainEnglishWorkflows() {
           </div>
         </div>
       </Card>
-      <section aria-label="How ΛTMOS reads this" className="flex min-w-0 flex-[2] basis-[320px] flex-col gap-3">
-        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">How ΛTMOS reads this</h2>
+      <section aria-label="How ΛTMOS reads this" className="flex min-w-0 flex-[2] basis-[20rem] flex-col gap-3">
+        <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-text-primary">How ΛTMOS reads this</h2>
         {sentences.map((s) => (
           <Card key={s.index} className="p-4" data-testid="workflow-reading">
-            <p className="text-[12px] text-text-tertiary">Sentence {s.index}</p>
+            <p className="text-[0.75rem] text-text-tertiary">Sentence {s.index}</p>
             {s.rule ? (
               <>
-                <p className="mt-1 text-[13px] text-text-primary">{describeConditions(s.rule.conditionGroups)}</p>
+                <p className="mt-1 text-[0.8125rem] text-text-primary">{describeConditions(s.rule.conditionGroups)}</p>
                 <div className="mt-2">
                   <StepChips steps={s.rule.steps} />
                 </div>
-                {!s.rule.active && <p className="mt-2 text-[12px] text-text-tertiary">Turned off in the Rules view</p>}
+                {!s.rule.active && <p className="mt-2 text-[0.75rem] text-text-tertiary">Turned off in the Rules view</p>}
               </>
             ) : (
-              <p className="mt-1 text-[13px] text-negative">{s.problem}</p>
+              <p className="mt-1 text-[0.8125rem] text-negative">{s.problem}</p>
             )}
           </Card>
         ))}
-        {sentences.length === 0 && <p className="text-[13px] text-text-secondary">No sentences yet.</p>}
+        {sentences.length === 0 && <p className="text-[0.8125rem] text-text-secondary">No sentences yet.</p>}
       </section>
       <Modal
         open={confirming}
@@ -95,7 +95,7 @@ export function PlainEnglishWorkflows() {
       >
         <ol className="flex flex-col gap-3">
           {readable.map((s) => (
-            <li key={s.index} className="text-[13px]">
+            <li key={s.index} className="text-[0.8125rem]">
               <p className="text-text-primary">
                 {s.index}. {describeConditions(s.rule!.conditionGroups)}
               </p>

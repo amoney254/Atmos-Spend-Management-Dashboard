@@ -34,7 +34,7 @@ export function PropertyCash({ p }: { p: Property }) {
   const scheduled = ledger.filter((e) => e.status === "scheduled" && e.billId && (e.type === "ach-bill-payment" || e.type === "flexpay-disbursement" || e.type === "flexpay-repayment") && billInScope(byBill.get(e.billId)!, p.code)).sort((a, b) => a.date.localeCompare(b.date));
   const columns: Column<LedgerEntry>[] = [
     { key: "date", header: "Pays on", render: (e) => <span className="whitespace-nowrap">{formatDate(e.date)}</span>, sortValue: (e) => e.date },
-    { key: "vendor", header: "Vendor", render: (e) => <span className="block min-w-[160px]">{e.type === "flexpay-repayment" ? "ΛTMOS · FlexPay repayment" : e.counterparty}<span className="block text-[12px] text-text-tertiary">{e.billId}</span></span>, sortValue: (e) => e.counterparty },
+    { key: "vendor", header: "Vendor", render: (e) => <span className="block min-w-[10rem]">{e.type === "flexpay-repayment" ? "ΛTMOS · FlexPay repayment" : e.counterparty}<span className="block text-[0.75rem] text-text-tertiary">{e.billId}</span></span>, sortValue: (e) => e.counterparty },
     { key: "method", header: "Method", render: (e) => <span className="whitespace-nowrap">{e.type === "flexpay-repayment" ? "FlexPay repayment" : e.method ? METHOD_LABEL[e.method] : "ACH"}</span> },
     { key: "from", header: "From account", render: (e) => <span className="whitespace-nowrap">{accountLabel(e.accountId, accounts, true)}</span> },
     { key: "amount", header: "Amount", align: "right", render: (e) => money(e.amount), sortValue: (e) => e.amount },
@@ -48,28 +48,28 @@ export function PropertyCash({ p }: { p: Property }) {
           return (
             <Card key={a.id} className="p-5" data-testid="property-account">
               <div className="flex items-start justify-between gap-2">
-                <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">
+                <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-text-primary">
                   {PURPOSE_LABEL[a.purpose]} <span className="tabular-nums text-text-tertiary">••{a.accountLast4}</span>
                 </h2>
-                <Link href={virtualAccountHref(a.id)} className="text-[12px] text-text-secondary hover:text-text-primary">
+                <Link href={virtualAccountHref(a.id)} className="text-[0.75rem] text-text-secondary hover:text-text-primary">
                   Details
                 </Link>
               </div>
-              <p className="mt-3 text-[22px] font-medium tabular-nums text-text-primary">{formatCurrency(a.balance)}</p>
+              <p className="mt-3 text-[1.375rem] font-medium tabular-nums text-text-primary">{formatCurrency(a.balance)}</p>
               <div className="mt-4">
                 {a.limits.dailyOutgoing !== null ? (
                   <>
-                    <p className="mb-1.5 text-[12px] text-text-secondary">
+                    <p className="mb-1.5 text-[0.75rem] text-text-secondary">
                       Today&apos;s outgoing · limit {formatCurrency(a.limits.dailyOutgoing)} per day, {formatCurrency(a.limits.perPayment ?? 0)} per payment
                     </p>
                     <UsageBar size="sm" used={a.usedToday} limit={a.limits.dailyOutgoing} showLabel ariaLabel={`${PURPOSE_LABEL[a.purpose]} outgoing today`} />
                   </>
                 ) : (
-                  <p className="text-[12px] text-text-secondary">No vendor payments. Payroll debits only.</p>
+                  <p className="text-[0.75rem] text-text-secondary">No vendor payments. Payroll debits only.</p>
                 )}
               </div>
-              <p className="mt-4 text-[12px] text-text-tertiary">Scheduled debits, next 4 weeks</p>
-              <p className="text-[13px] tabular-nums text-text-primary">{money(debits)}</p>
+              <p className="mt-4 text-[0.75rem] text-text-tertiary">Scheduled debits, next 4 weeks</p>
+              <p className="text-[0.8125rem] tabular-nums text-text-primary">{money(debits)}</p>
             </Card>
           );
         })}

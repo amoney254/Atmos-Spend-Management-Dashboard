@@ -49,13 +49,13 @@ export function PhotoTile({
   const imgRef = useCallback((img: HTMLImageElement | null) => {
     if (img?.complete && img.naturalWidth > 0) setLoaded(true);
   }, []);
-  const shadow = p.bottomScrim ? "0 1px 24px rgba(0,0,0,.18)" : undefined;
+  const shadow = p.bottomScrim ? "0 1px 1.5rem rgba(0,0,0,.18)" : undefined;
 
   return (
     <section
       data-card=""
       aria-label={label}
-      className={cn("photo-tile relative isolate flex min-h-[280px] flex-col overflow-hidden rounded-[22px] p-5 shadow-card sm:p-6", className)}
+      className={cn("photo-tile relative isolate flex min-h-[17.5rem] flex-col overflow-hidden rounded-[1.375rem] p-5 shadow-card sm:p-6", className)}
       style={{ backgroundColor: p.averageColor, color: p.textColor }}
     >
       <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden>
@@ -75,12 +75,12 @@ export function PhotoTile({
       </div>
 
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[13px] font-medium" style={{ color: p.textSecondary, textShadow: shadow }}>
+        <p className="text-[0.8125rem] font-medium" style={{ color: p.textSecondary, textShadow: shadow }}>
           {label}
         </p>
         {href && (
           <Link href={href} aria-label={hrefLabel ?? `Open ${label}`} className="glass-button -my-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
-            <ArrowUpRight size={15} strokeWidth={2} />
+            <ArrowUpRight size="0.9375rem" strokeWidth={2} />
           </Link>
         )}
       </div>
@@ -103,7 +103,7 @@ export function PhotoTile({
 /** Legend row on a photo tile: 12px text, 6px dots, 14px under the figure. */
 export function PhotoLegend({ items }: { items: { label: React.ReactNode; color: string }[] }) {
   return (
-    <ul className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] tabular-nums text-white/85">
+    <ul className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.75rem] tabular-nums text-white/85">
       {items.map((i, n) => (
         <li key={n} className="flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: i.color }} aria-hidden />

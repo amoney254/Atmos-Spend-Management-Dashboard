@@ -41,25 +41,25 @@ export function FlexPayDetailView({ id }: { id: string }) {
     <PageBody>
       <PageHeader back={{ href: "/credit/flexpay", label: "FlexPay" }} title={flexPayLabel(loan, vendor?.name ?? "Vendor")} status={<FlexPayStatusPill status={loan.status} />} subtitle={`${loan.id} · ${loan.propertyLabel} · FlexPay ${loan.term}`} />
       <div className="flex flex-wrap items-start gap-6">
-        <Card className="min-w-0 flex-1 basis-[320px] p-5">
-          <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4">Timeline</h2>
+        <Card className="min-w-0 flex-1 basis-[20rem] p-5">
+          <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] mb-4">Timeline</h2>
           <ol className="flex flex-col gap-4">
             {steps.map((s, i) => (
               <li key={s.label} className="relative flex gap-3">
-                {i < steps.length - 1 && <span className="absolute left-[11px] top-7 h-[calc(100%-12px)] w-px bg-border" aria-hidden />}
-                <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full border", s.negative ? "border-negative text-negative" : s.done ? "border-text-primary bg-text-primary text-white" : "border-border-strong bg-surface-elevated")}>{s.done && !s.negative && <Check size={12} strokeWidth={3} />}</span>
+                {i < steps.length - 1 && <span className="absolute left-[0.6875rem] top-7 h-[calc(100%-0.75rem)] w-px bg-border" aria-hidden />}
+                <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full border", s.negative ? "border-negative text-negative" : s.done ? "border-text-primary bg-text-primary text-white" : "border-border-strong bg-surface-elevated")}>{s.done && !s.negative && <Check size="0.75rem" strokeWidth={3} />}</span>
                 <div>
-                  <p className={cn("text-[13px]", s.negative ? "text-negative" : "text-text-primary")}>{s.label}</p>
-                  <p className="text-[12px] text-text-tertiary">{s.date}</p>
+                  <p className={cn("text-[0.8125rem]", s.negative ? "text-negative" : "text-text-primary")}>{s.label}</p>
+                  <p className="text-[0.75rem] text-text-tertiary">{s.date}</p>
                 </div>
               </li>
             ))}
           </ol>
-          {loan.status === "overdue" && <p className="mt-4 text-[13px] text-negative">Repayment returned R01 · {RETURN_CODES.R01}</p>}
+          {loan.status === "overdue" && <p className="mt-4 text-[0.8125rem] text-negative">Repayment returned R01 · {RETURN_CODES.R01}</p>}
         </Card>
-        <Card className="min-w-0 flex-1 basis-[320px] p-5">
-          <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4">Breakdown</h2>
-          <dl className="flex flex-col gap-1.5 text-[13px]">
+        <Card className="min-w-0 flex-1 basis-[20rem] p-5">
+          <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] mb-4">Breakdown</h2>
+          <dl className="flex flex-col gap-1.5 text-[0.8125rem]">
             {[
               ["Invoice amount", money(loan.amount)],
               ["Term", `${loan.term} days`],
@@ -78,11 +78,11 @@ export function FlexPayDetailView({ id }: { id: string }) {
               <dd className="font-medium tabular-nums text-text-primary">{money(quote.totalRepay)}</dd>
             </div>
           </dl>
-          <div className="mt-5 flex flex-col gap-1 border-t border-border pt-4 text-[13px]">
-            <p className="text-[12px] text-text-tertiary">Repayment account</p>
+          <div className="mt-5 flex flex-col gap-1 border-t border-border pt-4 text-[0.8125rem]">
+            <p className="text-[0.75rem] text-text-tertiary">Repayment account</p>
             <p className="text-text-primary">{accountLabel(loan.repaymentAccountId, accounts)}</p>
           </div>
-          <Link href={`/billpay/bills/${loan.billId}`} className="mt-4 inline-block text-[13px] underline underline-offset-2">
+          <Link href={`/billpay/bills/${loan.billId}`} className="mt-4 inline-block text-[0.8125rem] underline underline-offset-2">
             View invoice {loan.billId}
           </Link>
         </Card>

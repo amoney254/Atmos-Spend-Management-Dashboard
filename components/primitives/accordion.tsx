@@ -47,7 +47,7 @@ export function Accordion({ id, title, summary, defaultOpen = false, children, c
   }, [page, id]);
 
   return (
-    <section data-card="" data-accordion={id} data-open={open || undefined} className={cn("info-surface rounded-[22px] bg-surface-1 shadow-card", className)}>
+    <section data-card="" data-accordion={id} data-open={open || undefined} className={cn("info-surface rounded-[1.375rem] bg-surface-1 shadow-card", className)}>
       <h3 className="m-0">
         <button
           id={buttonId}
@@ -58,13 +58,13 @@ export function Accordion({ id, title, summary, defaultOpen = false, children, c
             setOpen(!open);
             writeOpen(page, id, !open);
           }}
-          className="flex min-h-14 w-full items-center gap-4 rounded-[22px] px-6 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
+          className="flex min-h-14 w-full items-center gap-4 rounded-[1.375rem] px-6 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
         >
           <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-semibold tracking-[-0.01em] text-text-primary">{title}</span>
-            {summary && <span className="block truncate text-[13px] text-text-tertiary">{summary}</span>}
+            <span className="block text-[0.9375rem] font-semibold tracking-[-0.01em] text-text-primary">{title}</span>
+            {summary && <span className="block truncate text-[0.8125rem] text-text-tertiary">{summary}</span>}
           </span>
-          <ChevronDown size={16} className={cn("shrink-0 text-text-tertiary transition-transform duration-[280ms] ease-[var(--ease-out)]", open && "rotate-180")} aria-hidden />
+          <ChevronDown size="1rem" className={cn("shrink-0 text-text-tertiary transition-transform duration-[280ms] ease-[var(--ease-out)]", open && "rotate-180")} aria-hidden />
         </button>
       </h3>
       <div id={regionId} role="region" aria-labelledby={buttonId} className={cn("grid transition-[grid-template-rows] duration-[280ms] ease-[var(--ease-out)] motion-reduce:transition-none", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")} inert={!open}>

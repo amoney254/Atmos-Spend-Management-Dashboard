@@ -39,19 +39,19 @@ export function ClauseRow({ clause, onHover }: { clause: PolicyClause; onHover?:
   if (!clause.check)
     return (
       <li {...events} className="rounded-lg border border-warning/30 bg-warning/5 p-3 outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
-        <p className="text-[13px] text-warning">Sentence {clause.sentenceIndex} isn&apos;t mapped to a check.</p>
-        <p className="mt-1 text-[12px] text-text-secondary">{clause.sourceText}</p>
-        <p className="mt-1 text-[12px] text-text-tertiary">Nothing is enforced for this sentence until it is rewritten.</p>
+        <p className="text-[0.8125rem] text-warning">Sentence {clause.sentenceIndex} isn&apos;t mapped to a check.</p>
+        <p className="mt-1 text-[0.75rem] text-text-secondary">{clause.sourceText}</p>
+        <p className="mt-1 text-[0.75rem] text-text-tertiary">Nothing is enforced for this sentence until it is rewritten.</p>
       </li>
     );
   const f = checkFacts(clause.check);
   return (
     <li {...events} className="rounded-lg border border-border bg-surface-elevated p-3 outline-none hover:border-border-strong focus-visible:ring-2 focus-visible:ring-text-primary/30">
-      <p className="text-[13px] text-text-primary">
+      <p className="text-[0.8125rem] text-text-primary">
         <span className="mr-2 tabular-nums text-text-tertiary">{clause.sentenceIndex}</span>
         {clause.check.summary}
       </p>
-      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[12px]">
+      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[0.75rem]">
         <dt className="text-text-tertiary">Applies to</dt>
         <dd className="text-text-secondary">{f.appliesTo}</dd>
         <dt className="text-text-tertiary">Limit</dt>
@@ -164,22 +164,22 @@ export function PolicyEditor({ scope, title, controls }: { scope: Exclude<Policy
               v{doc.version} · {formatDate(doc.editedAt)} · {actorName(doc.editedBy)}
             </Pill>
             <Button onClick={() => setHistoryOpen(true)}>
-              <History size={14} />
+              <History size="0.875rem" />
               History
             </Button>
           </>
         }
       />
       <div className="flex flex-wrap items-start gap-6">
-        <Card className="min-w-0 flex-[3] basis-[420px] p-5">
+        <Card className="min-w-0 flex-[3] basis-[26.25rem] p-5">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="text-[17px] font-semibold tracking-[-0.01em]">Policy</h2>
-            <span className="text-[12px] text-text-tertiary">
+            <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">Policy</h2>
+            <span className="text-[0.75rem] text-text-tertiary">
               {formatNumber(words)} words{dirty && <span className="ml-2 text-warning">· Unsaved changes</span>}
             </span>
           </div>
           <div className="relative isolate">
-            <div ref={overlayRef} aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap break-words rounded-lg border border-transparent p-5 text-[14px] leading-relaxed text-transparent">
+            <div ref={overlayRef} aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap break-words rounded-lg border border-transparent p-5 text-[0.875rem] leading-relaxed text-transparent">
               {highlight ? (
                 <>
                   {text.slice(0, highlight.start)}
@@ -198,7 +198,7 @@ export function PolicyEditor({ scope, title, controls }: { scope: Exclude<Policy
                 if (overlayRef.current) overlayRef.current.scrollTop = e.currentTarget.scrollTop;
               }}
               spellCheck
-              className="relative block min-h-[420px] w-full resize-y rounded-lg border border-border bg-transparent p-5 text-[14px] leading-relaxed text-text-primary focus:border-text-tertiary focus:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
+              className="relative block min-h-[26.25rem] w-full resize-y rounded-lg border border-border bg-transparent p-5 text-[0.875rem] leading-relaxed text-text-primary focus:border-text-tertiary focus:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
             />
             <div aria-hidden className="absolute inset-0 -z-10 rounded-lg bg-surface-elevated" />
           </div>
@@ -218,9 +218,9 @@ export function PolicyEditor({ scope, title, controls }: { scope: Exclude<Policy
             </Button>
           </div>
         </Card>
-        <Card className="min-w-0 flex-[2] basis-[320px] p-5">
-          <h2 className="text-[17px] font-semibold tracking-[-0.01em]">How ΛTMOS reads this</h2>
-          <p className="mt-0.5 text-[12px] text-text-tertiary">
+        <Card className="min-w-0 flex-[2] basis-[20rem] p-5">
+          <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">How ΛTMOS reads this</h2>
+          <p className="mt-0.5 text-[0.75rem] text-text-tertiary">
             {clauses.filter((c) => c.check).length} of {clauses.length} sentences mapped to checks
           </p>
           <ol className="mt-4 flex flex-col gap-2">
@@ -252,7 +252,7 @@ export function PolicyEditor({ scope, title, controls }: { scope: Exclude<Policy
             return (
               <li key={v.id}>
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-[13px] font-medium">
+                  <p className="text-[0.8125rem] font-medium">
                     v{v.version}
                     <span className="ml-2 font-normal text-text-secondary">
                       {actorName(v.editedBy)} · {formatTimestamp(v.editedAt)}
@@ -271,7 +271,7 @@ export function PolicyEditor({ scope, title, controls }: { scope: Exclude<Policy
                     </Button>
                   )}
                 </div>
-                <div className="mt-2 overflow-hidden rounded-lg border border-border text-[12px] leading-relaxed">
+                <div className="mt-2 overflow-hidden rounded-lg border border-border text-[0.75rem] leading-relaxed">
                   {(prev ? lineDiff(prev.text, v.text) : v.text.split("\n").map((text) => ({ type: "same" as const, text }))).map((l, k) => (
                     <p key={k} className={cn("px-3 py-0.5", l.type === "added" && "bg-positive/10 text-text-primary", l.type === "removed" && "bg-negative/10 text-text-secondary line-through", l.type === "same" && "text-text-secondary")}>
                       {l.type === "added" ? "+ " : l.type === "removed" ? "− " : "  "}

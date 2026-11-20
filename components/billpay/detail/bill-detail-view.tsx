@@ -56,7 +56,7 @@ export function BillDetailView({ billId }: { billId: string }) {
     return (
       <PageBody>
         <PageHeader title="Invoice not found" back={{ href: backHref, label: "Invoices for Approval" }} />
-        <EmptyState icon={FileQuestion} title="This invoice doesn't exist." description={`No invoice with id ${billId}.`} action={<Link href="/billpay/approvals" className="text-[13px] underline">Back to Invoices for Approval</Link>} />
+        <EmptyState icon={FileQuestion} title="This invoice doesn't exist." description={`No invoice with id ${billId}.`} action={<Link href="/billpay/approvals" className="text-[0.8125rem] underline">Back to Invoices for Approval</Link>} />
       </PageBody>
     );
   }
@@ -113,7 +113,7 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
         right={
           <div className="text-right">
             <KpiNumber size="tile">{money(bill.total)}</KpiNumber>
-            <p className="mt-1 text-[12px] text-text-tertiary">
+            <p className="mt-1 text-[0.75rem] text-text-tertiary">
               {bill.netTerms} · Due {formatDate(bill.dueDate)}
             </p>
           </div>
@@ -122,12 +122,12 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
 
       {!isDraft && <BillMatchStrip bill={bill} vendor={vendor} />}
       <div className="flex flex-wrap items-start gap-4">
-        <div className="flex min-w-0 flex-[2] basis-[480px] flex-col gap-4">
+        <div className="flex min-w-0 flex-[2] basis-[30rem] flex-col gap-4">
           {isDraft ? <DraftFieldsCard bill={bill} /> : <InvoiceCard bill={bill} vendor={vendor} />}
           <ChecksCard bill={bill} vendor={vendor} duplicate={duplicate} />
           <ActivityCard billId={bill.id} history={bill.history} />
         </div>
-        <div className="flex min-w-0 flex-1 basis-[360px] flex-col gap-4">
+        <div className="flex min-w-0 flex-1 basis-[22.5rem] flex-col gap-4">
           <CodingCard key={`${bill.id}-${bill.allocation?.rule ?? "single"}`} bill={bill} editable={editable} />
           <PayWithCard bill={bill} vendor={vendor} available={available} ownOutstanding={ownLoan?.totalRepay ?? 0} propertyRooms={flexPayRoomsForBill(bill, byProperty, ownLoan)} editable={editable} method={bill.payment.method} payDate={bill.payment.payDate} onChange={changePayment} />
           {isDraft ? (
@@ -150,7 +150,7 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
                       </Button>
                     )
                   ) : (
-                    reason && <p className="w-full text-right text-[12px] text-text-tertiary">{reason}</p>
+                    reason && <p className="w-full text-right text-[0.75rem] text-text-tertiary">{reason}</p>
                   )}
                 </>
               )}
@@ -171,8 +171,8 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
           {(bill.status === "paid" || bill.status === "processing" || bill.status === "failed") && <PaymentCard bill={bill} onRetry={() => setModal("retry")} />}
           {bill.status === "sent-back" && bill.notes[0] && (
             <Card className="p-5">
-              <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">Sent back</h2>
-              <p className="mt-2 text-[13px] text-text-secondary">{bill.notes[0]}</p>
+              <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-text-primary">Sent back</h2>
+              <p className="mt-2 text-[0.8125rem] text-text-secondary">{bill.notes[0]}</p>
             </Card>
           )}
         </div>
@@ -226,8 +226,8 @@ function PaymentCard({ bill, onRetry }: { bill: Bill; onRetry: () => void }) {
   const failed = bill.status === "failed";
   return (
     <Card className="p-5">
-      <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-3 text-text-primary">Payment</h2>
-      <dl className="flex flex-col gap-1.5 text-[13px]">
+      <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] mb-3 text-text-primary">Payment</h2>
+      <dl className="flex flex-col gap-1.5 text-[0.8125rem]">
         <Row label="Sent" value={formatDateLong(bill.payment.payDate)} />
         <Row label="Trace number" value={bill.payment.traceNumber ?? "—"} />
         {bill.status === "paid" && <Row label="Settled" value={formatDateLong(bill.payment.settledDate ?? bill.payment.vendorArrivalDate)} />}
@@ -286,16 +286,16 @@ export function RetryModal({ bill, open, onClose }: { bill: Bill; open: boolean;
       )}
       <div className="flex flex-col gap-4">
         <div>
-          <p className="mb-1.5 text-[12px] text-text-secondary">Pay date</p>
+          <p className="mb-1.5 text-[0.75rem] text-text-secondary">Pay date</p>
           <DatePicker label="Retry date" value={date} onChange={setDate} businessDaysOnly min={earliestPayDate(SEED_NOW)} />
         </div>
         <div>
-          <p className="mb-1.5 text-[12px] text-text-secondary">From account</p>
-          <p className="flex items-center gap-1.5 text-[13px] text-text-primary">
-            <Lock size={12} className="text-text-tertiary" aria-hidden />
+          <p className="mb-1.5 text-[0.75rem] text-text-secondary">From account</p>
+          <p className="flex items-center gap-1.5 text-[0.8125rem] text-text-primary">
+            <Lock size="0.75rem" className="text-text-tertiary" aria-hidden />
             {paying ? virtualAccountLabel(paying) : "—"}
           </p>
-          <p className="mt-0.5 text-[12px] text-text-tertiary">Set by routing rules</p>
+          <p className="mt-0.5 text-[0.75rem] text-text-tertiary">Set by routing rules</p>
         </div>
       </div>
     </Modal>
@@ -309,7 +309,7 @@ function DraftFieldsCard({ bill }: { bill: Bill }) {
   const val = (f: DraftField, v: string | number | undefined) => (missing.has(f) ? "" : String(v ?? ""));
   return (
     <Card className="p-5">
-      <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4 text-text-primary">Invoice details</h2>
+      <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] mb-4 text-text-primary">Invoice details</h2>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Vendor" htmlFor="draft-vendor">
           <Select id="draft-vendor" value={bill.vendorId ?? ""} onChange={(e) => updateDraft(bill.id, { vendorId: e.target.value || null, department: vendors.find((v) => v.id === e.target.value)?.category ?? bill.department }, ["vendor"])}>
@@ -327,11 +327,11 @@ function DraftFieldsCard({ bill }: { bill: Bill }) {
           <Input id="draft-invoice" value={val("invoiceNumber", bill.invoiceNumber)} onChange={(e) => updateDraft(bill.id, { invoiceNumber: e.target.value }, ["invoiceNumber"])} />
         </Field>
         <div>
-          <p className="mb-1.5 text-[12px] text-text-secondary">Invoice date</p>
+          <p className="mb-1.5 text-[0.75rem] text-text-secondary">Invoice date</p>
           <DatePicker label="Invoice date" value={bill.invoiceDate} max={TODAY} onChange={(d) => updateDraft(bill.id, { invoiceDate: d, period: postingPeriodFor(d, sage.periods) }, ["invoiceDate"])} />
         </div>
         <div>
-          <p className="mb-1.5 text-[12px] text-text-secondary">Due date {missing.has("dueDate") && <span className="text-warning">· not captured</span>}</p>
+          <p className="mb-1.5 text-[0.75rem] text-text-secondary">Due date {missing.has("dueDate") && <span className="text-warning">· not captured</span>}</p>
           <DatePicker label="Due date" value={bill.dueDate} min={addDays(bill.invoiceDate, 0)} onChange={(d) => updateDraft(bill.id, { dueDate: d }, ["dueDate"])} />
         </div>
         <Field label="Total" htmlFor="draft-total">
@@ -353,17 +353,17 @@ function SubmitDraftCard({ bill }: { bill: Bill }) {
   const { complete, total } = draftCompleteness(bill);
   return (
     <Card className="p-5">
-      <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">Submit for approval</h2>
-      <p className="mt-1 text-[12px] text-text-tertiary">
+      <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-text-primary">Submit for approval</h2>
+      <p className="mt-1 text-[0.75rem] text-text-tertiary">
         {complete} of {total} fields
       </p>
       <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={complete} aria-label="Fields complete">
         <div className="h-full rounded-full bg-text-primary" style={{ width: `${(complete / total) * 100}%` }} />
       </div>
       {missing.length > 0 ? (
-        <p className="mt-3 text-[12px] text-warning">Required: {missing.map((f) => DRAFT_FIELD_LABEL[f].toLowerCase()).join(", ")}</p>
+        <p className="mt-3 text-[0.75rem] text-warning">Required: {missing.map((f) => DRAFT_FIELD_LABEL[f].toLowerCase()).join(", ")}</p>
       ) : (
-        <p className="mt-3 text-[12px] text-text-secondary">All required fields are in.</p>
+        <p className="mt-3 text-[0.75rem] text-text-secondary">All required fields are in.</p>
       )}
       <div className="mt-4 flex justify-end">
         <Button

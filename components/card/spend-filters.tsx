@@ -38,7 +38,7 @@ export function useCardSpendFilters() {
 /** All · F&B · Rooms · … chips with department dots. Multi-select; All clears them. */
 export function UsaliChips({ filters, onChange, className }: { filters: CardSpendFilters; onChange: (dept: string | null) => void; className?: string }) {
   const none = filters.depts.length === 0;
-  const chip = "inline-flex h-8 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30";
+  const chip = "inline-flex h-8 items-center gap-2 rounded-full px-3.5 text-[0.8125rem] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30";
   return (
     <div role="group" aria-label="USALI department" className={cn("flex flex-wrap items-center gap-1.5", className)}>
       <button type="button" aria-pressed={none} onClick={() => onChange(null)} className={cn(chip, none ? "bg-text-primary text-white" : "bg-surface-1 text-text-secondary shadow-[0_0_0_1px_var(--color-border)] hover:text-text-primary")}>

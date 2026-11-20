@@ -40,11 +40,11 @@ export function DraftsView() {
       render: (b) => {
         const { complete, total } = draftCompleteness(b);
         return (
-          <span className="flex min-w-[150px] items-center gap-2">
+          <span className="flex min-w-[9.375rem] items-center gap-2">
             <span className="h-1.5 w-20 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={complete} aria-valuemin={0} aria-valuemax={total} aria-label="Fields complete">
               <span className="block h-full rounded-full bg-text-primary" style={{ width: `${(complete / total) * 100}%` }} />
             </span>
-            <span className="text-[12px] text-text-secondary">
+            <span className="text-[0.75rem] text-text-secondary">
               {complete} of {total} fields
             </span>
           </span>
@@ -52,7 +52,7 @@ export function DraftsView() {
       },
       sortValue: (b) => draftCompleteness(b).complete,
     },
-    { key: "missing", header: "Missing", render: (b) => <span className="block max-w-[260px] text-[12px] text-warning">{missingDraftFields(b).map((f) => DRAFT_FIELD_LABEL[f].toLowerCase()).join(", ") || "—"}</span> },
+    { key: "missing", header: "Missing", render: (b) => <span className="block max-w-[16.25rem] text-[0.75rem] text-warning">{missingDraftFields(b).map((f) => DRAFT_FIELD_LABEL[f].toLowerCase()).join(", ") || "—"}</span> },
     { key: "property", header: "Property", render: (b) => (b.propertyCode || b.allocation ? billPropertyLabel(b) : <span className="text-text-tertiary">—</span>) },
   ];
 
@@ -65,7 +65,7 @@ export function DraftsView() {
           <>
             <PropertyScopePill />
             <Button onClick={() => setUpload(true)}>
-              <Upload size={14} />
+              <Upload size="0.875rem" />
               Upload invoice
             </Button>
             <Button
@@ -75,7 +75,7 @@ export function DraftsView() {
                 router.push(`/billpay/bills/${d.id}`);
               }}
             >
-              <Plus size={14} />
+              <Plus size="0.875rem" />
               New invoice
             </Button>
           </>

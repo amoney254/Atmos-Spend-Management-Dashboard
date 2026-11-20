@@ -16,14 +16,14 @@ export function Timeline({ entries }: { entries: HistoryEntry[] }) {
     <ol className="relative flex flex-col">
       {entries.map((h, i) => (
         <li key={`${h.timestamp}-${i}`} className="relative flex gap-3 pb-4 last:pb-0">
-          {i < entries.length - 1 && <span className="absolute left-[13px] top-8 h-[calc(100%-28px)] w-px bg-border" aria-hidden />}
+          {i < entries.length - 1 && <span className="absolute left-[0.8125rem] top-8 h-[calc(100%-1.75rem)] w-px bg-border" aria-hidden />}
           <Avatar name={actorName(h.actor)} initials={h.actor === "system" ? "AT" : undefined} />
           <div className="min-w-0 pt-0.5">
-            <p className="text-[13px] text-text-primary">
+            <p className="text-[0.8125rem] text-text-primary">
               <span className="font-medium">{actorName(h.actor)}</span> <span className="text-text-secondary">{h.action.charAt(0).toLowerCase() + h.action.slice(1)}</span>
             </p>
-            <p className="text-[12px] text-text-tertiary">{formatTimestamp(h.timestamp)}</p>
-            {h.detail && <p className="mt-0.5 text-[12px] text-text-secondary">{h.detail}</p>}
+            <p className="text-[0.75rem] text-text-tertiary">{formatTimestamp(h.timestamp)}</p>
+            {h.detail && <p className="mt-0.5 text-[0.75rem] text-text-secondary">{h.detail}</p>}
           </div>
         </li>
       ))}

@@ -103,7 +103,7 @@ export function LimitBar({
       limit={limit}
       size="sm"
       showLabel
-      className="min-w-[170px]"
+      className="min-w-[10.625rem]"
       ariaLabel={`Card •••• ${last4} monthly limit`}
     />
   );
@@ -118,7 +118,7 @@ export function CategoryPicker({
 }) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-[12px] text-text-secondary">
+      <legend className="mb-1 text-[0.75rem] text-text-secondary">
         Allowed categories
       </legend>
       {CARD_CATEGORIES.map((c) => (
@@ -280,7 +280,7 @@ export function VirtualCardForm({ onClose }: { onClose: () => void }) {
   if (step === "review")
     return (
       <div className="flex flex-col gap-4">
-        <dl className="flex flex-col gap-2 rounded-lg bg-surface-2 p-4 text-[13px]">
+        <dl className="flex flex-col gap-2 rounded-lg bg-surface-2 p-4 text-[0.8125rem]">
           {review.map(([k, v]) => (
             <div key={k} className="flex justify-between gap-4">
               <dt className="text-text-secondary">{k}</dt>
@@ -288,7 +288,7 @@ export function VirtualCardForm({ onClose }: { onClose: () => void }) {
             </div>
           ))}
         </dl>
-        <p className="text-[12px] text-text-tertiary">
+        <p className="text-[0.75rem] text-text-tertiary">
           Charges from other merchants are declined.{" "}
           {type === "virtual-single-use"
             ? "The card locks after its first successful charge."
@@ -332,7 +332,7 @@ export function VirtualCardForm({ onClose }: { onClose: () => void }) {
   return (
     <div className="flex flex-col gap-4">
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-[12px] text-text-secondary">Type</legend>
+        <legend className="mb-1 text-[0.75rem] text-text-secondary">Type</legend>
         <RadioCard
           name="vc-type"
           value="virtual-recurring"
@@ -593,7 +593,7 @@ export function CardsView() {
           <span className="block font-medium tabular-nums text-text-primary">
             •••• {c.last4}
           </span>
-          <span className="block text-[12px] text-text-tertiary">
+          <span className="block text-[0.75rem] text-text-tertiary">
             {CARD_TYPE_LABEL[c.type]}
           </span>
         </span>
@@ -606,7 +606,7 @@ export function CardsView() {
     {
       key: "nick",
       header: "Nickname",
-      render: (c) => <span className="block min-w-[160px]">{c.nickname}</span>,
+      render: (c) => <span className="block min-w-[10rem]">{c.nickname}</span>,
       sortValue: (c) => c.nickname,
     },
     {
@@ -643,7 +643,7 @@ export function CardsView() {
       header: "Allowed categories",
       render: (c) => (
         <span
-          className="block max-w-[220px] truncate text-[12px] text-text-secondary"
+          className="block max-w-[13.75rem] truncate text-[0.75rem] text-text-secondary"
           title={c.allowedCategories.join(", ")}
         >
           {c.allowedCategories.length === CARD_CATEGORIES.length
@@ -665,7 +665,7 @@ export function CardsView() {
       key: "merchant",
       header: "Merchant lock",
       render: (c) => (
-        <span className="flex min-w-[170px] items-center gap-2">
+        <span className="flex min-w-[10.625rem] items-center gap-2">
           <Avatar name={c.merchantLock?.merchantName ?? c.nickname} size="sm" />
           <span className="text-text-primary">
             {c.merchantLock?.merchantName}
@@ -749,7 +749,7 @@ export function CardsView() {
     {
       key: "nick",
       header: "Nickname",
-      render: (c) => <span className="block min-w-[160px]">{c.nickname}</span>,
+      render: (c) => <span className="block min-w-[10rem]">{c.nickname}</span>,
       sortValue: (c) => c.nickname,
     },
     {
@@ -853,7 +853,7 @@ export function CardsView() {
           <>
             <PropertyScopePill />
             <Button variant="primary" onClick={() => setIssuing(true)}>
-              <Plus size={14} />
+              <Plus size="0.875rem" />
               Issue card
             </Button>
           </>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useRootScale } from "@/hooks/use-root-scale";
+
 import { useState } from "react";
 import Link from "next/link";
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip as RTooltip, XAxis, YAxis } from "recharts";
@@ -26,7 +28,7 @@ const STATUS_LABEL: Record<RecurringCharge["status"], string> = { cleared: "Post
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[140px_minmax(0,1fr)] gap-3 py-1.5 text-[13px]">
+    <div className="grid grid-cols-[8.75rem_minmax(0,1fr)] gap-3 py-1.5 text-[0.8125rem]">
       <dt className="text-text-tertiary">{label}</dt>
       <dd className="text-text-primary">{children}</dd>
     </div>
@@ -34,24 +36,25 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="mb-2 text-[13px] font-medium text-text-tertiary">{children}</h3>;
+  return <h3 className="mb-2 text-[0.8125rem] font-medium text-text-tertiary">{children}</h3>;
 }
 
 function ChargesChart({ item }: { item: RecurringItem }) {
+  const scale = useRootScale();
   const colors = useChartColors();
   const data = item.chargesLast12Months.map((c) => ({ ...c, label: formatDate(c.date), change: item.priceChange && c.date === item.priceChange.date ? `${item.priceChange.to > item.priceChange.from ? "+" : "−"}${money(Math.abs(item.priceChange.to - item.priceChange.from))}` : "" }));
   return (
     <div
-      className="h-[180px]"
+      className="h-[11.25rem]"
       role="img"
       data-testid="charges-chart"
       aria-label={`${item.name} charges, last 12 months: ${data.map((c) => `${c.label} ${money(c.amount)}${c.status === "declined" ? " declined" : ""}`).join("; ")}`}
     >
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 20, right: 28, left: 0, bottom: 0 }}>
+        <BarChart data={data} margin={{ top: 20 * scale, right: 28 * scale, left: 0, bottom: 0 }}>
           <CartesianGrid vertical={false} stroke={colors.gridline} />
-          <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: colors.axisText, fontSize: 10 }} interval="preserveStartEnd" minTickGap={16} />
-          <YAxis tickLine={false} axisLine={false} width={48} tick={{ fill: colors.axisText, fontSize: 10 }} tickFormatter={(v) => formatCurrency(v, { compact: true })} />
+          <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: colors.axisText, fontSize: "0.625rem" }} interval="preserveStartEnd" minTickGap={16} />
+          <YAxis tickLine={false} axisLine={false} width={48 * scale} tick={{ fill: colors.axisText, fontSize: "0.625rem" }} tickFormatter={(v) => formatCurrency(v, { compact: true })} />
           <RTooltip
             cursor={{ fill: colors.surface2 }}
             content={({ active, payload }) => {
@@ -80,10 +83,10 @@ function VirtualCardActions({ item }: { item: RecurringItem }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <Link href={`/card/cards/${card.id}`} className="inline-flex h-8 items-center rounded-lg border border-border-strong px-3 text-[13px] font-medium text-text-primary hover:bg-surface-2">
+        <Link href={`/card/cards/${card.id}`} className="inline-flex h-8 items-center rounded-lg border border-border-strong px-3 text-[0.8125rem] font-medium text-text-primary hover:bg-surface-2">
           Open card
         </Link>
-        <span className="flex items-center gap-2 text-[13px] text-text-secondary">
+        <span className="flex items-center gap-2 text-[0.8125rem] text-text-secondary">
           <Toggle checked={card.status === "frozen"} onChange={(v) => { setCardFrozen(item.id, v); toast(v ? `Froze card •••• ${card.last4}.` : `Unfroze card •••• ${card.last4}.`); }} label="Freeze card" />
           Freeze card
         </span>
@@ -115,7 +118,7 @@ function PhysicalActions({ item, onClose }: { item: RecurringItem; onClose: () =
   }
   return (
     <div className="flex flex-wrap gap-2">
-      <Link href={`/card/cards/${item.cardId}`} className="inline-flex h-8 items-center rounded-lg border border-border-strong px-3 text-[13px] font-medium text-text-primary hover:bg-surface-2">
+      <Link href={`/card/cards/${item.cardId}`} className="inline-flex h-8 items-center rounded-lg border border-border-strong px-3 text-[0.8125rem] font-medium text-text-primary hover:bg-surface-2">
         Open card
       </Link>
       {item.status !== "ended" && (
@@ -135,7 +138,7 @@ function StipendActions({ item }: { item: RecurringItem }) {
   const ids = item.employeeIds ?? [];
   const value = Number(amount);
   const candidates = USERS.filter((u) => !ids.includes(u.id) && u.status === "active");
-  if (item.status === "ended") return <p className="text-[13px] text-text-secondary">Ended {item.endedOn ? formatDateLong(item.endedOn) : ""}.</p>;
+  if (item.status === "ended") return <p className="text-[0.8125rem] text-text-secondary">Ended {item.endedOn ? formatDateLong(item.endedOn) : ""}.</p>;
   return (
     <div className="flex flex-col gap-4">
       <Field label="Amount per person, monthly" htmlFor={`stipend-${item.id}`}>
@@ -147,12 +150,12 @@ function StipendActions({ item }: { item: RecurringItem }) {
         </div>
       </Field>
       <div>
-        <p className="mb-1.5 text-[12px] text-text-tertiary">Recipients ({ids.length})</p>
+        <p className="mb-1.5 text-[0.75rem] text-text-tertiary">Recipients ({ids.length})</p>
         <ul className="flex flex-col divide-y divide-border rounded-lg border border-border" data-testid="stipend-recipients">
           {ids.map((id) => {
             const u = USERS.find((x) => x.id === id);
             return (
-              <li key={id} className="flex items-center justify-between gap-3 px-3 py-1.5 text-[13px]">
+              <li key={id} className="flex items-center justify-between gap-3 px-3 py-1.5 text-[0.8125rem]">
                 <span>
                   {u?.name ?? id} <span className="text-text-tertiary">· {u?.title}{Array.isArray(u?.scope) ? ` · ${shortProperty(u.scope[0])}` : ""}</span>
                 </span>
@@ -191,7 +194,7 @@ function StipendActions({ item }: { item: RecurringItem }) {
           </>
         }
       >
-        <p className="mb-3 text-[13px] text-text-secondary">No payments after the end date. {ids.length} people receive {money(item.perPersonAmount ?? 0)} a month today.</p>
+        <p className="mb-3 text-[0.8125rem] text-text-secondary">No payments after the end date. {ids.length} people receive {money(item.perPersonAmount ?? 0)} a month today.</p>
         <Field label="End date" htmlFor={`end-${item.id}`}>
           <Input id={`end-${item.id}`} type="date" data-autofocus min={TODAY} value={endDate} onChange={(e) => setEndDate(e.target.value)} />
         </Field>
@@ -218,7 +221,7 @@ function RecurringDetail({ item, onClose }: { item: RecurringItem; onClose: () =
         {item.priceChange && <Pill tone="warning">Price changed</Pill>}
         {item.missedCharge && <Pill tone="warning">Missed charge</Pill>}
         {isUnconfirmed(item) && <Pill>Detected</Pill>}
-        {item.confirmedBy && <span className="text-[12px] text-text-tertiary">Confirmed by {item.confirmedBy.name}, {formatDate(item.confirmedBy.at)}</span>}
+        {item.confirmedBy && <span className="text-[0.75rem] text-text-tertiary">Confirmed by {item.confirmedBy.name}, {formatDate(item.confirmedBy.at)}</span>}
       </div>
       <dl>
         <Fact label="Frequency">{FREQUENCY_LABEL[item.frequency]}</Fact>
@@ -229,7 +232,7 @@ function RecurringDetail({ item, onClose }: { item: RecurringItem; onClose: () =
         <Fact label="Property">
           {propertyLabel(item)}
           {item.allocation && (
-            <ul className="mt-1 flex flex-col gap-0.5 text-[12px] text-text-secondary">
+            <ul className="mt-1 flex flex-col gap-0.5 text-[0.75rem] text-text-secondary">
               {item.allocation.splits.map((s) => (
                 <li key={s.propertyCode} className="flex justify-between gap-3">
                   <span>{shortProperty(s.propertyCode)}</span>
@@ -259,9 +262,9 @@ function RecurringDetail({ item, onClose }: { item: RecurringItem; onClose: () =
         <ChargesChart item={item} />
       </section>
       <section>
-        <table className="w-full text-[13px]" aria-label="Charges">
+        <table className="w-full text-[0.8125rem]" aria-label="Charges">
           <thead>
-            <tr className="border-b border-border text-left text-[12px] font-normal text-text-tertiary">
+            <tr className="border-b border-border text-left text-[0.75rem] font-normal text-text-tertiary">
               <th scope="col" className="py-2 font-medium">Date</th>
               <th scope="col" className="py-2 text-right font-medium">Amount</th>
               <th scope="col" className="py-2 pl-4 font-medium">Status</th>
@@ -288,11 +291,11 @@ function RecurringDetail({ item, onClose }: { item: RecurringItem; onClose: () =
       </section>
       <section>
         <SectionTitle>History</SectionTitle>
-        <ol className="flex flex-col gap-2 text-[13px]" data-testid="recurring-history">
+        <ol className="flex flex-col gap-2 text-[0.8125rem]" data-testid="recurring-history">
           {[...item.history].reverse().map((h, i) => (
             <li key={`${h.at}-${i}`} className="flex flex-col">
               <span className="text-text-primary">{h.text}</span>
-              <span className="text-[12px] text-text-tertiary">{h.by} · {formatTimestamp(h.at)}</span>
+              <span className="text-[0.75rem] text-text-tertiary">{h.by} · {formatTimestamp(h.at)}</span>
             </li>
           ))}
         </ol>

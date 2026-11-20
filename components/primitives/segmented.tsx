@@ -22,12 +22,12 @@ export function SegmentCount({ count, tone = "neutral", active }: { count: numbe
   if (tone === "alert") {
     if (count <= 0) return null;
     return (
-      <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent-tint px-1.5 text-[11px] font-medium tabular-nums text-accent-ink" aria-label={`${count} need action`}>
+      <span className="inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-accent-tint px-1.5 text-[0.6875rem] font-medium tabular-nums text-accent-ink" aria-label={`${count} need action`}>
         {count}
       </span>
     );
   }
-  return <span className={cn("text-[12px] tabular-nums", active ? "text-text-secondary" : "text-text-tertiary")}>{count}</span>;
+  return <span className={cn("text-[0.75rem] tabular-nums", active ? "text-text-secondary" : "text-text-tertiary")}>{count}</span>;
 }
 
 /**
@@ -58,19 +58,19 @@ export function SegmentedControl({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const { rect, animate } = useSlidingIndicator(ref, active);
-  const height = size === "sm" ? "h-7 px-3 text-[12px]" : "h-8 px-3.5 text-[13px]";
+  const height = size === "sm" ? "h-7 px-3 text-[0.75rem]" : "h-8 px-3.5 text-[0.8125rem]";
 
   return (
     <div
       ref={ref}
       role={role}
       aria-label={ariaLabel}
-      className={cn("relative inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-segment-track p-[3px] [scrollbar-width:none]", className)}
+      className={cn("relative inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-segment-track p-[0.1875rem] [scrollbar-width:none]", className)}
     >
       {rect && (
         <span
           aria-hidden
-          className={cn("pointer-events-none absolute bottom-[3px] left-0 top-[3px] rounded-full bg-surface-1 shadow-thumb", animate && "slide-indicator")}
+          className={cn("pointer-events-none absolute bottom-[0.1875rem] left-0 top-[0.1875rem] rounded-full bg-surface-1 shadow-thumb", animate && "slide-indicator")}
           style={{ width: rect.width, transform: `translateX(${rect.x}px)` }}
         />
       )}

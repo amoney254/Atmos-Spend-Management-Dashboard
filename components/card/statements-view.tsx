@@ -37,7 +37,7 @@ export function StatementsView() {
   const shownCashBack = rows.reduce((a, s) => a + s.cashBack, 0);
   const daysToDue = diffDays(TODAY, open.dueDate);
   const columns: Column<CardStatement>[] = [
-    { key: "period", header: "Period", render: (s) => <span className="block">{formatMonth(s.periodStart)}{s.id === OPEN_STATEMENT_ID && <span className="block text-[12px] text-text-tertiary">Open · closes {formatDateLong(s.periodEnd)}</span>}</span>, sortValue: (s) => s.periodStart },
+    { key: "period", header: "Period", render: (s) => <span className="block">{formatMonth(s.periodStart)}{s.id === OPEN_STATEMENT_ID && <span className="block text-[0.75rem] text-text-tertiary">Open · closes {formatDateLong(s.periodEnd)}</span>}</span>, sortValue: (s) => s.periodStart },
     { key: "balance", header: "Statement balance", align: "right", render: (s) => money(s.balance), sortValue: (s) => s.balance },
     { key: "cb", header: "Cash back earned", align: "right", render: (s) => money(s.cashBack) },
     { key: "due", header: "Due date", render: (s) => formatDateLong(s.dueDate), sortValue: (s) => s.dueDate },
@@ -48,7 +48,7 @@ export function StatementsView() {
       header: "",
       render: () => (
         <Button size="sm" variant="ghost" onClick={() => toast("Statement downloaded")}>
-          <Download size={13} />
+          <Download size="0.8125rem" />
           Download PDF
         </Button>
       ),
@@ -68,10 +68,10 @@ export function StatementsView() {
       )}
       {!loading && (
         <Card className="flex flex-wrap items-center gap-6">
-          <CardFace cardId="atmos-company-card" spend={departmentSpend(balance.openTxns)} name="Hotelify Group" last4="0001" className="w-[280px] max-w-full sm:w-[340px]" />
-          <div className="min-w-[220px] flex-1">
-            <p className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">Open statement by department</p>
-            <p className="mt-1 text-[13px] text-text-tertiary">
+          <CardFace cardId="atmos-company-card" spend={departmentSpend(balance.openTxns)} name="Hotelify Group" last4="0001" className="w-[17.5rem] max-w-full sm:w-[21.25rem]" />
+          <div className="min-w-[13.75rem] flex-1">
+            <p className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-text-primary">Open statement by department</p>
+            <p className="mt-1 text-[0.8125rem] text-text-tertiary">
               {formatMonth(open.periodStart)} · {money(open.balance)}
             </p>
             <CardSpendLegend spend={departmentSpend(balance.openTxns)} className="mt-3" />

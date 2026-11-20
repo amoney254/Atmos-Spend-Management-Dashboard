@@ -91,28 +91,28 @@ export function ExpensesView({ lockedPropertyCode }: { lockedPropertyCode?: Prop
       render: (e) => {
         const item = recurringOf(e);
         return (
-          <span className="flex min-w-[200px] items-center gap-3 whitespace-nowrap">
+          <span className="flex min-w-[12.5rem] items-center gap-3 whitespace-nowrap">
             <Avatar name={e.merchant} />
             <span className="min-w-0">
-              <span className="flex items-center gap-1.5 text-[14px] font-medium text-text-primary">
+              <span className="flex items-center gap-1.5 text-[0.875rem] font-medium text-text-primary">
                 {e.merchant}
                 {item && <RecurringMark item={item} />}
               </span>
-              <span className="block text-[12px] text-text-tertiary">{e.category}</span>
+              <span className="block text-[0.75rem] text-text-tertiary">{e.category}</span>
             </span>
           </span>
         );
       },
       sortValue: (e) => e.merchant,
     },
-    { key: "emp", header: "Employee", render: (e) => <span className="flex min-w-[150px] items-center gap-2 whitespace-nowrap"><Avatar name={e.employeeName} size="xs" />{e.employeeName}</span>, sortValue: (e) => e.employeeName },
+    { key: "emp", header: "Employee", render: (e) => <span className="flex min-w-[9.375rem] items-center gap-2 whitespace-nowrap"><Avatar name={e.employeeName} size="xs" />{e.employeeName}</span>, sortValue: (e) => e.employeeName },
     { key: "amount", header: "Amount", align: "right", render: (e) => money(e.amount), sortValue: (e) => e.amount },
     { key: "date", header: "Date", render: (e) => <span className="whitespace-nowrap">{formatDate(e.date)}</span>, sortValue: (e) => e.date },
     { key: "prop", header: "Property", render: (e) => <span className="whitespace-nowrap">{propertyName(e.propertyCode).replace("Hotelify ", "")}</span> },
     { key: "source", header: "Source", render: (e) => <span className="whitespace-nowrap text-text-secondary">{e.source === "card" ? "Card transaction" : "Out of pocket"}</span> },
-    { key: "receipt", header: "Receipt", render: (e) => { const f = e.receipt === "missing" ? followUpOf(e) : undefined; return <span className="flex min-w-[150px] items-center gap-2"><Tooltip label={e.receipt === "attached" ? "Receipt attached" : "Receipt missing"}><Receipt size={14} className={e.receipt === "attached" ? "text-text-primary" : "text-warning"} aria-label={e.receipt === "attached" ? "Receipt attached" : "Receipt missing"} /></Tooltip>{f && <AgentStatusLine followUp={f} />}</span>; } },
+    { key: "receipt", header: "Receipt", render: (e) => { const f = e.receipt === "missing" ? followUpOf(e) : undefined; return <span className="flex min-w-[9.375rem] items-center gap-2"><Tooltip label={e.receipt === "attached" ? "Receipt attached" : "Receipt missing"}><Receipt size="0.875rem" className={e.receipt === "attached" ? "text-text-primary" : "text-warning"} aria-label={e.receipt === "attached" ? "Receipt attached" : "Receipt missing"} /></Tooltip>{f && <AgentStatusLine followUp={f} />}</span>; } },
     { key: "policy", header: "Policy", render: (e) => { const r = policy.get(e.id); return r ? <PolicyPill status={r.status} /> : null; }, sortValue: (e) => policy.get(e.id)?.status ?? "" },
-    { key: "report", header: "Report", render: (e) => <span className="whitespace-nowrap tabular-nums text-[12px] text-text-secondary">{e.reportId}</span> },
+    { key: "report", header: "Report", render: (e) => <span className="whitespace-nowrap tabular-nums text-[0.75rem] text-text-secondary">{e.reportId}</span> },
   ];
   return (
     <ViewBody embedded={locked}>
@@ -120,7 +120,7 @@ export function ExpensesView({ lockedPropertyCode }: { lockedPropertyCode?: Prop
       {!locked && (
       <StatRow>
         {hasPhoto("fur-umber") ? (
-          <NumberTile photo="fur-umber" label="This month" value={formatCurrency(sum(month.map((e) => e.amount)), { compact: true })} caption={`${month.length} expenses`} className="min-h-[200px]" />
+          <NumberTile photo="fur-umber" label="This month" value={formatCurrency(sum(month.map((e) => e.amount)), { compact: true })} caption={`${month.length} expenses`} className="min-h-[12.5rem]" />
         ) : (
           <StatTile label="This month" value={formatCurrency(sum(month.map((e) => e.amount)), { compact: true })} caption={`${month.length} expenses`} />
         )}

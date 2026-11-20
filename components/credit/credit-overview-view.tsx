@@ -23,26 +23,26 @@ import { RepaymentsTable } from "@/components/payments/repayments-table";
 function ProductRow({ title, limit, used, available, usedLabel, extra, href }: { title: string; limit: number; used: number; available: number; usedLabel: string; extra?: string; href: string }) {
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border py-3.5 first:border-t-0">
-      <span className="min-w-[180px] flex-1">
-        <span className="block text-[14px] font-medium text-text-primary">{title}</span>
-        {extra && <span className="block text-[12px] text-text-tertiary">{extra}</span>}
-        <UsageBar size="sm" className="mt-2 max-w-[240px]" used={used} limit={limit} ariaLabel={`${title} limit`} />
+      <span className="min-w-[11.25rem] flex-1">
+        <span className="block text-[0.875rem] font-medium text-text-primary">{title}</span>
+        {extra && <span className="block text-[0.75rem] text-text-tertiary">{extra}</span>}
+        <UsageBar size="sm" className="mt-2 max-w-[15rem]" used={used} limit={limit} ariaLabel={`${title} limit`} />
       </span>
-      <dl className="grid grid-cols-3 gap-6 text-[13px] tabular-nums">
+      <dl className="grid grid-cols-3 gap-6 text-[0.8125rem] tabular-nums">
         <div>
-          <dt className="text-[12px] text-text-tertiary">Limit</dt>
+          <dt className="text-[0.75rem] text-text-tertiary">Limit</dt>
           <dd className="text-text-primary">{formatCurrency(limit, { compact: true })}</dd>
         </div>
         <div>
-          <dt className="text-[12px] text-text-tertiary">{usedLabel}</dt>
+          <dt className="text-[0.75rem] text-text-tertiary">{usedLabel}</dt>
           <dd className="text-text-primary">{formatCurrency(used, { compact: true })}</dd>
         </div>
         <div>
-          <dt className="text-[12px] text-text-tertiary">Available</dt>
+          <dt className="text-[0.75rem] text-text-tertiary">Available</dt>
           <dd className="text-text-primary">{formatCurrency(available, { compact: true })}</dd>
         </div>
       </dl>
-      <Link href={href} className="press rounded-full bg-surface-2 px-3 py-1 text-[12px] font-medium text-text-primary hover:bg-[#ebe9e5]">
+      <Link href={href} className="press rounded-full bg-surface-2 px-3 py-1 text-[0.75rem] font-medium text-text-primary hover:bg-[#ebe9e5]">
         Details
       </Link>
     </div>
@@ -107,7 +107,7 @@ export function CreditOverviewView() {
                 <CardLabel>Available credit</CardLabel>
               </div>
               <Figure value={money(totalAvailable)} size="tile" className="mt-3" />
-              <p className="mt-2 text-[13px] text-text-tertiary">
+              <p className="mt-2 text-[0.8125rem] text-text-tertiary">
                 of {formatCurrency(totalLimit, { compact: true })} across the card and FlexPay · {formatPercent(((totalLimit - totalAvailable) / totalLimit) * 100)} used
               </p>
               <UsageBar className="mt-5" used={totalLimit - totalAvailable} limit={totalLimit} ariaLabel="Credit used across the card and FlexPay" />
@@ -121,7 +121,7 @@ export function CreditOverviewView() {
         </div>
         <Card className="lg:col-span-5">
           <CardTitle>FlexPay due</CardTitle>
-          <p className="mt-1 text-[13px] text-text-tertiary">
+          <p className="mt-1 text-[0.8125rem] text-text-tertiary">
             {flexDue.count} repayments · {money(flexDue.total)}
           </p>
           <DotGrid
@@ -136,9 +136,9 @@ export function CreditOverviewView() {
       <Card className="p-0">
         <SectionHeader title="By property" description="Card spend this cycle and open FlexPay balance against each property's sub-limit." />
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-[13px]" aria-label="Credit by property">
+          <table className="w-full text-[0.8125rem]" aria-label="Credit by property">
             <thead>
-              <tr className="border-b border-border text-left text-[12px] font-normal text-text-tertiary">
+              <tr className="border-b border-border text-left text-[0.75rem] font-normal text-text-tertiary">
                 <th scope="col" className="px-6 py-3 font-normal">Property</th>
                 <th scope="col" className="px-6 py-3 font-normal">Card used / sub-limit</th>
                 <th scope="col" className="px-6 py-3 font-normal">FlexPay balance / sub-limit</th>
@@ -149,13 +149,13 @@ export function CreditOverviewView() {
                 const f = c.owner === "GROUP" ? null : byProperty[c.owner];
                 return (
                   <tr key={c.owner} className="border-b border-border last:border-b-0">
-                    <th scope="row" className="px-6 py-3.5 text-left text-[14px] font-medium text-text-primary">
+                    <th scope="row" className="px-6 py-3.5 text-left text-[0.875rem] font-medium text-text-primary">
                       {c.name}
                     </th>
-                    <td className="min-w-[240px] px-6 py-3.5">
+                    <td className="min-w-[15rem] px-6 py-3.5">
                       <UsageBar size="sm" used={c.used} limit={c.limit} showLabel ariaLabel={`${c.name} card sub-limit`} />
                     </td>
-                    <td className="min-w-[240px] px-6 py-3.5">{f ? <UsageBar size="sm" used={f.used} limit={f.limit} showLabel ariaLabel={`${c.name} FlexPay sub-limit`} /> : <span className="text-[12px] text-text-tertiary">Allocated bills count toward each property&apos;s share</span>}</td>
+                    <td className="min-w-[15rem] px-6 py-3.5">{f ? <UsageBar size="sm" used={f.used} limit={f.limit} showLabel ariaLabel={`${c.name} FlexPay sub-limit`} /> : <span className="text-[0.75rem] text-text-tertiary">Allocated bills count toward each property&apos;s share</span>}</td>
                   </tr>
                 );
               })}
@@ -167,7 +167,7 @@ export function CreditOverviewView() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <CardTitle>Repayments, next 90 days</CardTitle>
-            <p className="mt-1 text-[13px] text-text-tertiary">Card statements and FlexPay repayments, by week</p>
+            <p className="mt-1 text-[0.8125rem] text-text-tertiary">Card statements and FlexPay repayments, by week</p>
           </div>
           <Legend items={[{ label: "This week", color: ORANGE }, { label: "Scheduled", color: LAVENDER }]} />
         </div>

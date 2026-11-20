@@ -40,7 +40,7 @@ export function PropertyDetailView({ code }: { code: string }) {
           title="Property not found"
           description={`No property has the code ${code}.`}
           action={
-            <Link href="/properties" className="text-[13px] underline underline-offset-2">
+            <Link href="/properties" className="text-[0.8125rem] underline underline-offset-2">
               Back to Properties
             </Link>
           }
@@ -88,18 +88,18 @@ function PropertyFlexPay({ p }: { p: Property }) {
   return (
     <div className="flex flex-col gap-6">
       <Card className="p-5">
-        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">FlexPay sub-limit</h2>
-        <p className="mt-1 text-[12px] text-text-tertiary">Open FlexPay balance at {p.name} against its {p.brand} sub-limit.</p>
+        <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-text-primary">FlexPay sub-limit</h2>
+        <p className="mt-1 text-[0.75rem] text-text-tertiary">Open FlexPay balance at {p.name} against its {p.brand} sub-limit.</p>
         <div className="mt-4 max-w-xl">
           <UsageBar used={f.used} limit={f.limit} showLabel ariaLabel={`${p.name} FlexPay sub-limit`} />
         </div>
-        <dl className="mt-3 flex gap-8 text-[13px]">
+        <dl className="mt-3 flex gap-8 text-[0.8125rem]">
           <div>
-            <dt className="text-[12px] text-text-tertiary">Used</dt>
+            <dt className="text-[0.75rem] text-text-tertiary">Used</dt>
             <dd className="tabular-nums text-text-primary">{formatCurrency(f.used, { cents: true })}</dd>
           </div>
           <div>
-            <dt className="text-[12px] text-text-tertiary">Available</dt>
+            <dt className="text-[0.75rem] text-text-tertiary">Available</dt>
             <dd className="tabular-nums text-text-primary">{formatCurrency(f.available, { cents: true })}</dd>
           </div>
         </dl>

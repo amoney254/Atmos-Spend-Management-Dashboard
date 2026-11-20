@@ -65,7 +65,7 @@ export function UpcomingView() {
           aside={
             <CapsuleColumns
               glass
-              className="w-[200px] shrink-0 sm:w-[240px]"
+              className="w-[12.5rem] shrink-0 sm:w-[15rem]"
               height={120}
               columnWidth={26}
               todayLabel="Today"
@@ -85,7 +85,7 @@ export function UpcomingView() {
         </PhotoTile>
         <Card className="lg:col-span-5">
           <CardTitle>Owed to ΛTMOS, next 30 days</CardTitle>
-          <p className="mt-1 text-[13px] text-text-tertiary">{money(card30 + flexDue30)} · {in30.length} lines</p>
+          <p className="mt-1 text-[0.8125rem] text-text-tertiary">{money(card30 + flexDue30)} · {in30.length} lines</p>
           <SegmentBar
             className="mt-5"
             ariaLabel="Owed to ΛTMOS in the next 30 days by kind"

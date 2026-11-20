@@ -32,9 +32,9 @@ export function TopNav({ onOpenPalette, mobileNavOpen, onToggleMobileNav }: { on
             aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileNavOpen}
             aria-controls="section-sheet"
-            className={cn("press flex h-9 items-center gap-2 rounded-full bg-surface-1 px-3.5 text-[13px] font-medium text-text-primary shadow-[0_0_0_1px_var(--color-border)] lg:hidden", FOCUS)}
+            className={cn("press flex h-9 items-center gap-2 rounded-full bg-surface-1 px-3.5 text-[0.8125rem] font-medium text-text-primary shadow-[0_0_0_1px_var(--color-border)] lg:hidden", FOCUS)}
           >
-            <Menu size={14} />
+            <Menu size="0.875rem" />
             Menu
           </button>
           <TopBar onOpenPalette={onOpenPalette} />
@@ -80,13 +80,13 @@ function PillItem({ section, active, indicatorReady }: { section: NavSection; ac
         href={href}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "relative flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors duration-[140ms]",
+          "relative flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[0.8125rem] font-medium transition-colors duration-[140ms]",
           FOCUS,
           active ? "text-white" : "text-text-secondary hover:bg-bg hover:text-text-primary",
           active && !indicatorReady && "bg-text-primary"
         )}
       >
-        <Icon size={14} strokeWidth={1.75} className="hidden shrink-0 min-[1360px]:block" aria-hidden />
+        <Icon size="0.875rem" strokeWidth={1.75} className="hidden shrink-0 min-[85rem]:block" aria-hidden />
         {section.label}
         {needs > 0 && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-accent" aria-label={`${needs} need action`} />}
       </Link>

@@ -200,7 +200,7 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
             <PropertyScopePill />
             <DateRangePill value={rangeKey} onChange={(v) => set({ range: v === "mtd" ? null : v })} />
             <Button size="sm" onClick={() => setModal("upload")}>
-          <Upload size={14} />
+          <Upload size="0.875rem" />
           Upload invoice
         </Button>
             <Button
@@ -211,7 +211,7 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
                 router.push(`/billpay/bills/${d.id}`);
               }}
             >
-              <Plus size={14} />
+              <Plus size="0.875rem" />
               New invoice
             </Button>
           </>
@@ -289,7 +289,7 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
           <FilterChip key={f.key} label={f.label} onRemove={f.clear} />
         ))}
         {filtersActive && (
-          <button type="button" onClick={clearAll} className="text-[12px] text-text-secondary hover:text-text-primary">
+          <button type="button" onClick={clearAll} className="text-[0.75rem] text-text-secondary hover:text-text-primary">
             Clear all
           </button>
         )}
@@ -297,7 +297,7 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
 
       {selectedBills.length > 0 && (
         <div className="sticky top-20 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface-elevated px-4 py-3 shadow-card" role="region" aria-label="Bulk actions">
-          <span className="text-[13px] text-text-primary">
+          <span className="text-[0.8125rem] text-text-primary">
             {selectedBills.length} selected · <span className="tabular-nums">{money(sum(selectedBills.map((b) => b.total)))}</span>
           </span>
           <div className="flex flex-wrap items-center gap-2">
@@ -375,7 +375,7 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <CardTitle>Aging</CardTitle>
-              <p className="mt-1 text-[13px] text-text-tertiary">
+              <p className="mt-1 text-[0.8125rem] text-text-tertiary">
                 {plural(aging.count, "unpaid invoice")} · {formatCurrency(aging.total, { compact: true }).replace(/K$/, "k")} by due date
               </p>
             </div>

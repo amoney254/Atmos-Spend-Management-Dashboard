@@ -36,7 +36,7 @@ function PolicyForm({ initial, onClose }: { initial: CardPolicy; onClose: () => 
         <Input id="pol-receipt" inputMode="numeric" value={String(p.receiptRequiredAbove)} onChange={(e) => setP({ ...p, receiptRequiredAbove: num(e.target.value) })} />
       </Field>
       <div className="flex items-center justify-between">
-        <span className="text-[13px]">Memo required</span>
+        <span className="text-[0.8125rem]">Memo required</span>
         <Toggle checked={p.memoRequired} label="Memo required" onChange={(v) => setP({ ...p, memoRequired: v })} />
       </div>
       <CategoryPicker value={cats} onChange={(v) => setP({ ...p, allowedCategories: v.length === CARD_CATEGORIES.length ? ["All categories"] : v })} />
@@ -74,7 +74,7 @@ export function CardPoliciesView() {
     { key: "role", header: "Role", render: (p) => p.role },
     { key: "month", header: "Monthly limit", align: "right", render: (p) => money(p.monthlyLimit) },
     { key: "txn", header: "Per transaction", align: "right", render: (p) => money(p.perTransactionLimit) },
-    { key: "cats", header: "Allowed categories", render: (p) => <span className="block max-w-[320px] text-[12px] text-text-secondary">{p.allowedCategories.join(", ")}</span> },
+    { key: "cats", header: "Allowed categories", render: (p) => <span className="block max-w-[20rem] text-[0.75rem] text-text-secondary">{p.allowedCategories.join(", ")}</span> },
     { key: "receipt", header: "Receipt above", align: "right", render: (p) => money(p.receiptRequiredAbove) },
     { key: "memo", header: "Memo required", render: (p) => (p.memoRequired ? "Yes" : "No") },
     {
@@ -82,7 +82,7 @@ export function CardPoliciesView() {
       header: "Highest card this cycle",
       render: (p) => {
         const h = highest(p);
-        return h ? <UsageBar used={h.v} limit={p.monthlyLimit} size="sm" showLabel className="min-w-[180px]" ariaLabel={`${p.role} card •••• ${h.c.last4} against the ${p.role} monthly limit`} /> : <span className="text-[12px] text-text-tertiary">No cards</span>;
+        return h ? <UsageBar used={h.v} limit={p.monthlyLimit} size="sm" showLabel className="min-w-[11.25rem]" ariaLabel={`${p.role} card •••• ${h.c.last4} against the ${p.role} monthly limit`} /> : <span className="text-[0.75rem] text-text-tertiary">No cards</span>;
       },
     },
   ];
