@@ -917,3 +917,103 @@ html:not(.js) .photo-tile-img {
 html[data-window="frosted"] {
   --topbar-alpha: 0.6;
 }
+
+/* ---------- Update 3: the first screen fits the window ----------
+   Shared layout heights (rem, so they follow the root scale). The Overview's
+   first row is the window height minus these, minus a 1.5rem peek of the
+   next row, clamped to 20–34rem. */
+:root {
+  --frame-inset: 1rem;
+  --topbar-h: 4rem;
+  --main-pt: 1.5rem;
+  --page-header-h: 6.75rem; /* eyebrow 1.25 + 0.5 + title 3 + 0.75 + subtitle 1.25 */
+  --header-gap: 2rem; /* page header to the first row */
+  --row-gap: 1rem;
+  --peek: 1.5rem;
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  :root {
+    --frame-inset: 0.75rem;
+  }
+}
+
+/* Page header: eyebrow, title, subtitle on the left; pickers bottom-right. */
+.page-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "eyebrow ." "title right" "subtitle right";
+  column-gap: 1.5rem;
+  row-gap: 0;
+  align-items: end;
+}
+.page-header-title { grid-area: title; }
+.page-header-meta { display: contents; }
+.page-eyebrow { grid-area: eyebrow; margin-bottom: 0.5rem; }
+.page-subtitle { grid-area: subtitle; margin-top: 0.75rem; }
+.page-header-right { grid-area: right; justify-self: end; }
+.page-title { font-size: 2.125rem; line-height: 2.5rem; }
+@media (min-width: 640px) {
+  .page-title { font-size: 2.75rem; line-height: 3rem; }
+}
+@media (max-width: 639px) {
+  .page-header { grid-template-columns: minmax(0, 1fr); grid-template-areas: "eyebrow" "title" "subtitle" "right"; row-gap: 0; }
+  .page-header-right { justify-self: start; margin-top: 1rem; }
+}
+
+/* Short windows (under 46rem tall): a smaller title, and the eyebrow and
+   subtitle join the pickers on one row. */
+@media (min-width: 640px) and (max-height: 736px) {
+  :root {
+    --page-header-h: 4.75rem; /* title 2.5 + 0.25 + row 2 */
+  }
+  .page-title { font-size: 2.125rem; line-height: 2.5rem; }
+  .page-header {
+    grid-template-areas: "title title" "meta right";
+    row-gap: 0.25rem;
+    align-items: center;
+  }
+  .page-header-meta {
+    grid-area: meta;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.75rem;
+    white-space: nowrap;
+  }
+  .page-header-meta .page-eyebrow,
+  .page-header-meta .page-subtitle { margin: 0; overflow: hidden; text-overflow: ellipsis; }
+  .page-header-meta .page-eyebrow::after { content: "·"; margin-left: 0.75rem; color: var(--color-text-tertiary); }
+  .page-header-meta .page-eyebrow:last-child::after { content: none; }
+}
+
+@media (min-width: 1024px) {
+  .overview-first-row {
+    height: clamp(20rem, calc(100dvh - 2 * var(--frame-inset) - var(--topbar-h) - var(--main-pt) - var(--page-header-h) - var(--header-gap) - var(--row-gap) - var(--peek)), 34rem);
+  }
+  .overview-first-row > * {
+    height: 100%;
+    min-height: 0;
+  }
+  /* The hero tile sizes its number from its own height and width. */
+  .overview-first-row .photo-tile {
+    container-type: size;
+  }
+}
+
+/* ---------- Update 3: numbers sized by their container ----------
+   Tiles and cards are containers; figures size from cqh/cqw within a clamp,
+   and the character-count classes still step long values down. */
+.photo-tile,
+[data-card] {
+  container-type: inline-size;
+}
+.figure-hero { font-size: clamp(3rem, min(22cqh, 14cqw), 6rem); }
+.figure-hero-long { font-size: clamp(2.6rem, min(19cqh, 11.5cqw), 5rem); }
+.figure-hero-longer { font-size: clamp(2.2rem, min(16cqh, 9.5cqw), 4.25rem); }
+.figure-tile { font-size: clamp(1.75rem, 10cqw, 2.5rem); }
+.figure-tile-long { font-size: clamp(1.5rem, 8.5cqw, 2.125rem); }
+.figure-tile-longer { font-size: clamp(1.25rem, 7cqw, 1.75rem); }
+.figure-stat { font-size: clamp(1.4rem, 12cqw, 2rem); }
+.figure-stat-long { font-size: clamp(1.25rem, 10cqw, 1.6875rem); }
+.figure-stat-longer { font-size: clamp(1.1rem, 8.5cqw, 1.4375rem); }
+.figure { max-width: 100%; }

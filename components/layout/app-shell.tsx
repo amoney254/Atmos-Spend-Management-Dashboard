@@ -43,7 +43,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div ref={windowRef} className="app-window" data-app-window="">
         <TopNav onOpenPalette={() => setPaletteOpen(true)} mobileNavOpen={sheetOpen} onToggleMobileNav={() => setSheetOpen((o) => !o)} />
         <SubNav />
-        <main id="main" className="px-4 pb-24 pt-6 sm:px-6 lg:px-8">
+        <main id="main" className="px-4 pb-24 pt-[var(--main-pt)] sm:px-6 lg:px-8">
           <RouteMotion key={pathname} className="route-enter mx-auto min-w-0 max-w-[90rem]">
             <Suspense fallback={null}>
               <ScopeUrlSync validCodes={PROPERTY_CODES} />

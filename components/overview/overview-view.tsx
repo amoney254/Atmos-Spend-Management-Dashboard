@@ -1,17 +1,16 @@
 "use client";
 
+import { NeedsYouCard } from "./needs-you";
+
 import { Accordion } from "@/components/primitives/accordion";
 
 import { AllSpendInsights, AllSpendThisMonth, SpendOverTime } from "./all-spend";
 
-import { AgentStatusLine } from "@/components/agents/agent-timeline";
-import { useFollowUps } from "@/lib/stores/agents-store";
-import { receiptAgentStats } from "@/lib/data/agents";
 
 import { useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowRight, Building2, CreditCard, FilePen, FileText, Store } from "lucide-react";
+import { ArrowRight, Building2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TODAY } from "@/lib/seed/now";
 import { addDays, diffDays, parseISODate } from "@/lib/dates";
@@ -19,7 +18,7 @@ import { formatCurrency, formatDate, formatAgo, formatMonth, money, plural } fro
 import { dateRangeFor, isDateRangeKey, type DateRangeKey } from "@/lib/date-range";
 import { PROPERTIES, propertyByCode } from "@/lib/data/properties";
 import { CURRENT_USER, CURRENT_USER_ID } from "@/lib/data/users";
-import { cashOutSeries, daysUntil, lastMonday, waitingOnYou, weeklyPaidOut, type WaitingItem } from "@/lib/data/overview";
+import { cashOutSeries, daysUntil, lastMonday, waitingOnYou, weeklyPaidOut } from "@/lib/data/overview";
 import { weeklyCashOut } from "@/lib/data/cash";
 import { MONTH_START, projectMonth, rangeSpend } from "@/lib/data/property-spend";
 import { useBills, useVendorRequests } from "@/lib/stores/billpay-store";
@@ -38,9 +37,7 @@ import { Card, CardLabel, CardTitle } from "@/components/primitives/card";
 import { Figure } from "@/components/primitives/figure";
 import { PhotoLegend, PhotoTile } from "@/components/primitives/photo-tile";
 import { Pill } from "@/components/primitives/pill";
-import { Avatar } from "@/components/primitives/avatar";
 import { Skeleton } from "@/components/primitives/skeleton";
-import { AtmospherePhoto } from "@/components/primitives/empty-state";
 import { DataTable, EntityCell, type Column } from "@/components/primitives/table";
 import { CapsuleColumns, INK, LAVENDER, Legend, ORANGE } from "@/components/charts/grammar";
 import { UsageBar } from "@/components/primitives/usage-bar";
@@ -90,8 +87,11 @@ export function OverviewView() {
       />
       {/* Needs action first, then the working views, then summaries, then reference. */}
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <CardBalanceHero />
-        <WaitingOnYou loading={loading} className="lg:col-span-5" />
+        {/* The first row fits the window: its height comes from the shared layout variables. */}
+        <div className="overview-first-row grid grid-cols-1 gap-4 lg:col-span-12 lg:grid-cols-12" data-first-row="">
+          <CardBalanceHero />
+          <NeedsYou loading={loading} className="lg:col-span-5" />
+        </div>
         <CashOutByWeek loading={loading} className="lg:col-span-8" />
         <StatementDue loading={loading} className="lg:col-span-4" />
         <AllSpendThisMonth className="lg:col-span-4" />
@@ -120,6 +120,11 @@ export function useScopedCardBalance() {
   }, [card, scope]);
 }
 
+function NeedsYou({ loading, className }: { loading: boolean; className?: string }) {
+  const items = useWaitingOnYou();
+  return <NeedsYouCard items={items} loading={loading} className={className} />;
+}
+
 function CardBalanceHero() {
   const b = useScopedCardBalance();
   return (
@@ -131,7 +136,7 @@ function CardBalanceHero() {
       value={compact(b.balance)}
       preload
       sizes="(min-width: 1024px) 58vw, 100vw"
-      className="lg:col-span-7"
+      className="first-row-tile lg:col-span-7"
     >
       <PhotoLegend
         items={[
@@ -266,45 +271,6 @@ function StatementDue({ loading, className }: { loading: boolean; className?: st
 
 // ---------- Row 3 ----------
 
-/** What the agents are handling, so nobody has to: receipts being chased and collected. */
-function AtmosIsOnIt() {
-  const followUps = useFollowUps();
-  const { scope } = usePropertyScope();
-  const scoped = followUps.filter((f) => !scope || f.subject.propertyCode === scope);
-  const waiting = scoped.filter((f) => f.status === "waiting").sort((a, b) => (b.events.at(-1)?.at ?? "").localeCompare(a.events.at(-1)?.at ?? ""));
-  const stats = receiptAgentStats(scoped, TODAY.slice(0, 7));
-  return (
-    <section aria-label="ΛTMOS is on it" className="mt-4 border-t border-border pt-4">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="text-[0.875rem] font-semibold text-text-primary">ΛTMOS is on it</h3>
-        <Link href="/agents" className="text-[0.75rem] text-text-secondary hover:text-text-primary">
-          Agents
-        </Link>
-      </div>
-      <p className="mt-1 text-[0.75rem] tabular-nums text-text-tertiary">
-        {plural(waiting.length, "receipt")} being collected · {stats.collected} collected this month
-      </p>
-      <ul className="mt-2 flex flex-col">
-        {waiting.slice(0, 3).map((f) => (
-          <li key={f.subject.id}>
-            <Link href={f.subject.kind === "txn" ? `/card/transactions?tab=missing&txn=${f.subject.id}` : `/expenses/${f.subject.id}`} className="-mx-3 flex items-center justify-between gap-3 rounded-[0.75rem] px-3 py-2 hover:bg-bg">
-              <span className="min-w-0">
-                <span className="block truncate text-[0.8125rem] text-text-primary">
-                  {f.subject.personName} · {f.subject.merchant}
-                </span>
-                <AgentStatusLine followUp={f} />
-              </span>
-              <span className="shrink-0 text-[0.75rem] tabular-nums text-text-tertiary">{money(f.subject.amount)}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-const WAITING_ICON: Record<WaitingItem["key"], typeof FileText> = { bills: FileText, vendors: Store, card: CreditCard, drafts: FilePen, failed: AlertTriangle };
-
 export function useWaitingOnYou() {
   const bills = useBills();
   const requests = useVendorRequests();
@@ -313,56 +279,6 @@ export function useWaitingOnYou() {
   return useMemo(() => waitingOnYou({ bills, requests, txns, userId: CURRENT_USER_ID, scope, monthStart: MONTH_START }), [bills, requests, txns, scope]);
 }
 
-function WaitingOnYou({ loading, className }: { loading: boolean; className?: string }) {
-  const items = useWaitingOnYou();
-  const total = items.reduce((s, i) => s + i.count, 0);
-  return (
-    <Card className={cn("flex flex-col", className)}>
-      <div className="flex items-center justify-between gap-3">
-        <CardTitle>Needs you</CardTitle>
-        {total > 0 ? <span className="rounded-full bg-accent-tint px-2.5 py-0.5 text-[0.75rem] font-medium tabular-nums text-accent-ink">{total}</span> : null}
-      </div>
-      {loading ? (
-        <OverviewSkeleton rows={5} />
-      ) : total === 0 ? (
-        <div className="mt-5 flex flex-1 items-center gap-5">
-          <AtmospherePhoto className="h-[9.375rem] w-[7.5rem] shrink-0" />
-          <p className="text-[0.9375rem] text-text-primary">Nothing is waiting on you</p>
-        </div>
-      ) : (
-        <ul className="mt-3 flex flex-col">
-          {items.map((i) => {
-            const Icon = WAITING_ICON[i.key];
-            const red = i.key === "failed" && i.count > 0;
-            return (
-              <li key={i.key}>
-                <Link href={i.href} className="group -mx-3 flex items-center gap-3 rounded-[0.875rem] px-3 py-2.5 transition-colors duration-[120ms] hover:bg-bg">
-                  <Avatar name={i.title} icon={Icon} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[0.875rem] font-medium text-text-primary">{i.title}</span>
-                    <span className="block truncate text-[0.75rem] tabular-nums text-text-tertiary">
-                      {i.amount !== null && i.count > 0 ? `${money(i.amount)} · ` : ""}
-                      {i.count === 0 ? "None" : plural(i.count, i.key === "vendors" ? "vendor" : i.key === "card" ? "transaction" : i.key === "failed" ? "payment" : "invoice")}
-                    </span>
-                  </span>
-                  <span
-                    className={cn(
-                      "flex h-[1.375rem] min-w-[1.75rem] items-center justify-center rounded-full px-2 text-[0.75rem] font-medium tabular-nums",
-                      i.count === 0 ? "bg-surface-2 text-text-tertiary" : red ? "bg-negative-tint text-negative" : "bg-accent-tint text-accent-ink"
-                    )}
-                  >
-                    {i.count}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      <AtmosIsOnIt />
-    </Card>
-  );
-}
 
 const DOT_FOR_EVENT: Record<string, string> = {
   "card-declined": "var(--color-negative)",

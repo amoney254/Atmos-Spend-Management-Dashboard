@@ -49,19 +49,22 @@ export function PageHeader({
   return (
     <div className="flex flex-col gap-4">
       {back && <BackLink {...back} />}
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="flex min-w-0 items-start gap-4">
+      {/* A grid with fixed line heights, so the header's height is the shared
+          --page-header-h. On short windows the eyebrow and subtitle move onto
+          the pickers' row (see .page-header in globals.css). */}
+      <div className="page-header" data-has-subtitle={subtitle ? "" : undefined}>
+        <div className="page-header-title flex min-w-0 items-start gap-4">
           {leading}
-          <div className="min-w-0">
-            {eyebrow !== null && <p className="mb-2 text-[0.8125rem] text-text-tertiary">{eyebrow ?? EYEBROW}</p>}
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-[2.125rem] font-medium leading-[1.05] tracking-[-0.03em] text-text-primary sm:text-[2.75rem]">{title}</h1>
-              {status}
-            </div>
-            {subtitle && <p className="mt-2.5 text-[0.875rem] text-text-secondary">{subtitle}</p>}
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
+            <h1 className="page-title font-medium tracking-[-0.03em] text-text-primary">{title}</h1>
+            {status}
           </div>
         </div>
-        {right && <div className="flex flex-wrap items-center gap-2">{right}</div>}
+        <div className="page-header-meta">
+          {eyebrow !== null && <p className="page-eyebrow text-[0.8125rem] leading-5 text-text-tertiary">{eyebrow ?? EYEBROW}</p>}
+          {subtitle && <p className="page-subtitle text-[0.875rem] leading-5 text-text-secondary">{subtitle}</p>}
+        </div>
+        {right && <div className="page-header-right flex flex-wrap items-center gap-2">{right}</div>}
       </div>
     </div>
   );

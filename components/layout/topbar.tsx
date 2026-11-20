@@ -68,7 +68,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
           className={cn("avatar-stack flex h-9 items-center rounded-full px-0.5", FOCUS)}
         >
           {STACK.map((u, i) => (
-            <span key={u.id} className="rounded-full ring-2 ring-bg" style={{ marginLeft: i === 0 ? 0 : -10, zIndex: STACK.length - i }}>
+            <span key={u.id} className="rounded-full ring-2 ring-bg" style={{ marginLeft: i === 0 ? 0 : "-0.3125rem", zIndex: i + 1 }}>
               <Avatar name={u.name} size="md" />
             </span>
           ))}

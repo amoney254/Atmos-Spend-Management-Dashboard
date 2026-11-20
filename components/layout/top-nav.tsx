@@ -18,7 +18,7 @@ const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:rin
 export function TopNav({ onOpenPalette, mobileNavOpen, onToggleMobileNav }: { onOpenPalette: () => void; mobileNavOpen: boolean; onToggleMobileNav: () => void }) {
   return (
     <header className="app-topbar">
-      <div className="flex h-16 items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="flex h-[var(--topbar-h)] items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex min-w-0 shrink-0 items-center gap-3 lg:flex-1 lg:basis-0">
           <Link href={HOME_HREF} className={cn("shrink-0 rounded-md transition-opacity hover:opacity-80", FOCUS)} aria-label="Hotelify home">
             <HotelifyWordmark />
