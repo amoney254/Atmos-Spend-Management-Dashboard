@@ -2,7 +2,7 @@
 
 ## Photos
 
-`public/photos/` holds the 9 photos the app serves. Each has exactly one job. They are built from the originals in `design/photo-sources/` by `scripts/build-photos.py`, which crops each for its job, resizes, pre-blurs (the app never adds a CSS blur), bakes in a light shade where white text sits on it, measures the average color and checks WCAG contrast. The script writes `design/photos.json` (source of truth) and the typed `lib/photos.ts`.
+`public/photos/` holds the 10 images the app serves. Each has exactly one job. They are built from the originals in `design/photo-sources/` by `scripts/build-photos.py`, which crops each for its job, resizes, pre-blurs (the app never adds a CSS blur), bakes in a light shade where white text sits on it, measures the average color and checks WCAG contrast. The script writes `design/photos.json` (source of truth) and the typed `lib/photos.ts`.
 
 ```bash
 python3 scripts/build-photos.py
@@ -20,7 +20,7 @@ python3 scripts/build-photos.py
 | flare | Number tile (bottom scrim, white text) | Card › Transactions › Current balance |
 | sorbet | Number tile (ink text, lightened) | Agents › Receipts collected by ΛTMOS this month |
 | fur-umber | Number tile, not in the repo yet | Expenses › This month (white card until added) |
-| meadow | Number tile, not in the repo yet | Card › Rewards › Cash back earned this year (white card until added) |
+| meadow | Number tile (generated blur, bottom shade, white text) | Card › Rewards › Cash back earned this year |
 | avocado-glow | Number tile (ink text), not in the repo yet | Credit › Available credit (white card until added) |
 
 Each photo is used at most once and backdrops are only wallpapers (Settings › Appearance offers them as stills); `__tests__/photos.test.ts` enforces both. To add fur-umber, meadow or avocado-glow, put the original in `design/photo-sources/` under that name and rerun the script.
@@ -52,3 +52,7 @@ The brief (`BRIEF.md`) uses Settle as the reference for look and feel only. No S
 ## Screenshots
 
 `design/screenshots/` holds the Playwright visual QA: every route at 1440×900, key pages at 1280×800 and 390×844, the Overview at all four dayparts, a reduced-motion pass and a short interaction video. `design/screenshots/update-2/` holds the Update 2 captures (Overview Day, Week and Month; Card › Cards three ways; Rewards with a tier request; Agents; Settings › Appearance and Departments; the Overview Solid and Frosted on Dynamic, Night and Graphite at 1440×900, 1920×1080 and 2560×1440), `contrast.json` and a video of the pay button, an accordion, wallpaper switching and the Frosted toggle.
+
+### Generated image
+
+meadow is not a photograph: `scripts/generate-meadow.py` draws a deterministic blur of meadow colors into `design/photo-sources/meadow.jpg`, which the photo script then prepares like any other tile. To use a meadow photograph instead, replace that file and rerun `python3 scripts/build-photos.py`.

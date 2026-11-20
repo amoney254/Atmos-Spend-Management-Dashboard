@@ -227,6 +227,46 @@
         "url": "https://unsplash.com/photos/bXuDl7zHr5E",
         "source": "plasmanica-generator-bXuDl7zHr5E-unsplash.jpg"
       }
+    },
+    {
+      "id": "meadow",
+      "src": "/photos/meadow.jpg",
+      "job": "number-tile",
+      "width": 1600,
+      "height": 900,
+      "bottomScrim": true,
+      "textColor": "#FFFFFF",
+      "textSecondary": "rgba(255,255,255,0.82)",
+      "contrast": [
+        {
+          "view": "860x300",
+          "label": 5.47,
+          "button": 6.46,
+          "figure": 6.0
+        },
+        {
+          "view": "860x360",
+          "label": 5.25,
+          "button": 5.6,
+          "figure": 6.73
+        },
+        {
+          "view": "350x280",
+          "label": 4.98,
+          "button": 5.7,
+          "figure": 6.43
+        }
+      ],
+      "bakedShade": {
+        "top": 0.44,
+        "bottom": 0.33
+      },
+      "averageColor": "#666B4E",
+      "credit": {
+        "author": "Generated for \u039bTMOS",
+        "url": "",
+        "source": "scripts/generate-meadow.py"
+      }
     }
   ],
   "held": []

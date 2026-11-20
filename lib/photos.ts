@@ -18,7 +18,7 @@ export type Photo = {
   credit: { author: string; url: string };
 };
 
-export type PhotoId = "reeds-amber" | "dune-grass" | "horizon" | "ember" | "sunset-clouds" | "reeds-dusk" | "olive-light" | "flare" | "sorbet";
+export type PhotoId = "reeds-amber" | "dune-grass" | "horizon" | "ember" | "sunset-clouds" | "reeds-dusk" | "olive-light" | "flare" | "sorbet" | "meadow";
 
 export const PHOTOS: Record<PhotoId, Photo> = {
   "reeds-amber": { id: "reeds-amber", src: "/photos/reeds-amber.jpg", job: "backdrop", width: 2048, height: 1280, averageColor: "#C1A176", bottomScrim: false, daypart: "morning", credit: { author: "Allec Gomes", url: "https://unsplash.com/photos/Mh0EtzwmZpE" } },
@@ -30,6 +30,7 @@ export const PHOTOS: Record<PhotoId, Photo> = {
   "olive-light": { id: "olive-light", src: "/photos/olive-light.jpg", job: "atmosphere", width: 1000, height: 1250, averageColor: "#637037", bottomScrim: false, credit: { author: "Sara Cottle", url: "https://unsplash.com/photos/Y4io3c5at_o" } },
   "flare": { id: "flare", src: "/photos/flare.jpg", job: "number-tile", width: 2000, height: 875, averageColor: "#794E27", bottomScrim: true, textColor: "#FFFFFF", textSecondary: "rgba(255,255,255,0.82)", credit: { author: "Universtock", url: "https://unsplash.com/photos/UVPRU8HSdS8" } },
   "sorbet": { id: "sorbet", src: "/photos/sorbet.jpg", job: "number-tile", width: 2000, height: 750, averageColor: "#EBA694", bottomScrim: false, textColor: "#1C1C1E", textSecondary: "rgba(28,28,30,0.78)", credit: { author: "Plasmanica Generator", url: "https://unsplash.com/photos/bXuDl7zHr5E" } },
+  "meadow": { id: "meadow", src: "/photos/meadow.jpg", job: "number-tile", width: 1600, height: 900, averageColor: "#666B4E", bottomScrim: true, textColor: "#FFFFFF", textSecondary: "rgba(255,255,255,0.82)", credit: { author: "Generated for ΛTMOS", url: "" } },
 };
 
 /** Backdrop for each part of the viewer's day (their own clock). */

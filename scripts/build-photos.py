@@ -63,7 +63,12 @@ CREDITS = {
 }
 
 
+GENERATED = {"meadow.jpg": "scripts/generate-meadow.py"}
+
+
 def credit_for(filename):
+    if filename in GENERATED:
+        return dict(author="Generated for ΛTMOS", url="", source=GENERATED[filename])
     stem = filename.replace("-unsplash.jpg", "")
     for slug, name in CREDITS.items():
         if stem.startswith(slug + "-"):

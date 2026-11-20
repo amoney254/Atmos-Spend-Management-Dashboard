@@ -7,7 +7,7 @@ import { WALLPAPERS } from "@/lib/appearance";
 const ROOT = path.resolve(__dirname, "..");
 const SOURCE_DIRS = ["app", "components", "lib", "hooks"];
 const BACKDROP_IDS = ["reeds-amber", "dune-grass", "horizon", "ember"];
-const SERVED = [...BACKDROP_IDS, "sunset-clouds", "reeds-dusk", "olive-light", "flare", "sorbet"];
+const SERVED = [...BACKDROP_IDS, "sunset-clouds", "reeds-dusk", "olive-light", "flare", "sorbet", "meadow"];
 
 /** Every number-tile photo and the one page it belongs to (the last three wait for their files). */
 const PLACEMENTS: Record<string, string> = {
@@ -31,11 +31,11 @@ describe("photos", () => {
   const manifest = JSON.parse(readFileSync(path.join(ROOT, "design/photos.json"), "utf8")) as { photos: { id: string; job: string }[] };
   const all = SOURCE_DIRS.flatMap((d) => files(path.join(ROOT, d)));
 
-  it("serves the 9 photos, each with one job", () => {
+  it("serves the 10 photos, each with one job", () => {
     expect(readdirSync(path.join(ROOT, "public/photos")).sort()).toEqual(SERVED.map((id) => `${id}.jpg`).sort());
     expect(Object.keys(PHOTOS).sort()).toEqual([...SERVED].sort());
     const jobs = manifest.photos.reduce<Record<string, number>>((acc, p) => ({ ...acc, [p.job]: (acc[p.job] ?? 0) + 1 }), {});
-    expect(jobs).toEqual({ backdrop: 4, "number-tile": 4, atmosphere: 1 });
+    expect(jobs).toEqual({ backdrop: 4, "number-tile": 5, atmosphere: 1 });
   });
 
   it("uses each number-tile photo at most once, on its own page", () => {
