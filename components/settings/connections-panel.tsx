@@ -60,26 +60,26 @@ export function ConnectionsPanel() {
                 <h2 className="text-[0.9375rem] font-medium text-text-primary">{connectionTitle(c)}</h2>
                 <ConnectionStatusPill status={c.status} />
               </div>
-              {c.statusNote && <p className="mt-1 text-[0.75rem] text-warning">{c.statusNote}</p>}
-              {c.note && <p className="mt-1 text-[0.75rem] text-text-secondary">{c.note}</p>}
+              {c.statusNote && <p className="mt-1 text-[max(11px,0.75rem)] text-warning">{c.statusNote}</p>}
+              {c.note && <p className="mt-1 text-[max(11px,0.75rem)] text-text-secondary">{c.note}</p>}
               <dl className="mt-4 grid grid-cols-3 gap-3">
                 <div>
-                  <dt className="text-[0.75rem] text-text-tertiary">{c.activityLabel ?? "Last sync"}</dt>
+                  <dt className="text-[max(11px,0.75rem)] text-text-tertiary">{c.activityLabel ?? "Last sync"}</dt>
                   <dd className="text-[0.8125rem] text-text-primary">{formatAgo(c.lastSyncAt)}</dd>
                 </div>
                 <div>
-                  <dt className="text-[0.75rem] text-text-tertiary">Records today</dt>
+                  <dt className="text-[max(11px,0.75rem)] text-text-tertiary">Records today</dt>
                   <dd className="text-[0.8125rem] tabular-nums text-text-primary">{formatNumber(c.recordsToday)}</dd>
                 </div>
                 <div>
-                  <dt className="text-[0.75rem] text-text-tertiary">Covers</dt>
+                  <dt className="text-[max(11px,0.75rem)] text-text-tertiary">Covers</dt>
                   <dd className="text-[0.8125rem] text-text-primary">{c.coverage}</dd>
                 </div>
               </dl>
-              <p className="mt-4 text-[0.75rem] text-text-tertiary">Supplies to BillPay</p>
+              <p className="mt-4 text-[max(11px,0.75rem)] text-text-tertiary">Supplies to BillPay</p>
               <ul className="mt-1 flex flex-wrap gap-1.5">
                 {c.supplies.map((s) => (
-                  <li key={s} className="rounded-full bg-surface-2 px-2 py-0.5 text-[0.75rem] text-text-secondary">
+                  <li key={s} className="rounded-full bg-surface-2 px-2 py-0.5 text-[max(11px,0.75rem)] text-text-secondary">
                     {s}
                   </li>
                 ))}
@@ -110,9 +110,9 @@ function SyncLog({ connection }: { connection: Connection }) {
           Sync now
         </Button>
       </div>
-      <table className="w-full text-[0.75rem]">
+      <table className="w-full text-[max(11px,0.75rem)]">
         <thead>
-          <tr className="border-b border-border text-left text-[0.75rem] font-normal text-text-tertiary">
+          <tr className="border-b border-border text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
             <th scope="col" className="py-2 font-medium">Time</th>
             <th scope="col" className="py-2 text-right font-medium">Records</th>
             <th scope="col" className="py-2 text-right font-medium">Duration</th>
@@ -127,7 +127,7 @@ function SyncLog({ connection }: { connection: Connection }) {
               <td className="py-2 text-right tabular-nums text-text-secondary">{r.durationSec}s</td>
               <td className="py-2 pl-3">
                 <Pill tone={r.result === "success" ? "positive" : r.result === "partial" ? "warning" : "negative"}>{r.result === "success" ? "Success" : r.result === "partial" ? "Partial" : "Failed"}</Pill>
-                {r.note && <span className="mt-0.5 block text-[0.6875rem] text-text-tertiary">{r.note}</span>}
+                {r.note && <span className="mt-0.5 block text-[max(11px,0.6875rem)] text-text-tertiary">{r.note}</span>}
               </td>
             </tr>
           ))}
@@ -146,9 +146,9 @@ function DeliveryLog({ connection }: { connection: Connection }) {
           Send test
         </Button>
       </div>
-      <table className="w-full text-[0.75rem]" aria-label="Deliveries">
+      <table className="w-full text-[max(11px,0.75rem)]" aria-label="Deliveries">
         <thead>
-          <tr className="border-b border-border text-left text-[0.75rem] font-normal text-text-tertiary">
+          <tr className="border-b border-border text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
             <th scope="col" className="py-2 font-medium">Time</th>
             <th scope="col" className="py-2 font-medium">Event</th>
             <th scope="col" className="py-2 font-medium">Recipient or channel</th>

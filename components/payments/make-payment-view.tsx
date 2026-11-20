@@ -25,7 +25,7 @@ import { toast } from "@/lib/stores/toast-store";
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
     <section className="flex gap-4 border-t border-border py-5 first:border-t-0 first:pt-0">
-      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[0.75rem] font-medium tabular-nums">{n}</span>
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[max(11px,0.75rem)] font-medium tabular-nums">{n}</span>
       <div className="min-w-0 flex-1">
         <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] mb-3 text-text-primary">{title}</h2>
         {children}
@@ -89,7 +89,7 @@ export function MakePaymentView() {
                         })
                       }
                     />
-                    <span className={cn("text-[0.75rem] tabular-nums", r.status === "overdue" ? "text-negative" : "text-text-secondary")}>
+                    <span className={cn("text-[max(11px,0.75rem)] tabular-nums", r.status === "overdue" ? "text-negative" : "text-text-secondary")}>
                       {money(r.amount)} · {r.status === "overdue" ? "overdue since" : "due"} {formatDate(r.dueDate)}
                     </span>
                   </li>
@@ -101,19 +101,19 @@ export function MakePaymentView() {
         <Step n={2} title="From account">
           <p className="text-[0.8125rem] text-text-primary">{kind === "card" ? "Each property's share from its Operating virtual account" : fromText}</p>
           {kind === "flexpay" && fromIds.length > 1 && (
-            <ul className="mt-1 flex flex-col gap-0.5 text-[0.75rem] text-text-secondary">
+            <ul className="mt-1 flex flex-col gap-0.5 text-[max(11px,0.75rem)] text-text-secondary">
               {fromIds.map((id) => (
                 <li key={id}>{accountLabel(id, accounts)}</li>
               ))}
             </ul>
           )}
-          <p className="mt-1 text-[0.75rem] text-text-tertiary">Set by routing rules</p>
+          <p className="mt-1 text-[max(11px,0.75rem)] text-text-tertiary">Set by routing rules</p>
         </Step>
         <Step n={3} title="Date">
           <div className="max-w-[16.25rem]">
             <DatePicker label="Payment date" value={date} onChange={setDate} businessDaysOnly min={earliestPayDate(SEED_NOW)} />
           </div>
-          <p className="mt-2 text-[0.75rem] text-text-tertiary">Payments initiated after 3:00 PM ET go out the next business day.</p>
+          <p className="mt-2 text-[max(11px,0.75rem)] text-text-tertiary">Payments initiated after 3:00 PM ET go out the next business day.</p>
         </Step>
         <Step n={4} title="Review">
           <dl className="flex flex-col gap-1.5 rounded-lg bg-surface-2 p-4 text-[0.8125rem]">

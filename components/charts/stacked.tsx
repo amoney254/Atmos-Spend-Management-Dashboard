@@ -31,12 +31,12 @@ function Columns<T extends { key: string; label: string; current?: boolean; curr
                 />
               )}
               <div className={cn("relative flex h-[2.375rem] flex-col items-center justify-end transition-opacity duration-150", dim && "opacity-50")}>
-                {d.current && <span className="whitespace-nowrap rounded-full bg-surface-2 px-2 py-[0.0625rem] text-[0.6875rem] font-medium text-text-secondary">{d.currentLabel}</span>}
+                {d.current && <span className="whitespace-nowrap rounded-full bg-surface-2 px-2 py-[0.0625rem] text-[max(11px,0.6875rem)] font-medium text-text-secondary">{d.currentLabel}</span>}
               </div>
               <div className={cn("relative flex w-full justify-center transition-opacity duration-150", dim && "opacity-50")} style={{ height: rem(height) }}>
                 {children(d)}
               </div>
-              <span className={cn("relative whitespace-nowrap text-[0.6875rem] tabular-nums text-text-tertiary", dense && i % labelEvery !== 0 && i !== data.length - 1 && "invisible", data.length > 6 && i % 2 === 1 && !d.current && "max-sm:invisible", d.current && "font-medium text-text-primary")}>{d.label}</span>
+              <span className={cn("relative whitespace-nowrap text-[max(11px,0.6875rem)] tabular-nums text-text-tertiary", dense && i % labelEvery !== 0 && i !== data.length - 1 && "invisible", data.length > 6 && i % 2 === 1 && !d.current && "max-sm:invisible", d.current && "font-medium text-text-primary")}>{d.label}</span>
             </div>
           );
         })}

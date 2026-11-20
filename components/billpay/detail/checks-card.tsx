@@ -17,7 +17,7 @@ function Row({ label, tone, children }: { label: string; tone: Tone; children: R
     <li className="flex items-start gap-3 border-t border-border py-3 first:border-t-0 first:pt-0">
       <Icon size="0.9375rem" strokeWidth={2} className={cn("mt-0.5 shrink-0", TONE_CLASS[tone])} aria-hidden />
       <div className="min-w-0">
-        <p className="text-[0.75rem] text-text-tertiary">{label}</p>
+        <p className="text-[max(11px,0.75rem)] text-text-tertiary">{label}</p>
         <p className={cn("text-[0.8125rem]", tone === "negative" ? "text-negative" : tone === "warning" ? "text-warning" : "text-text-primary")}>{children}</p>
       </div>
     </li>

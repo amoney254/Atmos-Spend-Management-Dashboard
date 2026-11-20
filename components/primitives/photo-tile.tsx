@@ -103,7 +103,7 @@ export function PhotoTile({
 /** Legend row on a photo tile: 12px text, 6px dots, 14px under the figure. */
 export function PhotoLegend({ items }: { items: { label: React.ReactNode; color: string }[] }) {
   return (
-    <ul className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.75rem] tabular-nums text-white/85">
+    <ul className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[max(11px,0.75rem)] tabular-nums text-white/85">
       {items.map((i, n) => (
         <li key={n} className="flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: i.color }} aria-hidden />

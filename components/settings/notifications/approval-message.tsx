@@ -57,14 +57,14 @@ export function ApprovalMessage({ bill, via }: { bill: Bill; via: Via }) {
 
   return (
     <div className="rounded-lg border border-border bg-surface-1 p-4 text-[0.8125rem]" data-testid={`${via}-approval-message`}>
-      <p className="text-[0.75rem] font-normal text-text-tertiary">ΛTMOS · {VIA_NAME[via]}</p>
+      <p className="text-[max(11px,0.75rem)] font-normal text-text-tertiary">ΛTMOS · {VIA_NAME[via]}</p>
       <p className="mt-1 font-medium text-text-primary">
         {vendor?.name} {bill.invoiceNumber} for {money(bill.total)} at {billPropertyLabel(bill)} is waiting for your approval. Due {formatDate(bill.dueDate)}.
       </p>
       <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5">
         {facts.map(([k, v]) => (
           <div key={k}>
-            <dt className="text-[0.6875rem] text-text-tertiary">{k}</dt>
+            <dt className="text-[max(11px,0.6875rem)] text-text-tertiary">{k}</dt>
             <dd className="text-text-primary">{v}</dd>
           </div>
         ))}

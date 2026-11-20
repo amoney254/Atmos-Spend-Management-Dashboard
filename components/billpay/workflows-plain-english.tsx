@@ -38,10 +38,10 @@ export function PlainEnglishWorkflows() {
         <label htmlFor="workflow-text" className="text-[0.8125rem] font-medium text-text-primary">
           Approval rules
         </label>
-        <p className="text-[0.75rem] text-text-secondary">One numbered sentence per rule. Steps from every sentence that matches an invoice merge in this order: General Manager, AP Manager, Regional Controller, CFO.</p>
+        <p className="text-[max(11px,0.75rem)] text-text-secondary">One numbered sentence per rule. Steps from every sentence that matches an invoice merge in this order: General Manager, AP Manager, Regional Controller, CFO.</p>
         <Textarea id="workflow-text" value={text} onChange={(e) => setDraft(e.target.value)} className="min-h-[13.75rem] p-4 text-[0.875rem] leading-relaxed" spellCheck />
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[0.75rem] text-text-tertiary">{dirty ? "Unsaved changes" : "Saved"}</p>
+          <p className="text-[max(11px,0.75rem)] text-text-tertiary">{dirty ? "Unsaved changes" : "Saved"}</p>
           <div className="flex gap-2">
             <Button disabled={!dirty} onClick={() => setDraft(null)}>
               Discard changes
@@ -56,14 +56,14 @@ export function PlainEnglishWorkflows() {
         <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-text-primary">How ΛTMOS reads this</h2>
         {sentences.map((s) => (
           <Card key={s.index} className="p-4" data-testid="workflow-reading">
-            <p className="text-[0.75rem] text-text-tertiary">Sentence {s.index}</p>
+            <p className="text-[max(11px,0.75rem)] text-text-tertiary">Sentence {s.index}</p>
             {s.rule ? (
               <>
                 <p className="mt-1 text-[0.8125rem] text-text-primary">{describeConditions(s.rule.conditionGroups)}</p>
                 <div className="mt-2">
                   <StepChips steps={s.rule.steps} />
                 </div>
-                {!s.rule.active && <p className="mt-2 text-[0.75rem] text-text-tertiary">Turned off in the Rules view</p>}
+                {!s.rule.active && <p className="mt-2 text-[max(11px,0.75rem)] text-text-tertiary">Turned off in the Rules view</p>}
               </>
             ) : (
               <p className="mt-1 text-[0.8125rem] text-negative">{s.problem}</p>

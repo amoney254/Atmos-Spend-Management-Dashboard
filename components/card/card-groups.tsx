@@ -32,7 +32,7 @@ export function CardGroupGrid({ groups, kind, onOpen }: { groups: GroupSummary[]
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="truncate text-[0.875rem] font-medium text-text-primary">{g.name}</p>
-                <p className="text-[0.75rem] text-text-tertiary">
+                <p className="text-[max(11px,0.75rem)] text-text-tertiary">
                   {g.cards.length} {g.cards.length === 1 ? "card" : "cards"} · {g.people.length} {g.people.length === 1 ? "person" : "people"}
                 </p>
               </div>
@@ -40,11 +40,11 @@ export function CardGroupGrid({ groups, kind, onOpen }: { groups: GroupSummary[]
                 {g.people.slice(0, MAX_AVATARS).map((p) => (
                   <Avatar key={p.id} name={p.name} size="sm" className="ring-2 ring-surface-1" />
                 ))}
-                {g.people.length > MAX_AVATARS && <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-segment-track px-1.5 text-[0.6875rem] tabular-nums text-text-secondary ring-2 ring-surface-1">+{g.people.length - MAX_AVATARS}</span>}
+                {g.people.length > MAX_AVATARS && <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-segment-track px-1.5 text-[max(11px,0.6875rem)] tabular-nums text-text-secondary ring-2 ring-surface-1">+{g.people.length - MAX_AVATARS}</span>}
               </span>
             </div>
             <div>
-              <div className="mb-1.5 flex items-baseline justify-between text-[0.75rem]">
+              <div className="mb-1.5 flex items-baseline justify-between text-[max(11px,0.75rem)]">
                 <span className="text-text-secondary">Spend this cycle</span>
                 <span className="tabular-nums text-text-primary">{money(g.spend)}</span>
               </div>

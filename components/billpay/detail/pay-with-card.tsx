@@ -65,7 +65,7 @@ export function PaymentSummary({ bill, method, payDate }: { bill: Bill; method: 
         )}
       </dl>
       {lateBy > 0 && (
-        <p className="mt-3 text-[0.75rem] text-warning">
+        <p className="mt-3 text-[max(11px,0.75rem)] text-warning">
           Vendor receives this {lateBy} {lateBy === 1 ? "day" : "days"} after the due date.
         </p>
       )}
@@ -176,7 +176,7 @@ export function PayWithCard({
       </fieldset>
       <PaysFrom bill={bill} />
       <div className="mt-4">
-        <p className="mb-1.5 text-[0.75rem] text-text-secondary" aria-hidden>
+        <p className="mb-1.5 text-[max(11px,0.75rem)] text-text-secondary" aria-hidden>
           Pay date
         </p>
         {editable ? (
@@ -203,19 +203,19 @@ export function PaysFrom({ bill }: { bill: Bill }) {
   const limit = account.limits.perPayment;
   return (
     <div className="mt-4" data-testid="pays-from">
-      <p className="mb-1.5 text-[0.75rem] text-text-secondary">{bill.payment.flexpay ? "Repays from" : "Pays from"}</p>
+      <p className="mb-1.5 text-[max(11px,0.75rem)] text-text-secondary">{bill.payment.flexpay ? "Repays from" : "Pays from"}</p>
       <Tooltip title="Set by routing rules" label={rule.text}>
         <span className="inline-flex items-center gap-1.5 text-[0.8125rem] text-text-primary" tabIndex={0}>
           <Lock size="0.75rem" className="shrink-0 text-text-tertiary" aria-label="Set by routing rules" />
           {virtualAccountLabel(account)}
         </span>
       </Tooltip>
-      <p className="mt-0.5 text-[0.75rem] text-text-tertiary">
+      <p className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">
         Available {formatCurrency(account.availableBalance)}
         {limit !== null && ` · limit ${formatCurrency(limit)} per payment`}
       </p>
       {check.problems.map((p) => (
-        <p key={p} className="mt-1 text-[0.75rem] text-negative">
+        <p key={p} className="mt-1 text-[max(11px,0.75rem)] text-negative">
           {p}
         </p>
       ))}

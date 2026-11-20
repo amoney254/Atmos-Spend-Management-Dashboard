@@ -14,7 +14,7 @@ function ThresholdField({ t, value, onChange, eventLabel }: { t: Threshold; valu
   const label = `${eventLabel}${t.label ? `, ${t.label}` : ""} threshold`;
   if (t.options)
     return (
-      <Select aria-label={label} value={String(value)} onChange={(e) => onChange(Number(e.target.value))} className="h-7 py-0 text-[0.75rem]">
+      <Select aria-label={label} value={String(value)} onChange={(e) => onChange(Number(e.target.value))} className="h-7 py-0 text-[max(11px,0.75rem)]">
         {t.options.map((o) => (
           <option key={o} value={o}>
             {formatThreshold(t, o)}
@@ -25,7 +25,7 @@ function ThresholdField({ t, value, onChange, eventLabel }: { t: Threshold; valu
   return (
     <span className="inline-flex items-center gap-1">
       {t.unit === "usd" && <span className="text-text-tertiary">$</span>}
-      <Input aria-label={label} inputMode="numeric" value={value.toLocaleString("en-US")} onChange={(e) => onChange(Number(e.target.value.replace(/\D/g, "")) || 0)} className="h-7 w-24 py-0 text-[0.75rem] tabular-nums" />
+      <Input aria-label={label} inputMode="numeric" value={value.toLocaleString("en-US")} onChange={(e) => onChange(Number(e.target.value.replace(/\D/g, "")) || 0)} className="h-7 w-24 py-0 text-[max(11px,0.75rem)] tabular-nums" />
     </span>
   );
 }
@@ -47,7 +47,7 @@ export function EventLabel({ event, thresholds, onThreshold }: { event: Notifica
           </Tooltip>
         )}
       </span>
-      <span className="mt-0.5 block text-[0.75rem] text-text-tertiary">
+      <span className="mt-0.5 block text-[max(11px,0.75rem)] text-text-tertiary">
         {event.description}
         {event.thresholds && !event.label.includes("{threshold}") && (
           <span className="mt-1 flex flex-wrap items-center gap-3">
@@ -106,7 +106,7 @@ export function EventTable({
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[45rem] text-[0.8125rem]" aria-label={`${CATEGORY_LABEL[category]} notifications`}>
           <thead>
-            <tr className="border-b border-border text-[0.75rem] font-normal text-text-tertiary">
+            <tr className="border-b border-border text-[max(11px,0.75rem)] font-normal text-text-tertiary">
               <th scope="col" className="sticky left-0 z-[1] bg-surface-1 px-5 py-2.5 text-left font-medium">
                 Event
               </th>

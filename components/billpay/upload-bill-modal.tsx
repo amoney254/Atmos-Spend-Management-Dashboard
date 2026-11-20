@@ -34,7 +34,7 @@ export function InboxAddress() {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface-2 px-3 py-2.5">
       <div>
-        <p className="text-[0.75rem] text-text-tertiary">Forward invoices to</p>
+        <p className="text-[max(11px,0.75rem)] text-text-tertiary">Forward invoices to</p>
         <p className="text-[0.8125rem] text-text-primary">{BILL_INBOX_ADDRESS}</p>
       </div>
       <CopyButton text={BILL_INBOX_ADDRESS} />
@@ -73,7 +73,7 @@ export function UploadBillModal({ open, onClose }: { open: boolean; onClose: () 
       >
         <UploadCloud size="1.25rem" className="text-text-tertiary" />
         <p className="text-[0.8125rem] text-text-primary">Drop a PDF or image here</p>
-        <p className="text-[0.75rem] text-text-tertiary">ΛTMOS reads the vendor, amounts and dates into a draft.</p>
+        <p className="text-[max(11px,0.75rem)] text-text-tertiary">ΛTMOS reads the vendor, amounts and dates into a draft.</p>
         <Button size="sm" className="mt-2" onClick={() => inputRef.current?.click()} data-autofocus>
           Choose file
         </Button>

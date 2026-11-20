@@ -39,7 +39,7 @@ function PropertiesPanel() {
       key: "accounts",
       header: "Virtual accounts",
       render: (p) => (
-        <span className="block whitespace-nowrap text-[0.75rem] text-text-secondary">
+        <span className="block whitespace-nowrap text-[max(11px,0.75rem)] text-text-secondary">
           {accounts
             .filter((a) => a.propertyCode === p.code)
             .map((a) => `${PURPOSE_LABEL[a.purpose]} ••${a.accountLast4}`)

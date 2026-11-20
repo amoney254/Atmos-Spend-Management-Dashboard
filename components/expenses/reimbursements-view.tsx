@@ -22,7 +22,7 @@ export function ReimbursementsView() {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-[0.8125rem]">
             <thead>
-              <tr className="border-b border-border text-left text-[0.75rem] font-normal text-text-tertiary">
+              <tr className="border-b border-border text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
                 <th scope="col" className="w-10 px-4 py-2.5" />
                 <th scope="col" className="px-4 py-2.5 font-medium">Batch</th>
                 <th scope="col" className="px-4 py-2.5 font-medium">Employees</th>
@@ -53,7 +53,7 @@ export function ReimbursementsView() {
                     {isOpen && (
                       <tr className="border-b border-border bg-surface-sunken">
                         <td colSpan={6} className="px-4 py-3">
-                          <ul className="flex flex-col gap-1.5 pl-10 text-[0.75rem]">
+                          <ul className="flex flex-col gap-1.5 pl-10 text-[max(11px,0.75rem)]">
                             {items.map((e) => (
                               <li key={e.id} className="flex flex-wrap justify-between gap-3">
                                 <span className="text-text-primary">{e.employeeName} · {e.merchant} · {e.category}</span>

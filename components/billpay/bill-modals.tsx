@@ -36,9 +36,9 @@ export function PaymentLines({ bills }: { bills: Bill[] }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="overflow-hidden rounded-lg border border-border">
-        <table className="w-full text-[0.75rem]">
+        <table className="w-full text-[max(11px,0.75rem)]">
           <thead className="bg-surface-1">
-            <tr className="text-left text-[0.75rem] font-normal text-text-tertiary">
+            <tr className="text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
               <th scope="col" className="px-3 py-2 font-medium">Invoice</th>
               <th scope="col" className="px-3 py-2 font-medium">Pay with</th>
               <th scope="col" className="px-3 py-2 font-medium">Pays on</th>
@@ -63,7 +63,7 @@ export function PaymentLines({ bills }: { bills: Bill[] }) {
         </table>
       </div>
       <dl className="flex flex-col gap-1.5 rounded-lg bg-surface-2 p-4 text-[0.8125rem]">
-        <p className="mb-1 text-[0.75rem] text-text-tertiary">Cash out from your accounts</p>
+        <p className="mb-1 text-[max(11px,0.75rem)] text-text-tertiary">Cash out from your accounts</p>
         {lines.map((l) => (
           <div key={`${l.date}-${l.kind}`} className="flex justify-between gap-4">
             <dt className="text-text-secondary">
@@ -188,7 +188,7 @@ export function ChangeMethodModal({ open, onClose, bills, onDone }: { open: bool
           <RadioCard key={m} name="bulk-method" value={m} checked={method === m} onChange={(v) => setMethod(v as PaymentMethod)} title={METHOD_LABEL[m]} description={m === "ach" ? "No fee" : m === "flexpay30" ? "1.57% fee · repay in 30 days" : "3.15% fee · repay in 60 days"} />
         ))}
       </fieldset>
-      <ul className="mt-4 flex flex-col gap-1.5 text-[0.75rem]">
+      <ul className="mt-4 flex flex-col gap-1.5 text-[max(11px,0.75rem)]">
         {results.map((r) => (
           <li key={r.b.id} className="flex justify-between gap-3">
             <span className="text-text-secondary">

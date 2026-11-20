@@ -22,8 +22,8 @@ export function Timeline({ entries }: { entries: HistoryEntry[] }) {
             <p className="text-[0.8125rem] text-text-primary">
               <span className="font-medium">{actorName(h.actor)}</span> <span className="text-text-secondary">{h.action.charAt(0).toLowerCase() + h.action.slice(1)}</span>
             </p>
-            <p className="text-[0.75rem] text-text-tertiary">{formatTimestamp(h.timestamp)}</p>
-            {h.detail && <p className="mt-0.5 text-[0.75rem] text-text-secondary">{h.detail}</p>}
+            <p className="text-[max(11px,0.75rem)] text-text-tertiary">{formatTimestamp(h.timestamp)}</p>
+            {h.detail && <p className="mt-0.5 text-[max(11px,0.75rem)] text-text-secondary">{h.detail}</p>}
           </div>
         </li>
       ))}

@@ -31,10 +31,10 @@ export function InvoiceCard({ bill, vendor }: { bill: Bill; vendor: Vendor | und
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div>
             <p className="text-[0.9375rem] font-medium text-text-primary">{vendor?.name ?? "Unknown vendor"}</p>
-            <p className="mt-1 text-[0.75rem] text-text-secondary">{vendor?.address ?? "Vendor not identified yet"}</p>
-            {vendor && <p className="text-[0.75rem] text-text-secondary">{vendor.contact.email}</p>}
+            <p className="mt-1 text-[max(11px,0.75rem)] text-text-secondary">{vendor?.address ?? "Vendor not identified yet"}</p>
+            {vendor && <p className="text-[max(11px,0.75rem)] text-text-secondary">{vendor.contact.email}</p>}
           </div>
-          <dl className="grid grid-cols-[auto_auto] gap-x-6 gap-y-1 text-[0.75rem]">
+          <dl className="grid grid-cols-[auto_auto] gap-x-6 gap-y-1 text-[max(11px,0.75rem)]">
             <dt className="text-text-tertiary">Invoice</dt>
             <dd className="text-right tabular-nums text-text-primary">{bill.invoiceNumber || "—"}</dd>
             <dt className="text-text-tertiary">Invoice date</dt>
@@ -46,14 +46,14 @@ export function InvoiceCard({ bill, vendor }: { bill: Bill; vendor: Vendor | und
           </dl>
         </div>
         <div className="mt-6">
-          <p className="text-[0.75rem] font-normal text-text-tertiary">Invoice to</p>
+          <p className="text-[max(11px,0.75rem)] font-normal text-text-tertiary">Invoice to</p>
           <p className="mt-1 text-[0.8125rem] text-text-primary">{property ? property.name : "Hotelify Group"}</p>
-          <p className="text-[0.75rem] text-text-secondary">{property ? `${property.city}, ${property.state}` : billPropertyLabel(bill)}</p>
+          <p className="text-[max(11px,0.75rem)] text-text-secondary">{property ? `${property.city}, ${property.state}` : billPropertyLabel(bill)}</p>
         </div>
         <div className="mt-6 overflow-x-auto">
-          <table className="w-full text-[0.75rem]">
+          <table className="w-full text-[max(11px,0.75rem)]">
             <thead>
-              <tr className="border-b border-border text-left text-[0.75rem] font-normal text-text-tertiary">
+              <tr className="border-b border-border text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
                 <th scope="col" className="py-2 pr-3 font-medium">Description</th>
                 <th scope="col" className="py-2 pr-3 text-right font-medium">Qty</th>
                 <th scope="col" className="py-2 pr-3 font-medium">Unit</th>
@@ -74,7 +74,7 @@ export function InvoiceCard({ bill, vendor }: { bill: Bill; vendor: Vendor | und
             </tbody>
           </table>
         </div>
-        <dl className="ml-auto mt-4 grid w-60 grid-cols-2 gap-y-1 text-[0.75rem]">
+        <dl className="ml-auto mt-4 grid w-60 grid-cols-2 gap-y-1 text-[max(11px,0.75rem)]">
           <dt className="text-text-tertiary">Subtotal</dt>
           <dd className="text-right tabular-nums text-text-primary">{money(bill.subtotal)}</dd>
           <dt className="text-text-tertiary">Tax</dt>
@@ -88,8 +88,8 @@ export function InvoiceCard({ bill, vendor }: { bill: Bill; vendor: Vendor | und
           {Array.from({ length: attachment?.pages ?? 1 }, (_, i) => (
             <div key={i} className="flex aspect-[8.5/11] flex-col items-center justify-center gap-2 rounded-lg border border-border bg-surface-sunken text-center">
               <FileText size="1.25rem" className="text-text-tertiary" />
-              <p className="text-[0.75rem] text-text-secondary">{attachment?.fileName}</p>
-              <p className="text-[0.6875rem] text-text-tertiary">
+              <p className="text-[max(11px,0.75rem)] text-text-secondary">{attachment?.fileName}</p>
+              <p className="text-[max(11px,0.6875rem)] text-text-tertiary">
                 Page {i + 1} of {attachment?.pages ?? 1}
               </p>
             </div>

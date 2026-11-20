@@ -58,7 +58,7 @@ export function StepChips({ steps }: { steps: WorkflowStep[] }) {
       {steps.map((s, i) => (
         <span key={i} className="flex items-center gap-2">
           {i > 0 && <ArrowRight size="0.8125rem" className="text-text-tertiary" aria-hidden />}
-          <span className="flex items-center gap-1.5 rounded-full border border-border-strong bg-surface-elevated py-0.5 pl-0.5 pr-2.5 text-[0.75rem] text-text-primary">
+          <span className="flex items-center gap-1.5 rounded-full border border-border-strong bg-surface-elevated py-0.5 pl-0.5 pr-2.5 text-[max(11px,0.75rem)] text-text-primary">
             <Avatar name={s.kind === "role" ? s.role : actorName(s.userIds[0] ?? "")} className="h-5 w-5 text-[0.5625rem]" />
             {stepLabel(s)}
           </span>
@@ -138,15 +138,15 @@ function RuleBuilder({ initial, onClose }: { initial: WorkflowRule; onClose: () 
         <Input id="rule-name" value={rule.name} onChange={(e) => setRule({ ...rule, name: e.target.value })} />
       </Field>
       <div>
-        <p className="mb-2 text-[0.75rem] text-text-secondary">Conditions</p>
+        <p className="mb-2 text-[max(11px,0.75rem)] text-text-secondary">Conditions</p>
         {rule.conditionGroups.length === 0 && <p className="mb-2 text-[0.8125rem] text-text-primary">Every invoice</p>}
         <div className="flex flex-col gap-3">
           {rule.conditionGroups.map((g, gi) => (
             <div key={gi} className="flex flex-col gap-2 rounded-lg bg-surface-2 p-3">
-              {gi > 0 && <p className="text-[0.75rem] font-normal text-text-tertiary">Or</p>}
+              {gi > 0 && <p className="text-[max(11px,0.75rem)] font-normal text-text-tertiary">Or</p>}
               {g.map((c, ci) => (
                 <div key={ci} className="flex flex-col gap-1">
-                  {ci > 0 && <p className="text-[0.75rem] font-normal text-text-tertiary">And</p>}
+                  {ci > 0 && <p className="text-[max(11px,0.75rem)] font-normal text-text-tertiary">And</p>}
                   <ConditionEditor
                     c={c}
                     onChange={(nc) => setGroups(rule.conditionGroups.map((gg, i) => (i === gi ? gg.map((cc, j) => (j === ci ? nc : cc)) : gg)))}
@@ -165,7 +165,7 @@ function RuleBuilder({ initial, onClose }: { initial: WorkflowRule; onClose: () 
         </div>
       </div>
       <div>
-        <p className="mb-2 text-[0.75rem] text-text-secondary">Approver steps</p>
+        <p className="mb-2 text-[max(11px,0.75rem)] text-text-secondary">Approver steps</p>
         <div className="flex flex-col gap-3">
           {rule.steps.map((s, i) => (
             <div key={i} className="flex flex-wrap items-center gap-2 rounded-lg bg-surface-2 p-3">
@@ -272,7 +272,7 @@ export function WorkflowsView() {
             <li key={r.id}>
               <Card className="flex flex-wrap items-start justify-between gap-4 p-5">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[0.75rem] text-text-tertiary">Rule {i + 1}</p>
+                  <p className="text-[max(11px,0.75rem)] text-text-tertiary">Rule {i + 1}</p>
                   <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-text-primary">{r.name}</h2>
                   <p className="mt-1 text-[0.8125rem] text-text-secondary">{describeConditions(r.conditionGroups)}</p>
                   <div className="mt-3">
@@ -288,7 +288,7 @@ export function WorkflowsView() {
               </Card>
             </li>
           ))}
-          <p className="text-[0.75rem] text-text-tertiary">For invoices allocated across properties, the General Manager step goes to the AP Manager.</p>
+          <p className="text-[max(11px,0.75rem)] text-text-tertiary">For invoices allocated across properties, the General Manager step goes to the AP Manager.</p>
         </ol>
         )}
         <Card className="min-w-0 flex-1 basis-[20rem] p-5">
@@ -304,22 +304,22 @@ export function WorkflowsView() {
           </Field>
           {testBill && (
             <>
-              <p className="mt-3 text-[0.75rem] text-text-secondary">
+              <p className="mt-3 text-[max(11px,0.75rem)] text-text-secondary">
                 {DEPARTMENT_LABEL[testBill.department]} · {paymentLabel(testBill.payment)} · {testBill.propertyCode ? propertyName(testBill.propertyCode) : "Portfolio"}
               </p>
               <ol className="mt-4 flex flex-col gap-3">
                 {chain.map((s, i) => (
                   <li key={s.userId} className="flex items-center gap-3">
-                    <span className="w-4 text-[0.75rem] tabular-nums text-text-tertiary">{i + 1}</span>
+                    <span className="w-4 text-[max(11px,0.75rem)] tabular-nums text-text-tertiary">{i + 1}</span>
                     <Avatar name={actorName(s.userId)} />
                     <div>
                       <p className="text-[0.8125rem] text-text-primary">{actorName(s.userId)}</p>
-                      <p className="text-[0.75rem] text-text-tertiary">
+                      <p className="text-[max(11px,0.75rem)] text-text-tertiary">
                         {s.role} · {s.ruleIds.map((id) => `${view === "plain" ? "sentence" : "rule"} ${rules.findIndex((r) => r.id === id) + 1}`).join(", ")}
                       </p>
                       {view === "plain" &&
                         s.ruleIds.map((id) => (
-                          <p key={id} className="mt-0.5 text-[0.75rem] text-text-secondary" data-testid="step-sentence">
+                          <p key={id} className="mt-0.5 text-[max(11px,0.75rem)] text-text-secondary" data-testid="step-sentence">
                             “{sentences[rules.findIndex((r) => r.id === id)]}”
                           </p>
                         ))}

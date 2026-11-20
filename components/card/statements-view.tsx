@@ -37,7 +37,7 @@ export function StatementsView() {
   const shownCashBack = rows.reduce((a, s) => a + s.cashBack, 0);
   const daysToDue = diffDays(TODAY, open.dueDate);
   const columns: Column<CardStatement>[] = [
-    { key: "period", header: "Period", render: (s) => <span className="block">{formatMonth(s.periodStart)}{s.id === OPEN_STATEMENT_ID && <span className="block text-[0.75rem] text-text-tertiary">Open · closes {formatDateLong(s.periodEnd)}</span>}</span>, sortValue: (s) => s.periodStart },
+    { key: "period", header: "Period", render: (s) => <span className="block">{formatMonth(s.periodStart)}{s.id === OPEN_STATEMENT_ID && <span className="block text-[max(11px,0.75rem)] text-text-tertiary">Open · closes {formatDateLong(s.periodEnd)}</span>}</span>, sortValue: (s) => s.periodStart },
     { key: "balance", header: "Statement balance", align: "right", render: (s) => money(s.balance), sortValue: (s) => s.balance },
     { key: "cb", header: "Cash back earned", align: "right", render: (s) => money(s.cashBack) },
     { key: "due", header: "Due date", render: (s) => formatDateLong(s.dueDate), sortValue: (s) => s.dueDate },

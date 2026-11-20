@@ -74,7 +74,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             placeholder="Search pages, invoices, vendors, properties…"
             className="flex-1 bg-transparent text-[1.0625rem] text-text-primary placeholder:text-text-tertiary focus:outline-none"
           />
-          <kbd className="rounded-full bg-surface-2 px-2 py-0.5 font-sans text-[0.6875rem] text-text-tertiary">Esc</kbd>
+          <kbd className="rounded-full bg-surface-2 px-2 py-0.5 font-sans text-[max(11px,0.6875rem)] text-text-tertiary">Esc</kbd>
         </div>
         <div id="palette-results" role="listbox" className="max-h-[26.25rem] overflow-y-auto p-2">
           {results.length === 0 && <p className="px-4 py-6 text-center text-[0.8125rem] text-text-tertiary">No results found.</p>}
@@ -90,7 +90,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               className={cn("flex w-full items-center justify-between gap-4 rounded-[0.75rem] px-3 py-2.5 text-left transition-colors duration-[120ms]", i === cursor && "bg-surface-2")}
             >
               <span className="min-w-0 truncate text-[0.875rem] text-text-primary">{r.label}</span>
-              <span className="shrink-0 text-[0.75rem] text-text-tertiary">
+              <span className="shrink-0 text-[max(11px,0.75rem)] text-text-tertiary">
                 {r.group} · {r.sublabel}
               </span>
             </button>

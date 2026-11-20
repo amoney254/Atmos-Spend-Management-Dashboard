@@ -154,6 +154,24 @@ Photo credits (Unsplash License): reeds-amber, reeds-dusk and sunset-clouds by A
 
 Settings › Appearance picks the wallpaper (Dynamic; Morning, Day, Dusk and Night stills; Stone, Sand, Sage, Mist, Lilac and Graphite; Dawn and Tide gradients) and the window: Solid, or Frosted, where the canvas is see-through and informational containers (nav, search, chart and insight cards, feeds, accordions, list cards, empty states) are translucent white with a hairline and highlight, while tables, forms, inputs, menus, modals, card faces and photo tiles stay solid and only the top bar blurs. Photo and dark wallpapers get a stronger frosted canvas so text keeps at least 4.5:1; `scripts/contrast-check.mjs` checks every wallpaper in both modes.
 
+### Scaling (Update 3)
+
+One scale for the whole interface: the root font size is `clamp(13.6px, min(100vw / 90, 100vh / 56.25), 20px)` (`app/globals.css`, mirrored in `lib/logic/scale.ts`), i.e. the 1440×900 design at 16px, from 85% to 125% of it, whichever of width and height is tighter; phones stay at 16px. Every size is in rem so it follows the root: 1px hairlines, 1–2px rings, media queries and measured slider offsets stay in px. Text under 13px has an 11px floor (`text-[max(11px,…)]`). Chart components take design-size numbers and render rem (`rem()` in `lib/utils.ts`); Recharts axes and margins multiply by `useRootScale()`. No `transform: scale()` or `zoom`.
+
+Figures size from their container: tiles and cards are CSS containers and `<Figure>` uses `cqh`/`cqw` inside a clamp (hero `clamp(3rem, min(22cqh, 14cqw), 6rem)`), with the character-count step-down kept as a backstop.
+
+### The first screen
+
+On every desktop size the page header and first row sit inside the window frame with about 1.5rem of the next row showing. The Overview's first row is `clamp(20rem, 100dvh − frame inset − top bar − main padding − page header − gaps − 1.5rem, 34rem)`, built from shared variables (`--frame-inset`, `--topbar-h`, `--main-pt`, `--page-header-h`, `--header-gap`, `--row-gap`, `--peek`). The page header is a grid with fixed line heights; under 46rem of window height the title steps down and the date and subtitle join the pickers' row. Lists inside fixed-height cards show only the rows that fit (`lib/logic/fitted-rows.ts`, measured with a ResizeObserver) and then View all. `scripts/update3-qa.mjs` checks seven desktop sizes in Solid and Frosted.
+
+### The spend container
+
+The Overview's spend card has two pages under one Day / Week / Month control (`components/overview/spend-container.tsx`): All spend (stacked invoices and card per period, the partial period dashed, season bands by month) and Top vendors (`rankVendors` in `lib/data/all-spend.ts`: card and invoices together by normalized vendor name, two at a time with a pager, paired capsules in ink and #5E52A8). Dots, an arrow, ←/→ and a horizontal swipe switch pages; the page is remembered for the session.
+
+### Agents
+
+Agents are autonomous by default, with fixed rules as the option. The receipt agent (`lib/logic/receipt-agent.ts`) picks the send time from each person's reply history (`lib/seed/reply-history.ts`), the channel they answer fastest, batches open receipts into one message, asks for exactly what's missing, reads replies, speeds up near statement close, escalates only near close after several unanswered messages (telling the cardholder first), and stops when the item arrives or policy doesn't need it. Every step has a factual why line; open items show the next step. USALI coding and invoice capture follow the same pattern (`lib/logic/other-agents.ts`). Guardrails and modes are on the Agents page.
+
 ## Update 2
 
 - **Card spend filters** (Transactions, Analytics, Rewards): USALI chips with department dots, multi-select, plus Category, Department and Cardholder, in the URL, as removable chips, combined with the property scope (`lib/data/card-filters.ts`, `components/card/spend-filters.tsx`).
@@ -167,3 +185,7 @@ Settings › Appearance picks the wallpaper (Dynamic; Morning, Day, Dusk and Nig
 - **Realism**: a well-run portfolio with a few ordinary exceptions; `__tests__/realism.test.ts` keeps failures, overdue FlexPay and degraded connections out of the seed.
 - **Wording**: the UI says invoice, not bill; BillPay keeps its name.
 - Screenshots and video: `design/screenshots/update-2/`.
+
+## Update 3
+
+See the Design notes above (Scaling, The first screen, The spend container, Agents). Screenshots at every size, the 1288×648 vs 1920×1080 side-by-side and a video are in `design/screenshots/update-3/`.

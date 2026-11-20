@@ -47,7 +47,7 @@ function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
     <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
       {rows.map(([k, v]) => (
         <div key={k}>
-          <dt className="text-[0.75rem] text-text-tertiary">{k}</dt>
+          <dt className="text-[max(11px,0.75rem)] text-text-tertiary">{k}</dt>
           <dd className="mt-0.5 text-[0.8125rem] text-text-primary">{v}</dd>
         </div>
       ))}
@@ -92,7 +92,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
     { key: "type", header: "Type", render: (e) => LEDGER_TYPE_LABEL[e.type] },
     { key: "amount", header: "Amount", align: "right", render: (e) => money(e.amount), sortValue: (e) => e.amount },
     { key: "status", header: "Status", render: (e) => <LedgerStatusPill status={e.status} /> },
-    { key: "trace", header: "Trace number", render: (e) => <span className="text-[0.75rem] text-text-secondary">{e.traceNumber ?? "—"}</span> },
+    { key: "trace", header: "Trace number", render: (e) => <span className="text-[max(11px,0.75rem)] text-text-secondary">{e.traceNumber ?? "—"}</span> },
   ];
 
   return (
@@ -109,7 +109,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {[DEPARTMENT_LABEL[vendor.category], `${vendor.city}, ${vendor.state}`, vendor.netTerms, `Vendor since ${formatMonth(vendor.createdAt)}`].map((chip) => (
-                  <span key={chip} className="rounded-full bg-surface-2 px-2.5 py-0.5 text-[0.75rem] text-text-secondary">
+                  <span key={chip} className="rounded-full bg-surface-2 px-2.5 py-0.5 text-[max(11px,0.75rem)] text-text-secondary">
                     {chip}
                   </span>
                 ))}
@@ -122,19 +122,19 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
           <div className="px-6 py-5 sm:border-r sm:border-border">
             <CardLabel>Total spend, {r.label.toLowerCase()}</CardLabel>
             <Figure value={formatCurrency(spend, { compact: true })} className="mt-2" />
-            <p className="mt-2 text-[0.75rem] text-text-tertiary">
+            <p className="mt-2 text-[max(11px,0.75rem)] text-text-tertiary">
               Last 30 days {formatCurrency(stats.spendLast30, { compact: true })} · lifetime {formatCurrency(vendor.totalSpend, { compact: true })}
             </p>
           </div>
           <div className="border-t border-border px-6 py-5 sm:border-r sm:border-t-0">
             <CardLabel>Open invoices</CardLabel>
             <Figure value={formatCurrency(stats.openTotal, { compact: true })} className="mt-2" />
-            <p className="mt-2 text-[0.75rem] text-text-tertiary">{`${stats.openCount} ${stats.openCount === 1 ? "invoice" : "invoices"}`}</p>
+            <p className="mt-2 text-[max(11px,0.75rem)] text-text-tertiary">{`${stats.openCount} ${stats.openCount === 1 ? "invoice" : "invoices"}`}</p>
           </div>
           <div className="border-t border-border px-6 py-5 sm:border-t-0">
             <CardLabel>Average days to pay</CardLabel>
             <Figure value={stats.avgDaysToPay === null ? "—" : `${formatNumber(stats.avgDaysToPay, 1)} days`} className="mt-2" />
-            <p className="mt-2 text-[0.75rem] text-text-tertiary">Invoice date to settlement</p>
+            <p className="mt-2 text-[max(11px,0.75rem)] text-text-tertiary">Invoice date to settlement</p>
           </div>
         </div>
       </Card>
@@ -223,7 +223,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
               <li key={d.name} className="flex items-center justify-between gap-3 border-t border-border py-3 first:border-t-0 first:pt-0">
                 <div>
                   <p className="text-[0.8125rem] text-text-primary">{d.name}</p>
-                  <p className={d.status === "on-file" ? "text-[0.75rem] text-text-secondary" : "text-[0.75rem] text-warning"}>{d.detail}</p>
+                  <p className={d.status === "on-file" ? "text-[max(11px,0.75rem)] text-text-secondary" : "text-[max(11px,0.75rem)] text-warning"}>{d.detail}</p>
                 </div>
                 <Button size="sm" onClick={() => toast(`${d.name} uploaded.`)}>
                   <Upload size="0.8125rem" />

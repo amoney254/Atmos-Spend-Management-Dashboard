@@ -442,7 +442,7 @@ export function AnalyticsView() {
                         dataKey="bucket"
                         tickLine={false}
                         axisLine={false}
-                        tick={{ fill: colors.axisText, fontSize: "0.6875rem" }}
+                        tick={{ fill: colors.axisText, fontSize: Math.max(11, 11 * scale) }}
                         tickFormatter={bucketLabel}
                         minTickGap={24}
                       />
@@ -450,7 +450,7 @@ export function AnalyticsView() {
                         tickLine={false}
                         axisLine={false}
                         width={56 * scale}
-                        tick={{ fill: colors.axisText, fontSize: "0.6875rem" }}
+                        tick={{ fill: colors.axisText, fontSize: Math.max(11, 11 * scale) }}
                         tickFormatter={(v) =>
                           formatCurrency(v, { compact: true })
                         }

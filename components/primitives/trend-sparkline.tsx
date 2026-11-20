@@ -130,7 +130,7 @@ export function TrendSparkline({
 
       {hover && (
         <div
-          className="pointer-events-none fixed z-40 -translate-x-1/2 -translate-y-full animate-fade-in whitespace-nowrap rounded-[0.875rem] bg-surface-elevated px-3 py-2.5 text-[0.75rem] shadow-pop"
+          className="pointer-events-none fixed z-40 -translate-x-1/2 -translate-y-full animate-fade-in whitespace-nowrap rounded-[0.875rem] bg-surface-elevated px-3 py-2.5 text-[max(11px,0.75rem)] shadow-pop"
           style={{ left: hover.x, top: hover.y - 8 }}
         >
           {label && <p className="mb-1 font-medium text-text-primary">{label}</p>}

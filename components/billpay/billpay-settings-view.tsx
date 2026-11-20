@@ -38,7 +38,7 @@ export function SettingRow({ label, hint, htmlFor, children }: { label: string; 
         ) : (
           <p className="text-[0.875rem] text-text-primary">{label}</p>
         )}
-        {hint && <p className="mt-0.5 text-[0.75rem] text-text-tertiary">{hint}</p>}
+        {hint && <p className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">{hint}</p>}
       </div>
       <div className="flex shrink-0 items-center text-[0.875rem] text-text-secondary">{children}</div>
     </div>

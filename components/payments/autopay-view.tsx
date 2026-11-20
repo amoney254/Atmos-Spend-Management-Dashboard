@@ -21,7 +21,7 @@ export function AutopayView() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">{r.title}</h2>
-                <p className="mt-0.5 text-[0.75rem] text-text-tertiary">{r.detail}</p>
+                <p className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">{r.detail}</p>
               </div>
               <Toggle
                 checked={r.on}
@@ -33,7 +33,7 @@ export function AutopayView() {
               />
             </div>
             <div className="mt-4 text-[0.8125rem]">
-              <p className="text-[0.75rem] text-text-tertiary">Pays from · set by routing rules</p>
+              <p className="text-[max(11px,0.75rem)] text-text-tertiary">Pays from · set by routing rules</p>
               <p className="mt-0.5 text-text-primary">{r.from}</p>
             </div>
           </Card>

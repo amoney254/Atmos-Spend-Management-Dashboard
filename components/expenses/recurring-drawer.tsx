@@ -53,8 +53,8 @@ function ChargesChart({ item }: { item: RecurringItem }) {
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 20 * scale, right: 28 * scale, left: 0, bottom: 0 }}>
           <CartesianGrid vertical={false} stroke={colors.gridline} />
-          <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: colors.axisText, fontSize: "0.625rem" }} interval="preserveStartEnd" minTickGap={16} />
-          <YAxis tickLine={false} axisLine={false} width={48 * scale} tick={{ fill: colors.axisText, fontSize: "0.625rem" }} tickFormatter={(v) => formatCurrency(v, { compact: true })} />
+          <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: colors.axisText, fontSize: Math.max(11, 10 * scale) }} interval="preserveStartEnd" minTickGap={16} />
+          <YAxis tickLine={false} axisLine={false} width={48 * scale} tick={{ fill: colors.axisText, fontSize: Math.max(11, 10 * scale) }} tickFormatter={(v) => formatCurrency(v, { compact: true })} />
           <RTooltip
             cursor={{ fill: colors.surface2 }}
             content={({ active, payload }) => {
@@ -150,7 +150,7 @@ function StipendActions({ item }: { item: RecurringItem }) {
         </div>
       </Field>
       <div>
-        <p className="mb-1.5 text-[0.75rem] text-text-tertiary">Recipients ({ids.length})</p>
+        <p className="mb-1.5 text-[max(11px,0.75rem)] text-text-tertiary">Recipients ({ids.length})</p>
         <ul className="flex flex-col divide-y divide-border rounded-lg border border-border" data-testid="stipend-recipients">
           {ids.map((id) => {
             const u = USERS.find((x) => x.id === id);
@@ -221,7 +221,7 @@ function RecurringDetail({ item, onClose }: { item: RecurringItem; onClose: () =
         {item.priceChange && <Pill tone="warning">Price changed</Pill>}
         {item.missedCharge && <Pill tone="warning">Missed charge</Pill>}
         {isUnconfirmed(item) && <Pill>Detected</Pill>}
-        {item.confirmedBy && <span className="text-[0.75rem] text-text-tertiary">Confirmed by {item.confirmedBy.name}, {formatDate(item.confirmedBy.at)}</span>}
+        {item.confirmedBy && <span className="text-[max(11px,0.75rem)] text-text-tertiary">Confirmed by {item.confirmedBy.name}, {formatDate(item.confirmedBy.at)}</span>}
       </div>
       <dl>
         <Fact label="Frequency">{FREQUENCY_LABEL[item.frequency]}</Fact>
@@ -232,7 +232,7 @@ function RecurringDetail({ item, onClose }: { item: RecurringItem; onClose: () =
         <Fact label="Property">
           {propertyLabel(item)}
           {item.allocation && (
-            <ul className="mt-1 flex flex-col gap-0.5 text-[0.75rem] text-text-secondary">
+            <ul className="mt-1 flex flex-col gap-0.5 text-[max(11px,0.75rem)] text-text-secondary">
               {item.allocation.splits.map((s) => (
                 <li key={s.propertyCode} className="flex justify-between gap-3">
                   <span>{shortProperty(s.propertyCode)}</span>
@@ -264,7 +264,7 @@ function RecurringDetail({ item, onClose }: { item: RecurringItem; onClose: () =
       <section>
         <table className="w-full text-[0.8125rem]" aria-label="Charges">
           <thead>
-            <tr className="border-b border-border text-left text-[0.75rem] font-normal text-text-tertiary">
+            <tr className="border-b border-border text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
               <th scope="col" className="py-2 font-medium">Date</th>
               <th scope="col" className="py-2 text-right font-medium">Amount</th>
               <th scope="col" className="py-2 pl-4 font-medium">Status</th>
@@ -295,7 +295,7 @@ function RecurringDetail({ item, onClose }: { item: RecurringItem; onClose: () =
           {[...item.history].reverse().map((h, i) => (
             <li key={`${h.at}-${i}`} className="flex flex-col">
               <span className="text-text-primary">{h.text}</span>
-              <span className="text-[0.75rem] text-text-tertiary">{h.by} · {formatTimestamp(h.at)}</span>
+              <span className="text-[max(11px,0.75rem)] text-text-tertiary">{h.by} · {formatTimestamp(h.at)}</span>
             </li>
           ))}
         </ol>

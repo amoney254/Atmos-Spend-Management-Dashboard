@@ -118,7 +118,7 @@ export function CategoryPicker({
 }) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-[0.75rem] text-text-secondary">
+      <legend className="mb-1 text-[max(11px,0.75rem)] text-text-secondary">
         Allowed categories
       </legend>
       {CARD_CATEGORIES.map((c) => (
@@ -288,7 +288,7 @@ export function VirtualCardForm({ onClose }: { onClose: () => void }) {
             </div>
           ))}
         </dl>
-        <p className="text-[0.75rem] text-text-tertiary">
+        <p className="text-[max(11px,0.75rem)] text-text-tertiary">
           Charges from other merchants are declined.{" "}
           {type === "virtual-single-use"
             ? "The card locks after its first successful charge."
@@ -332,7 +332,7 @@ export function VirtualCardForm({ onClose }: { onClose: () => void }) {
   return (
     <div className="flex flex-col gap-4">
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-[0.75rem] text-text-secondary">Type</legend>
+        <legend className="mb-1 text-[max(11px,0.75rem)] text-text-secondary">Type</legend>
         <RadioCard
           name="vc-type"
           value="virtual-recurring"
@@ -593,7 +593,7 @@ export function CardsView() {
           <span className="block font-medium tabular-nums text-text-primary">
             •••• {c.last4}
           </span>
-          <span className="block text-[0.75rem] text-text-tertiary">
+          <span className="block text-[max(11px,0.75rem)] text-text-tertiary">
             {CARD_TYPE_LABEL[c.type]}
           </span>
         </span>
@@ -643,7 +643,7 @@ export function CardsView() {
       header: "Allowed categories",
       render: (c) => (
         <span
-          className="block max-w-[13.75rem] truncate text-[0.75rem] text-text-secondary"
+          className="block max-w-[13.75rem] truncate text-[max(11px,0.75rem)] text-text-secondary"
           title={c.allowedCategories.join(", ")}
         >
           {c.allowedCategories.length === CARD_CATEGORIES.length

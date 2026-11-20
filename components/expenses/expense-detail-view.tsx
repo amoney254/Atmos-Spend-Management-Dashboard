@@ -54,7 +54,7 @@ export function ExpenseDetailView({ expenseId }: { expenseId: string }) {
           {e.receipt === "attached" ? (
             <div className="flex aspect-[3/4] max-h-[26.25rem] flex-col items-center justify-center gap-2 rounded-lg border border-border bg-surface-sunken">
               <FileText size="1.25rem" className="text-text-tertiary" />
-              <p className="text-[0.75rem] text-text-secondary">{e.merchant.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-{e.date}.jpg</p>
+              <p className="text-[max(11px,0.75rem)] text-text-secondary">{e.merchant.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-{e.date}.jpg</p>
             </div>
           ) : (
             <label className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed border-border-strong px-4 py-12 text-center text-[0.8125rem] text-text-secondary hover:border-text-tertiary">
@@ -65,7 +65,7 @@ export function ExpenseDetailView({ expenseId }: { expenseId: string }) {
           )}
           {followUp && (
             <section aria-label="ΛTMOS receipt follow-up" className="mt-5">
-              <p className="mb-2 text-[0.75rem] text-text-secondary">ΛTMOS is on it</p>
+              <p className="mb-2 text-[max(11px,0.75rem)] text-text-secondary">ΛTMOS is on it</p>
               <AgentTimeline followUp={followUp} />
             </section>
           )}
@@ -90,7 +90,7 @@ export function ExpenseDetailView({ expenseId }: { expenseId: string }) {
                 <Button variant="primary" onClick={() => { setExpenseApproval(e.id, "approved"); toast(e.source === "out-of-pocket" ? "Expense approved. Reimbursed in the next Friday batch." : "Expense approved."); }}>Approve</Button>
               </>
             ) : (
-              <p className="text-[0.75rem] text-text-secondary">{e.approvalStatus === "approved" ? "Approved" : "Rejected"}</p>
+              <p className="text-[max(11px,0.75rem)] text-text-secondary">{e.approvalStatus === "approved" ? "Approved" : "Rejected"}</p>
             )}
           </div>
         </Card>

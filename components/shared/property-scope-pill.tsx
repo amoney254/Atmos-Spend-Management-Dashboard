@@ -41,7 +41,7 @@ export function PropertyScopePill() {
             <Option label={`All properties (${PROPERTIES.length})`} selected={!scope} onClick={() => choose(null)} />
             {propertiesByRegion().map((g) => (
               <div key={g.region} className="mt-1 border-t border-border pt-1">
-                <p className="px-3 pb-1 pt-2 text-[0.75rem] text-text-tertiary">{g.region}</p>
+                <p className="px-3 pb-1 pt-2 text-[max(11px,0.75rem)] text-text-tertiary">{g.region}</p>
                 {g.properties.map((p) => (
                   <Option key={p.code} label={p.name} sublabel={`${p.city}, ${p.state}`} selected={scope === p.code} onClick={() => choose(p.code)} />
                 ))}
@@ -65,7 +65,7 @@ function Option({ label, sublabel, selected, onClick }: { label: string; sublabe
     >
       <span className="flex-1">
         {label}
-        {sublabel && <span className="ml-1.5 text-[0.75rem] text-text-tertiary">{sublabel}</span>}
+        {sublabel && <span className="ml-1.5 text-[max(11px,0.75rem)] text-text-tertiary">{sublabel}</span>}
       </span>
       {selected && <Check size="0.8125rem" className="text-text-primary" />}
     </button>

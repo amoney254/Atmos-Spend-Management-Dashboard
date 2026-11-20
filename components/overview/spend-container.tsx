@@ -48,7 +48,7 @@ function writePage(p: number) {
 function Pager({ offset, total, onChange }: { offset: number; total: number; onChange: (o: number) => void }) {
   const btn = "flex h-7 w-7 items-center justify-center rounded-full bg-surface-1 text-text-primary shadow-[0_0_0_1px_var(--color-border-strong)] disabled:opacity-35 hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30";
   return (
-    <div className="flex items-center gap-2 text-[0.75rem] tabular-nums text-text-secondary" data-testid="vendor-pager">
+    <div className="flex items-center gap-2 text-[max(11px,0.75rem)] tabular-nums text-text-secondary" data-testid="vendor-pager">
       <button type="button" className={btn} aria-label="Previous two vendors" disabled={offset <= 0} onClick={() => onChange(Math.max(0, offset - 2))}>
         <ChevronLeft size="0.875rem" />
       </button>
@@ -136,11 +136,11 @@ export function SpendContainer({ className }: { className?: string }) {
     if (now - w.at > 400) w.dx = 0;
     w.at = now;
     w.dx += e.deltaX;
-    if (w.dx > 60 && page === 0) {
+    if (w.dx > 40 && page === 0) {
       setPage(1);
       w.dx = -1e6;
     }
-    if (w.dx < -60 && page === 1) {
+    if (w.dx < -40 && page === 1) {
       setPage(0);
       w.dx = 1e6;
     }
@@ -222,7 +222,7 @@ export function SpendContainer({ className }: { className?: string }) {
                 {shown.map((v, i) => (
                   <li key={v.key}>
                     <button type="button" onClick={() => openVendor(v)} className="-mx-2 flex w-full items-center gap-3 rounded-[0.75rem] px-2 py-0.5 text-left hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30" data-testid="vendor-row">
-                      <span className="w-7 shrink-0 text-[0.75rem] font-medium tabular-nums text-text-tertiary">#{offset + i + 1}</span>
+                      <span className="w-7 shrink-0 text-[max(11px,0.75rem)] font-medium tabular-nums text-text-tertiary">#{offset + i + 1}</span>
                       <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: vendorColor(i) }} aria-hidden />
                       <Avatar name={v.name} size="sm" />
                       <span className="min-w-0 flex-1">
@@ -231,7 +231,7 @@ export function SpendContainer({ className }: { className?: string }) {
                           <span className="tabular-nums text-text-primary">{money(v.total)}</span>
                           <span className="tabular-nums text-text-tertiary">· {pct(v.total, allInRange)}</span>
                         </span>
-                        <span className="block truncate text-[0.75rem] tabular-nums text-text-tertiary">{v.card && v.invoices ? `card ${money(v.card)} · invoices ${money(v.invoices)}` : v.invoices ? "invoices only" : "card only"}</span>
+                        <span className="block truncate text-[max(11px,0.75rem)] tabular-nums text-text-tertiary">{v.card && v.invoices ? `card ${money(v.card)} · invoices ${money(v.invoices)}` : v.invoices ? "invoices only" : "card only"}</span>
                       </span>
                     </button>
                   </li>

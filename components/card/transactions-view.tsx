@@ -128,7 +128,7 @@ export function TxnStatusPill({ t }: { t: CardTransaction }) {
 
 function ItemIcons({ t }: { t: CardTransaction }) {
   if (t.status === "declined")
-    return <span className="text-[0.75rem] text-text-tertiary">—</span>;
+    return <span className="text-[max(11px,0.75rem)] text-text-tertiary">—</span>;
   const items: {
     key: string;
     Icon: typeof ReceiptIcon;
@@ -190,7 +190,7 @@ export function txnColumns(
             return r ? (
               <PolicyPill status={r.status} />
             ) : (
-              <span className="text-[0.75rem] text-text-tertiary">—</span>
+              <span className="text-[max(11px,0.75rem)] text-text-tertiary">—</span>
             );
           },
           sortValue: (t) => results.get(t.id)?.status ?? "",
@@ -208,7 +208,7 @@ export function txnColumns(
             <span className="block font-medium text-text-primary">
               {t.merchant}
             </span>
-            <span className="flex items-center gap-1.5 whitespace-nowrap text-[0.75rem] text-text-tertiary">
+            <span className="flex items-center gap-1.5 whitespace-nowrap text-[max(11px,0.75rem)] text-text-tertiary">
               {t.category} ·
               <span
                 className="h-1.5 w-1.5 shrink-0 rounded-full"
@@ -243,7 +243,7 @@ export function txnColumns(
       header: "Date",
       render: (t) => (
         <span className="block whitespace-nowrap">
-          <span className="block text-[0.6875rem] text-text-tertiary">
+          <span className="block text-[max(11px,0.6875rem)] text-text-tertiary">
             {formatWeekday(t.date)}
           </span>
           <span className="block">{formatDateLong(t.date)}</span>
@@ -259,7 +259,7 @@ export function txnColumns(
         <span className="block">
           <TxnStatusPill t={t} />
           {t.declineReason && (
-            <span className="mt-0.5 block whitespace-nowrap text-[0.75rem] text-negative">
+            <span className="mt-0.5 block whitespace-nowrap text-[max(11px,0.75rem)] text-negative">
               {t.declineReason}
             </span>
           )}
@@ -285,7 +285,7 @@ export function txnColumns(
         <span className="flex items-center gap-1.5 whitespace-nowrap tabular-nums">
           •••• {t.cardLast4}
           {isVirtualCardId(t.cardId) && (
-            <span className="rounded-full bg-surface-2 px-1.5 py-0.5 text-[0.625rem] font-medium text-text-secondary">
+            <span className="rounded-full bg-surface-2 px-1.5 py-0.5 text-[max(11px,0.625rem)] font-medium text-text-secondary">
               Virtual
             </span>
           )}
@@ -364,7 +364,7 @@ export function TxnDrawer({
             </p>
           )}
           <div>
-            <p className="mb-1.5 text-[0.75rem] text-text-secondary">Receipt</p>
+            <p className="mb-1.5 text-[max(11px,0.75rem)] text-text-secondary">Receipt</p>
             {t.receipt ? (
               <div className="flex items-center justify-between gap-3 rounded-lg bg-surface-2 px-3 py-2.5 text-[0.8125rem]">
                 <span className="flex items-center gap-2 text-text-primary">
@@ -379,7 +379,7 @@ export function TxnDrawer({
                 </Button>
               </div>
             ) : (
-              <label className="flex cursor-pointer flex-col items-center gap-1.5 rounded-lg border border-dashed border-border-strong bg-surface-1 px-4 py-6 text-center text-[0.75rem] text-text-secondary hover:border-text-tertiary">
+              <label className="flex cursor-pointer flex-col items-center gap-1.5 rounded-lg border border-dashed border-border-strong bg-surface-1 px-4 py-6 text-center text-[max(11px,0.75rem)] text-text-secondary hover:border-text-tertiary">
                 <UploadCloud size="1.125rem" className="text-text-tertiary" />
                 Drop a receipt or choose a file
                 <input
@@ -397,7 +397,7 @@ export function TxnDrawer({
           </div>
           {followUp && (
             <section aria-label="ΛTMOS receipt follow-up">
-              <p className="mb-2 text-[0.75rem] text-text-secondary">{followUp.status === "received" ? "ΛTMOS collected the receipt" : "ΛTMOS is on it"}</p>
+              <p className="mb-2 text-[max(11px,0.75rem)] text-text-secondary">{followUp.status === "received" ? "ΛTMOS collected the receipt" : "ΛTMOS is on it"}</p>
               <AgentTimeline followUp={followUp} />
             </section>
           )}
@@ -437,17 +437,17 @@ export function TxnDrawer({
           </Field>
           {t.propertyCode === "GROUP" ? (
             <div className="text-[0.8125rem]">
-              <p className="mb-1.5 text-[0.75rem] text-text-secondary">Property</p>
+              <p className="mb-1.5 text-[max(11px,0.75rem)] text-text-secondary">Property</p>
               <p className="text-text-primary">
                 {txnOwnerLabel(t, propertyName)}
               </p>
-              <p className="mt-0.5 text-[0.75rem] text-text-tertiary">
+              <p className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">
                 Coded from the virtual card
                 {t.allocationSplits ? ", split by rooms" : ""}
               </p>
               {t.allocationSplits && (
                 <ul
-                  className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-[0.75rem]"
+                  className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-[max(11px,0.75rem)]"
                   aria-label="Allocation"
                 >
                   {t.allocationSplits.map((s) => (
@@ -486,7 +486,7 @@ export function TxnDrawer({
             </Field>
           )}
           {t.receiptSource === "vendor-email" && (
-            <p className="text-[0.75rem] text-text-tertiary">
+            <p className="text-[max(11px,0.75rem)] text-text-tertiary">
               Receipt from vendor email
             </p>
           )}
@@ -648,15 +648,15 @@ export function TransactionsView({
             <div className="flex shrink-0 flex-col items-end gap-4">
               <dl className="grid grid-cols-3 gap-6 text-right text-[0.8125rem] text-white">
                 <div>
-                  <dt className="text-[0.75rem] text-white/80">Statement closes</dt>
+                  <dt className="text-[max(11px,0.75rem)] text-white/80">Statement closes</dt>
                   <dd>{formatDateLong(balance.closesOn)}</dd>
                 </div>
                 <div>
-                  <dt className="text-[0.75rem] text-white/80">Payment due</dt>
+                  <dt className="text-[max(11px,0.75rem)] text-white/80">Payment due</dt>
                   <dd>{formatDateLong(balance.dueDate)}</dd>
                 </div>
                 <div>
-                  <dt className="text-[0.75rem] text-white/80">Autopay</dt>
+                  <dt className="text-[max(11px,0.75rem)] text-white/80">Autopay</dt>
                   <dd>{autopay.cardStatements ? "On · pay in full" : "Off"}</dd>
                 </div>
               </dl>
@@ -673,7 +673,7 @@ export function TransactionsView({
           <UsageBar onPhoto className="mt-3 max-w-md" used={balance.balance} limit={balance.limit} ariaLabel="ΛTMOS Corporate Card balance against the card limit" />
           {scopeLimit && (
             <div className="mt-4 max-w-md" data-testid="property-sub-limit">
-              <p className="mb-1.5 text-[0.75rem] text-white/85">{scopeLimit.name} sub-limit</p>
+              <p className="mb-1.5 text-[max(11px,0.75rem)] text-white/85">{scopeLimit.name} sub-limit</p>
               <UsageBar onPhoto used={scopeLimit.used} limit={scopeLimit.limit} showLabel ariaLabel={`${scopeLimit.name} card spend against its sub-limit`} />
             </div>
           )}
@@ -767,7 +767,7 @@ export function TransactionsView({
           <button
             type="button"
             onClick={clearAll}
-            className="text-[0.75rem] text-text-secondary hover:text-text-primary"
+            className="text-[max(11px,0.75rem)] text-text-secondary hover:text-text-primary"
           >
             Clear all
           </button>

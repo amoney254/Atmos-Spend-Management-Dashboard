@@ -259,7 +259,7 @@ function StatementDue({ loading, className }: { loading: boolean; className?: st
                 );
               })}
             </div>
-            <div className="mt-2 flex justify-between text-[0.6875rem] text-text-tertiary">
+            <div className="mt-2 flex justify-between text-[max(11px,0.6875rem)] text-text-tertiary">
               <span>Today</span>
               <span className="font-medium text-text-primary">{formatDate(card.dueDate)}</span>
             </div>
@@ -322,7 +322,7 @@ function SinceLastMonday({ loading, className }: { loading: boolean; className?:
               <span className="relative mt-1.5 h-[0.4375rem] w-[0.4375rem] shrink-0 rounded-full" style={{ backgroundColor: DOT_FOR_EVENT[n.eventId] ?? ORANGE }} aria-hidden />
               <Link href={n.href} className="min-w-0 flex-1 rounded-md hover:opacity-80">
                 <span className="block truncate text-[0.8125rem] text-text-primary">{eventById(n.eventId).label.replace(/\s*\{threshold\}/, "")}</span>
-                <span className="block truncate text-[0.75rem] text-text-tertiary">
+                <span className="block truncate text-[max(11px,0.75rem)] text-text-tertiary">
                   {n.fact} · {formatAgo(n.at)}
                 </span>
               </Link>

@@ -104,7 +104,7 @@ export function RecurringView() {
           <Avatar name={i.name} size="md" />
           <span className="flex min-w-0 flex-col">
             <span className="text-text-primary">{i.name}</span>
-            <span className="whitespace-nowrap text-[0.75rem] text-text-tertiary">{glLabel(i.glAccount)}</span>
+            <span className="whitespace-nowrap text-[max(11px,0.75rem)] text-text-tertiary">{glLabel(i.glAccount)}</span>
           </span>
         </span>
       ),
@@ -133,7 +133,7 @@ export function RecurringView() {
         i.amountType === "variable" ? (
           <span className="flex flex-col items-end">
             <span>Variable</span>
-            {i.amountRange && <span className="whitespace-nowrap text-[0.75rem] text-text-tertiary">{money(i.amountRange.low)}–{money(i.amountRange.high)}</span>}
+            {i.amountRange && <span className="whitespace-nowrap text-[max(11px,0.75rem)] text-text-tertiary">{money(i.amountRange.low)}–{money(i.amountRange.high)}</span>}
           </span>
         ) : (
           <span className="tabular-nums">{money(i.typicalAmount)}</span>
@@ -146,7 +146,7 @@ export function RecurringView() {
       render: (i) => (
         <span className="flex flex-col whitespace-nowrap">
           <span>{formatDate(i.lastCharge.date)}</span>
-          <span className="text-[0.75rem] tabular-nums text-text-tertiary">{money(i.lastCharge.amount)}</span>
+          <span className="text-[max(11px,0.75rem)] tabular-nums text-text-tertiary">{money(i.lastCharge.amount)}</span>
         </span>
       ),
       sortValue: (i) => i.lastCharge.date,
@@ -162,7 +162,7 @@ export function RecurringView() {
         ) : (
           <span className="flex flex-col whitespace-nowrap">
             <span>{formatDate(i.nextExpected.date)}</span>
-            <span className="text-[0.75rem] tabular-nums text-text-tertiary">{money(i.nextExpected.amount)}</span>
+            <span className="text-[max(11px,0.75rem)] tabular-nums text-text-tertiary">{money(i.nextExpected.amount)}</span>
           </span>
         ),
       sortValue: (i) => (i.status === "ended" ? "9999" : i.missedCharge ? i.missedCharge.expectedDate : i.nextExpected.date),
@@ -260,7 +260,7 @@ export function RecurringView() {
             <section key={week} className="border-t border-border px-5 py-3" aria-label={`Week of ${formatDate(week)}`}>
               <div className="flex items-baseline justify-between">
                 <h3 className="text-[0.8125rem] font-medium text-text-tertiary">Week of {formatDate(week)}</h3>
-                <span className="text-[0.75rem] tabular-nums text-text-secondary" data-testid="week-total">{money(sumCents(list.map((n) => n.item.nextExpected.amount)))}</span>
+                <span className="text-[max(11px,0.75rem)] tabular-nums text-text-secondary" data-testid="week-total">{money(sumCents(list.map((n) => n.item.nextExpected.amount)))}</span>
               </div>
               <ul className="mt-2 flex flex-col gap-1.5 text-[0.8125rem]">
                 {list.map((n) => (
@@ -270,7 +270,7 @@ export function RecurringView() {
                       <span className="truncate text-text-primary">{n.item.name}</span>
                       <span className="truncate text-text-secondary">{n.item.allocation ? n.item.allocation.label : shortProperty(n.item.propertyCode ?? "GROUP")}</span>
                       <span className="text-right tabular-nums">{money(n.item.nextExpected.amount)}</span>
-                      <span className="truncate text-[0.75rem] text-text-tertiary">{sourceLabel(n.item)}</span>
+                      <span className="truncate text-[max(11px,0.75rem)] text-text-tertiary">{sourceLabel(n.item)}</span>
                     </button>
                   </li>
                 ))}

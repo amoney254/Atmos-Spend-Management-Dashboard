@@ -72,7 +72,7 @@ function CopyValue({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg bg-surface-2 px-3 py-2 text-[0.8125rem]">
       <span>
-        <span className="block text-[0.75rem] text-text-tertiary">{label}</span>
+        <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{label}</span>
         <span className="font-mono text-text-primary">{value}</span>
       </span>
       <Button
@@ -95,7 +95,7 @@ function ChannelRow({ name, detail, children }: { name: string; detail: React.Re
     <li className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 text-[0.8125rem] first:border-t-0" data-testid={`channel-${name}`}>
       <span className="min-w-0">
         <span className="block font-medium text-text-primary">{name}</span>
-        <span className="block text-[0.75rem] text-text-secondary">{detail}</span>
+        <span className="block text-[max(11px,0.75rem)] text-text-secondary">{detail}</span>
       </span>
       <span className="flex flex-wrap items-center gap-2">{children}</span>
     </li>
@@ -124,7 +124,7 @@ export function MyNotifications({ user }: { user: User }) {
     <div className="flex flex-col gap-6">
       <div>
         <h2 className="text-[0.9375rem] font-medium text-text-primary">Your notifications</h2>
-        <p className="text-[0.75rem] text-text-tertiary">
+        <p className="text-[max(11px,0.75rem)] text-text-tertiary">
           {user.name} · {user.title}
         </p>
       </div>
@@ -153,7 +153,7 @@ export function MyNotifications({ user }: { user: User }) {
             </Button>
           </ChannelRow>
           <ChannelRow name="Slack" detail={company.slack.connected ? `${company.slack.workspace} · connected by ${actorName(company.slack.connectedBy ?? "")}` : "Not connected"}>
-            <span className="text-[0.75rem] text-text-tertiary">DM to you</span>
+            <span className="text-[max(11px,0.75rem)] text-text-tertiary">DM to you</span>
             <Button size="sm" onClick={test("Slack")} disabled={!company.slack.connected}>
               Send test
             </Button>
@@ -161,7 +161,7 @@ export function MyNotifications({ user }: { user: User }) {
           <ChannelRow name="Microsoft Teams" detail={company.teams.connected ? `${company.teams.workspace} · connected by ${actorName(company.teams.connectedBy ?? "")}` : "Not connected"}>
             {company.teams.connected ? (
               <>
-                <span className="text-[0.75rem] text-text-tertiary">Messages you directly in Teams</span>
+                <span className="text-[max(11px,0.75rem)] text-text-tertiary">Messages you directly in Teams</span>
                 <Button size="sm" onClick={test("Microsoft Teams")}>
                   Send test
                 </Button>
@@ -174,7 +174,7 @@ export function MyNotifications({ user }: { user: User }) {
                     Connect
                   </Button>
                 ) : (
-                  <span className="text-[0.75rem] text-text-tertiary">Ask an admin to connect Microsoft Teams</span>
+                  <span className="text-[max(11px,0.75rem)] text-text-tertiary">Ask an admin to connect Microsoft Teams</span>
                 )}
               </>
             )}
@@ -185,7 +185,7 @@ export function MyNotifications({ user }: { user: User }) {
 
       <Card className="p-5">
         <h3 className="text-[0.8125rem] font-medium">Notify me about</h3>
-        <p className="mt-0.5 text-[0.75rem] text-text-tertiary">Applies to every property-specific event.</p>
+        <p className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">Applies to every property-specific event.</p>
         <div className="mt-3 flex flex-col gap-2">
           <Radio name="notify-scope" value="all" checked={scopeAll} onChange={() => edit((p) => ({ ...p, propertyScope: "all" }))} label={`All properties I have access to (${visibleProps.length})`} />
           <Radio name="notify-scope" value="selected" checked={!scopeAll} onChange={() => edit((p) => ({ ...p, propertyScope: [visibleProps[0].code] }))} label="Selected properties" />
@@ -194,7 +194,7 @@ export function MyNotifications({ user }: { user: User }) {
           <div className="mt-3 grid grid-cols-1 gap-4 rounded-lg bg-surface-2 p-4 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-label="Properties">
             {STATES.filter((st) => visibleProps.some((p) => p.state === st)).map((st) => (
               <fieldset key={st} className="flex flex-col gap-1.5">
-                <legend className="mb-1 text-[0.75rem] font-normal text-text-tertiary">{st}</legend>
+                <legend className="mb-1 text-[max(11px,0.75rem)] font-normal text-text-tertiary">{st}</legend>
                 {visibleProps
                   .filter((p) => p.state === st)
                   .map((p) => (
@@ -223,7 +223,7 @@ export function MyNotifications({ user }: { user: User }) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h3 className="text-[0.8125rem] font-medium">Complete items by replying</h3>
-            <p className="mt-0.5 max-w-xl text-[0.75rem] text-text-tertiary">Reply to a receipt or policy reminder by SMS, email, Slack or {company.teams.connected ? "Microsoft Teams" : "Teams"}. A photo attaches as the receipt; text becomes the memo.</p>
+            <p className="mt-0.5 max-w-xl text-[max(11px,0.75rem)] text-text-tertiary">Reply to a receipt or policy reminder by SMS, email, Slack or {company.teams.connected ? "Microsoft Teams" : "Teams"}. A photo attaches as the receipt; text becomes the memo.</p>
           </div>
           <Toggle checked={prefs.replyToComplete} label="Complete items by replying" onChange={(on) => edit((p) => ({ ...p, replyToComplete: on }))} />
         </div>
@@ -246,7 +246,7 @@ export function MyNotifications({ user }: { user: User }) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h3 className="text-[0.8125rem] font-medium">Quiet hours</h3>
-            <p className="mt-0.5 text-[0.75rem] text-text-tertiary">Holds SMS, push, Slack and Teams until quiet hours end. Urgent events are still sent. Email and in-app are not affected.</p>
+            <p className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">Holds SMS, push, Slack and Teams until quiet hours end. Urgent events are still sent. Email and in-app are not affected.</p>
           </div>
           <Toggle checked={prefs.quietHours.enabled} label="Quiet hours" onChange={(on) => edit((p) => ({ ...p, quietHours: { ...p.quietHours, enabled: on } }))} />
         </div>
@@ -293,7 +293,7 @@ export function MyNotifications({ user }: { user: User }) {
             <div className="flex items-center justify-between gap-3">
               <span>
                 <span className="block text-[0.8125rem] text-text-primary">Daily digest</span>
-                <span className="block text-[0.75rem] text-text-tertiary">By email, Slack{company.teams.connected ? " and Microsoft Teams" : ""}</span>
+                <span className="block text-[max(11px,0.75rem)] text-text-tertiary">By email, Slack{company.teams.connected ? " and Microsoft Teams" : ""}</span>
               </span>
               <Toggle checked={prefs.digest.daily.enabled} label="Daily digest" onChange={(on) => edit((p) => ({ ...p, digest: { ...p.digest, daily: { ...p.digest.daily, enabled: on } } }))} />
             </div>
@@ -307,7 +307,7 @@ export function MyNotifications({ user }: { user: User }) {
               </Select>
             </Field>
             <fieldset className="flex flex-col gap-1.5">
-              <legend className="mb-1 text-[0.75rem] text-text-secondary">Sections</legend>
+              <legend className="mb-1 text-[max(11px,0.75rem)] text-text-secondary">Sections</legend>
               {DAILY_DIGEST_SECTIONS.map((s) => (
                 <Checkbox key={s} label={s} checked={prefs.digest.daily.sections.includes(s)} onChange={(on) => edit((p) => ({ ...p, digest: { ...p.digest, daily: { ...p.digest.daily, sections: on ? [...p.digest.daily.sections, s] : p.digest.daily.sections.filter((x) => x !== s) } } }))} />
               ))}
@@ -317,7 +317,7 @@ export function MyNotifications({ user }: { user: User }) {
             <div className="flex items-center justify-between gap-3">
               <span>
                 <span className="block text-[0.8125rem] text-text-primary">Weekly summary</span>
-                <span className="block text-[0.75rem] text-text-tertiary">By email, Slack{company.teams.connected ? " and Microsoft Teams" : ""}</span>
+                <span className="block text-[max(11px,0.75rem)] text-text-tertiary">By email, Slack{company.teams.connected ? " and Microsoft Teams" : ""}</span>
               </span>
               <Toggle checked={prefs.digest.weekly.enabled} label="Weekly summary" onChange={(on) => edit((p) => ({ ...p, digest: { ...p.digest, weekly: { ...p.digest.weekly, enabled: on } } }))} />
             </div>
@@ -341,7 +341,7 @@ export function MyNotifications({ user }: { user: User }) {
                 </Select>
               </Field>
             </div>
-            <ul className="flex list-disc flex-col gap-1 pl-4 text-[0.75rem] text-text-secondary">
+            <ul className="flex list-disc flex-col gap-1 pl-4 text-[max(11px,0.75rem)] text-text-secondary">
               {WEEKLY_SECTIONS.map((s) => (
                 <li key={s}>{s}</li>
               ))}

@@ -41,11 +41,11 @@ function DecisionFeed({ id, items, summary }: { id: string; items: Decision[]; s
               <Link href={d.href} className="block truncate text-text-primary hover:underline">
                 {d.title}
               </Link>
-              <span className={d.needsPerson ? "block text-[0.75rem] text-accent-ink" : "block text-[0.75rem] text-text-tertiary"} data-why="">
+              <span className={d.needsPerson ? "block text-[max(11px,0.75rem)] text-accent-ink" : "block text-[max(11px,0.75rem)] text-text-tertiary"} data-why="">
                 {d.why}
               </span>
             </span>
-            <span className="shrink-0 text-[0.75rem] tabular-nums text-text-tertiary">{formatAgentDay(d.at)}</span>
+            <span className="shrink-0 text-[max(11px,0.75rem)] tabular-nums text-text-tertiary">{formatAgentDay(d.at)}</span>
           </li>
         ))}
       </ul>
@@ -83,17 +83,17 @@ function AgentCard({ id, icon: Icon, name, description, mode, onMode, fixedLabel
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <span className="text-[0.75rem] text-text-tertiary">Mode</span>
+          <span className="text-[max(11px,0.75rem)] text-text-tertiary">Mode</span>
           <ModeSwitch label={`${name} mode`} value={mode} fixedLabel={fixedLabel} onChange={onMode} />
         </div>
         <dl className="grid grid-cols-2 gap-4">
           <div>
-            <dt className="text-[0.75rem] text-text-tertiary">Status</dt>
+            <dt className="text-[max(11px,0.75rem)] text-text-tertiary">Status</dt>
             <dd className="mt-1 text-[0.9375rem] font-medium text-text-primary">{on ? (mode === "autonomous" ? "On · autonomous" : `On · ${fixedLabel.toLowerCase()}`) : "Paused"}</dd>
           </div>
           {stats.map((s) => (
             <div key={s.label}>
-              <dt className="text-[0.75rem] text-text-tertiary">{s.label}</dt>
+              <dt className="text-[max(11px,0.75rem)] text-text-tertiary">{s.label}</dt>
               <dd className="mt-1 text-[0.9375rem] font-medium tabular-nums text-text-primary">{s.value}</dd>
             </div>
           ))}
@@ -118,15 +118,15 @@ function FollowUpSettings() {
         <p className="mt-1 text-[0.8125rem] text-text-secondary">How the receipt agent reaches people.</p>
       </div>
       <div className="flex flex-col gap-1.5">
-        <span className="text-[0.75rem] text-text-secondary">Follow-up style</span>
+        <span className="text-[max(11px,0.75rem)] text-text-secondary">Follow-up style</span>
         <ModeSwitch label="Follow-up style" value={settings.mode} fixedLabel="Fixed schedule" onChange={(mode) => set({ mode })} />
-        <span className="text-[0.75rem] text-text-tertiary">{settings.mode === "autonomous" ? "Picks the time, channel and pace for each person within these guardrails." : "Sends on the same cadence for everyone."}</span>
+        <span className="text-[max(11px,0.75rem)] text-text-tertiary">{settings.mode === "autonomous" ? "Picks the time, channel and pace for each person within these guardrails." : "Sends on the same cadence for everyone."}</span>
       </div>
       <p className="rounded-[0.75rem] bg-surface-2 px-4 py-3 text-[0.8125rem] text-text-secondary" data-testid="receipt-threshold">
         Receipts over {money(RECEIPT_THRESHOLD)} · from the card policy: “{RECEIPT_POLICY_SENTENCE}”
       </p>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-[0.75rem] text-text-secondary">Allowed channels</legend>
+        <legend className="mb-1 text-[max(11px,0.75rem)] text-text-secondary">Allowed channels</legend>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           {(Object.keys(CHANNEL_LABEL) as AgentChannel[]).map((c) => {
             const Icon = CHANNEL_ICON[c];
@@ -165,7 +165,7 @@ function FollowUpSettings() {
             <Input id="fu-max" inputMode="numeric" className="w-28" value={String(settings.maxPerWeek)} onChange={(e) => set({ maxPerWeek: Math.max(1, Number(e.target.value.replace(/\D/g, "")) || 1) })} />
           </Field>
           <div className="flex flex-col gap-2">
-            <span className="text-[0.75rem] text-text-secondary">Tone</span>
+            <span className="text-[max(11px,0.75rem)] text-text-secondary">Tone</span>
             <SegmentedControl size="sm" role="tablist" ariaLabel="Tone" className="self-start" active={settings.tone} onChange={(k) => set({ tone: k as AgentTone })} segments={[{ key: "warm", label: "Warm" }, { key: "neutral", label: "Neutral" }, { key: "firm", label: "Firm" }]} />
             <p className="max-w-[46ch] rounded-[1rem] rounded-tl-[0.375rem] bg-surface-2 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed text-text-primary" data-testid="tone-sample">
               {composeMessage(SAMPLE.personName, [SAMPLE], settings.tone)}
@@ -197,7 +197,7 @@ function FollowUpSettings() {
               <Input id="fu-esc" inputMode="numeric" className="w-28" value={String(settings.escalateAfterDays)} onChange={(e) => set({ escalateAfterDays: Number(e.target.value.replace(/\D/g, "")) || 1 })} />
             </Field>
           </div>
-          <p className="text-[0.75rem] text-text-tertiary">The first request goes out when the charge posts.</p>
+          <p className="text-[max(11px,0.75rem)] text-text-tertiary">The first request goes out when the charge posts.</p>
         </div>
       )}
     </Card>

@@ -21,13 +21,13 @@ export function PolicyPill({ status }: { status: PolicyStatus }) {
 }
 
 export function SourceChip({ source }: { source: string }) {
-  return <span className="inline-flex shrink-0 items-center rounded-full bg-surface-2 px-2 py-0.5 text-[0.6875rem] text-text-secondary">{source}</span>;
+  return <span className="inline-flex shrink-0 items-center rounded-full bg-surface-2 px-2 py-0.5 text-[max(11px,0.6875rem)] text-text-secondary">{source}</span>;
 }
 
 export function CitedSentence({ doc, clause }: { doc: PolicyDocument; clause: PolicyClause }) {
   return (
     <figure>
-      <figcaption className="mb-1.5 text-[0.75rem] text-text-tertiary">
+      <figcaption className="mb-1.5 text-[max(11px,0.75rem)] text-text-tertiary">
         {doc.scope === "card" ? "Card" : "Expense"} policy v{doc.version} · Sentence {clause.sentenceIndex}
       </figcaption>
       <blockquote className="rounded-lg bg-surface-2 px-4 py-3 text-[0.8125rem] text-text-primary">{clause.sourceText}</blockquote>
@@ -79,7 +79,7 @@ export function PolicySection({ item, result, doc, clauses }: { item: PolicyItem
       )}
       {result.status === "needs-info" && result.missing && (
         <div className="rounded-lg border border-warning/30 p-3">
-          <p className="text-[0.75rem] text-text-tertiary">Missing</p>
+          <p className="text-[max(11px,0.75rem)] text-text-tertiary">Missing</p>
           <ul className="mt-1 flex list-disc flex-col gap-1 pl-4 text-[0.8125rem] text-text-primary">
             {result.missing.map((m) => (
               <li key={m}>{m}</li>
@@ -129,7 +129,7 @@ export function PolicySection({ item, result, doc, clauses }: { item: PolicyItem
       )}
       {history.length > 0 && (
         <div>
-          <p className="mb-2 text-[0.75rem] text-text-tertiary">Policy history</p>
+          <p className="mb-2 text-[max(11px,0.75rem)] text-text-tertiary">Policy history</p>
           <Timeline entries={history} />
         </div>
       )}

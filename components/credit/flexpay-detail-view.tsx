@@ -50,7 +50,7 @@ export function FlexPayDetailView({ id }: { id: string }) {
                 <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full border", s.negative ? "border-negative text-negative" : s.done ? "border-text-primary bg-text-primary text-white" : "border-border-strong bg-surface-elevated")}>{s.done && !s.negative && <Check size="0.75rem" strokeWidth={3} />}</span>
                 <div>
                   <p className={cn("text-[0.8125rem]", s.negative ? "text-negative" : "text-text-primary")}>{s.label}</p>
-                  <p className="text-[0.75rem] text-text-tertiary">{s.date}</p>
+                  <p className="text-[max(11px,0.75rem)] text-text-tertiary">{s.date}</p>
                 </div>
               </li>
             ))}
@@ -79,7 +79,7 @@ export function FlexPayDetailView({ id }: { id: string }) {
             </div>
           </dl>
           <div className="mt-5 flex flex-col gap-1 border-t border-border pt-4 text-[0.8125rem]">
-            <p className="text-[0.75rem] text-text-tertiary">Repayment account</p>
+            <p className="text-[max(11px,0.75rem)] text-text-tertiary">Repayment account</p>
             <p className="text-text-primary">{accountLabel(loan.repaymentAccountId, accounts)}</p>
           </div>
           <Link href={`/billpay/bills/${loan.billId}`} className="mt-4 inline-block text-[0.8125rem] underline underline-offset-2">

@@ -98,7 +98,7 @@ export function ExpensesView({ lockedPropertyCode }: { lockedPropertyCode?: Prop
                 {e.merchant}
                 {item && <RecurringMark item={item} />}
               </span>
-              <span className="block text-[0.75rem] text-text-tertiary">{e.category}</span>
+              <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{e.category}</span>
             </span>
           </span>
         );
@@ -112,7 +112,7 @@ export function ExpensesView({ lockedPropertyCode }: { lockedPropertyCode?: Prop
     { key: "source", header: "Source", render: (e) => <span className="whitespace-nowrap text-text-secondary">{e.source === "card" ? "Card transaction" : "Out of pocket"}</span> },
     { key: "receipt", header: "Receipt", render: (e) => { const f = e.receipt === "missing" ? followUpOf(e) : undefined; return <span className="flex min-w-[9.375rem] items-center gap-2"><Tooltip label={e.receipt === "attached" ? "Receipt attached" : "Receipt missing"}><Receipt size="0.875rem" className={e.receipt === "attached" ? "text-text-primary" : "text-warning"} aria-label={e.receipt === "attached" ? "Receipt attached" : "Receipt missing"} /></Tooltip>{f && <AgentStatusLine followUp={f} />}</span>; } },
     { key: "policy", header: "Policy", render: (e) => { const r = policy.get(e.id); return r ? <PolicyPill status={r.status} /> : null; }, sortValue: (e) => policy.get(e.id)?.status ?? "" },
-    { key: "report", header: "Report", render: (e) => <span className="whitespace-nowrap tabular-nums text-[0.75rem] text-text-secondary">{e.reportId}</span> },
+    { key: "report", header: "Report", render: (e) => <span className="whitespace-nowrap tabular-nums text-[max(11px,0.75rem)] text-text-secondary">{e.reportId}</span> },
   ];
   return (
     <ViewBody embedded={locked}>

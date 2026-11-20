@@ -114,7 +114,7 @@ export function AddVendorForm({ onClose }: { onClose: () => void }) {
         </Field>
       </div>
       <div className="flex flex-col gap-3 rounded-lg bg-surface-2 p-3">
-        <p className="text-[0.75rem] text-text-tertiary">Bank details for ACH</p>
+        <p className="text-[max(11px,0.75rem)] text-text-tertiary">Bank details for ACH</p>
         <Field label="Bank name" htmlFor="v-bank">
           <Input id="v-bank" value={f.bankName} onChange={(e) => set({ bankName: e.target.value })} />
         </Field>
@@ -269,7 +269,7 @@ export function VendorsView() {
           <FilterChip key={c.k} label={c.label} onRemove={c.clear} />
         ))}
         {chips.length > 0 && (
-          <button type="button" className="text-[0.75rem] text-text-secondary hover:text-text-primary" onClick={clearAll}>
+          <button type="button" className="text-[max(11px,0.75rem)] text-text-secondary hover:text-text-primary" onClick={clearAll}>
             Clear all
           </button>
         )}

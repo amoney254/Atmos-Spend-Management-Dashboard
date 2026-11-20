@@ -289,7 +289,7 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
           <FilterChip key={f.key} label={f.label} onRemove={f.clear} />
         ))}
         {filtersActive && (
-          <button type="button" onClick={clearAll} className="text-[0.75rem] text-text-secondary hover:text-text-primary">
+          <button type="button" onClick={clearAll} className="text-[max(11px,0.75rem)] text-text-secondary hover:text-text-primary">
             Clear all
           </button>
         )}

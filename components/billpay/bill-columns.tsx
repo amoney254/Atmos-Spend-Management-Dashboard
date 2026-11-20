@@ -21,7 +21,7 @@ export function VendorCell({ vendor, sub }: { vendor: Vendor | undefined; sub: s
       <Avatar name={vendor?.name ?? "Unknown vendor"} initials={vendor?.initials ?? "?"} />
       <span className="min-w-0">
         <span className="block truncate text-[0.8125rem] text-text-primary">{vendor?.name ?? "Unknown vendor"}</span>
-        <span className="block text-[0.75rem] text-text-tertiary">{sub || "—"}</span>
+        <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{sub || "—"}</span>
       </span>
     </span>
   );
@@ -29,7 +29,7 @@ export function VendorCell({ vendor, sub }: { vendor: Vendor | undefined; sub: s
 
 export function PropertyCell({ bill }: { bill: Bill }) {
   if (bill.propertyCode) return <span className="block min-w-[6.875rem] text-[0.8125rem] text-text-primary">{propertyName(bill.propertyCode).replace("Hotelify ", "")}</span>;
-  if (!bill.allocation) return <span className="text-[0.75rem] text-text-tertiary">—</span>;
+  if (!bill.allocation) return <span className="text-[max(11px,0.75rem)] text-text-tertiary">—</span>;
   const label = bill.allocation.splits.map((s) => `${propertyName(s.propertyCode)} · ${formatPercent(s.percent, 2)} · ${money(s.amount)}`).join("\n");
   return (
     <Tooltip label={label} title="Allocation">
@@ -43,7 +43,7 @@ export function DueCell({ bill }: { bill: Bill }) {
   return (
     <span className="block whitespace-nowrap">
       <span className={cn("block text-[0.8125rem]", overdue ? "text-accent-ink" : "text-text-primary")}>{formatDate(bill.dueDate)}</span>
-      <span className="block text-[0.75rem] text-text-tertiary">{formatDueRelative(bill.dueDate, TODAY)}</span>
+      <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{formatDueRelative(bill.dueDate, TODAY)}</span>
     </span>
   );
 }
@@ -52,8 +52,8 @@ export function PayWithCell({ bill }: { bill: Bill }) {
   return (
     <span className="block whitespace-nowrap">
       <span className="block text-[0.8125rem] text-text-primary">{paymentLabel(bill.payment)}</span>
-      {bill.payment.flexpay && <span className="block text-[0.75rem] text-text-tertiary">Fee {money(bill.payment.flexpay.fee)}</span>}
-      <span className="block text-[0.75rem] text-text-tertiary">{routedAccountShortLabel(bill)}</span>
+      {bill.payment.flexpay && <span className="block text-[max(11px,0.75rem)] text-text-tertiary">Fee {money(bill.payment.flexpay.fee)}</span>}
+      <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{routedAccountShortLabel(bill)}</span>
     </span>
   );
 }
@@ -68,7 +68,7 @@ export function billColumns(vendors: Vendor[]): Column<Bill>[] {
       render: (b) => (
         <span className="block min-w-[6.875rem] max-w-[9.375rem]">
           <span className="block truncate text-[0.8125rem] text-text-primary" title={DEPARTMENT_LABEL[b.department]}>{DEPARTMENT_LABEL[b.department]}</span>
-          <span className="block text-[0.75rem] text-text-tertiary">GL {b.glAccount || "—"}</span>
+          <span className="block text-[max(11px,0.75rem)] text-text-tertiary">GL {b.glAccount || "—"}</span>
         </span>
       ),
       sortValue: (b) => b.glAccount,

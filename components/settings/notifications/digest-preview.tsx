@@ -47,7 +47,7 @@ export function DigestPreview({ user, sections }: { user: User; sections: string
   }, [bills, vendors, txns, ledger, accounts, connections, cardPolicy, expensePolicy, prefs.thresholds, user.id]);
   return (
     <div className="flex flex-col gap-4 text-[0.8125rem]" data-testid="digest-preview">
-      <p className="text-[0.75rem] text-text-tertiary">
+      <p className="text-[max(11px,0.75rem)] text-text-tertiary">
         To {user.email} · {formatDate(TODAY)}, {(() => {
           const [h, m] = prefs.digest.daily.time.split(":").map(Number);
           return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;

@@ -36,14 +36,14 @@ function rulesFor(va: VirtualAccount): string[] {
 }
 
 function Cell({ va, onOpen }: { va: VirtualAccount | undefined; onOpen: (id: string) => void }) {
-  if (!va) return <span className="text-[0.75rem] text-text-tertiary">—</span>;
+  if (!va) return <span className="text-[max(11px,0.75rem)] text-text-tertiary">—</span>;
   return (
     <button type="button" onClick={() => onOpen(va.id)} aria-label={`${virtualAccountLabel(va)}, ${money(va.balance)}`} className="block w-full min-w-[9.375rem] rounded-md p-1 text-left hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
       <span className="block text-[0.8125rem] tabular-nums text-text-primary">{formatCurrency(va.balance)}</span>
       {va.limits.dailyOutgoing !== null ? (
         <UsageBar size="sm" used={va.usedToday} limit={va.limits.dailyOutgoing} ariaLabel={`${virtualAccountLabel(va)} outgoing today`} className="mt-1 max-w-[10rem]" />
       ) : (
-        <span className="block text-[0.6875rem] text-text-tertiary">Payroll debits only</span>
+        <span className="block text-[max(11px,0.6875rem)] text-text-tertiary">Payroll debits only</span>
       )}
     </button>
   );
@@ -70,9 +70,9 @@ export function BankAccountsView() {
               </h2>
               <Pill tone="positive">Connected</Pill>
             </div>
-            <p className="mt-1 text-[0.75rem] text-text-secondary">{BANK_ACCOUNT_PURPOSE_TEXT[b.purpose]}</p>
+            <p className="mt-1 text-[max(11px,0.75rem)] text-text-secondary">{BANK_ACCOUNT_PURPOSE_TEXT[b.purpose]}</p>
             <p className="mt-4 text-[1.5rem] font-medium tabular-nums leading-none text-text-primary">{formatCurrency(b.balance)}</p>
-            <p className="mt-1.5 text-[0.75rem] text-text-tertiary">{accounts.filter((a) => a.bankAccountId === b.id).length} virtual accounts</p>
+            <p className="mt-1.5 text-[max(11px,0.75rem)] text-text-tertiary">{accounts.filter((a) => a.bankAccountId === b.id).length} virtual accounts</p>
           </Card>
         ))}
       </div>
@@ -81,7 +81,7 @@ export function BankAccountsView() {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-[0.8125rem]" aria-label="Virtual accounts">
             <thead>
-              <tr className="border-b border-border text-left text-[0.75rem] font-normal text-text-tertiary">
+              <tr className="border-b border-border text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
                 <th scope="col" className="px-5 py-2.5 font-medium">Property</th>
                 {PURPOSES.map((p) => (
                   <th key={p} scope="col" className="px-3 py-2.5 font-medium">
@@ -97,7 +97,7 @@ export function BankAccountsView() {
                   <tr key={o} className="border-b border-border align-top">
                     <th scope="row" className="px-5 py-3 text-left font-normal">
                       <span className="block text-text-primary">{name}</span>
-                      <span className="block text-[0.75rem] text-text-tertiary">{o === "GROUP" ? "Operating only" : o}</span>
+                      <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{o === "GROUP" ? "Operating only" : o}</span>
                     </th>
                     {PURPOSES.map((p) => (
                       <td key={p} className="px-3 py-2">
@@ -147,7 +147,7 @@ function VirtualAccountDetail({ va }: { va: VirtualAccount }) {
       <dl className="grid grid-cols-2 gap-3">
         {rows.map(([k, v]) => (
           <div key={k}>
-            <dt className="text-[0.75rem] text-text-tertiary">{k}</dt>
+            <dt className="text-[max(11px,0.75rem)] text-text-tertiary">{k}</dt>
             <dd className="mt-0.5 tabular-nums text-text-primary">{v}</dd>
           </div>
         ))}
@@ -162,7 +162,7 @@ function VirtualAccountDetail({ va }: { va: VirtualAccount }) {
               {money(va.limits.perPayment ?? 0)} per payment · {money(va.limits.dailyOutgoing)} per day
             </p>
             <UsageBar used={va.usedToday} limit={va.limits.dailyOutgoing} showLabel ariaLabel="Outgoing today" />
-            <p className="text-[0.75rem] text-text-tertiary">Used today {money(va.usedToday)}</p>
+            <p className="text-[max(11px,0.75rem)] text-text-tertiary">Used today {money(va.usedToday)}</p>
           </div>
         )}
       </section>
@@ -198,9 +198,9 @@ function VirtualAccountDetail({ va }: { va: VirtualAccount }) {
       <section>
         <h3 className="mb-2 text-[0.8125rem] font-medium">Last 30 transactions</h3>
         <div className="overflow-x-auto">
-          <table className="w-full text-[0.75rem]" aria-label="Virtual account transactions">
+          <table className="w-full text-[max(11px,0.75rem)]" aria-label="Virtual account transactions">
             <thead>
-              <tr className="border-b border-border text-left text-[0.75rem] font-normal text-text-tertiary">
+              <tr className="border-b border-border text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
                 <th scope="col" className="py-2 font-medium">Date</th>
                 <th scope="col" className="py-2 font-medium">Description</th>
                 <th scope="col" className="py-2 font-medium">Counterparty</th>
@@ -212,7 +212,7 @@ function VirtualAccountDetail({ va }: { va: VirtualAccount }) {
               {recent.map((t) => (
                 <tr key={t.id} className="border-b border-border align-top">
                   <td className="whitespace-nowrap py-2 pr-2 tabular-nums">{formatDate(t.date)}</td>
-                  <td className="py-2 pr-2">{t.billId ? <Link href={`/billpay/bills/${t.billId}`} className="underline underline-offset-2">{t.description}</Link> : t.description}{t.transferId && <span className="block text-[0.6875rem] text-text-tertiary">Transfer {t.transferId}</span>}</td>
+                  <td className="py-2 pr-2">{t.billId ? <Link href={`/billpay/bills/${t.billId}`} className="underline underline-offset-2">{t.description}</Link> : t.description}{t.transferId && <span className="block text-[max(11px,0.6875rem)] text-text-tertiary">Transfer {t.transferId}</span>}</td>
                   <td className="py-2 pr-2 text-text-secondary">{t.counterparty}</td>
                   <td className={cn("whitespace-nowrap py-2 text-right tabular-nums", "text-text-primary")}>
                     {t.direction === "in" ? "+" : "−"}

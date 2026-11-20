@@ -86,7 +86,7 @@ export function PaymentsOutView() {
       render: (e) => (
         <span className="block min-w-[10.625rem]">
           <span className="block text-text-primary">{e.type === "flexpay-repayment" ? `ΛTMOS · repays ${e.reference.split(" · ")[1]}` : e.counterparty}</span>
-          <span className="block text-[0.75rem] text-text-tertiary">{e.billId}</span>
+          <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{e.billId}</span>
         </span>
       ),
       sortValue: (e) => e.counterparty,
@@ -104,14 +104,14 @@ export function PaymentsOutView() {
         <span className="block min-w-[7.5rem]">
           <LedgerStatusPill status={e.status} />
           {e.returnCode && (
-            <span className="mt-0.5 block text-[0.75rem] text-negative">
+            <span className="mt-0.5 block text-[max(11px,0.75rem)] text-negative">
               {e.returnCode} · {RETURN_CODES[e.returnCode]}
             </span>
           )}
         </span>
       ),
     },
-    { key: "trace", header: "Trace number", render: (e) => <span className="tabular-nums text-[0.75rem] text-text-secondary">{e.traceNumber ?? "—"}</span> },
+    { key: "trace", header: "Trace number", render: (e) => <span className="tabular-nums text-[max(11px,0.75rem)] text-text-secondary">{e.traceNumber ?? "—"}</span> },
     {
       key: "action",
       header: "",
@@ -127,7 +127,7 @@ export function PaymentsOutView() {
             Retry payment
           </Button>
         ) : e.status === "returned" && e.loanId ? (
-          <Link onClick={(ev) => ev.stopPropagation()} href={`/payments/new?flexpay=${e.loanId}`} className="whitespace-nowrap text-[0.75rem] text-text-primary underline underline-offset-2">
+          <Link onClick={(ev) => ev.stopPropagation()} href={`/payments/new?flexpay=${e.loanId}`} className="whitespace-nowrap text-[max(11px,0.75rem)] text-text-primary underline underline-offset-2">
             Retry payment
           </Link>
         ) : null,
@@ -207,7 +207,7 @@ export function PaymentsOutView() {
             tooltip: { title: `${formatDate(w.weekStart)} – ${formatDate(w.weekEnd)}`, tag: i === 0 ? "This week" : "Scheduled", amount: money(w.cashOut), fact: `ACH ${formatCurrency(w.ach, { compact: true })} · FlexPay ${formatCurrency(w.flexpayRepayments, { compact: true })} · Card ${formatCurrency(w.cardStatement, { compact: true })}` },
           }))}
         />
-        <p className="mt-4 text-[0.75rem] text-text-tertiary">FlexPay invoices count when you repay them, not when the vendor is paid.</p>
+        <p className="mt-4 text-[max(11px,0.75rem)] text-text-tertiary">FlexPay invoices count when you repay them, not when the vendor is paid.</p>
       </Card>
 
       <Card className="p-0">
@@ -215,7 +215,7 @@ export function PaymentsOutView() {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-[0.8125rem]">
             <thead>
-              <tr className="border-b border-border text-left text-[0.75rem] font-normal text-text-tertiary">
+              <tr className="border-b border-border text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
                 <th scope="col" className="px-4 py-2.5 font-medium">Property</th>
                 <th scope="col" className="px-4 py-2.5 text-right font-medium">Operating</th>
                 <th scope="col" className="px-4 py-2.5 text-right font-medium">Payroll</th>

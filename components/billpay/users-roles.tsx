@@ -90,13 +90,13 @@ export function UsersPanel({ allowDeactivate = false }: { allowDeactivate?: bool
           <Avatar name={u.name} />
           <span>
             <span className="block text-text-primary">{u.name}</span>
-            <span className="block text-[0.75rem] text-text-tertiary">{u.email}</span>
+            <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{u.email}</span>
           </span>
         </span>
       ),
       sortValue: (u) => u.name,
     },
-    { key: "role", header: "Role", render: (u) => <span className="block min-w-[7.5rem]">{u.role}{u.title !== u.role && <span className="block text-[0.75rem] text-text-tertiary">{u.title}</span>}</span>, sortValue: (u) => u.role },
+    { key: "role", header: "Role", render: (u) => <span className="block min-w-[7.5rem]">{u.role}{u.title !== u.role && <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{u.title}</span>}</span>, sortValue: (u) => u.role },
     { key: "scope", header: "Property scope", render: (u) => (u.scope === "all" ? "All properties" : u.scope.map(propertyName).join(", ")) },
     { key: "limit", header: "Approval limit", align: "right", render: (u) => limitLabel(u.approvalLimit), sortValue: (u) => u.approvalLimit ?? Number.MAX_SAFE_INTEGER },
     { key: "active", header: "Last active", render: (u) => (u.status === "invited" ? "Invite sent" : formatRelativeDate(u.lastActiveAt)), sortValue: (u) => u.lastActiveAt },
@@ -192,7 +192,7 @@ export function RolesMatrix() {
       <div className="mt-4 overflow-x-auto">
         <table className="w-full text-[0.8125rem]">
           <thead>
-            <tr className="border-b border-border text-[0.75rem] font-normal text-text-tertiary">
+            <tr className="border-b border-border text-[max(11px,0.75rem)] font-normal text-text-tertiary">
               <th scope="col" className="sticky left-0 bg-surface-1 px-4 py-2.5 text-left font-medium">Permission</th>
               {cols.map((c) => (
                 <th key={c.name} scope="col" className="whitespace-nowrap px-3 py-2.5 text-center font-medium">
@@ -235,7 +235,7 @@ export function RolesMatrix() {
           </tbody>
         </table>
       </div>
-      <p className="px-5 py-3 text-[0.75rem] text-text-tertiary">Approval limit is the largest invoice a person can give final approval to.</p>
+      <p className="px-5 py-3 text-[max(11px,0.75rem)] text-text-tertiary">Approval limit is the largest invoice a person can give final approval to.</p>
       <Modal
         open={naming}
         onClose={() => setNaming(false)}

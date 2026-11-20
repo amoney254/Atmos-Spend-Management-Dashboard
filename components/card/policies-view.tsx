@@ -74,7 +74,7 @@ export function CardPoliciesView() {
     { key: "role", header: "Role", render: (p) => p.role },
     { key: "month", header: "Monthly limit", align: "right", render: (p) => money(p.monthlyLimit) },
     { key: "txn", header: "Per transaction", align: "right", render: (p) => money(p.perTransactionLimit) },
-    { key: "cats", header: "Allowed categories", render: (p) => <span className="block max-w-[20rem] text-[0.75rem] text-text-secondary">{p.allowedCategories.join(", ")}</span> },
+    { key: "cats", header: "Allowed categories", render: (p) => <span className="block max-w-[20rem] text-[max(11px,0.75rem)] text-text-secondary">{p.allowedCategories.join(", ")}</span> },
     { key: "receipt", header: "Receipt above", align: "right", render: (p) => money(p.receiptRequiredAbove) },
     { key: "memo", header: "Memo required", render: (p) => (p.memoRequired ? "Yes" : "No") },
     {
@@ -82,7 +82,7 @@ export function CardPoliciesView() {
       header: "Highest card this cycle",
       render: (p) => {
         const h = highest(p);
-        return h ? <UsageBar used={h.v} limit={p.monthlyLimit} size="sm" showLabel className="min-w-[11.25rem]" ariaLabel={`${p.role} card •••• ${h.c.last4} against the ${p.role} monthly limit`} /> : <span className="text-[0.75rem] text-text-tertiary">No cards</span>;
+        return h ? <UsageBar used={h.v} limit={p.monthlyLimit} size="sm" showLabel className="min-w-[11.25rem]" ariaLabel={`${p.role} card •••• ${h.c.last4} against the ${p.role} monthly limit`} /> : <span className="text-[max(11px,0.75rem)] text-text-tertiary">No cards</span>;
       },
     },
   ];

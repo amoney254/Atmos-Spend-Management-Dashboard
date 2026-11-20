@@ -46,7 +46,7 @@ function WallpaperOption({ w, selected }: { w: Wallpaper; selected: boolean }) {
             </span>
           )}
         </span>
-        <span className={cn("text-[0.75rem]", selected ? "font-medium text-text-primary" : "text-text-secondary")}>{w.label}</span>
+        <span className={cn("text-[max(11px,0.75rem)]", selected ? "font-medium text-text-primary" : "text-text-secondary")}>{w.label}</span>
       </button>
     </li>
   );
@@ -95,9 +95,9 @@ export function AppearancePanel() {
           <CardTitle>{current.label}</CardTitle>
           <p className="max-w-sm text-[0.8125rem] text-text-secondary">{current.kind === "dynamic" ? "Changes through the day with your clock: morning, day, dusk and night." : "Stays the same all day."} Saved in this browser.</p>
           <div className="flex flex-col gap-1.5">
-            <span className="text-[0.75rem] text-text-secondary">Window</span>
+            <span className="text-[max(11px,0.75rem)] text-text-secondary">Window</span>
             <SegmentedControl role="tablist" ariaLabel="Window" size="sm" className="self-start" active={windowStyle} onChange={(k) => setWindowStyle(k as WindowStyle)} segments={[{ key: "solid", label: "Solid" }, { key: "frosted", label: "Frosted" }]} />
-            <span className="text-[0.75rem] text-text-tertiary">{windowStyle === "solid" ? "An opaque window, easiest to read." : "Lets the wallpaper show through the window. Tables and forms stay solid."}</span>
+            <span className="text-[max(11px,0.75rem)] text-text-tertiary">{windowStyle === "solid" ? "An opaque window, easiest to read." : "Lets the wallpaper show through the window. Tables and forms stay solid."}</span>
           </div>
         </div>
       </Card>
@@ -106,7 +106,7 @@ export function AppearancePanel() {
         <div role="radiogroup" aria-label="Wallpaper" className="mt-4 flex flex-col gap-6">
           {GROUPS.map((g) => (
             <section key={g.title} aria-label={g.title}>
-              <h4 className="mb-3 text-[0.75rem] font-medium text-text-secondary">{g.title}</h4>
+              <h4 className="mb-3 text-[max(11px,0.75rem)] font-medium text-text-secondary">{g.title}</h4>
               <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
                 {WALLPAPERS.filter((w) => g.kinds.includes(w.kind)).map((w) => (
                   <WallpaperOption key={w.id} w={w} selected={w.id === wallpaper} />

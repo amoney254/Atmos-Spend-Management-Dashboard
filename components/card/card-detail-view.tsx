@@ -206,7 +206,7 @@ function VirtualCardDetail({ card }: { card: AtmosCard }) {
         <dl className="grid grid-cols-1 gap-3 text-[0.8125rem] sm:grid-cols-2">
           {settings.map(([k, v]) => (
             <div key={k}>
-              <dt className="text-[0.75rem] text-text-tertiary">{k}</dt>
+              <dt className="text-[max(11px,0.75rem)] text-text-tertiary">{k}</dt>
               <dd className="mt-0.5 text-text-primary">{v}</dd>
             </div>
           ))}
@@ -220,7 +220,7 @@ function VirtualCardDetail({ card }: { card: AtmosCard }) {
               <button type="button" onClick={() => setOpenTxn(t.id)} className="flex w-full flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 text-left text-[0.8125rem] hover:bg-surface-2" data-testid="vcc-charge">
                 <span>
                   <span className="text-text-primary">{formatDate(t.date)} · {t.merchant}</span>
-                  {t.declineReason ? <span className="block text-[0.75rem] text-negative">Declined · {t.declineReason}</span> : <span className="block text-[0.75rem] text-text-tertiary">{t.receiptSource === "vendor-email" ? "Receipt from vendor email" : t.receipt ? "Receipt attached" : "No receipt"} · GL {t.glAccount}</span>}
+                  {t.declineReason ? <span className="block text-[max(11px,0.75rem)] text-negative">Declined · {t.declineReason}</span> : <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{t.receiptSource === "vendor-email" ? "Receipt from vendor email" : t.receipt ? "Receipt attached" : "No receipt"} · GL {t.glAccount}</span>}
                 </span>
                 <span className={t.status === "declined" ? "tabular-nums text-text-tertiary line-through" : "tabular-nums text-text-primary"}>{money(t.amount)}</span>
               </button>

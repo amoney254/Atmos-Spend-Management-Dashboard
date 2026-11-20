@@ -113,7 +113,7 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
         right={
           <div className="text-right">
             <KpiNumber size="tile">{money(bill.total)}</KpiNumber>
-            <p className="mt-1 text-[0.75rem] text-text-tertiary">
+            <p className="mt-1 text-[max(11px,0.75rem)] text-text-tertiary">
               {bill.netTerms} · Due {formatDate(bill.dueDate)}
             </p>
           </div>
@@ -150,7 +150,7 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
                       </Button>
                     )
                   ) : (
-                    reason && <p className="w-full text-right text-[0.75rem] text-text-tertiary">{reason}</p>
+                    reason && <p className="w-full text-right text-[max(11px,0.75rem)] text-text-tertiary">{reason}</p>
                   )}
                 </>
               )}
@@ -286,16 +286,16 @@ export function RetryModal({ bill, open, onClose }: { bill: Bill; open: boolean;
       )}
       <div className="flex flex-col gap-4">
         <div>
-          <p className="mb-1.5 text-[0.75rem] text-text-secondary">Pay date</p>
+          <p className="mb-1.5 text-[max(11px,0.75rem)] text-text-secondary">Pay date</p>
           <DatePicker label="Retry date" value={date} onChange={setDate} businessDaysOnly min={earliestPayDate(SEED_NOW)} />
         </div>
         <div>
-          <p className="mb-1.5 text-[0.75rem] text-text-secondary">From account</p>
+          <p className="mb-1.5 text-[max(11px,0.75rem)] text-text-secondary">From account</p>
           <p className="flex items-center gap-1.5 text-[0.8125rem] text-text-primary">
             <Lock size="0.75rem" className="text-text-tertiary" aria-hidden />
             {paying ? virtualAccountLabel(paying) : "—"}
           </p>
-          <p className="mt-0.5 text-[0.75rem] text-text-tertiary">Set by routing rules</p>
+          <p className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">Set by routing rules</p>
         </div>
       </div>
     </Modal>
@@ -327,11 +327,11 @@ function DraftFieldsCard({ bill }: { bill: Bill }) {
           <Input id="draft-invoice" value={val("invoiceNumber", bill.invoiceNumber)} onChange={(e) => updateDraft(bill.id, { invoiceNumber: e.target.value }, ["invoiceNumber"])} />
         </Field>
         <div>
-          <p className="mb-1.5 text-[0.75rem] text-text-secondary">Invoice date</p>
+          <p className="mb-1.5 text-[max(11px,0.75rem)] text-text-secondary">Invoice date</p>
           <DatePicker label="Invoice date" value={bill.invoiceDate} max={TODAY} onChange={(d) => updateDraft(bill.id, { invoiceDate: d, period: postingPeriodFor(d, sage.periods) }, ["invoiceDate"])} />
         </div>
         <div>
-          <p className="mb-1.5 text-[0.75rem] text-text-secondary">Due date {missing.has("dueDate") && <span className="text-warning">· not captured</span>}</p>
+          <p className="mb-1.5 text-[max(11px,0.75rem)] text-text-secondary">Due date {missing.has("dueDate") && <span className="text-warning">· not captured</span>}</p>
           <DatePicker label="Due date" value={bill.dueDate} min={addDays(bill.invoiceDate, 0)} onChange={(d) => updateDraft(bill.id, { dueDate: d }, ["dueDate"])} />
         </div>
         <Field label="Total" htmlFor="draft-total">
@@ -354,16 +354,16 @@ function SubmitDraftCard({ bill }: { bill: Bill }) {
   return (
     <Card className="p-5">
       <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-text-primary">Submit for approval</h2>
-      <p className="mt-1 text-[0.75rem] text-text-tertiary">
+      <p className="mt-1 text-[max(11px,0.75rem)] text-text-tertiary">
         {complete} of {total} fields
       </p>
       <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={complete} aria-label="Fields complete">
         <div className="h-full rounded-full bg-text-primary" style={{ width: `${(complete / total) * 100}%` }} />
       </div>
       {missing.length > 0 ? (
-        <p className="mt-3 text-[0.75rem] text-warning">Required: {missing.map((f) => DRAFT_FIELD_LABEL[f].toLowerCase()).join(", ")}</p>
+        <p className="mt-3 text-[max(11px,0.75rem)] text-warning">Required: {missing.map((f) => DRAFT_FIELD_LABEL[f].toLowerCase()).join(", ")}</p>
       ) : (
-        <p className="mt-3 text-[0.75rem] text-text-secondary">All required fields are in.</p>
+        <p className="mt-3 text-[max(11px,0.75rem)] text-text-secondary">All required fields are in.</p>
       )}
       <div className="mt-4 flex justify-end">
         <Button

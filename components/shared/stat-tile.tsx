@@ -33,7 +33,7 @@ export function StatTile({
       </div>
       <Figure value={value} size="stat" className="mt-1" />
       {delta}
-      {caption && <p className="text-[0.75rem] text-text-tertiary">{caption}</p>}
+      {caption && <p className="text-[max(11px,0.75rem)] text-text-tertiary">{caption}</p>}
       {children}
     </Card>
   );

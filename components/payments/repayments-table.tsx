@@ -20,7 +20,7 @@ export function RepaymentsTable({ rows, loading, ariaLabel = "Repayments" }: { r
       render: (r) => (
         <span className="block min-w-[12.5rem]">
           <span className="block text-text-primary">{r.reference}</span>
-          <span className="block text-[0.75rem] text-text-tertiary">{r.sublabel}</span>
+          <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{r.sublabel}</span>
         </span>
       ),
     },

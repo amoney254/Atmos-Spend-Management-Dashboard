@@ -23,7 +23,7 @@ export function Pill({
 }: HTMLAttributes<HTMLSpanElement> & { tone?: PillTone; /** Show "✓" on positive pills (default true). */ check?: boolean }) {
   const showCheck = tone === "positive" && check !== false;
   return (
-    <span className={cn("inline-flex h-[1.375rem] items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[0.75rem] font-medium", TONE_CLASSES[tone], className)} {...props}>
+    <span className={cn("inline-flex h-[1.375rem] items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[max(11px,0.75rem)] font-medium", TONE_CLASSES[tone], className)} {...props}>
       {showCheck && <Check size="0.6875rem" strokeWidth={2.5} className="-ml-0.5 shrink-0" aria-hidden />}
       {children}
     </span>

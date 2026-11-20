@@ -35,8 +35,8 @@ function journalColumns(): Column<JournalLine>[] {
     { key: "date", header: "Date", render: (l) => <span className="whitespace-nowrap">{formatDate(l.date)}</span>, sortValue: (l) => l.date },
     { key: "source", header: "Source", render: (l) => <span className="whitespace-nowrap">{JOURNAL_SOURCE_LABEL[l.source]}</span>, sortValue: (l) => l.source },
     { key: "ref", header: "Reference", render: (l) => (l.href ? <Link href={l.href} className="tabular-nums underline underline-offset-2">{l.reference}</Link> : l.reference) },
-    { key: "dr", header: "Debit", render: (l) => <span className="whitespace-nowrap text-[0.75rem]">{accountLabel(l.debit)}</span> },
-    { key: "cr", header: "Credit", render: (l) => <span className="whitespace-nowrap text-[0.75rem]">{accountLabel(l.credit)}</span> },
+    { key: "dr", header: "Debit", render: (l) => <span className="whitespace-nowrap text-[max(11px,0.75rem)]">{accountLabel(l.debit)}</span> },
+    { key: "cr", header: "Credit", render: (l) => <span className="whitespace-nowrap text-[max(11px,0.75rem)]">{accountLabel(l.credit)}</span> },
     { key: "amount", header: "Amount", align: "right", render: (l) => money(l.amount), sortValue: (l) => l.amount },
     { key: "prop", header: "Property", render: (l) => <span className="whitespace-nowrap">{(l.propertyLabel || "—").replace("Hotelify ", "")}</span> },
     { key: "status", header: "Status", render: (l) => <Pill tone={STATUS_TONE[l.status]}>{STATUS_LABEL[l.status]}</Pill> },
@@ -100,7 +100,7 @@ export function SyncStatusView() {
                 <span className="block truncate text-[0.8125rem] text-text-primary">
                   {JOURNAL_SOURCE_LABEL[l.source]} · {l.reference} · {money(l.amount)}
                 </span>
-                <span className="block truncate text-[0.75rem] text-text-tertiary">
+                <span className="block truncate text-[max(11px,0.75rem)] text-text-tertiary">
                   Posted as {l.sageDocument} · {formatAgo(l.postedAt!)}
                 </span>
               </span>
@@ -125,7 +125,7 @@ export function SyncStatusView() {
                   )}{" "}
                   · {money(l.amount)}
                 </span>
-                <span className="text-[0.75rem] text-text-tertiary">Queued · next sync in {nextSyncIn} min</span>
+                <span className="text-[max(11px,0.75rem)] text-text-tertiary">Queued · next sync in {nextSyncIn} min</span>
               </li>
             ))}
           </ul>
@@ -178,8 +178,8 @@ export function UsaliMappingView() {
           return (
             <Card key={d} className="p-5">
               <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">{DEPARTMENT_LABEL[d]}</h2>
-              <p className="text-[0.75rem] text-text-tertiary">GL {DEPARTMENT_GL_RANGES[d]}</p>
-              <ul className="mt-3 flex flex-col gap-1 text-[0.75rem]">
+              <p className="text-[max(11px,0.75rem)] text-text-tertiary">GL {DEPARTMENT_GL_RANGES[d]}</p>
+              <ul className="mt-3 flex flex-col gap-1 text-[max(11px,0.75rem)]">
                 {accts.map((a) => (
                   <li key={a.code} className="flex justify-between gap-3">
                     <span className="text-text-primary">

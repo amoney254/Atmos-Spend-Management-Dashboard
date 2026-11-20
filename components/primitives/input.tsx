@@ -32,7 +32,7 @@ export function Field({ label, htmlFor, hint, children, className }: { label: st
         {label}
       </label>
       {children}
-      {hint && <p className="text-[0.75rem] text-text-tertiary">{hint}</p>}
+      {hint && <p className="text-[max(11px,0.75rem)] text-text-tertiary">{hint}</p>}
     </div>
   );
 }

@@ -92,7 +92,7 @@ export function DatePicker({
           </div>
           <div className="grid grid-cols-7 gap-0.5 text-center">
             {WEEKDAYS.map((w) => (
-              <span key={w} className="py-1 text-[0.6875rem] text-text-tertiary">
+              <span key={w} className="py-1 text-[max(11px,0.6875rem)] text-text-tertiary">
                 {w}
               </span>
             ))}
@@ -111,7 +111,7 @@ export function DatePicker({
                   aria-label={`${formatDateLong(d)}${isBankHoliday(d) ? ", bank holiday" : ""}`}
                   aria-pressed={d === value}
                   className={cn(
-                    "h-8 rounded-md text-[0.75rem] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30",
+                    "h-8 rounded-md text-[max(11px,0.75rem)] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30",
                     d === value ? "bg-text-primary text-white" : "text-text-primary hover:bg-surface-2",
                     "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-text-tertiary/50 disabled:line-through"
                   )}
@@ -121,7 +121,7 @@ export function DatePicker({
               )
             )}
           </div>
-          {businessDaysOnly && <p className="mt-2 text-[0.6875rem] text-text-tertiary">Weekends and bank holidays are unavailable.</p>}
+          {businessDaysOnly && <p className="mt-2 text-[max(11px,0.6875rem)] text-text-tertiary">Weekends and bank holidays are unavailable.</p>}
         </div>
       )}
     </div>

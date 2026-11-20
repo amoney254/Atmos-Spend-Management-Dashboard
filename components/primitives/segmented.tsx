@@ -22,12 +22,12 @@ export function SegmentCount({ count, tone = "neutral", active }: { count: numbe
   if (tone === "alert") {
     if (count <= 0) return null;
     return (
-      <span className="inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-accent-tint px-1.5 text-[0.6875rem] font-medium tabular-nums text-accent-ink" aria-label={`${count} need action`}>
+      <span className="inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-accent-tint px-1.5 text-[max(11px,0.6875rem)] font-medium tabular-nums text-accent-ink" aria-label={`${count} need action`}>
         {count}
       </span>
     );
   }
-  return <span className={cn("text-[0.75rem] tabular-nums", active ? "text-text-secondary" : "text-text-tertiary")}>{count}</span>;
+  return <span className={cn("text-[max(11px,0.75rem)] tabular-nums", active ? "text-text-secondary" : "text-text-tertiary")}>{count}</span>;
 }
 
 /**
@@ -58,7 +58,7 @@ export function SegmentedControl({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const { rect, animate } = useSlidingIndicator(ref, active);
-  const height = size === "sm" ? "h-7 px-3 text-[0.75rem]" : "h-8 px-3.5 text-[0.8125rem]";
+  const height = size === "sm" ? "h-7 px-3 text-[max(11px,0.75rem)]" : "h-8 px-3.5 text-[0.8125rem]";
 
   return (
     <div

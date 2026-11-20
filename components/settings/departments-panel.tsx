@@ -98,7 +98,7 @@ export function DepartmentsPanel() {
               ) : (
                 <div>
                   <h3 className="text-[0.9375rem] font-medium text-text-primary">{t.name}</h3>
-                  <p className="text-[0.75rem] text-text-tertiary">
+                  <p className="text-[max(11px,0.75rem)] text-text-tertiary">
                     {people.length} {people.length === 1 ? "person" : "people"} · {cardCount} {cardCount === 1 ? "card" : "cards"}
                     {t.custom ? " · Added by you" : ""}
                   </p>
@@ -131,7 +131,7 @@ export function DepartmentsPanel() {
                     <Avatar name={p.name} size="sm" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-text-primary">{p.name}</span>
-                      <span className="block truncate text-[0.75rem] text-text-tertiary">
+                      <span className="block truncate text-[max(11px,0.75rem)] text-text-tertiary">
                         {p.title}
                         {p.property ? ` · ${propertyName(p.property).replace("Hotelify ", "")}` : " · All properties"}
                       </span>

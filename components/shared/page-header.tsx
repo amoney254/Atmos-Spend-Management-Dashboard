@@ -15,7 +15,7 @@ export function BackLink({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="press inline-flex h-7 items-center gap-1 self-start rounded-full bg-surface-1 pl-2 pr-3 text-[0.75rem] font-medium text-text-secondary shadow-[0_0_0_1px_var(--color-border)] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
+      className="press inline-flex h-7 items-center gap-1 self-start rounded-full bg-surface-1 pl-2 pr-3 text-[max(11px,0.75rem)] font-medium text-text-secondary shadow-[0_0_0_1px_var(--color-border)] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
     >
       <ChevronLeft size="0.875rem" />
       {label}

@@ -3,7 +3,7 @@
 /** Dot + label legend (12px, secondary), for the top-right of a card. */
 export function ChartLegend({ items }: { items: { label: string; color: string; dashed?: boolean }[] }) {
   return (
-    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[0.75rem] text-text-secondary">
+    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[max(11px,0.75rem)] text-text-secondary">
       {items.map((i) => (
         <li key={i.label} className="flex items-center gap-1.5">
           {i.dashed ? (
@@ -21,7 +21,7 @@ export function ChartLegend({ items }: { items: { label: string; color: string; 
 /** Chart tooltip: a white card, radius 14, with a soft shadow. */
 export function ChartTooltipBox({ title, rows }: { title: string; rows: { label: string; value: string; color?: string; strong?: boolean }[] }) {
   return (
-    <div className="min-w-[11.25rem] rounded-[0.875rem] bg-surface-elevated px-3.5 py-3 text-[0.75rem] shadow-pop">
+    <div className="min-w-[11.25rem] rounded-[0.875rem] bg-surface-elevated px-3.5 py-3 text-[max(11px,0.75rem)] shadow-pop">
       <p className="mb-1.5 text-text-secondary">{title}</p>
       {rows.map((r) => (
         <p key={r.label} className="flex items-center justify-between gap-4 py-0.5 text-text-secondary">

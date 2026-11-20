@@ -43,7 +43,7 @@ function RequestStatus({ r }: { r: TierRequest }) {
   return (
     <span className="flex flex-col items-start gap-0.5">
       <Pill tone={tone}>{requestStatusText(r)}</Pill>
-      {r.reason && <span className="text-[0.75rem] text-text-tertiary">{r.reason}</span>}
+      {r.reason && <span className="text-[max(11px,0.75rem)] text-text-tertiary">{r.reason}</span>}
     </span>
   );
 }
@@ -175,7 +175,7 @@ export function RewardsView() {
             {r ? (
               <RequestStatus r={r} />
             ) : gate.ok || gate.reason === "needs-receipt" ? (
-              <button type="button" onClick={(e) => (e.stopPropagation(), set({ request: t.id }))} className="text-[0.75rem] font-medium text-text-primary underline decoration-border-strong underline-offset-2 hover:decoration-text-primary">
+              <button type="button" onClick={(e) => (e.stopPropagation(), set({ request: t.id }))} className="text-[max(11px,0.75rem)] font-medium text-text-primary underline decoration-border-strong underline-offset-2 hover:decoration-text-primary">
                 Request hotel operations tier
               </button>
             ) : null}

@@ -47,7 +47,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
       >
         <Search size="0.875rem" />
         <span className="pr-6">Search</span>
-        <kbd className="rounded-full bg-surface-2 px-2 py-0.5 font-sans text-[0.6875rem] text-text-tertiary">⌘K</kbd>
+        <kbd className="rounded-full bg-surface-2 px-2 py-0.5 font-sans text-[max(11px,0.6875rem)] text-text-tertiary">⌘K</kbd>
       </button>
       <button
         type="button"
@@ -82,7 +82,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
                 <Avatar name={CURRENT_USER.name} size="lg" />
                 <div className="min-w-0">
                   <p className="truncate text-[0.875rem] font-medium text-text-primary">{CURRENT_USER.name}</p>
-                  <p className="truncate text-[0.75rem] text-text-tertiary">Regional Controller · Hotelify Group</p>
+                  <p className="truncate text-[max(11px,0.75rem)] text-text-tertiary">Regional Controller · Hotelify Group</p>
                 </div>
               </div>
               <div className="mx-1.5 mb-1.5 h-px bg-border" />
@@ -135,7 +135,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
             <div className={cn(MENU, "w-[25rem] max-w-[calc(100vw-2rem)]")}>
               <div className="flex items-center justify-between px-4 pb-2 pt-3.5">
                 <p className="text-[0.9375rem] font-semibold tracking-[-0.01em] text-text-primary">Notifications</p>
-                <button type="button" onClick={markAllRead} disabled={total === 0} className="press rounded-full px-2.5 py-1 text-[0.75rem] text-text-secondary hover:bg-surface-2 hover:text-text-primary disabled:opacity-50">
+                <button type="button" onClick={markAllRead} disabled={total === 0} className="press rounded-full px-2.5 py-1 text-[max(11px,0.75rem)] text-text-secondary hover:bg-surface-2 hover:text-text-primary disabled:opacity-50">
                   Mark all as read
                 </button>
               </div>
@@ -153,8 +153,8 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
                       <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", n.read ? "bg-transparent" : "bg-accent")} aria-label={n.read ? undefined : "Unread"} />
                       <span className="min-w-0">
                         <span className="block font-medium text-text-primary">{eventById(n.eventId).label.replace(/\s*\{threshold\}/, "")}</span>
-                        <span className="block truncate text-[0.75rem] text-text-secondary">{n.fact}</span>
-                        <span className="block text-[0.75rem] text-text-tertiary">{formatAgo(n.at)}</span>
+                        <span className="block truncate text-[max(11px,0.75rem)] text-text-secondary">{n.fact}</span>
+                        <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{formatAgo(n.at)}</span>
                       </span>
                     </Link>
                   </li>
@@ -162,7 +162,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
                 {notifications.length === 0 && <li className="px-3 py-6 text-center text-[0.8125rem] text-text-tertiary">No notifications.</li>}
               </ul>
               <div className="mt-1 border-t border-border px-4 py-2.5">
-                <Link href="/settings?tab=notifications" onClick={() => setBellOpen(false)} className="text-[0.75rem] text-text-secondary hover:text-text-primary">
+                <Link href="/settings?tab=notifications" onClick={() => setBellOpen(false)} className="text-[max(11px,0.75rem)] text-text-secondary hover:text-text-primary">
                   Notification settings
                 </Link>
               </div>
