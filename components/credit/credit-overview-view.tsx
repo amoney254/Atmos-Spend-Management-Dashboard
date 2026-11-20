@@ -1,5 +1,7 @@
 "use client";
 
+import { NumberTile, hasPhoto } from "@/components/primitives/number-tile";
+
 import { UsageBar } from "@/components/primitives/usage-bar";
 import { useMemo } from "react";
 import Link from "next/link";
@@ -91,20 +93,32 @@ export function CreditOverviewView() {
     <PageBody>
       <PageHeader title="Credit" subtitle="Your Atmos Corporate Card and FlexPay limits, and what's due back." />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <Card className="lg:col-span-7">
-          <div className="flex items-start justify-between gap-3">
-            <CardLabel>Available credit</CardLabel>
-          </div>
-          <Figure value={money(totalAvailable)} size="tile" className="mt-3" />
-          <p className="mt-2 text-[13px] text-text-tertiary">
-            of {formatCurrency(totalLimit, { compact: true })} across the card and FlexPay · {formatPercent(((totalLimit - totalAvailable) / totalLimit) * 100)} used
-          </p>
-          <UsageBar className="mt-5" used={totalLimit - totalAvailable} limit={totalLimit} ariaLabel="Credit used across the card and FlexPay" />
-          <div className="mt-4">
+        <div className="flex flex-col gap-4 lg:col-span-7">
+        {hasPhoto("avocado-glow") ? (
+          // Ink text on avocado-glow; the bar's track is ink at 12%.
+          <NumberTile photo="avocado-glow" label="Available credit" value={money(totalAvailable)} caption={`of ${formatCurrency(totalLimit, { compact: true })} across the card and FlexPay · ${formatPercent(((totalLimit - totalAvailable) / totalLimit) * 100)} used`}>
+            <UsageBar className="mt-5 [&_[role=meter]]:bg-[rgb(28_28_30/0.12)] [&>span:first-child]:bg-[rgb(28_28_30/0.12)]" used={totalLimit - totalAvailable} limit={totalLimit} ariaLabel="Credit used across the card and FlexPay" />
+          </NumberTile>
+        ) : null}
+        <Card>
+          {!hasPhoto("avocado-glow") && (
+            <>
+              <div className="flex items-start justify-between gap-3">
+                <CardLabel>Available credit</CardLabel>
+              </div>
+              <Figure value={money(totalAvailable)} size="tile" className="mt-3" />
+              <p className="mt-2 text-[13px] text-text-tertiary">
+                of {formatCurrency(totalLimit, { compact: true })} across the card and FlexPay · {formatPercent(((totalLimit - totalAvailable) / totalLimit) * 100)} used
+              </p>
+              <UsageBar className="mt-5" used={totalLimit - totalAvailable} limit={totalLimit} ariaLabel="Credit used across the card and FlexPay" />
+            </>
+          )}
+          <div className={hasPhoto("avocado-glow") ? "" : "mt-4"}>
             <ProductRow title="Atmos Corporate Card" limit={CARD_LIMIT} used={card.balance} available={card.available} usedLabel="Balance" href="/card/transactions" />
             <ProductRow title="FlexPay" limit={FLEXPAY_LIMIT} used={outstanding} available={available} usedLabel="Outstanding" extra={`30 days ${formatPercent(FLEXPAY_RATES[30] * 100, 2)} · 60 days ${formatPercent(FLEXPAY_RATES[60] * 100, 2)}`} href="/credit/flexpay" />
           </div>
         </Card>
+        </div>
         <Card className="lg:col-span-5">
           <CardTitle>FlexPay due</CardTitle>
           <p className="mt-1 text-[13px] text-text-tertiary">

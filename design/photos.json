@@ -154,35 +154,80 @@
         "url": "https://unsplash.com/photos/Y4io3c5at_o",
         "source": "sara-cottle-Y4io3c5at_o-unsplash.jpg"
       }
-    }
-  ],
-  "held": [
+    },
     {
-      "file": "design/photos-held/flare.jpg",
+      "id": "flare",
+      "src": "/photos/flare.jpg",
+      "job": "number-tile",
+      "width": 2000,
+      "height": 875,
+      "bottomScrim": true,
+      "textColor": "#FFFFFF",
+      "textSecondary": "rgba(255,255,255,0.82)",
+      "contrast": [
+        {
+          "view": "860x300",
+          "label": 4.83,
+          "button": 17.33,
+          "figure": 5.85
+        },
+        {
+          "view": "860x360",
+          "label": 11.89,
+          "button": 16.67,
+          "figure": 5.52
+        },
+        {
+          "view": "350x280",
+          "label": 6.11,
+          "button": 7.05,
+          "figure": 5.57
+        }
+      ],
+      "bakedShade": {
+        "top": 0.28,
+        "bottom": 0.21
+      },
+      "averageColor": "#794E27",
       "credit": {
         "author": "Universtock",
         "url": "https://unsplash.com/photos/UVPRU8HSdS8",
         "source": "universtock-UVPRU8HSdS8-unsplash.jpg"
-      },
-      "note": "Deliberately unused. Never served or referenced by the app."
+      }
     },
     {
-      "file": "design/photos-held/plasmanica-generator-bXuDl7zHr5E-unsplash.jpg",
+      "id": "sorbet",
+      "src": "/photos/sorbet.jpg",
+      "job": "number-tile",
+      "width": 2000,
+      "height": 750,
+      "bottomScrim": false,
+      "textColor": "#1C1C1E",
+      "textSecondary": "rgba(28,28,30,0.78)",
+      "contrast": [
+        {
+          "view": "860x300",
+          "label": 6.05,
+          "figure": 6.64
+        },
+        {
+          "view": "860x360",
+          "label": 6.05,
+          "figure": 5.8
+        },
+        {
+          "view": "350x280",
+          "label": 6.16,
+          "figure": 4.39
+        }
+      ],
+      "averageColor": "#EBA694",
       "credit": {
         "author": "Plasmanica Generator",
         "url": "https://unsplash.com/photos/bXuDl7zHr5E",
         "source": "plasmanica-generator-bXuDl7zHr5E-unsplash.jpg"
-      },
-      "note": "Deliberately unused. Never served or referenced by the app."
-    },
-    {
-      "file": "design/photos-held/universtock-UVPRU8HSdS8-unsplash.jpg",
-      "credit": {
-        "author": "Universtock",
-        "url": "https://unsplash.com/photos/UVPRU8HSdS8",
-        "source": "universtock-UVPRU8HSdS8-unsplash.jpg"
-      },
-      "note": "Deliberately unused. Never served or referenced by the app."
+      }
     }
-  ]
+  ],
+  "held": []
 }

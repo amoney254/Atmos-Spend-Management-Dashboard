@@ -6,15 +6,20 @@ import { Card, CardLabel } from "./card";
 import { Figure } from "./figure";
 import { cn } from "@/lib/utils";
 
+/** Whether a photo is in public/photos (built by scripts/build-photos.py). */
+export function hasPhoto(id: string): id is PhotoId {
+  return id in PHOTOS;
+}
+
 /**
  * A page's one number tile. On its assigned photo when the photo is in
  * public/photos, otherwise a plain white card with the same label, figure
  * and caption, so a missing photo never breaks the page.
  */
 export function NumberTile({ photo, label, value, caption, className, children }: { photo: string; label: string; value: string; caption?: React.ReactNode; className?: string; children?: React.ReactNode }) {
-  if (photo in PHOTOS) {
+  if (hasPhoto(photo)) {
     return (
-      <PhotoTile photo={photo as PhotoId} label={label} value={value} className={className}>
+      <PhotoTile photo={photo} label={label} value={value} className={className}>
         {caption && <p className="mt-2 text-[13px] opacity-85">{caption}</p>}
         {children}
       </PhotoTile>

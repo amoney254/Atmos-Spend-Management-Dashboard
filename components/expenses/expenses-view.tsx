@@ -1,5 +1,7 @@
 "use client";
 
+import { NumberTile, hasPhoto } from "@/components/primitives/number-tile";
+
 import { AgentStatusLine } from "@/components/agents/agent-timeline";
 import { useFollowUps } from "@/lib/stores/agents-store";
 
@@ -117,7 +119,11 @@ export function ExpensesView({ lockedPropertyCode }: { lockedPropertyCode?: Prop
       {!locked && <PageHeader title="All Expenses" subtitle="Card and out-of-pocket expenses, coded and checked against policy." right={<PropertyScopePill />} />}
       {!locked && (
       <StatRow>
-        <StatTile label="This month" value={formatCurrency(sum(month.map((e) => e.amount)), { compact: true })} caption={`${month.length} expenses`} />
+        {hasPhoto("fur-umber") ? (
+          <NumberTile photo="fur-umber" label="This month" value={formatCurrency(sum(month.map((e) => e.amount)), { compact: true })} caption={`${month.length} expenses`} className="min-h-[200px]" />
+        ) : (
+          <StatTile label="This month" value={formatCurrency(sum(month.map((e) => e.amount)), { compact: true })} caption={`${month.length} expenses`} />
+        )}
         <StatTile label="Missing receipts" value={String(scoped.filter((e) => e.receipt === "missing").length)} caption={`${money(sum(scoped.filter((e) => e.receipt === "missing").map((e) => e.amount)))} · ${scoped.filter((e) => e.receipt === "attached").length} of ${scoped.length} receipts collected`}>
           <CompletionBar size="sm" done={scoped.filter((e) => e.receipt === "attached").length} total={scoped.length} ariaLabel="Receipts collected" />
         </StatTile>

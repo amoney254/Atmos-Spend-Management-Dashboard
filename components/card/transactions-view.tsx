@@ -1,5 +1,7 @@
 "use client";
 
+import { PhotoLegend, PhotoTile } from "@/components/primitives/photo-tile";
+
 import { PayButton } from "@/components/primitives/pay-button";
 
 import { AgentTimeline } from "@/components/agents/agent-timeline";
@@ -7,7 +9,6 @@ import { useFollowUpFor } from "@/lib/stores/agents-store";
 
 import { UsageBar } from "@/components/primitives/usage-bar";
 import { useMemo } from "react";
-import Link from "next/link";
 import {
   FileText,
   MessageSquare,
@@ -16,9 +17,8 @@ import {
   Tags,
   UploadCloud,
 } from "lucide-react";
-import { Card, CardLabel } from "@/components/primitives/card";
+import { Card } from "@/components/primitives/card";
 import { Button } from "@/components/primitives/button";
-import { KpiNumber } from "@/components/primitives/kpi-number";
 import { Input, Select, Field } from "@/components/primitives/input";
 import { FilterChip } from "@/components/primitives/filter-chip";
 import {
@@ -635,72 +635,49 @@ export function TransactionsView({
         />
       )}
       {!locked && (
-        <Card className="flex flex-wrap items-end justify-between gap-6 p-5">
-          <div className="min-w-[260px] flex-1">
-            <CardLabel>Current balance</CardLabel>
-            <div className="mt-2">
-              <KpiNumber size="tile">{money(balance.balance)}</KpiNumber>
+        // The Card section's one photo tile: flare, white text over a bottom scrim.
+        <PhotoTile
+          photo="flare"
+          label="Current balance"
+          href="/card/statements"
+          hrefLabel="Open card statements"
+          value={money(balance.balance)}
+          className="min-h-[300px]"
+          sizes="(min-width: 1024px) 90vw, 100vw"
+          aside={
+            <div className="flex shrink-0 flex-col items-end gap-4">
+              <dl className="grid grid-cols-3 gap-6 text-right text-[13px] text-white">
+                <div>
+                  <dt className="text-[12px] text-white/80">Statement closes</dt>
+                  <dd>{formatDateLong(balance.closesOn)}</dd>
+                </div>
+                <div>
+                  <dt className="text-[12px] text-white/80">Payment due</dt>
+                  <dd>{formatDateLong(balance.dueDate)}</dd>
+                </div>
+                <div>
+                  <dt className="text-[12px] text-white/80">Autopay</dt>
+                  <dd>{autopay.cardStatements ? "On · pay in full" : "Off"}</dd>
+                </div>
+              </dl>
+              <PayButton href="/payments/new">Make a payment</PayButton>
             </div>
-            <p className="mt-1 text-[12px] text-text-tertiary">
-              {money(balance.pending)} pending
-            </p>
-            <div className="mt-4 max-w-md">
-              <UsageBar
-                used={balance.balance}
-                limit={balance.limit}
-                ariaLabel="Atmos Corporate Card balance against the card limit"
-              />
+          }
+        >
+          <PhotoLegend
+            items={[
+              { label: `${money(balance.pending)} pending`, color: "var(--color-accent)" },
+              { label: `${formatCurrency(balance.available)} available of ${formatCurrency(balance.limit)}`, color: "rgba(255,255,255,.4)" },
+            ]}
+          />
+          <UsageBar onPhoto className="mt-3 max-w-md" used={balance.balance} limit={balance.limit} ariaLabel="Atmos Corporate Card balance against the card limit" />
+          {scopeLimit && (
+            <div className="mt-4 max-w-md" data-testid="property-sub-limit">
+              <p className="mb-1.5 text-[12px] text-white/85">{scopeLimit.name} sub-limit</p>
+              <UsageBar onPhoto used={scopeLimit.used} limit={scopeLimit.limit} showLabel ariaLabel={`${scopeLimit.name} card spend against its sub-limit`} />
             </div>
-            <p className="mt-1.5 text-[12px] text-text-secondary">
-              Available credit {formatCurrency(balance.available)} of{" "}
-              {formatCurrency(balance.limit)}
-            </p>
-            {scopeLimit && (
-              <div className="mt-4 max-w-md" data-testid="property-sub-limit">
-                <p className="mb-1.5 text-[12px] text-text-secondary">
-                  {scopeLimit.name} sub-limit
-                </p>
-                <UsageBar
-                  used={scopeLimit.used}
-                  limit={scopeLimit.limit}
-                  showLabel
-                  ariaLabel={`${scopeLimit.name} card spend against its sub-limit`}
-                />
-              </div>
-            )}
-          </div>
-          <dl className="grid grid-cols-3 gap-6 text-[13px]">
-            <div>
-              <dt className="text-[12px] text-text-tertiary">
-                Statement closes
-              </dt>
-              <dd className="text-text-primary">
-                {formatDateLong(balance.closesOn)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[12px] text-text-tertiary">Payment due</dt>
-              <dd className="text-text-primary">
-                {formatDateLong(balance.dueDate)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[12px] text-text-tertiary">Autopay</dt>
-              <dd className="text-text-primary">
-                {autopay.cardStatements ? "On · pay in full" : "Off"}
-              </dd>
-            </div>
-          </dl>
-          <div className="flex gap-2">
-            <PayButton href="/payments/new">Make a payment</PayButton>
-            <Link
-              href="/card/statements"
-              className="inline-flex h-9 items-center rounded-lg border border-border-strong bg-surface-2 px-4 text-sm font-medium text-text-primary hover:border-text-tertiary"
-            >
-              Statements
-            </Link>
-          </div>
-        </Card>
+          )}
+        </PhotoTile>
       )}
 
       <PageTabs
