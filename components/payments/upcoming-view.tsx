@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { PayButton } from "@/components/primitives/pay-button";
+
 import { Card } from "@/components/primitives/card";
 import { PageBody, PageHeader, SectionHeader } from "@/components/shared/page-header";
 import { StatRow, StatTile } from "@/components/shared/stat-tile";
@@ -12,7 +13,6 @@ import { sum } from "@/lib/data/bills";
 import { useRepayments, useScheduledFlows } from "@/lib/stores/derived";
 import { startOfWeek } from "@/lib/dates";
 import { formatWeekday } from "@/lib/format";
-import { buttonClass } from "@/components/primitives/button";
 import { CardTitle } from "@/components/primitives/card";
 import { PhotoLegend, PhotoTile } from "@/components/primitives/photo-tile";
 import { CapsuleColumns, INK, LAVENDER, SegmentBar } from "@/components/charts/grammar";
@@ -50,9 +50,7 @@ export function UpcomingView() {
         title="Upcoming"
         subtitle="What you owe Atmos: card statements and FlexPay repayments."
         right={
-          <Link href="/payments/new" className={buttonClass({ variant: "primary" })}>
-            Make a payment
-          </Link>
+          <PayButton href="/payments/new">Make a payment</PayButton>
         }
       />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">

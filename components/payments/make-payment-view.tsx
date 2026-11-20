@@ -1,5 +1,7 @@
 "use client";
 
+import { PayButton } from "@/components/primitives/pay-button";
+
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Card } from "@/components/primitives/card";
@@ -146,9 +148,9 @@ export function MakePaymentView() {
         footer={
           <>
             <Button onClick={() => setConfirming(false)}>Cancel</Button>
-            <Button variant="primary" onClick={submit} data-autofocus>
+            <PayButton onClick={submit} data-autofocus>
               Pay {money(amount)}
-            </Button>
+            </PayButton>
           </>
         }
       >

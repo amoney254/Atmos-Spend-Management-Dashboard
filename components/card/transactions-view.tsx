@@ -1,5 +1,7 @@
 "use client";
 
+import { PayButton } from "@/components/primitives/pay-button";
+
 import { AgentTimeline } from "@/components/agents/agent-timeline";
 import { useFollowUpFor } from "@/lib/stores/agents-store";
 
@@ -690,12 +692,7 @@ export function TransactionsView({
             </div>
           </dl>
           <div className="flex gap-2">
-            <Link
-              href="/payments/new"
-              className="inline-flex h-9 items-center rounded-lg bg-text-primary px-4 text-sm font-medium text-white hover:bg-text-primary/90"
-            >
-              Make a payment
-            </Link>
+            <PayButton href="/payments/new">Make a payment</PayButton>
             <Link
               href="/card/statements"
               className="inline-flex h-9 items-center rounded-lg border border-border-strong bg-surface-2 px-4 text-sm font-medium text-text-primary hover:border-text-tertiary"

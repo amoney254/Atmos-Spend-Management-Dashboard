@@ -848,3 +848,28 @@ html:not(.js) .photo-tile-img {
 ::-webkit-scrollbar-thumb:hover {
   background-color: var(--color-text-tertiary);
 }
+
+/* ---------- Pay button: the paper plane ----------
+   Hover loops: the plane flies up-right (18px, -14px, -8°) and fades by 45%
+   of the cycle while a new one glides in from the lower left. Click flies
+   it away once. Reduced motion: a 2px nudge. */
+.pay-plane-b { transform: translate(-18px, 14px); opacity: 0; }
+.pay-button:hover .pay-plane-a, .pay-button:focus-visible .pay-plane-a { animation: pay-plane-out 1.1s var(--ease-out) infinite; }
+.pay-button:hover .pay-plane-b, .pay-button:focus-visible .pay-plane-b { animation: pay-plane-in 1.1s var(--ease-out) infinite; }
+.pay-button.pay-flying .pay-plane-a { animation: pay-plane-fly 420ms var(--ease-out) forwards; }
+.pay-button.pay-flying .pay-plane-b { animation: none; opacity: 0; }
+@keyframes pay-plane-out {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  45%, 100% { transform: translate(18px, -14px) rotate(-8deg); opacity: 0; }
+}
+@keyframes pay-plane-in {
+  0%, 45% { transform: translate(-18px, 14px); opacity: 0; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+@keyframes pay-plane-fly {
+  to { transform: translate(18px, -14px) rotate(-8deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pay-button:hover .pay-plane-a, .pay-button:focus-visible .pay-plane-a, .pay-button.pay-flying .pay-plane-a { animation: none; transform: translate(2px, -2px); transition: transform 150ms; }
+  .pay-button:hover .pay-plane-b, .pay-button:focus-visible .pay-plane-b { animation: none; }
+}
