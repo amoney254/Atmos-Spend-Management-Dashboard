@@ -78,15 +78,15 @@ export function flexPayAvailability(
   /** Each property the bill belongs to, with its FlexPay room under the property sub-limit. */
   properties: PropertyFlexPayRoom[] = []
 ): FlexPayAvailability {
-  if (bill.flags.includes("possible-duplicate")) return { available: false, reason: "Unavailable while the bill is flagged as a possible duplicate." };
+  if (bill.flags.includes("possible-duplicate")) return { available: false, reason: "Unavailable while the invoice is flagged as a possible duplicate." };
   if (bill.flags.includes("bank-details-changed")) return { available: false, reason: "Unavailable while the vendor's bank details change is pending approval." };
   if (vendor?.status === "pending-approval") return { available: false, reason: "Unavailable until the vendor is approved." };
   const limit = fromCents(toCents(available) + toCents(ownOutstanding));
   for (const p of properties) {
     const room = fromCents(toCents(p.available) + toCents(p.ownOutstanding ?? 0));
-    if (p.amount > room) return { available: false, reason: `Bill exceeds ${p.name} FlexPay available of ${formatUsd(room)}.` };
+    if (p.amount > room) return { available: false, reason: `Invoice exceeds ${p.name} FlexPay available of ${formatUsd(room)}.` };
   }
-  if (bill.total > limit) return { available: false, reason: `Bill exceeds group FlexPay available of ${formatUsd(limit)}.` };
+  if (bill.total > limit) return { available: false, reason: `Invoice exceeds group FlexPay available of ${formatUsd(limit)}.` };
   return { available: true };
 }
 

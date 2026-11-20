@@ -27,7 +27,7 @@ import type { Property } from "@/lib/types";
 
 export const PROPERTY_TABS = ["overview", "bills", "card", "expenses", "cash", "flexpay"] as const;
 type Tab = (typeof PROPERTY_TABS)[number];
-const TAB_LABEL: Record<Tab, string> = { overview: "Overview", bills: "Bills", card: "Card", expenses: "Expenses", cash: "Cash", flexpay: "FlexPay" };
+const TAB_LABEL: Record<Tab, string> = { overview: "Overview", bills: "Invoices", card: "Card", expenses: "Expenses", cash: "Cash", flexpay: "FlexPay" };
 
 export function PropertyDetailView({ code }: { code: string }) {
   const p = propertyByCode(code);

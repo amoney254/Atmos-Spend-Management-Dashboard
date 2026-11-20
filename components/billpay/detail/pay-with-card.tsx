@@ -30,7 +30,7 @@ export function PaymentSummary({ bill, method, payDate }: { bill: Bill; method: 
   const rows: [string, string][] = [
     [quote ? "Atmos pays the vendor" : `Sent by ${paymentLabel({ method, rail: bill.payment.rail })}`, formatDateLong(payDate)],
     ["Vendor receives", formatDateLong(arrival)],
-    ["Bill amount", money(bill.total)],
+    ["Invoice amount", money(bill.total)],
     ["FlexPay fee", money(quote?.fee ?? 0)],
   ];
   return (

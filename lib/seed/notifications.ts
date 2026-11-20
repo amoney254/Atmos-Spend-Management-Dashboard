@@ -38,7 +38,7 @@ export type CompanyNotificationDefaults = {
   teams: { connected: boolean; workspace: string | null; tenant: string | null; connectedBy: string | null; connectedAt: string | null };
 };
 
-export const DAILY_DIGEST_SECTIONS = ["Bills waiting for you", "Payments going out today and tomorrow", "Card transactions missing items", "Items outside policy", "Balances below threshold", "Connection status"];
+export const DAILY_DIGEST_SECTIONS = ["Invoices waiting for you", "Payments going out today and tomorrow", "Card transactions missing items", "Items outside policy", "Balances below threshold", "Connection status"];
 export const WEEKLY_SECTIONS = ["Spend by property vs last week", "Cost per occupied room by property", "FlexPay and statement payments due next 7 days"];
 
 export const TEAMS_CHANNELS = ["Finance > Approvals", "Finance > AP alerts", "Finance > Systems", "Hotel Finance > Northeast", "Hotel Finance > Southeast", "Hotel Finance > Midwest", "Hotel Finance > Southwest", "Hotel Finance > West"];

@@ -46,7 +46,7 @@ export function ChecksCard({ bill, vendor, duplicate }: { bill: Bill; vendor: Ve
           </Row>
         ) : (
           <Row label="Purchase order" tone="neutral">
-            No PO for this bill
+            No PO for this invoice
           </Row>
         )}
         {receiving ? (
@@ -59,7 +59,7 @@ export function ChecksCard({ bill, vendor, duplicate }: { bill: Bill; vendor: Ve
           </Row>
         ) : (
           <Row label="Receiving log" tone="neutral">
-            {goods ? "No receiving log" : "Services bill · no receiving log"}
+            {goods ? "No receiving log" : "Services invoice · no receiving log"}
           </Row>
         )}
         {po ? (

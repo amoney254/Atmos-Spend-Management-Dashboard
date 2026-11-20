@@ -9,7 +9,7 @@ export function RolesView() {
   const [tab, setTab] = useQueryState<"users" | "roles">("tab", "users", ["users", "roles"]);
   return (
     <PageBody>
-      <PageHeader title="Roles and Permissions" subtitle="Who can see, create, approve and pay bills, and up to what amount." />
+      <PageHeader title="Roles and Permissions" subtitle="Who can see, create, approve and pay invoices, and up to what amount." />
       <PageTabs tabs={[{ id: "users", label: "Users" }, { id: "roles", label: "Roles" }]} active={tab} onChange={setTab} />
       {tab === "users" ? <UsersPanel /> : <RolesMatrix />}
     </PageBody>

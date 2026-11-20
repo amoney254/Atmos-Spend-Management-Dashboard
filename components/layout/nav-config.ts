@@ -66,10 +66,10 @@ export const NAV_SECTIONS: NavSection[] = [
     icon: FileText,
     href: "/billpay/approvals",
     items: [
-      { label: "Bill Drafts", href: "/billpay/drafts", badge: { key: "billDrafts", tone: "count" } },
-      { label: "Bills for Approval", href: "/billpay/approvals", badge: { key: "billsForApproval", tone: "alert" } },
+      { label: "Invoice Drafts", href: "/billpay/drafts", badge: { key: "billDrafts", tone: "count" } },
+      { label: "Invoices for Approval", href: "/billpay/approvals", badge: { key: "billsForApproval", tone: "alert" } },
       { label: "Payments Out", href: "/billpay/payments-out", badge: { key: "failedPayments", tone: "alert" } },
-      { label: "Recurring Bills", href: "/billpay/recurring", badge: { key: "recurringBills", tone: "count" } },
+      { label: "Recurring Invoices", href: "/billpay/recurring", badge: { key: "recurringBills", tone: "count" } },
       { label: "Vendors", href: "/billpay/vendors", badge: { key: "vendors", tone: "count" } },
       { label: "Vendors for Approval", href: "/billpay/vendors/approvals", badge: { key: "vendorsForApproval", tone: "alert" } },
       { label: "Approval Workflows", href: "/billpay/workflows" },

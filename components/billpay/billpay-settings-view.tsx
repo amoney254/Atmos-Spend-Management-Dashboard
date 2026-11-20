@@ -61,7 +61,7 @@ export function BillPaySettingsView() {
     <PageBody>
       <PageHeader
         title="BillPay Settings"
-        subtitle="How bills arrive, how they're paid and who hears about it."
+        subtitle="How invoices arrive, how they're paid and who hears about it."
         right={
           <Button
             variant="primary"
@@ -75,11 +75,11 @@ export function BillPaySettingsView() {
         }
       />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <SettingsSection title="Bill intake">
+        <SettingsSection title="Invoice intake">
           <InboxAddress />
-          <ToggleRow label="Create drafts automatically from forwarded bills" checked={s.autoCreateDrafts} onChange={(v) => set({ autoCreateDrafts: v })} />
+          <ToggleRow label="Create drafts automatically from forwarded invoices" checked={s.autoCreateDrafts} onChange={(v) => set({ autoCreateDrafts: v })} />
         </SettingsSection>
-        <SettingsSection title="Payment routing" description={`Which ${BANK_NAME} virtual account pays each bill. Set by Hotelify Group; read only.`}>
+        <SettingsSection title="Payment routing" description={`Which ${BANK_NAME} virtual account pays each invoice. Set by Hotelify Group; read only.`}>
           <ol className="flex list-decimal flex-col gap-2 pl-4 text-[14px] text-text-primary marker:text-text-tertiary" aria-label="Payment routing rules">
             {ROUTING_RULES.map((r) => (
               <li key={r.id}>{r.text}</li>

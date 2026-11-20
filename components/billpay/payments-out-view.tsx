@@ -168,7 +168,7 @@ export function PaymentsOutView() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <CardTitle>Weekly cash out</CardTitle>
-            <p className="mt-1 text-[13px] text-text-tertiary">ACH bills, FlexPay repayments and the card statement, by the week they leave your accounts</p>
+            <p className="mt-1 text-[13px] text-text-tertiary">ACH invoices, FlexPay repayments and the card statement, by the week they leave your accounts</p>
           </div>
           <Legend items={[{ label: "This week", color: ORANGE }, { label: "Scheduled", color: LAVENDER }]} />
         </div>
@@ -185,7 +185,7 @@ export function PaymentsOutView() {
             tooltip: { title: `${formatDate(w.weekStart)} – ${formatDate(w.weekEnd)}`, tag: i === 0 ? "This week" : "Scheduled", amount: money(w.cashOut), fact: `ACH ${formatCurrency(w.ach, { compact: true })} · FlexPay ${formatCurrency(w.flexpayRepayments, { compact: true })} · Card ${formatCurrency(w.cardStatement, { compact: true })}` },
           }))}
         />
-        <p className="mt-4 text-[12px] text-text-tertiary">FlexPay bills count when you repay them, not when the vendor is paid.</p>
+        <p className="mt-4 text-[12px] text-text-tertiary">FlexPay invoices count when you repay them, not when the vendor is paid.</p>
       </Card>
 
       <PageTabs tabs={TABS.filter((t) => (t !== "failed" && t !== "returned") || counts[t] > 0 || tab === t).map((t) => ({ id: t, label: LEDGER_STATUS_LABEL[t], count: counts[t], countTone: t === "failed" ? "negative" : "neutral" }))} active={tab} onChange={setTab} />
@@ -203,7 +203,7 @@ export function PaymentsOutView() {
               rowKey={(e) => e.id}
               pageSize={25}
               loading={loading}
-              onRowClick={(e) => e.billId && router.push(e.type === "flexpay-repayment" && e.loanId ? `/credit/flexpay/${e.loanId}` : `/billpay/bills/${e.billId}`)}
+              onRowClick={(e) => e.billId && router.push(e.type === "flexpay-repayment" && e.loanId ? `/credit/flexpay/${e.loanId}` : `/billpay/invoices/${e.billId}`)}
               rowClassName={(e) => (e.status === "failed" || e.status === "returned" ? "bg-negative/5" : undefined)}
             />
           </div>

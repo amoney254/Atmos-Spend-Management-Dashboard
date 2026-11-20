@@ -59,14 +59,14 @@ export function DraftsView() {
   return (
     <PageBody>
       <PageHeader
-        title="Bill Drafts"
-        subtitle="Bills received but not yet submitted for approval."
+        title="Invoice Drafts"
+        subtitle="Invoices received but not yet submitted for approval."
         right={
           <>
             <PropertyScopePill />
             <Button onClick={() => setUpload(true)}>
               <Upload size={14} />
-              Upload bill
+              Upload invoice
             </Button>
             <Button
               variant="primary"
@@ -76,19 +76,19 @@ export function DraftsView() {
               }}
             >
               <Plus size={14} />
-              New bill
+              New invoice
             </Button>
           </>
         }
       />
       <InboxAddress />
       {!loading && drafts.length === 0 ? (
-        <EmptyState icon={Inbox} title="No drafts." description="Bills forwarded to the inbox or uploaded appear here until they're submitted." />
+        <EmptyState icon={Inbox} title="No drafts." description="Invoices forwarded to the inbox or uploaded appear here until they're submitted." />
       ) : (
         <Card className="p-0">
           <SectionHeader title="Drafts" description={`${drafts.length} ${drafts.length === 1 ? "draft" : "drafts"}`} />
           <div className="mt-4">
-            <DataTable ariaLabel="Bill drafts" columns={columns} data={drafts} rowKey={(b) => b.id} loading={loading} initialSortKey="received" onRowClick={(b) => router.push(`/billpay/bills/${b.id}`)} />
+            <DataTable ariaLabel="Invoice drafts" columns={columns} data={drafts} rowKey={(b) => b.id} loading={loading} initialSortKey="received" onRowClick={(b) => router.push(`/billpay/bills/${b.id}`)} />
           </div>
         </Card>
       )}

@@ -119,7 +119,7 @@ export function CodingCard({ bill, editable }: { bill: Bill; editable: boolean }
                 </tr>
               </tfoot>
             </table>
-            {!valid && <p className="text-[12px] text-negative">Custom splits must total 100.00% before this bill can be approved.</p>}
+            {!valid && <p className="text-[12px] text-negative">Custom splits must total 100.00% before this invoice can be approved.</p>}
           </div>
         )}
         <Field label="Period" htmlFor={`period-${bill.id}`}>

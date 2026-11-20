@@ -53,10 +53,10 @@ describe("Overview", () => {
     render(<OverviewView />);
     const card = screen.getByRole("heading", { name: "Needs you" }).closest("[data-card]") as HTMLElement;
     const row = (name: string) => within(card).getByRole("link", { name: new RegExp(name) });
-    expect(row("Bills for approval")).toHaveAttribute("href", "/billpay/approvals");
-    expect(row("Bills for approval")).toHaveTextContent(String(badges.billsForApproval));
+    expect(row("Invoices for approval")).toHaveAttribute("href", "/billpay/approvals");
+    expect(row("Invoices for approval")).toHaveTextContent(String(badges.billsForApproval));
     expect(row("Vendors for approval")).toHaveTextContent(String(badges.vendorsForApproval));
-    expect(row("Bill drafts")).toHaveTextContent(String(badges.billDrafts));
+    expect(row("Invoice drafts")).toHaveTextContent(String(badges.billDrafts));
     expect(badges.failedPayments).toBe(0);
     expect(within(card).queryByRole("link", { name: /Failed payments/ })).toBeNull();
     expect(row("Card transactions missing items")).toHaveAttribute("href", "/card/transactions?tab=missing");
@@ -111,7 +111,7 @@ describe("weeklyPaidOut", () => {
     expect(weeks[3].count).toBe(2);
   });
 
-  it("counts a bill's share in scope and splits card payments by card share", () => {
+  it("counts an invoice's share in scope and splits card payments by card share", () => {
     const weeks = weeklyPaidOut([entry({ billId: "B-1", date: "2026-10-12" }), entry({ type: "card-statement-payment", date: "2026-10-12", amount: 1000 })], [bill], "NYC-MID", { "NYC-MID": 0.25 });
     expect(weeks[3].paid).toBe(1250);
     expect(weeklyPaidOut([entry({ billId: "B-1", date: "2026-10-12" })], [bill], "MIA-RBY")[3].paid).toBe(0);

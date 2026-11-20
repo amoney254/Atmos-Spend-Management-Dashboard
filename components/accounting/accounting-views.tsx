@@ -63,7 +63,7 @@ export function SyncStatusView() {
 
   return (
     <PageBody>
-      <PageHeader title="Sync Status" subtitle="Approved bills, payments and card activity posting to Sage Intacct." />
+      <PageHeader title="Sync Status" subtitle="Approved invoices, payments and card activity posting to Sage Intacct." />
       <Card className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">

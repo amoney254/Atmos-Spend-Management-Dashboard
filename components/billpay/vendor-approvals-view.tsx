@@ -43,7 +43,7 @@ export function VendorApprovalsView() {
     { key: "at", header: "Requested", render: (r) => <span className="whitespace-nowrap">{formatTimestamp(r.requestedAt)}</span>, sortValue: (r) => r.requestedAt },
     {
       key: "bills",
-      header: "Affected open bills",
+      header: "Affected open invoices",
       align: "right",
       render: (r) => {
         const a = affected(r);
@@ -110,7 +110,7 @@ function RequestReview({ request, affectedCount, onClose }: { request: VendorReq
           </tbody>
         </table>
       </div>
-      {affectedCount > 0 && <p className="text-[12px] text-text-secondary">{affectedCount} open {affectedCount === 1 ? "bill is" : "bills are"} flagged until this is decided.</p>}
+      {affectedCount > 0 && <p className="text-[12px] text-text-secondary">{affectedCount} open {affectedCount === 1 ? "invoice is" : "invoices are"} flagged until this is decided.</p>}
       <div className="flex flex-col gap-3 rounded-lg bg-surface-2 p-4">
         <p className="text-[12px] text-text-tertiary">Verification</p>
         <label className="flex items-center justify-between gap-3 text-[13px] text-text-primary">
@@ -151,7 +151,7 @@ function RequestReview({ request, affectedCount, onClose }: { request: VendorReq
               variant="primary"
               onClick={() => {
                 approveVendorRequest(request.id, CURRENT_USER_ID);
-                toast(request.type === "new-vendor" ? "Vendor approved." : "Bank details approved. Flags cleared on open bills.");
+                toast(request.type === "new-vendor" ? "Vendor approved." : "Bank details approved. Flags cleared on open invoices.");
                 onClose();
               }}
             >

@@ -154,9 +154,9 @@ export function needsAttention(code: PropertyCode, inputs: { bills: Bill[]; txns
 }
 
 const CATEGORY_TEXT: Record<AttentionCategory, [string, string]> = {
-  "bill-awaiting": ["bill awaiting approval", "bills awaiting approval"],
-  "bill-flagged": ["bill flagged", "bills flagged"],
-  "bill-missing": ["bill with a missing item", "bills with a missing item"],
+  "bill-awaiting": ["invoice awaiting approval", "invoices awaiting approval"],
+  "bill-flagged": ["invoice flagged", "invoices flagged"],
+  "bill-missing": ["invoice with a missing item", "invoices with a missing item"],
   "card-outside": ["card transaction outside policy", "card transactions outside policy"],
   "card-needs-info": ["card transaction needing information", "card transactions needing information"],
   "expense-outside": ["expense outside policy", "expenses outside policy"],
@@ -176,7 +176,7 @@ export function attentionBreakdown(items: AttentionItem[]): string {
         const k = i.detail?.replace(/^Missing /, "") ?? "item";
         what.set(k, (what.get(k) ?? 0) + 1);
       }
-      for (const [k, n] of what) parts.push(`${n} ${n === 1 ? "bill" : "bills"} with a missing ${k}`);
+      for (const [k, n] of what) parts.push(`${n} ${n === 1 ? "invoice" : "invoices"} with a missing ${k}`);
     } else parts.push(`${mine.length} ${CATEGORY_TEXT[c][mine.length === 1 ? 0 : 1]}`);
   }
   return parts.join(" · ");

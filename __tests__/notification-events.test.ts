@@ -8,13 +8,13 @@ describe("notification events by audience", () => {
   beforeEach(() => resetNotificationStores());
   const ids = (userId: string) => eventsForUser(userId).map((e) => e.id);
 
-  it("Amanda sees the BillPay approval, banking and connection events but not new bill drafts", () => {
+  it("Amanda sees the BillPay approval, banking and connection events but not new invoice drafts", () => {
     const mine = ids("u-amanda");
     for (const id of ["bill-approval", "bill-reminder", "balance-low", "daily-limit", "connection-degraded", "sage-pending"]) expect(mine).toContain(id);
     expect(mine).not.toContain("bill-draft");
   });
 
-  it("an AP Manager sees new bill drafts", () => {
+  it("an AP Manager sees new invoice drafts", () => {
     expect(ids("u-priya")).toContain("bill-draft");
   });
 

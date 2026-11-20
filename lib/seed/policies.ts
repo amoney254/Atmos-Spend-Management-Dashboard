@@ -4,9 +4,9 @@ import type { CardPolicy, Permission, Role } from "@/lib/types";
 export const ROLES: Role[] = ["Admin", "CFO", "Regional Controller", "AP Manager", "AP Clerk", "General Manager", "Department Head", "Viewer"];
 
 export const PERMISSIONS: { id: Permission; label: string }[] = [
-  { id: "view-bills", label: "View bills" },
-  { id: "create-bills", label: "Create and edit bills" },
-  { id: "approve-bills", label: "Approve bills up to limit" },
+  { id: "view-bills", label: "View invoices" },
+  { id: "create-bills", label: "Create and edit invoices" },
+  { id: "approve-bills", label: "Approve invoices up to limit" },
   { id: "choose-flexpay", label: "Choose FlexPay" },
   { id: "schedule-payments", label: "Schedule and cancel payments" },
   { id: "manage-vendors", label: "Manage vendors" },
@@ -67,11 +67,11 @@ export const EXPENSE_POLICY_TEXT = `1. Employees traveling between properties fo
 5. Receipts are required for anything over $25.
 6. Expenses must be submitted within 30 days.`;
 
-export const WORKFLOW_POLICY_TEXT = `1. Every bill needs approval from the property's general manager.
-2. Bills over $10,000 also need the regional controller.
-3. Bills over $100,000, and any capital expenditure, also need the CFO.
-4. Any bill paid with FlexPay needs the regional controller.
-5. A vendor's first bill needs the AP manager.`;
+export const WORKFLOW_POLICY_TEXT = `1. Every invoice needs approval from the property's general manager.
+2. Invoices over $10,000 also need the regional controller.
+3. Invoices over $100,000, and any capital expenditure, also need the CFO.
+4. Any invoice paid with FlexPay needs the regional controller.
+5. A vendor's first invoice needs the AP manager.`;
 
 const CARD_V2 = CARD_POLICY_TEXT.replace("$75 per person", "$60 per person");
 const CARD_V1 = CARD_V2.split("\n")

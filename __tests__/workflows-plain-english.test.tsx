@@ -46,13 +46,13 @@ describe("Plain-English approval workflows", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Save rules" }));
     const rule2 = rulesStore.getState()[1];
     expect(rule2).toMatchObject({ id: "rule-2", conditionGroups: [[{ kind: "amount-over", amount: 20_000 }]] });
-    expect(screen.getAllByTestId("step-sentence")[0].textContent).toContain("Every bill needs approval from the property's general manager.");
+    expect(screen.getAllByTestId("step-sentence")[0].textContent).toContain("Every invoice needs approval from the property's general manager.");
   });
 
   it("flags a sentence with no approver and blocks saving", () => {
     render(<WorkflowsView />);
     const box = screen.getByLabelText("Approval rules") as HTMLTextAreaElement;
-    fireEvent.change(box, { target: { value: `${box.value}\n6. Bills over $5,000 need a second look.` } });
+    fireEvent.change(box, { target: { value: `${box.value}\n6. Invoices over $5,000 need a second look.` } });
     expect(screen.getByText(/can't tell who approves/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
   });

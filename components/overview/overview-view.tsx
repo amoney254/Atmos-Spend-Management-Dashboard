@@ -340,7 +340,7 @@ function WaitingOnYou({ loading, className }: { loading: boolean; className?: st
                     <span className="block truncate text-[14px] font-medium text-text-primary">{i.title}</span>
                     <span className="block truncate text-[12px] tabular-nums text-text-tertiary">
                       {i.amount !== null && i.count > 0 ? `${money(i.amount)} · ` : ""}
-                      {i.count === 0 ? "None" : plural(i.count, i.key === "vendors" ? "vendor" : i.key === "card" ? "transaction" : i.key === "failed" ? "payment" : "bill")}
+                      {i.count === 0 ? "None" : plural(i.count, i.key === "vendors" ? "vendor" : i.key === "card" ? "transaction" : i.key === "failed" ? "payment" : "invoice")}
                     </span>
                   </span>
                   <span

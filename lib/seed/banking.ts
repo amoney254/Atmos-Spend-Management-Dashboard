@@ -27,7 +27,7 @@ const ACCOUNT_META: Record<BankAccountPurpose, { id: string; name: string; last4
 };
 
 export const BANK_ACCOUNT_PURPOSE_TEXT: Record<BankAccountPurpose, string> = {
-  operating: "Day-to-day vendor bills, card statements and FlexPay repayments.",
+  operating: "Day-to-day vendor invoices, card statements and FlexPay repayments.",
   payroll: "Funded before each payroll run. Payroll debits only.",
   reserve: "FF&E and capital expenditure reserve.",
 };

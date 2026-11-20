@@ -16,7 +16,7 @@ const isCapex = (gl: string | null) => gl === "1610" || gl === "1620";
 describe("property spend", () => {
   const mtd = records(inputs, MONTH_START, TODAY);
 
-  it("spend MTD = bills + card + out-of-pocket expenses, allocations by share, capex excluded", () => {
+  it("spend MTD = invoices + card + out-of-pocket expenses, allocations by share, capex excluded", () => {
     for (const p of PROPERTIES) {
       const bills = BILLS.filter((b) => !["draft", "void", "sent-back"].includes(b.status) && b.invoiceDate >= MONTH_START && b.invoiceDate <= TODAY && !isCapex(b.glAccount));
       const billCents = cents(bills.flatMap((b) => (b.allocation && b.allocation.splits.length > 1 ? b.allocation.splits.filter((s) => s.propertyCode === p.code).map((s) => s.amount) : b.propertyCode === p.code ? [b.total] : [])));

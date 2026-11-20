@@ -5,7 +5,7 @@ import { Backdrop } from "@/components/layout/backdrop";
 import { DAYPART_SCRIPT } from "@/lib/daypart";
 
 const TITLE = "ΛTMOS Dashboard";
-const DESCRIPTION = "Bills, payments, card and credit for Hotelify Group.";
+const DESCRIPTION = "Invoices, payments, card and credit for Hotelify Group.";
 
 // The title is what shows in browser tabs and in link previews (iMessage,
 // Slack, WhatsApp, email) when the dashboard URL is shared.

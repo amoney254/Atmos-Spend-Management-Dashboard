@@ -38,7 +38,7 @@ import { LedgerStatusPill } from "./payments-out-view";
 
 type Tab = "overview" | "bills" | "payments" | "documents" | "bank";
 const TABS: Tab[] = ["overview", "bills", "payments", "documents", "bank"];
-const TAB_LABEL: Record<Tab, string> = { overview: "Overview", bills: "Bills", payments: "Payments", documents: "Documents", bank: "Bank details" };
+const TAB_LABEL: Record<Tab, string> = { overview: "Overview", bills: "Invoices", payments: "Payments", documents: "Documents", bank: "Bank details" };
 
 function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
   return (
@@ -125,9 +125,9 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
             </p>
           </div>
           <div className="border-t border-border px-6 py-5 sm:border-r sm:border-t-0">
-            <CardLabel>Open bills</CardLabel>
+            <CardLabel>Open invoices</CardLabel>
             <Figure value={formatCurrency(stats.openTotal, { compact: true })} className="mt-2" />
-            <p className="mt-2 text-[12px] text-text-tertiary">{`${stats.openCount} ${stats.openCount === 1 ? "bill" : "bills"}`}</p>
+            <p className="mt-2 text-[12px] text-text-tertiary">{`${stats.openCount} ${stats.openCount === 1 ? "invoice" : "invoices"}`}</p>
           </div>
           <div className="border-t border-border px-6 py-5 sm:border-t-0">
             <CardLabel>Average days to pay</CardLabel>
@@ -157,7 +157,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
           </Card>
           <Card className="min-w-0 flex-[1.4] basis-[420px]">
             <CardTitle>Spend by month</CardTitle>
-            <p className="mt-1 text-[13px] text-text-tertiary">Last 12 months · paid bills, from Sage Intacct before Aug 2026</p>
+            <p className="mt-1 text-[13px] text-text-tertiary">Last 12 months · paid invoices, from Sage Intacct before Aug 2026</p>
             <CapsuleColumns
               className="mt-5"
               height={150}
@@ -169,7 +169,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
                 value: m.amount,
                 state: m.month === TODAY.slice(0, 7) ? ("current" as const) : ("past" as const),
                 valueLabel: formatCurrency(m.amount, { compact: true }).replace(/K$/, "k"),
-                tooltip: { title: formatMonth(m.month), amount: money(m.amount), fact: "Paid bills" },
+                tooltip: { title: formatMonth(m.month), amount: money(m.amount), fact: "Paid invoices" },
               }))}
             />
           </Card>
@@ -178,20 +178,20 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
               <div>
                 <CardTitle>Days from invoice to payment</CardTitle>
                 <p className="mt-1 text-[13px] text-text-tertiary">
-                  Last {daysToPay.length} paid bills · {vendor.netTerms}
+                  Last {daysToPay.length} paid invoices · {vendor.netTerms}
                 </p>
               </div>
               <Legend items={[{ label: "Within terms", color: urgencyColor("notDue") }, { label: "Near terms", color: urgencyColor("dueThisWeek") }, { label: "1–30 days late", color: urgencyColor("overdue") }, { label: "31+ days late", color: urgencyColor("longOverdue") }]} />
             </div>
             {daysToPay.length === 0 ? (
-              <p className="mt-6 text-[13px] text-text-tertiary">No paid bills yet.</p>
+              <p className="mt-6 text-[13px] text-text-tertiary">No paid invoices yet.</p>
             ) : (
               <Lollipop
                 className="mt-6"
                 height={170}
                 reference={netTermsDays(vendor.netTerms)}
                 referenceLabel={`${vendor.netTerms} · ${netTermsDays(vendor.netTerms)} days`}
-                ariaLabel={`Days from invoice to payment for the last ${daysToPay.length} paid bills`}
+                ariaLabel={`Days from invoice to payment for the last ${daysToPay.length} paid invoices`}
                 points={daysToPay.map((d) => ({ key: d.billId, value: d.days, late: d.late, color: paymentTimingColor(d.days, netTermsDays(vendor.netTerms)), label: formatDate(d.invoiceDate), detail: `${d.invoiceNumber} · invoiced ${formatDate(d.invoiceDate)}, paid ${formatDate(d.paidDate)}` }))}
               />
             )}
@@ -201,9 +201,9 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
 
       {tab === "bills" && (
         <Card className="p-0">
-          <SectionHeader title="Bills" description={`${mine.length} bills`} />
+          <SectionHeader title="Invoices" description={`${mine.length} bills`} />
           <div className="mt-4">
-            <DataTable ariaLabel="Vendor bills" columns={columns} data={mine} rowKey={(b) => b.id} pageSize={25} initialSortKey="due" onRowClick={(b) => router.push(`/billpay/bills/${b.id}`)} emptyMessage="No bills from this vendor." />
+            <DataTable ariaLabel="Vendor invoices" columns={columns} data={mine} rowKey={(b) => b.id} pageSize={25} initialSortKey="due" onRowClick={(b) => router.push(`/billpay/bills/${b.id}`)} emptyMessage="No invoices from this vendor." />
           </div>
         </Card>
       )}
@@ -274,7 +274,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
         </div>
       )}
 
-      <Drawer open={changing} onClose={() => setChanging(false)} title="Change bank details" subtitle="Saving sends the change to Vendors for Approval and flags this vendor's open bills.">
+      <Drawer open={changing} onClose={() => setChanging(false)} title="Change bank details" subtitle="Saving sends the change to Vendors for Approval and flags this vendor's open invoices.">
         <BankChangeForm vendor={vendor} onClose={() => setChanging(false)} />
       </Drawer>
     </PageBody>

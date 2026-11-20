@@ -38,7 +38,7 @@ export function PlainEnglishWorkflows() {
         <label htmlFor="workflow-text" className="text-[13px] font-medium text-text-primary">
           Approval rules
         </label>
-        <p className="text-[12px] text-text-secondary">One numbered sentence per rule. Steps from every sentence that matches a bill merge in this order: General Manager, AP Manager, Regional Controller, CFO.</p>
+        <p className="text-[12px] text-text-secondary">One numbered sentence per rule. Steps from every sentence that matches an invoice merge in this order: General Manager, AP Manager, Regional Controller, CFO.</p>
         <Textarea id="workflow-text" value={text} onChange={(e) => setDraft(e.target.value)} className="min-h-[220px] p-4 text-[14px] leading-relaxed" spellCheck />
         <div className="flex items-center justify-between gap-3">
           <p className="text-[12px] text-text-tertiary">{dirty ? "Unsaved changes" : "Saved"}</p>
@@ -85,7 +85,7 @@ export function PlainEnglishWorkflows() {
                 const next = saveWorkflowText(text);
                 setDraft(null);
                 setConfirming(false);
-                toast(`${next.length} rules saved. New bills route with them.`);
+                toast(`${next.length} rules saved. New invoices route with them.`);
               }}
             >
               Save rules

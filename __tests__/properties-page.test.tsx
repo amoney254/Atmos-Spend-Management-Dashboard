@@ -140,7 +140,7 @@ describe("Properties list", () => {
     render(<PropertiesView />);
     expect(bodyRows()).toHaveLength(1);
     expect(screen.getByTestId("total-label")).toHaveTextContent("Total · 1 properties");
-    expect(screen.getByText("1 of 12 properties · Spend across bills, card and expenses.")).toBeInTheDocument();
+    expect(screen.getByText("1 of 12 properties · Spend across invoices, card and expenses.")).toBeInTheDocument();
   });
 
   it("shows the empty state when filters match nothing", () => {

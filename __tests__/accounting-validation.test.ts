@@ -8,7 +8,7 @@ const b1001 = BILLS.find((b) => b.id === "B-1001")!;
 const codes = (bill: Partial<Bill>, sage: SageData = SAGE) => validateBillForPosting({ ...b1001, ...bill }, sage).map((p) => p.code);
 
 describe("validateBillForPosting", () => {
-  it("passes a correctly coded bill", () => {
+  it("passes a correctly coded invoice", () => {
     expect(validateBillForPosting(b1001, SAGE)).toEqual([]);
   });
 

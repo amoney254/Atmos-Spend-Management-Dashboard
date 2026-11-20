@@ -10,7 +10,7 @@ export function AutopayView() {
   const autopay = useAutopay();
   const rows = [
     { key: "card", title: "Card statements", detail: "Pay the statement balance in full on the due date.", on: autopay.cardStatements, from: "Each property's share from its Operating virtual account. Shared virtual-card charges from Operating · Group.", setOn: (v: boolean) => setAutopay({ cardStatements: v }) },
-    { key: "flex", title: "FlexPay repayments", detail: "Pay each FlexPay repayment on its repayment date.", on: autopay.flexpay, from: "The virtual account that would have paid the bill: the property's Operating account, its Reserve account for capex, or Operating · Group for allocated bills.", setOn: (v: boolean) => setAutopay({ flexpay: v }) },
+    { key: "flex", title: "FlexPay repayments", detail: "Pay each FlexPay repayment on its repayment date.", on: autopay.flexpay, from: "The virtual account that would have paid the invoice: the property's Operating account, its Reserve account for capex, or Operating · Group for allocated invoices.", setOn: (v: boolean) => setAutopay({ flexpay: v }) },
   ];
   return (
     <PageBody>

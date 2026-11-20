@@ -26,13 +26,13 @@ export function FlexPayDetailView({ id }: { id: string }) {
     return (
       <PageBody>
         <PageHeader title="FlexPay not found" back={{ href: "/credit/flexpay", label: "FlexPay" }} />
-        <EmptyState icon={Landmark} title="No FlexPay bill has this ID." />
+        <EmptyState icon={Landmark} title="No FlexPay invoice has this ID." />
       </PageBody>
     );
   const vendor = vendors.find((v) => v.id === loan.vendorId);
   const quote = computeFlexPay(loan.amount, loan.term, loan.vendorPaidDate);
   const steps = [
-    { label: "Bill approved", date: formatTimestamp(loan.approvedAt), done: true },
+    { label: "Invoice approved", date: formatTimestamp(loan.approvedAt), done: true },
     { label: `Atmos paid ${vendor?.name ?? "the vendor"}`, date: formatDateLong(loan.vendorPaidDate), done: loan.status !== "scheduled" },
     { label: "Repayment due", date: formatDateLong(loan.repayDate), done: loan.repayDate <= TODAY, negative: loan.status === "overdue" },
     { label: "Repaid", date: loan.repaidDate ? formatDateLong(loan.repaidDate) : "—", done: loan.status === "repaid" },
@@ -61,7 +61,7 @@ export function FlexPayDetailView({ id }: { id: string }) {
           <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4">Breakdown</h2>
           <dl className="flex flex-col gap-1.5 text-[13px]">
             {[
-              ["Bill amount", money(loan.amount)],
+              ["Invoice amount", money(loan.amount)],
               ["Term", `${loan.term} days`],
               ["Rate", formatPercent(quote.rate * 100, 2)],
               ["Fee", money(quote.fee)],
@@ -83,7 +83,7 @@ export function FlexPayDetailView({ id }: { id: string }) {
             <p className="text-text-primary">{accountLabel(loan.repaymentAccountId, accounts)}</p>
           </div>
           <Link href={`/billpay/bills/${loan.billId}`} className="mt-4 inline-block text-[13px] underline underline-offset-2">
-            View bill {loan.billId}
+            View invoice {loan.billId}
           </Link>
         </Card>
       </div>

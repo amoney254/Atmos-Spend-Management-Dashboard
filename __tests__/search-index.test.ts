@@ -16,7 +16,7 @@ describe("command palette index", () => {
     expect(index.filter((r) => r.group === "Virtual cards" && r.label.startsWith("Lighthouse"))).toHaveLength(1);
   });
 
-  it("names FlexPay results by bill, never 'loan'", () => {
+  it("names FlexPay results by invoice, never 'loan'", () => {
     const fp = index.filter((r) => r.group === "FlexPay");
     expect(fp.length).toBeGreaterThan(0);
     for (const r of fp) {

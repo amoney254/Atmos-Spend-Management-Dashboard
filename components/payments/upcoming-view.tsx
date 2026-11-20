@@ -83,7 +83,7 @@ export function UpcomingView() {
             />
           }
         >
-          <PhotoLegend items={[{ label: `${weekCount} payments`, color: "#fff" }, { label: `${compactK(weekAch)} ACH bills`, color: "rgba(255,255,255,.6)" }]} />
+          <PhotoLegend items={[{ label: `${weekCount} payments`, color: "#fff" }, { label: `${compactK(weekAch)} ACH invoices`, color: "rgba(255,255,255,.6)" }]} />
         </PhotoTile>
         <Card className="lg:col-span-5">
           <CardTitle>Owed to Atmos, next 30 days</CardTitle>

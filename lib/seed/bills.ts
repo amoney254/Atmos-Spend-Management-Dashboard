@@ -188,7 +188,7 @@ function gmFor(bill: Pick<Bill, "propertyCode" | "allocation">): string | null {
 }
 
 
-const RECEIVED_LABEL: Record<ReceivedVia, string> = { email: "Received by email", upload: "Uploaded", recurring: "Created from recurring bill", "vendor-portal": "Received from vendor portal" };
+const RECEIVED_LABEL: Record<ReceivedVia, string> = { email: "Received by email", upload: "Uploaded", recurring: "Created from recurring invoice", "vendor-portal": "Received from vendor portal" };
 
 type Draft = Omit<Bill, "approvals" | "history" | "payment"> & { method: PaymentMethod; payDate?: ISODate };
 
@@ -992,7 +992,7 @@ for (const o of order) {
   o.d.id = `B-${String(nextId).padStart(4, "0")}`;
   nextId++;
 }
-if (nextId > 1001) throw new Error("Generated bill ids ran into the named range");
+if (nextId > 1001) throw new Error("Generated invoice ids ran into the named range");
 
 // Vendor first bills (for the "vendor's first bill" rule).
 const allDraftsByDate = [...order.map((o) => o.d), ...namedBills].sort((a, b) => a.invoiceDate.localeCompare(b.invoiceDate));

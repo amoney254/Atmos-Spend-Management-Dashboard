@@ -47,7 +47,7 @@ describe("seed realism", () => {
     expect(declined.map((t) => t.declineReason)).toEqual(expect.arrayContaining(["Card frozen", "Merchant category blocked on this card"]));
   });
 
-  it("bills sent back carry business reasons, and only one or two", () => {
+  it("invoices sent back carry business reasons, and only one or two", () => {
     const sent = BILLS.filter((b) => b.status === "sent-back");
     expect(sent.length).toBeGreaterThanOrEqual(1);
     expect(sent.length).toBeLessThanOrEqual(2);

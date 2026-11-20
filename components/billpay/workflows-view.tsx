@@ -36,14 +36,14 @@ export function describeCondition(c: WorkflowCondition): string {
     case "method-is-flexpay":
       return "Payment method is FlexPay (30 or 60)";
     case "vendor-is-new":
-      return "Vendor is new (its first bill)";
+      return "Vendor is new (its first invoice)";
     case "gl-is-capex":
       return "GL account is capex";
   }
 }
 
 export function describeConditions(groups: WorkflowCondition[][]): string {
-  if (groups.length === 0) return "Every bill";
+  if (groups.length === 0) return "Every invoice";
   return groups.map((g) => g.map(describeCondition).join(" and ")).join(", or ");
 }
 
@@ -139,7 +139,7 @@ function RuleBuilder({ initial, onClose }: { initial: WorkflowRule; onClose: () 
       </Field>
       <div>
         <p className="mb-2 text-[12px] text-text-secondary">Conditions</p>
-        {rule.conditionGroups.length === 0 && <p className="mb-2 text-[13px] text-text-primary">Every bill</p>}
+        {rule.conditionGroups.length === 0 && <p className="mb-2 text-[13px] text-text-primary">Every invoice</p>}
         <div className="flex flex-col gap-3">
           {rule.conditionGroups.map((g, gi) => (
             <div key={gi} className="flex flex-col gap-2 rounded-lg bg-surface-2 p-3">
@@ -242,7 +242,7 @@ export function WorkflowsView() {
     <PageBody>
       <PageHeader
         title="Approval Workflows"
-        subtitle="Rules decide who approves each bill. Steps from every matching rule merge in this order: General Manager, AP Manager, Regional Controller, CFO."
+        subtitle="Rules decide who approves each invoice. Steps from every matching rule merge in this order: General Manager, AP Manager, Regional Controller, CFO."
         right={
           view === "rules" && (
           <Button variant="primary" onClick={() => setEditing({ id: `rule-${Date.now().toString(36)}`, name: "", conditionGroups: [], steps: [{ kind: "role", role: "General Manager", mode: "any" }], active: true })}>
@@ -288,12 +288,12 @@ export function WorkflowsView() {
               </Card>
             </li>
           ))}
-          <p className="text-[12px] text-text-tertiary">For bills allocated across properties, the General Manager step goes to the AP Manager.</p>
+          <p className="text-[12px] text-text-tertiary">For invoices allocated across properties, the General Manager step goes to the AP Manager.</p>
         </ol>
         )}
         <Card className="min-w-0 flex-1 basis-[320px] p-5">
-          <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">Test a bill</h2>
-          <Field label="Bill" htmlFor="test-bill" className="mt-3">
+          <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">Test an invoice</h2>
+          <Field label="Invoice" htmlFor="test-bill" className="mt-3">
             <Select id="test-bill" value={testId} onChange={(e) => setTestId(e.target.value)}>
               {testable.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -326,7 +326,7 @@ export function WorkflowsView() {
                     </div>
                   </li>
                 ))}
-                {chain.length === 0 && <li className="text-[13px] text-text-secondary">No active rule matches this bill.</li>}
+                {chain.length === 0 && <li className="text-[13px] text-text-secondary">No active rule matches this invoice.</li>}
               </ol>
             </>
           )}

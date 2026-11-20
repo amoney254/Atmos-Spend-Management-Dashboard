@@ -134,7 +134,7 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
   const card = useCardBalance().byProperty.find((x) => x.owner === p.code)!;
   const flex = useFlexPaySummary().byProperty[p.code];
   const legend = [
-    { label: "Bills", color: colors.primary },
+    { label: "Invoices", color: colors.primary },
     { label: "Card", color: colors.comparison },
     { label: "Expenses", color: colors.catOrange },
     { label: "Cost per occupied room", color: colors.catPurple },
@@ -194,7 +194,7 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
                     <ChartTooltipBox
                       title={`${m.label} ${m.month.slice(0, 4)}${m.current ? " · to date" : ""}`}
                       rows={[
-                        { label: "Bills", value: money(m.bills), color: colors.primary },
+                        { label: "Invoices", value: money(m.bills), color: colors.primary },
                         { label: "Card", value: money(m.card), color: colors.comparison },
                         { label: "Expenses", value: money(m.expenses), color: colors.catOrange },
                         { label: m.current ? "Spend to date" : "Spend", value: money(m.total), strong: true },
@@ -298,7 +298,7 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
       <div className="flex flex-wrap items-start gap-6">
         <Card className="min-w-0 flex-1 basis-[360px] p-5">
           <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4">Top vendors and merchants</h2>
-          <BarRowList items={vendors.map(([name, v]) => ({ id: name, label: name, labelExtra: recurringFor(name) ? <RecurringMark item={recurringFor(name)!} /> : undefined, sublabel: v.sources.size > 1 ? "Both" : v.sources.has("bill") ? "Bill" : "Card", value: v.amount, rightText: money(v.amount) }))} emptyText="No bills or card spend in this range." />
+          <BarRowList items={vendors.map(([name, v]) => ({ id: name, label: name, labelExtra: recurringFor(name) ? <RecurringMark item={recurringFor(name)!} /> : undefined, sublabel: v.sources.size > 1 ? "Both" : v.sources.has("bill") ? "Invoice" : "Card", value: v.amount, rightText: money(v.amount) }))} emptyText="No invoices or card spend in this range." />
         </Card>
       </div>
 
@@ -368,7 +368,7 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
                   <span className="min-w-0">
                     <span className="text-text-primary">{i.description}</span>
                     <span className="block text-[12px] text-text-tertiary">
-                      {i.kind === "bill" ? "Bill" : i.kind === "card" ? "Card transaction" : "Expense"} · {i.detail}
+                      {i.kind === "bill" ? "Invoice" : i.kind === "card" ? "Card transaction" : "Expense"} · {i.detail}
                     </span>
                   </span>
                   <span className="flex items-center gap-4 tabular-nums">

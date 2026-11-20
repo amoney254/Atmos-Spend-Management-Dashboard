@@ -15,7 +15,7 @@ describe("Settings and connections", () => {
 
   it("BillPay has no PMS Connections item", () => {
     const billpay = NAV_SECTIONS.find((s) => s.id === "billpay")!;
-    expect(billpay.items.map((i) => i.label)).toEqual(["Bill Drafts", "Bills for Approval", "Payments Out", "Recurring Bills", "Vendors", "Vendors for Approval", "Approval Workflows", "Roles and Permissions", "BillPay Settings"]);
+    expect(billpay.items.map((i) => i.label)).toEqual(["Invoice Drafts", "Invoices for Approval", "Payments Out", "Recurring Invoices", "Vendors", "Vendors for Approval", "Approval Workflows", "Roles and Permissions", "BillPay Settings"]);
     navState.pathname = "/billpay/approvals";
     render(<SubNav />);
     fireEvent.click(screen.getByRole("button", { name: /More/ }));

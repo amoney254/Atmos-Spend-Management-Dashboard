@@ -123,7 +123,7 @@ export function AllSpendInsights({ className }: { className?: string }) {
             label={i.largest.source === "card" ? "Largest single charge" : "Largest single invoice"}
             title={i.largest.vendor}
             detail={`${money(i.largest.amount)} · ${formatDate(i.largest.date)}`}
-            href={i.largest.source === "card" ? `/card/transactions?tab=all&txn=${i.largest.id}` : `/billpay/bills/${i.largest.id}`}
+            href={i.largest.source === "card" ? `/card/transactions?tab=all&txn=${i.largest.id}` : `/billpay/invoices/${i.largest.id}`}
           />
         </li>
       )}

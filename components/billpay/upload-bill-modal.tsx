@@ -34,7 +34,7 @@ export function InboxAddress() {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface-2 px-3 py-2.5">
       <div>
-        <p className="text-[12px] text-text-tertiary">Forward bills to</p>
+        <p className="text-[12px] text-text-tertiary">Forward invoices to</p>
         <p className="text-[13px] text-text-primary">{BILL_INBOX_ADDRESS}</p>
       </div>
       <CopyButton text={BILL_INBOX_ADDRESS} />
@@ -57,7 +57,7 @@ export function UploadBillModal({ open, onClose }: { open: boolean; onClose: () 
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="Upload bill" footer={<Button onClick={onClose}>Close</Button>}>
+    <Modal open={open} onClose={onClose} title="Upload invoice" footer={<Button onClick={onClose}>Close</Button>}>
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -77,7 +77,7 @@ export function UploadBillModal({ open, onClose }: { open: boolean; onClose: () 
         <Button size="sm" className="mt-2" onClick={() => inputRef.current?.click()} data-autofocus>
           Choose file
         </Button>
-        <input ref={inputRef} type="file" accept=".pdf,image/*" className="sr-only" aria-label="Choose bill file" onChange={(e) => handleFiles(e.target.files)} />
+        <input ref={inputRef} type="file" accept=".pdf,image/*" className="sr-only" aria-label="Choose invoice file" onChange={(e) => handleFiles(e.target.files)} />
       </div>
       <div className="mt-4">
         <InboxAddress />

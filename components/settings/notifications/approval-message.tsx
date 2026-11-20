@@ -75,7 +75,7 @@ export function ApprovalMessage({ bill, via }: { bill: Bill; via: Via }) {
             Approve
           </Button>
         ) : (
-          <Tooltip title="Can't approve here" label={pending ? blockers.join("\n") : "This bill isn't waiting on you."}>
+          <Tooltip title="Can't approve here" label={pending ? blockers.join("\n") : "This invoice isn't waiting on you."}>
             <Button size="sm" variant="primary" disabled aria-disabled="true">
               Approve
             </Button>
@@ -91,7 +91,7 @@ export function ApprovalMessage({ bill, via }: { bill: Bill; via: Via }) {
       <Modal
         open={modal === "approve"}
         onClose={() => setModal(null)}
-        title="Approve this bill"
+        title="Approve this invoice"
         footer={
           <>
             <Button onClick={() => setModal(null)}>Cancel</Button>

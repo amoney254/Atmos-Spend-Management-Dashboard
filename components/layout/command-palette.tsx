@@ -66,12 +66,12 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                 select(results[cursor]);
               }
             }}
-            aria-label="Search pages, bills, vendors, properties, cards, accounts and FlexPay"
+            aria-label="Search pages, invoices, vendors, properties, cards, accounts and FlexPay"
             role="combobox"
             aria-expanded="true"
             aria-controls="palette-results"
             aria-activedescendant={results[cursor] ? `palette-${results[cursor].id}` : undefined}
-            placeholder="Search pages, bills, vendors, properties…"
+            placeholder="Search pages, invoices, vendors, properties…"
             className="flex-1 bg-transparent text-[17px] text-text-primary placeholder:text-text-tertiary focus:outline-none"
           />
           <kbd className="rounded-full bg-surface-2 px-2 py-0.5 font-sans text-[11px] text-text-tertiary">Esc</kbd>

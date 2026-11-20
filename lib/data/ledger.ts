@@ -22,7 +22,7 @@ export const LEDGER_STATUS_LABEL: Record<LedgerEntry["status"], string> = {
 };
 
 export const LEDGER_TYPE_LABEL: Record<LedgerEntry["type"], string> = {
-  "ach-bill-payment": "ACH bill payment",
+  "ach-bill-payment": "ACH invoice payment",
   "flexpay-disbursement": "FlexPay vendor payment",
   "flexpay-repayment": "FlexPay repayment",
   "card-statement-payment": "Card statement payment",

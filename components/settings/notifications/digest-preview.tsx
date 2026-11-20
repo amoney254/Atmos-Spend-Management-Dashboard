@@ -37,7 +37,7 @@ export function DigestPreview({ user, sections }: { user: User; sections: string
     const low = accounts.filter((a) => a.availableBalance < (limits[a.purpose] ?? 0));
     const degraded = connections.filter((c) => c.status !== "connected");
     return {
-      "Bills waiting for you": mine.length ? [`${mine.length} bills · ${money(mine.reduce((s, b) => s + b.total, 0))}`, ...mine.slice(0, 3).map((b) => `${vendor(b.vendorId)} ${b.invoiceNumber} · ${money(b.total)} · due ${formatDate(b.dueDate)}`)] : ["None"],
+      "Invoices waiting for you": mine.length ? [`${mine.length} invoices · ${money(mine.reduce((s, b) => s + b.total, 0))}`, ...mine.slice(0, 3).map((b) => `${vendor(b.vendorId)} ${b.invoiceNumber} · ${money(b.total)} · due ${formatDate(b.dueDate)}`)] : ["None"],
       "Payments going out today and tomorrow": going.length ? [`${going.length} payments · ${money(going.reduce((s, e) => s + e.amount, 0))}`, ...going.slice(0, 3).map((e) => `${e.counterparty} · ${money(e.amount)} · ${formatDate(e.date)}`)] : ["None"],
       "Card transactions missing items": [`${missing.length} transactions · ${money(missing.reduce((s, t) => s + t.amount, 0))}`],
       "Items outside policy": [`${outside} card transactions and expenses`],

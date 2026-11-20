@@ -30,12 +30,12 @@ export const PROPERTY_COLUMN_INFO = {
   property: "Hotel name, property code and brand.",
   location: "City and state of the property.",
   spark: {
-    mtd: "Operating spend so far in October, day by day: bills, card and expenses combined, excluding capital expenditures. The dotted line is September over the same days. Green is below September's pace; red is above it. Switch to 12 mo for the monthly trend.",
-    "12mo": "Monthly operating spend for the last 12 months: bills, card and expenses combined, excluding capital expenditures. October is projected from spend to date and drawn dashed. Green is below this property's trend; red is above it. Switch to MTD for October day by day.",
+    mtd: "Operating spend so far in October, day by day: invoices, card and expenses combined, excluding capital expenditures. The dotted line is September over the same days. Green is below September's pace; red is above it. Switch to 12 mo for the monthly trend.",
+    "12mo": "Monthly operating spend for the last 12 months: invoices, card and expenses combined, excluding capital expenditures. October is projected from spend to date and drawn dashed. Green is below this property's trend; red is above it. Switch to MTD for October day by day.",
   },
   cpor: "September operating spend divided by September occupied room nights, from Sage Intacct statistical accounts, compared with this property's budget. September is the last closed month.",
-  attention: "Bills waiting for approval or with a flag or missing item, plus card transactions and expenses outside policy or missing information.",
-  current: "Operating spend so far in October — bills, card and expenses combined, excluding capital expenditures. Compared with September at the same day of the month.",
+  attention: "Invoices waiting for approval or with a flag or missing item, plus card transactions and expenses outside policy or missing information.",
+  current: "Operating spend so far in October — invoices, card and expenses combined, excluding capital expenditures. Compared with September at the same day of the month.",
 };
 
 const STATES = [...new Set(PROPERTIES.map((p) => p.state))].sort();
@@ -258,7 +258,7 @@ export function PropertiesView() {
 
   return (
     <PageBody>
-      <PageHeader title="Properties" subtitle={`${filtered.length} of ${PROPERTIES.length} properties · Spend across bills, card and expenses.`} />
+      <PageHeader title="Properties" subtitle={`${filtered.length} of ${PROPERTIES.length} properties · Spend across invoices, card and expenses.`} />
       <div className="flex flex-wrap items-center gap-3">
         <Input aria-label="Search properties" value={q} onChange={(e) => set({ q: e.target.value || null })} placeholder="Search property, code or city…" className="w-64" />
         <Select aria-label="State" value={state} onChange={(e) => set({ state: e.target.value || null })}>

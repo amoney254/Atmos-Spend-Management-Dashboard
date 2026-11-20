@@ -46,7 +46,7 @@ export function InvoiceCard({ bill, vendor }: { bill: Bill; vendor: Vendor | und
           </dl>
         </div>
         <div className="mt-6">
-          <p className="text-[12px] font-normal text-text-tertiary">Bill to</p>
+          <p className="text-[12px] font-normal text-text-tertiary">Invoice to</p>
           <p className="mt-1 text-[13px] text-text-primary">{property ? property.name : "Hotelify Group"}</p>
           <p className="text-[12px] text-text-secondary">{property ? `${property.city}, ${property.state}` : billPropertyLabel(bill)}</p>
         </div>

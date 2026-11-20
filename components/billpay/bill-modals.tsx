@@ -39,7 +39,7 @@ export function PaymentLines({ bills }: { bills: Bill[] }) {
         <table className="w-full text-[12px]">
           <thead className="bg-surface-1">
             <tr className="text-left text-[12px] font-normal text-text-tertiary">
-              <th scope="col" className="px-3 py-2 font-medium">Bill</th>
+              <th scope="col" className="px-3 py-2 font-medium">Invoice</th>
               <th scope="col" className="px-3 py-2 font-medium">Pay with</th>
               <th scope="col" className="px-3 py-2 font-medium">Pays on</th>
               <th scope="col" className="px-3 py-2 text-right font-medium">Fee</th>
@@ -91,7 +91,7 @@ export function ApproveModal({ open, onClose, bills, onDone }: { open: boolean; 
     } else {
       const scheduled = outcomes.filter((x) => x.o?.kind === "scheduled").length;
       const next = outcomes.length - scheduled;
-      toast(`${outcomes.length} bills approved. ${scheduled} scheduled${next ? `, ${next} sent to the next approver` : ""}.`);
+      toast(`${outcomes.length} invoices approved. ${scheduled} scheduled${next ? `, ${next} sent to the next approver` : ""}.`);
     }
     onDone?.();
     onClose();
@@ -100,7 +100,7 @@ export function ApproveModal({ open, onClose, bills, onDone }: { open: boolean; 
     <Modal
       open={open}
       onClose={onClose}
-      title={bills.length === 1 ? "Approve this bill" : `Approve ${bills.length} bills`}
+      title={bills.length === 1 ? "Approve this invoice" : `Approve ${bills.length} bills`}
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
@@ -121,7 +121,7 @@ export function SendBackModal({ open, onClose, bills, onDone }: { open: boolean;
   function confirm() {
     for (const b of bills) sendBackBill(b.id, CURRENT_USER_ID, note.trim());
     const sentBy = bills.length === 1 ? sentByText(bills[0].createdBy, "bill-sent-back") : "";
-    toast(bills.length === 1 ? `Sent back to ${creators[0]}.${sentBy ? ` ${sentBy}` : ""}` : `${bills.length} bills sent back.`);
+    toast(bills.length === 1 ? `Sent back to ${creators[0]}.${sentBy ? ` ${sentBy}` : ""}` : `${bills.length} invoices sent back.`);
     setNote("");
     onDone?.();
     onClose();
@@ -130,7 +130,7 @@ export function SendBackModal({ open, onClose, bills, onDone }: { open: boolean;
     <Modal
       open={open}
       onClose={onClose}
-      title={bills.length === 1 ? "Send back this bill" : `Send back ${bills.length} bills`}
+      title={bills.length === 1 ? "Send back this invoice" : `Send back ${bills.length} bills`}
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
@@ -163,7 +163,7 @@ export function ChangeMethodModal({ open, onClose, bills, onDone }: { open: bool
 
   function confirm() {
     for (const r of applicable) setBillPayment(r.b.id, method, r.b.payment.payDate);
-    toast(`${applicable.length} ${applicable.length === 1 ? "bill" : "bills"} set to ${METHOD_LABEL[method]}.`);
+    toast(`${applicable.length} ${applicable.length === 1 ? "invoice" : "invoices"} set to ${METHOD_LABEL[method]}.`);
     onDone?.();
     onClose();
   }
@@ -177,7 +177,7 @@ export function ChangeMethodModal({ open, onClose, bills, onDone }: { open: bool
         <>
           <Button onClick={onClose}>Cancel</Button>
           <Button variant="primary" onClick={confirm} disabled={applicable.length === 0}>
-            Apply to {applicable.length} {applicable.length === 1 ? "bill" : "bills"}
+            Apply to {applicable.length} {applicable.length === 1 ? "invoice" : "invoices"}
           </Button>
         </>
       }

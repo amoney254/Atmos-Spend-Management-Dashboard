@@ -29,7 +29,7 @@ export function buildSearchIndex(data: { bills: Bill[]; vendors: Vendor[]; cards
       sublabel: `${amount} · ${billPropertyLabel(b).replace("Hotelify ", "")}`,
       href: `/billpay/bills/${b.id}`,
       keywords: `${vendorName(b.vendorId)} ${b.invoiceNumber} ${b.id} ${b.poNumber ?? ""} ${amount} ${amount.replace(/[$,]/g, "")} ${b.total}`,
-      group: "Bills",
+      group: "Invoices",
     };
   });
   const vendors: SearchResult[] = data.vendors.map((v) => ({ id: `vendor-${v.id}`, label: v.name, sublabel: `${v.city}, ${v.state}`, href: `/billpay/vendors/${v.id}`, keywords: `${v.name} ${v.city} ${v.state}`, group: "Vendors" }));

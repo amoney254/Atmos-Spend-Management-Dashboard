@@ -235,7 +235,7 @@ export function RolesMatrix() {
           </tbody>
         </table>
       </div>
-      <p className="px-5 py-3 text-[12px] text-text-tertiary">Approval limit is the largest bill a person can give final approval to.</p>
+      <p className="px-5 py-3 text-[12px] text-text-tertiary">Approval limit is the largest invoice a person can give final approval to.</p>
       <Modal
         open={naming}
         onClose={() => setNaming(false)}

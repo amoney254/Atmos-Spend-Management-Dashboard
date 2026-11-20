@@ -23,7 +23,7 @@ describe("allocate", () => {
 });
 
 describe("custom splits", () => {
-  it("must sum to 100% before the bill can be approved", () => {
+  it("must sum to 100% before the invoice can be approved", () => {
     expect(customSplitsValid([{ percent: 50 }, { percent: 30 }, { percent: 20 }])).toBe(true);
     expect(customSplitsValid([{ percent: 50 }, { percent: 30 }, { percent: 19.99 }])).toBe(false);
     expect(customSplitsValid([{ percent: 33.33 }, { percent: 33.33 }, { percent: 33.34 }])).toBe(true);

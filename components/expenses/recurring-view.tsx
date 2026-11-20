@@ -184,7 +184,7 @@ export function RecurringView() {
             <span className="mt-1 block text-[13px] text-text-tertiary">
               Recurring vendor invoices are in{" "}
               <Link href="/billpay/recurring" className="text-text-secondary underline underline-offset-2 hover:text-text-primary">
-                BillPay › Recurring Bills
+                BillPay › Recurring Invoices
               </Link>
               .
             </span>

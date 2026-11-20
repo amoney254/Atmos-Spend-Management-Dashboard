@@ -41,7 +41,7 @@ export const CONNECTIONS: Connection[] = [
     recordsToday: 1_288,
     coverage: `${all.length} entities`,
     properties: all,
-    supplies: ["GL accounts and dimensions", "Budgets by USALI department", "Statistical accounts for closed months: occupancy, occupied room nights, headcount", "Posted bills, payments and card activity"],
+    supplies: ["GL accounts and dimensions", "Budgets by USALI department", "Statistical accounts for closed months: occupancy, occupied room nights, headcount", "Posted invoices, payments and card activity"],
     runs: runs(15, 15, 210, 4),
   },
   {
@@ -64,13 +64,13 @@ export const CONNECTIONS: Connection[] = [
     lastSyncAt: iso(NOW_MS - 3 * 60_000),
     lastSuccessfulSyncAt: iso(NOW_MS - 3 * 60_000),
     recordsToday: 118,
-    coverage: "bills@ and receipts@ inboxes · hotelify.com",
+    coverage: "invoices@ and receipts@ inboxes · hotelify.com",
     properties: all,
-    supplies: ["Receives bills and receipts", "Sends receipt requests and approval reminders"],
+    supplies: ["Receives invoices and receipts", "Sends receipt requests and approval reminders"],
     note: "Connected by Priya Raman · Aug 12, 2026",
     activityLabel: "Last activity",
     runs: [],
-    deliveries: deliveries("EM", [["Receipt request", "Lucia Aziz"], ["Bill received", "AP inbox"], ["Approval reminder", "Dana Whitfield"]], 41, 3),
+    deliveries: deliveries("EM", [["Receipt request", "Lucia Aziz"], ["Invoice received", "AP inbox"], ["Approval reminder", "Dana Whitfield"]], 41, 3),
   },
   {
     id: "sms",
@@ -100,7 +100,7 @@ export const CONNECTIONS: Connection[] = [
     note: "Connected by Priya Raman · Sep 3, 2026",
     activityLabel: "Last activity",
     runs: [],
-    deliveries: deliveries("SL", [["Receipt reminder", "Gavin Laurent"], ["Bill waiting for approval", "#finance-approvals"], ["Receipt received", "Omar Gold"]], 67, 18),
+    deliveries: deliveries("SL", [["Receipt reminder", "Gavin Laurent"], ["Invoice waiting for approval", "#finance-approvals"], ["Receipt received", "Omar Gold"]], 67, 18),
   },
   {
     id: "teams",
@@ -115,6 +115,6 @@ export const CONNECTIONS: Connection[] = [
     note: "Connected by Priya Raman · Sep 3, 2026",
     activityLabel: "Last activity",
     runs: [],
-    deliveries: deliveries("TD", [["Bill waiting for your approval", "Amanda Yeung"], ["Bill waiting for approval", "Hotel Finance > Northeast"], ["Information needed to meet policy", "Dana Whitfield"], ["Approval reminder", "Marcus Bell"]], 37, 6),
+    deliveries: deliveries("TD", [["Invoice waiting for your approval", "Amanda Yeung"], ["Invoice waiting for approval", "Hotel Finance > Northeast"], ["Information needed to meet policy", "Dana Whitfield"], ["Approval reminder", "Marcus Bell"]], 37, 6),
   },
 ];

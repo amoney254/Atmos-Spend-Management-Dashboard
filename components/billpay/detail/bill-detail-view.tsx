@@ -43,7 +43,7 @@ import { CodingCard } from "./coding-card";
 import { PayWithCard } from "./pay-with-card";
 import { ApprovalsCard } from "./approvals-card";
 
-const RECEIVED: Record<Bill["receivedVia"], string> = { email: "Received by email", upload: "Uploaded", recurring: "Created from a recurring bill", "vendor-portal": "Received from the vendor portal" };
+const RECEIVED: Record<Bill["receivedVia"], string> = { email: "Received by email", upload: "Uploaded", recurring: "Created from a recurring invoice", "vendor-portal": "Received from the vendor portal" };
 const EDITABLE = new Set(["draft", "needs-approval", "sent-back"]);
 
 export function BillDetailView({ billId }: { billId: string }) {
@@ -55,8 +55,8 @@ export function BillDetailView({ billId }: { billId: string }) {
   if (!bill) {
     return (
       <PageBody>
-        <PageHeader title="Bill not found" back={{ href: backHref, label: "Bills for Approval" }} />
-        <EmptyState icon={FileQuestion} title="This bill doesn't exist." description={`No bill with id ${billId}.`} action={<Link href="/billpay/approvals" className="text-[13px] underline">Back to Bills for Approval</Link>} />
+        <PageHeader title="Invoice not found" back={{ href: backHref, label: "Invoices for Approval" }} />
+        <EmptyState icon={FileQuestion} title="This invoice doesn't exist." description={`No invoice with id ${billId}.`} action={<Link href="/billpay/approvals" className="text-[13px] underline">Back to Invoices for Approval</Link>} />
       </PageBody>
     );
   }
@@ -101,7 +101,7 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
   return (
     <PageBody>
       <PageHeader
-        back={{ href: backHref, label: isDraft ? "Bill Drafts" : "Bills for Approval" }}
+        back={{ href: backHref, label: isDraft ? "Invoice Drafts" : "Invoices for Approval" }}
         title={vendor?.name ?? "Unknown vendor"}
         status={
           <span className="flex flex-wrap items-center gap-1.5">
@@ -181,7 +181,7 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
       <Modal
         open={modal === "approve"}
         onClose={() => setModal(null)}
-        title={isFinal ? "Approve and schedule" : "Approve this bill"}
+        title={isFinal ? "Approve and schedule" : "Approve this invoice"}
         footer={
           <>
             <Button onClick={() => setModal(null)}>Cancel</Button>
@@ -191,7 +191,7 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
           </>
         }
       >
-        {!isFinal && <p className="mb-3">After you approve, the bill goes to {actorName(bill.approvals[bill.approvals.findIndex((s) => s.userId === CURRENT_USER_ID) + 1]?.userId ?? "")}.</p>}
+        {!isFinal && <p className="mb-3">After you approve, the invoice goes to {actorName(bill.approvals[bill.approvals.findIndex((s) => s.userId === CURRENT_USER_ID) + 1]?.userId ?? "")}.</p>}
         <PaymentLines bills={[bill]} />
       </Modal>
       <SendBackModal open={modal === "send-back"} onClose={() => setModal(null)} bills={[bill]} />
@@ -206,7 +206,7 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
               variant="primary"
               onClick={() => {
                 cancelBillPayment(bill.id, CURRENT_USER_ID);
-                toast("Payment cancelled. The bill is waiting for approval again.");
+                toast("Payment cancelled. The invoice is waiting for approval again.");
                 setModal(null);
               }}
             >
@@ -309,7 +309,7 @@ function DraftFieldsCard({ bill }: { bill: Bill }) {
   const val = (f: DraftField, v: string | number | undefined) => (missing.has(f) ? "" : String(v ?? ""));
   return (
     <Card className="p-5">
-      <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4 text-text-primary">Bill details</h2>
+      <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4 text-text-primary">Invoice details</h2>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Vendor" htmlFor="draft-vendor">
           <Select id="draft-vendor" value={bill.vendorId ?? ""} onChange={(e) => updateDraft(bill.id, { vendorId: e.target.value || null, department: vendors.find((v) => v.id === e.target.value)?.category ?? bill.department }, ["vendor"])}>
