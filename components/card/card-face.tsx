@@ -30,9 +30,12 @@ export function CardFace({
   virtual = false,
   state = "active",
   size = "lg",
+  caption,
   className,
 }: {
   cardId: string;
+  /** Replaces the masked number, e.g. "8 cards" on a department's face. */
+  caption?: string;
   spend: Partial<Record<Department, number>>;
   name: string;
   last4: string;
@@ -86,7 +89,7 @@ export function CardFace({
         onPointerMove={onMove}
         onPointerLeave={onLeave}
         role="img"
-        aria-label={`${virtual ? "Virtual" : "Physical"} card ending ${last4}, ${name}${state !== "active" ? `, ${state}` : ""}`}
+        aria-label={caption ? `${name}, ${caption}` : `${virtual ? "Virtual" : "Physical"} card ending ${last4}, ${name}${state !== "active" ? `, ${state}` : ""}`}
         data-blooms={colorCount}
         data-state={state}
         className={cn(
@@ -115,7 +118,7 @@ export function CardFace({
         </div>
         <div className={cn("relative text-[13px]", ink)} style={colored ? { textShadow: "0 1px 10px rgba(0,0,0,.2)" } : undefined}>
           <p className="truncate">{name}</p>
-          <p className="tabular-nums tracking-[0.08em]">•••• {last4}</p>
+          <p className="tabular-nums tracking-[0.08em]">{caption ?? `•••• ${last4}`}</p>
         </div>
       </div>
     </div>

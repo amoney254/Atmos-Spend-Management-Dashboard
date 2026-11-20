@@ -9,6 +9,7 @@ import { PageBody, PageHeader, SectionHeader } from "@/components/shared/page-he
 import { PageTabs } from "@/components/shared/page-tabs";
 import { SettingRow, SettingsSection, ToggleRow } from "@/components/billpay/billpay-settings-view";
 import { ConnectionsPanel } from "./connections-panel";
+import { DepartmentsPanel } from "./departments-panel";
 import { NotificationsPanel } from "./notifications/notifications-panel";
 import { useQueryState } from "@/hooks/use-query-state";
 import { COMPANY } from "@/lib/config/company";
@@ -21,9 +22,9 @@ import { appSettingsStore, useAppSettings, type AppSettings } from "@/lib/stores
 import { toast } from "@/lib/stores/toast-store";
 import type { Property } from "@/lib/types";
 
-export const SETTINGS_TABS = ["company", "properties", "connections", "notifications", "security"] as const;
+export const SETTINGS_TABS = ["company", "properties", "departments", "connections", "notifications", "security"] as const;
 type Tab = (typeof SETTINGS_TABS)[number];
-export const SETTINGS_TAB_LABEL: Record<Tab, string> = { company: "Company", properties: "Properties", connections: "Connections", notifications: "Notifications", security: "Security" };
+export const SETTINGS_TAB_LABEL: Record<Tab, string> = { company: "Company", properties: "Properties", departments: "Departments", connections: "Connections", notifications: "Notifications", security: "Security" };
 
 function PropertiesPanel() {
   const accounts = useVirtualAccounts();
@@ -97,6 +98,7 @@ export function SettingsView() {
         </SettingsSection>
       )}
       {tab === "properties" && <PropertiesPanel />}
+      {tab === "departments" && <DepartmentsPanel />}
       {tab === "connections" && <ConnectionsPanel />}
       {tab === "notifications" && <NotificationsPanel />}
       {tab === "security" && (
