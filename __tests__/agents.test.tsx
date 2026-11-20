@@ -23,7 +23,7 @@ describe("agent timeline states", () => {
     expect(kinds(24 * 5 + 1)).toEqual(["request", "reminder", "reminder", "escalated"]);
     const f = buildFollowUp(subject("T-X", posted), { received: false, now: at(24 * 5 + 1) });
     expect(f.status).toBe("waiting");
-    expect(f.events[0].label).toBe("Atmos " + { sms: "texted", email: "emailed", slack: "messaged on Slack", teams: "messaged on Teams" }[f.events[0].channel!] + " Maria Lopez");
+    expect(f.events[0].label).toBe({ sms: "Atmos texted Maria Lopez", email: "Atmos emailed Maria Lopez", slack: "Atmos messaged Maria Lopez on Slack", teams: "Atmos messaged Maria Lopez on Teams" }[f.events[0].channel!]);
     expect(f.events[3].label).toBe(`Let ${f.manager} know`);
   });
 

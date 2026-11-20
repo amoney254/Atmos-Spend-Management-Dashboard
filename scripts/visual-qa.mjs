@@ -24,14 +24,18 @@ const routes = [...new Set([...navSource.matchAll(/href: "(\/[^"]*)"/g)].map((m)
 const slug = (r) => r.replace(/^\//, "").replace(/[/?=&]/g, "-") || "root";
 const log = [];
 
+// The app window scrolls inside a fixed frame; full-page captures let it grow with its content.
+const UNFIX = ".app-window{position:relative!important;inset:auto!important;margin:16px!important;overflow:visible!important} @media (max-width:639px){.app-window{margin:0!important}}";
+
 async function settle(page) {
-  // Scroll through so every count-up and chart entrance runs, then return to the top.
+  // Scroll the window through so every count-up and chart entrance runs, then return to the top.
   await page.evaluate(async () => {
-    for (let y = 0; y < document.body.scrollHeight; y += 500) {
-      window.scrollTo(0, y);
+    const el = document.querySelector("[data-app-window]") ?? document.scrollingElement;
+    for (let y = 0; y < el.scrollHeight; y += 500) {
+      el.scrollTo(0, y);
       await new Promise((r) => setTimeout(r, 90));
     }
-    window.scrollTo(0, 0);
+    el.scrollTo(0, 0);
   });
   await page.waitForTimeout(1400);
 }
@@ -45,15 +49,20 @@ async function shoot(browser, { route, width, height, file, hour = 9, fullPage =
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto(BASE + route, { waitUntil: "networkidle" });
   await settle(page);
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  const overflow = await page.evaluate(() => {
+    const el = document.querySelector("[data-app-window]");
+    return Math.max(document.documentElement.scrollWidth - window.innerWidth, el ? el.scrollWidth - el.clientWidth : 0);
+  });
+  if (fullPage) await page.addStyleTag({ content: UNFIX });
   await page.screenshot({ path: file, fullPage, type: "jpeg", quality: 80 });
   log.push({ route, width, file: path.relative(OUT, file), overflowPx: overflow, errors: errors.slice(0, 3) });
   await ctx.close();
 }
 
 const browser = await chromium.launch();
-rmSync(OUT, { recursive: true, force: true });
-for (const dir of ["1440", "1280", "390", "dayparts", "reduced-motion", "video"]) mkdirSync(path.join(OUT, dir), { recursive: true });
+// Keep update-2/ (scripts/update2-qa.mjs); refresh everything else.
+for (const dir of ["1440", "1280", "390", "dayparts", "reduced-motion", "video"]) rmSync(path.join(OUT, dir), { recursive: true, force: true });
+for (const dir of ["1440", "1280", "390", "dayparts", "reduced-motion", "video", "update-2"]) mkdirSync(path.join(OUT, dir), { recursive: true });
 
 // Every route at 1440×900.
 for (const route of routes) await shoot(browser, { route, width: 1440, height: 900, file: path.join(OUT, "1440", `${slug(route)}.jpg`) });
@@ -113,7 +122,7 @@ for (const [name, hour] of [["morning", 8], ["day", 13], ["dusk", 18], ["night",
   await page.waitForTimeout(500);
   await row.hover();
   await page.waitForTimeout(1200);
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" }));
+  await page.locator("[data-app-window]").evaluate((el) => el.scrollTo({ top: 0, behavior: "smooth" }));
   await page.waitForTimeout(900);
   for (const name of ["Card", "BillPay", "Payments", "Overview"]) {
     await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name }).click();

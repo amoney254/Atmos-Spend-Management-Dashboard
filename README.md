@@ -42,9 +42,9 @@ All money is USD.
 - **Bank holidays and ACH timing:** `lib/logic/business-days.ts`.
 - **Sage Intacct data (accounts, locations, vendors, periods):** `lib/seed/sage.ts`. Atmos validates every bill against it before approval (`lib/logic/accounting-validation.ts`).
 - **Approval workflow seed rules:** `lib/seed/workflow-rules.ts`. The Plain English view reads and writes them through `lib/policy/workflow-text.ts`.
-- **Card and expense policies:** the seeded text and versions are in `lib/seed/policies.ts`. Sentences are read by `lib/policy/interpreter.ts` and checked by `lib/policy/evaluate.ts`, using context from `lib/seed/policy-context.ts` (ADP, PMS groups and BEOs, Microsoft 365 calendar trips, receipts). Policy constants such as the IRS mileage rate live in `lib/config/policy.ts`; the rate is unset until the business enters it.
+- **Card and expense policies:** the seeded text and versions are in `lib/seed/policies.ts`. Sentences are read by `lib/policy/interpreter.ts` and checked by `lib/policy/evaluate.ts`, using context from `lib/seed/policy-context.ts` (the team directory kept in Atmos, receipts and trip details on them). Policy constants such as the IRS mileage rate live in `lib/config/policy.ts`; the rate is unset until the business enters it.
 - **Property spend:** the definition (bills by invoice date, card by date, out-of-pocket expenses; allocations by share; capex excluded) is `lib/logic/spend.ts`, used by `lib/data/property-spend.ts` for the Properties pages and by `lib/seed/spend-history.ts` for Oct 2025 – Sep 2026 history (Aug and Sep summed from the records).
-- **Recurring spend outside BillPay:** items are built in `lib/seed/recurring.ts` (every recurring virtual card, physical-card charges found by `lib/logic/recurring-detection.ts`, and stipends from `lib/seed/stipends.ts`). Detection rules (≥3 charges, intervals ±3 days of 7/30/91/365, amounts ±10% for fixed) are constants in `recurring-detection.ts`; price change (>5%), missed charge (5 days) and run rate are in `lib/logic/recurring.ts`. Stipends are paid in the first reimbursement batch of each month (`lib/seed/expenses.ts`). Invoice-based recurring vendors stay in BillPay › Recurring Bills.
+- **Recurring spend outside BillPay:** items are built in `lib/seed/recurring.ts` (every recurring virtual card, physical-card charges found by `lib/logic/recurring-detection.ts`, and stipends from `lib/seed/stipends.ts`). Detection rules (≥3 charges, intervals ±3 days of 7/30/91/365, amounts ±10% for fixed) are constants in `recurring-detection.ts`; price change (>5%), missed charge (5 days) and run rate are in `lib/logic/recurring.ts`. Stipends are paid in the first reimbursement batch of each month (`lib/seed/expenses.ts`). Invoice-based recurring vendors stay in BillPay › Recurring Invoices.
 - **Notifications:** the event catalog (categories, audiences, default channels, required and urgent events, thresholds) is `lib/config/notification-events.ts`; seeded preferences, company defaults, routing rules and Amanda's in-app notifications are `lib/seed/notifications.ts`; `lib/notifications-store.ts` holds saved and draft preferences; quiet hours are `lib/logic/quiet-hours.ts`. Microsoft Teams is connected (workspace Hotelify Group) with channel routing; bill approval messages in Teams and Slack can be approved from the preview, recorded as "Approved from Microsoft Teams". Settings › Notifications has My notifications and, for Admin and CFO, Company defaults (`?tab=notifications&view=company`).
 - **Placeholders the business hasn't set:** `lib/config/company.ts` (`[BILL INBOX ADDRESS]`, `[REGISTERED ADDRESS]`), plus `[RECEIPTS EMAIL ADDRESS]` and `[ATMOS SMS NUMBER]` in `lib/seed/notifications.ts`.
 
@@ -62,19 +62,20 @@ All money is USD.
 | --- | --- | --- |
 | Overview | Overview | `/overview` (`/` redirects here) |
 | Card | Transactions | `/card/transactions` |
-| | Analytics | `/card/analytics` |
-| | Cards (All, Physical, Virtual) | `/card/cards?tab=`, `/card/cards/[cardId]` |
+| | Cards (People, Departments, Properties; All, Physical, Virtual) | `/card/cards?view=departments\|properties&team=&tab=`, `/card/cards/[cardId]` |
 | | Statements | `/card/statements` |
+| | Rewards | `/card/rewards?tier=hotel-ops\|everything-else\|requests&request=[txnId]` |
+| | Analytics | `/card/analytics` |
 | | Card Policies | `/card/policies` |
 | Expenses | All Expenses | `/expenses`, `/expenses/[expenseId]` |
 | | Recurring | `/expenses/recurring?tab=virtual\|physical\|stipends\|price-changes\|detected&item=[id]` |
 | | Reimbursements | `/expenses/reimbursements` |
 | | Receipts | `/expenses/receipts` |
 | | Expense Policies | `/expenses/policies` |
-| BillPay | Bill Drafts | `/billpay/drafts` |
-| | Bills for Approval | `/billpay/approvals`, `/billpay/bills/[billId]` |
+| BillPay | Invoice Drafts | `/billpay/drafts` |
+| | Invoices for Approval | `/billpay/approvals`, `/billpay/bills/[billId]` |
 | | Payments Out | `/billpay/payments-out` |
-| | Recurring Bills | `/billpay/recurring` |
+| | Recurring Invoices | `/billpay/recurring` |
 | | Vendors | `/billpay/vendors`, `/billpay/vendors/[vendorId]` |
 | | Vendors for Approval | `/billpay/vendors/approvals` |
 | | Approval Workflows | `/billpay/workflows` |
@@ -93,20 +94,21 @@ All money is USD.
 | | FlexPay | `/credit/flexpay`, `/credit/flexpay/[id]` |
 | Properties | Properties | `/properties?spend=mtd\|12mo`, `/properties/[code]?tab=overview\|bills\|card\|expenses\|cash\|flexpay` |
 | Account menu | Team | `/team` |
-| | Settings (Company, Properties, Connections, Notifications, Security) | `/settings?tab=` · `/billpay/connections` redirects to `/settings?tab=connections` |
+| | Agents | `/agents` |
+| | Settings (Company, Properties, Departments, Connections, Notifications, Appearance, Security) | `/settings?tab=` · `/billpay/connections` redirects to `/settings?tab=connections` |
 
-Tabs, filters, sort, page and the property scope (`?property=CODE`) live in the query string, so any view can be shared.
+Tabs, filters, sort, page and the property scope (`?property=CODE`) live in the query string, so any view can be shared. Card spend filters on Transactions, Analytics and Rewards are `?dept=fnb,rooms&category=&team=&holder=`.
 
 ## Structure
 
 - `app/`: routes (each page renders a view from `components/`).
 - `components/layout/`: the app window, top bar with the pill nav, the level-2 sub-page control (`sub-nav.tsx`), the Menu sheet below 1024px, the daypart backdrop, route motion and the command palette (⌘K). `nav-config.ts` holds the IA, `HOME_HREF` and `matchNav`.
-- `components/shared/`: page header, PageTabs, StatTile, DateRangePill, PropertyScopePill, PMS facts card, toasts.
-- `components/overview/`, `billpay/`, `card/`, `credit/`, `payments/`, `expenses/`, `accounting/`: section views. `card/card-face.tsx` is the Atmos card.
+- `components/shared/`: page header, PageTabs, StatTile, DateRangePill, PropertyScopePill, toasts.
+- `components/overview/`, `billpay/`, `card/`, `credit/`, `payments/`, `expenses/`, `accounting/`, `agents/`: section views. `card/card-face.tsx` is the Atmos card.
 - `components/charts/`: the chart grammar (`grammar.tsx`), `useChartColors()` and the Recharts legend and tooltip.
 - `lib/data/overview.ts`: the Overview's selectors, including `weeklyPaidOut` (past weeks of cash out).
 - `lib/photos.ts`, `lib/card-art.ts`, `lib/figure.ts`, `lib/daypart.ts`: photo plan, card colors, figure parsing and the viewer's daypart.
-- `scripts/build-photos.py` (prepares the photos) and `scripts/visual-qa.mjs` (screenshots and video into `design/screenshots/`).
+- `scripts/build-photos.py` (prepares the photos), `scripts/visual-qa.mjs` (every route), `scripts/update2-qa.mjs` (Update 2 screenshots and video) and `scripts/contrast-check.mjs` (text contrast on every wallpaper), all writing into `design/screenshots/`.
 - `__tests__/`: vitest suites for the logic modules, navigation, bill detail and copy rules.
 
 ## Design
@@ -115,7 +117,7 @@ Calm, warm and quiet: lots of air, few colors, photos used sparingly. The full b
 
 ### Shell and navigation
 
-The app sits in a floating glass window over a photo backdrop chosen by the viewer's own clock (morning reeds-amber, day dune-grass, dusk horizon, night ember). An inline script in `<head>` sets `data-daypart` and a `js` class before first paint, so CSS loads one backdrop and the Overview greeting never flickers; data dates still come from `SEED_NOW`. Level 1 is the pill nav (Overview, Card, Expenses, BillPay, Payments, Accounting, Credit, Properties) with an orange dot when a section has items needing action; level 2 is a segmented control of the section's pages (at most six, the rest under More; BillPay's More holds Approval Workflows, Roles and Permissions and BillPay Settings); level 3 is in-page tabs as a compact segmented control. Team and Settings live in the account menu. Below 1024px one Menu capsule opens a sheet of every section and page.
+The app sits in a fixed window over a wallpaper: 16px from the edges (12px from 640 to 1023px, edge to edge on phones), no maximum width, scrolling inside with a sticky top bar and content centered at 1440px. The wallpaper is chosen in Settings › Appearance; Dynamic follows the viewer's own clock (morning reeds-amber, day dune-grass, dusk horizon, night ember). An inline script in `<head>` (`lib/appearance.ts`) sets `data-daypart`, `data-wallpaper`, `data-window` and a `js` class before first paint, so nothing flickers; data dates still come from `SEED_NOW`. Level 1 is the pill nav (Overview, Card, Expenses, BillPay, Payments, Accounting, Credit, Properties) with an orange dot when a section has items needing action; level 2 is a segmented control of the section's pages (at most six, the rest under More; BillPay's More holds Approval Workflows, Roles and Permissions and BillPay Settings); level 3 is in-page tabs as a compact segmented control. Team, Agents and Settings live in the account menu. Below 1024px one Menu capsule opens a sheet of every section and page.
 
 ### Type
 
@@ -123,7 +125,7 @@ System fonts only (`-apple-system`, SF Pro, Segoe UI Variable, Roboto, Helvetica
 
 ### Tokens and color meaning
 
-Tokens are in `app/globals.css`: canvas `#F2F1EE`, white cards (radius 22, soft two-layer shadow, 24px padding), hairlines `#ECEAE6`, ink `#1C1C1E`, orange accent `#E67856` (tint `#FBE8DF`, ink `#B4522B`), lavender `#C6C1E7`, green `#2E8A4E`, red `#D70015`, track `#ECEBE8`, plus motion (`--ease-out`, `--dur-fast/base/slow`).
+Tokens are in `app/globals.css`: canvas `#F2F1EE`, white cards (radius 22, soft two-layer shadow, 24px padding), hairlines `#ECEAE6`, ink `#1C1C1E`, text secondary `#5F5F64` and tertiary `#636368` (both at least 4.5:1 on the canvas), orange accent `#E67856` (tint `#FBE8DF`, ink `#A1461F`), lavender `#C6C1E7`, green `#237640`, red `#D70015`, track `#ECEBE8`, plus motion (`--ease-out`, `--dur-fast/base/slow`).
 
 - Ink = actual, posted, paid. Orange = this period, or needs attention (needs-action badges are orange, never red). Lavender = scheduled, future, projected. Green = matched or synced. Grey = empty. Red = failed, declined, errors and negative values only. Deltas state facts: better is grey, worse is orange.
 - Series: ink, orange, lavender, then muted sage, sand, slate, rose and stone. No gradients in charts.
@@ -144,6 +146,24 @@ Short, eased, never bouncy. Route content fades up 8px; cards stagger 40ms on cl
 
 ### Photos
 
-Seven pre-blurred photos, each with one job (`design/photos.json` → `lib/photos.ts`): four backdrops (reeds-amber, dune-grass, horizon, ember), two number tiles (sunset-clouds for the Overview card balance, reeds-dusk for Payments › Going out this week; the only photos that hold figures) and one atmosphere photo (olive-light, for empty states, the all-clear and not-found). Held-back photos in `design/photos-held/` are never served.
+Nine pre-blurred photos, each with one job and used at most once (`design/photos.json` → `lib/photos.ts`, enforced by `__tests__/photos.test.ts`): four backdrops that are only ever wallpapers (reeds-amber, dune-grass, horizon, ember); four number tiles, one per page (sunset-clouds on the Overview card balance, reeds-dusk on Payments › Going out this week, flare on Card › Transactions current balance, sorbet on the Agents hero with ink text); and one atmosphere photo (olive-light, for empty states, the all-clear and not-found). Three more tiles are wired and wait for their originals in `design/photo-sources/`: fur-umber (Expenses › This month), meadow (Rewards) and avocado-glow (Credit › Available credit); until then those tiles are plain white cards.
 
-Photo credits (Unsplash License): reeds-amber, reeds-dusk and sunset-clouds by Allec Gomes; dune-grass by Annie Spratt; ember by Mohammad Mortoza; horizon by Philipp Hubert; olive-light by Sara Cottle. Held: flare by Universtock and one by Plasmanica Generator. Links are in `design/README.md`.
+Photo credits (Unsplash License): reeds-amber, reeds-dusk and sunset-clouds by Allec Gomes; dune-grass by Annie Spratt; ember by Mohammad Mortoza; horizon by Philipp Hubert; olive-light by Sara Cottle; flare by Universtock; sorbet by Plasmanica Generator. Links are in `design/README.md`.
+
+### Appearance
+
+Settings › Appearance picks the wallpaper (Dynamic; Morning, Day, Dusk and Night stills; Stone, Sand, Sage, Mist, Lilac and Graphite; Dawn and Tide gradients) and the window: Solid, or Frosted, where the canvas is see-through and informational containers (nav, search, chart and insight cards, feeds, accordions, list cards, empty states) are translucent white with a hairline and highlight, while tables, forms, inputs, menus, modals, card faces and photo tiles stay solid and only the top bar blurs. Photo and dark wallpapers get a stronger frosted canvas so text keeps at least 4.5:1; `scripts/contrast-check.mjs` checks every wallpaper in both modes.
+
+## Update 2
+
+- **Card spend filters** (Transactions, Analytics, Rewards): USALI chips with department dots, multi-select, plus Category, Department and Cardholder, in the URL, as removable chips, combined with the property scope (`lib/data/card-filters.ts`, `components/card/spend-filters.tsx`).
+- **All spend on the Overview**: one selector for card (posted, by date) and invoices (by invoice date) in `lib/data/all-spend.ts`; the All spend this month tile, six insight cards, and Spend over time by day, week or month with peak, shoulder and low season bands from occupancy terciles (Sage Intacct closed months).
+- **Order of operations**: pages lead with what needs action, then the working table, then summaries and reference; secondary detail folds into `components/primitives/accordion.tsx`, remembered per page.
+- **Pay buttons**: `components/primitives/pay-button.tsx`, the paper plane.
+- **Teams**: Card › Cards by People, Departments or Properties, and Settings › Departments (`lib/data/teams.ts`, `lib/stores/teams-store.ts`).
+- **Rewards**: Card › Rewards with Hotel operations and Everything else tiers and tier reviews (`lib/data/rewards.ts`, `lib/seed/tier-requests.ts`).
+- **Agents**: receipt follow-ups with a channel timeline, USALI coding and invoice capture (`lib/data/agents.ts`, `/agents`).
+- **Connections**: Atmos connects to Sage Intacct, the bank, email, SMS, Slack and Microsoft Teams only; occupancy and cost per occupied room come from Sage Intacct statistical accounts for closed months.
+- **Realism**: a well-run portfolio with a few ordinary exceptions; `__tests__/realism.test.ts` keeps failures, overdue FlexPay and degraded connections out of the seed.
+- **Wording**: the UI says invoice, not bill; BillPay keeps its name.
+- Screenshots and video: `design/screenshots/update-2/`.
