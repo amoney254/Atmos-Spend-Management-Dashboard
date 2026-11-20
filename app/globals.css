@@ -14,13 +14,13 @@
 
   /* Ink */
   --color-text-primary: #1c1c1e;
-  --color-text-secondary: #6e6e73;
-  --color-text-tertiary: #8e8e93;
+  --color-text-secondary: #5f5f64;
+  --color-text-tertiary: #636368;
 
   /* Orange: this period, or needs attention */
   --color-accent: #e67856;
   --color-accent-tint: #fbe8df;
-  --color-accent-ink: #b4522b;
+  --color-accent-ink: #a1461f;
   --color-warning: #b4522b;
 
   /* Lavender: scheduled, future, projected */
@@ -29,7 +29,7 @@
   --color-lavender-ink: #5e52a8;
 
   /* Green: matched, synced */
-  --color-positive: #2e8a4e;
+  --color-positive: #237640;
   --color-positive-tint: #e7f3ea;
 
   /* Red: failed, declined, errors and negative values only */
@@ -246,12 +246,17 @@ strong,
   opacity: 0;
   transition: opacity 1.2s var(--ease-in-out);
 }
-/* Only the active layer (and one that is fading out) gets its image, so only one loads. */
-html:not([data-daypart]) .backdrop-layer[data-part="morning"],
-html[data-daypart="morning"] .backdrop-layer[data-part="morning"],
-html[data-daypart="day"] .backdrop-layer[data-part="day"],
-html[data-daypart="dusk"] .backdrop-layer[data-part="dusk"],
-html[data-daypart="night"] .backdrop-layer[data-part="night"] {
+/* Only the active layer (and one that is fading out) gets its image, so only one loads.
+   Dynamic follows the viewer's clock (data-daypart); a photo wallpaper pins one layer. */
+html:not([data-wallpaper]):not([data-daypart]) .backdrop-layer[data-part="morning"],
+html:is(:not([data-wallpaper]), [data-wallpaper="dynamic"])[data-daypart="morning"] .backdrop-layer[data-part="morning"],
+html:is(:not([data-wallpaper]), [data-wallpaper="dynamic"])[data-daypart="day"] .backdrop-layer[data-part="day"],
+html:is(:not([data-wallpaper]), [data-wallpaper="dynamic"])[data-daypart="dusk"] .backdrop-layer[data-part="dusk"],
+html:is(:not([data-wallpaper]), [data-wallpaper="dynamic"])[data-daypart="night"] .backdrop-layer[data-part="night"],
+html[data-wallpaper="morning"] .backdrop-layer[data-part="morning"],
+html[data-wallpaper="day"] .backdrop-layer[data-part="day"],
+html[data-wallpaper="dusk"] .backdrop-layer[data-part="dusk"],
+html[data-wallpaper="night"] .backdrop-layer[data-part="night"] {
   background-image: var(--img);
   opacity: 1;
 }
@@ -264,58 +269,82 @@ html[data-daypart="night"] .backdrop-layer[data-part="night"] {
   inset: 0;
   background: rgba(255, 255, 255, 0.1);
 }
-html[data-daypart="night"] .backdrop::after {
+html:is([data-wallpaper="dynamic"][data-daypart="night"], [data-wallpaper="night"]) .backdrop::after {
   background: rgba(255, 255, 255, 0.06);
 }
+/* Colors and gradients. */
+html[data-wallpaper="stone"] .backdrop { background: #e7e3dd; }
+html[data-wallpaper="sand"] .backdrop { background: #e9dcc6; }
+html[data-wallpaper="sage"] .backdrop { background: #cbd5c4; }
+html[data-wallpaper="mist"] .backdrop { background: #c9d4dc; }
+html[data-wallpaper="lilac"] .backdrop { background: #d8d2ea; }
+html[data-wallpaper="graphite"] .backdrop { background: #2c2c2e; }
+html[data-wallpaper="dawn"] .backdrop { background: linear-gradient(135deg, #f3d9c4 0%, #d8d2ea 100%); }
+html[data-wallpaper="tide"] .backdrop { background: linear-gradient(135deg, #c9d4dc 0%, #e7e3dd 100%); }
+html:is([data-wallpaper="stone"], [data-wallpaper="sand"], [data-wallpaper="sage"], [data-wallpaper="mist"], [data-wallpaper="lilac"], [data-wallpaper="graphite"], [data-wallpaper="dawn"], [data-wallpaper="tide"]) .backdrop::after {
+  background: none;
+}
 
-/* ---------- App window ---------- */
+/* ---------- App window ----------
+   A fixed frame over the wallpaper: inset 16px (12px from 640 to 1023px,
+   none on phones), no max width, filling the viewport and scrolling inside.
+   The top bar sticks inside it; content stays centered at 1440px. */
 
 .app-window {
-  position: relative;
+  position: fixed;
+  inset: 16px;
   isolation: isolate;
-  max-width: 1520px;
-  margin: 16px auto;
-  min-height: calc(100vh - 32px);
   border-radius: 28px;
-  overflow: clip;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 30px 80px -30px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.12);
+  /* The canvas: solid by default. */
+  background: var(--canvas, rgb(242 241 238));
 }
-/* The glass lives on a pseudo-element so fixed-position overlays inside the window still use the viewport. */
-.app-window::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: rgba(242, 241, 238, 0.94);
-  -webkit-backdrop-filter: blur(24px) saturate(1.2);
-  backdrop-filter: blur(24px) saturate(1.2);
-}
-@media (min-width: 1280px) {
+@media (min-width: 640px) and (max-width: 1023px) {
   .app-window {
-    margin: 24px auto;
-    min-height: calc(100vh - 48px);
-  }
-}
-@media (min-width: 1280px) and (max-width: 1567px) {
-  .app-window {
-    margin-left: 24px;
-    margin-right: 24px;
-  }
-}
-@media (min-width: 640px) and (max-width: 1279px) {
-  .app-window {
-    margin-left: 16px;
-    margin-right: 16px;
+    inset: 12px;
   }
 }
 @media (max-width: 639px) {
   .app-window {
-    margin: 0;
-    min-height: 100vh;
+    inset: 0;
     border-radius: 0;
     box-shadow: none;
   }
+}
+
+/* Frosted: a see-through canvas (no blur; only the top bar blurs). On dark
+   wallpapers the canvas carries more white so text keeps 4.5:1. */
+html[data-window="frosted"] {
+  --canvas: rgb(242 241 238 / 0.4);
+}
+html[data-window="frosted"] {
+  --color-text-tertiary: #5c5c61;
+}
+/* Photo wallpapers are busier: more white in the canvas, darker grays for text on it. */
+html[data-window="frosted"]:is([data-wallpaper="dynamic"], [data-wallpaper="morning"], [data-wallpaper="day"]) {
+  --canvas: rgb(242 241 238 / 0.78);
+  --color-text-secondary: #4f4f54;
+  --color-text-tertiary: #56565b;
+}
+/* Dusk, Night and Graphite: more white still. */
+html[data-window="frosted"]:is([data-wallpaper="dynamic"][data-daypart="dusk"], [data-wallpaper="dusk"], [data-wallpaper="dynamic"][data-daypart="night"], [data-wallpaper="night"], [data-wallpaper="graphite"]) {
+  --canvas: rgb(242 241 238 / 0.86);
+  --color-text-secondary: #48484c;
+  --color-text-tertiary: #525257;
+}
+
+/* Informational containers turn translucent white with a hairline and an
+   inner highlight; anything holding a table or a form stays solid at 94%. */
+html[data-window="frosted"] .info-surface {
+  background-color: rgb(255 255 255 / 0.58) !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.85), 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -18px rgb(0 0 0 / 0.18) !important;
+}
+html[data-window="frosted"] .info-surface:has(table, form, input, select, textarea) {
+  background-color: rgb(255 255 255 / 0.94) !important;
 }
 
 .app-topbar {
@@ -329,7 +358,7 @@ html[data-daypart="night"] .backdrop::after {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: rgba(242, 241, 238, 0.82);
+  background: rgb(242 241 238 / var(--topbar-alpha, 0.82));
   -webkit-backdrop-filter: blur(20px) saturate(1.2);
   backdrop-filter: blur(20px) saturate(1.2);
 }
@@ -872,4 +901,8 @@ html:not(.js) .photo-tile-img {
 @media (prefers-reduced-motion: reduce) {
   .pay-button:hover .pay-plane-a, .pay-button:focus-visible .pay-plane-a, .pay-button.pay-flying .pay-plane-a { animation: none; transform: translate(2px, -2px); transition: transform 150ms; }
   .pay-button:hover .pay-plane-b, .pay-button:focus-visible .pay-plane-b { animation: none; }
+}
+
+html[data-window="frosted"] {
+  --topbar-alpha: 0.6;
 }

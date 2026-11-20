@@ -41,6 +41,7 @@ function SectionSegments({ section, activeHref }: { section: NavSection; activeH
   return (
     <nav aria-label={`${section.label} pages`} className="relative px-4 pb-1 pt-1 sm:px-6">
       <SegmentedControl
+        className="info-surface"
         ariaLabel={`${section.label} pages`}
         segments={segments}
         active={activeInMore ? MORE_KEY : activeHref}

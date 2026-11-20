@@ -16,7 +16,7 @@ export function Card({ className, interactive = false, ...props }: HTMLAttribute
   return (
     <div
       data-card=""
-      className={cn("rounded-[22px] bg-surface-1 shadow-card", !HAS_PADDING.test(cls) && "p-6", interactive && "card-lift cursor-pointer", cls)}
+      className={cn("info-surface rounded-[22px] bg-surface-1 shadow-card", !HAS_PADDING.test(cls) && "p-6", interactive && "card-lift cursor-pointer", cls)}
       {...props}
     />
   );

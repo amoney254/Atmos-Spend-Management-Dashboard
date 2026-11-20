@@ -43,7 +43,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
         type="button"
         onClick={onOpenPalette}
         aria-label="Search"
-        className={cn("press hidden h-9 items-center gap-2 rounded-full bg-surface-1 pl-3.5 pr-1.5 text-[13px] text-text-tertiary shadow-[0_0_0_1px_var(--color-border)] hover:text-text-secondary xl:flex", FOCUS)}
+        className={cn("info-surface press hidden h-9 items-center gap-2 rounded-full bg-surface-1 pl-3.5 pr-1.5 text-[13px] text-text-tertiary shadow-[0_0_0_1px_var(--color-border)] hover:text-text-secondary xl:flex", FOCUS)}
       >
         <Search size={14} />
         <span className="pr-6">Search</span>
@@ -53,7 +53,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
         type="button"
         onClick={onOpenPalette}
         aria-label="Search"
-        className={cn("press flex h-9 w-9 items-center justify-center rounded-full bg-surface-1 text-text-secondary shadow-[0_0_0_1px_var(--color-border)] hover:text-text-primary xl:hidden", FOCUS)}
+        className={cn("info-surface press flex h-9 w-9 items-center justify-center rounded-full bg-surface-1 text-text-secondary shadow-[0_0_0_1px_var(--color-border)] hover:text-text-primary xl:hidden", FOCUS)}
       >
         <Search size={15} />
       </button>
@@ -116,7 +116,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
           onClick={() => setBellOpen((o) => !o)}
           aria-label={`Notifications, ${total} unread`}
           aria-expanded={bellOpen}
-          className={cn("press relative flex h-9 w-9 items-center justify-center rounded-full bg-surface-1 text-text-secondary shadow-[0_0_0_1px_var(--color-border)] hover:text-text-primary", FOCUS)}
+          className={cn("info-surface press relative flex h-9 w-9 items-center justify-center rounded-full bg-surface-1 text-text-secondary shadow-[0_0_0_1px_var(--color-border)] hover:text-text-primary", FOCUS)}
         >
           <Bell size={15} />
           {total > 0 && (

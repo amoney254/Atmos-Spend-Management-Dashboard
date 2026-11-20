@@ -53,7 +53,7 @@ export function PillNav({ className }: { className?: string }) {
 
   return (
     <nav aria-label="Sections" className={cn("shrink-0", className)}>
-      <ul ref={ref} className="relative flex items-center gap-0.5 rounded-full bg-surface-1 p-1 shadow-[0_0_0_1px_var(--color-border)]">
+      <ul ref={ref} className="info-surface relative flex items-center gap-0.5 rounded-full bg-surface-1 p-1 shadow-[0_0_0_1px_var(--color-border)]">
         {rect && (
           <li
             aria-hidden
