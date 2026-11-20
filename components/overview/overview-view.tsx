@@ -1,5 +1,7 @@
 "use client";
 
+import { AllSpendInsights, AllSpendThisMonth, SpendOverTime } from "./all-spend";
+
 import { AgentStatusLine } from "@/components/agents/agent-timeline";
 import { useFollowUps } from "@/lib/stores/agents-store";
 import { receiptAgentStats } from "@/lib/data/agents";
@@ -11,13 +13,13 @@ import { AlertTriangle, ArrowRight, Building2, CreditCard, FilePen, FileText, St
 import { cn } from "@/lib/utils";
 import { TODAY } from "@/lib/seed/now";
 import { addDays, diffDays, parseISODate } from "@/lib/dates";
-import { formatCurrency, formatDate, formatAgo, formatMonth, formatSignedPercent, money, plural } from "@/lib/format";
+import { formatCurrency, formatDate, formatAgo, formatMonth, money, plural } from "@/lib/format";
 import { dateRangeFor, isDateRangeKey, type DateRangeKey } from "@/lib/date-range";
 import { PROPERTIES, propertyByCode } from "@/lib/data/properties";
 import { CURRENT_USER, CURRENT_USER_ID } from "@/lib/data/users";
-import { cashOutSeries, daysUntil, lastMonday, niceDotUnit, spendDots, waitingOnYou, weeklyPaidOut, type WaitingItem } from "@/lib/data/overview";
+import { cashOutSeries, daysUntil, lastMonday, waitingOnYou, weeklyPaidOut, type WaitingItem } from "@/lib/data/overview";
 import { weeklyCashOut } from "@/lib/data/cash";
-import { DAYS_IN_MONTH, MONTH_START, PRIOR_MONTH, projectMonth, rangeSpend } from "@/lib/data/property-spend";
+import { MONTH_START, projectMonth, rangeSpend } from "@/lib/data/property-spend";
 import { useBills, useVendorRequests } from "@/lib/stores/billpay-store";
 import { useCardTxns } from "@/lib/stores/card-store";
 import { useAutopay } from "@/lib/stores/payments-store";
@@ -34,12 +36,11 @@ import { Card, CardLabel, CardTitle } from "@/components/primitives/card";
 import { Figure } from "@/components/primitives/figure";
 import { PhotoLegend, PhotoTile } from "@/components/primitives/photo-tile";
 import { Pill } from "@/components/primitives/pill";
-import { DeltaPill } from "@/components/primitives/delta";
 import { Avatar } from "@/components/primitives/avatar";
 import { Skeleton } from "@/components/primitives/skeleton";
 import { AtmospherePhoto } from "@/components/primitives/empty-state";
 import { DataTable, EntityCell, type Column } from "@/components/primitives/table";
-import { CapsuleColumns, DotHistogram, INK, LAVENDER, Legend, ORANGE, SegmentBar } from "@/components/charts/grammar";
+import { CapsuleColumns, INK, LAVENDER, Legend, ORANGE } from "@/components/charts/grammar";
 import { UsageBar } from "@/components/primitives/usage-bar";
 import { urgencyColor, urgencyFor } from "@/lib/chart-colors";
 
@@ -85,15 +86,17 @@ export function OverviewView() {
           </>
         }
       />
+      {/* Needs action first, then the working views, then summaries, then reference. */}
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
         <CardBalanceHero />
-        <SpentThisMonth loading={loading} className="lg:col-span-5" />
+        <WaitingOnYou loading={loading} className="lg:col-span-5" />
         <CashOutByWeek loading={loading} className="lg:col-span-8" />
         <StatementDue loading={loading} className="lg:col-span-4" />
-        <WaitingOnYou loading={loading} className="lg:col-span-6 xl:col-span-5" />
-        <SinceLastMonday loading={loading} className="lg:col-span-6 xl:col-span-4" />
-        <WhereSpendGoes rangeKey={rangeKey} loading={loading} className="lg:col-span-12 xl:col-span-3" />
+        <AllSpendThisMonth className="lg:col-span-4" />
+        <AllSpendInsights className="lg:col-span-8" />
+        <SpendOverTime className="lg:col-span-12" />
         <PropertiesStrip loading={loading} className="lg:col-span-12" />
+        <SinceLastMonday loading={loading} className="lg:col-span-12" />
       </div>
     </div>
   );
@@ -150,44 +153,6 @@ export function useSpendInScope() {
     const daily = scope ? scoped[0].daily.oct : rows.reduce((acc, r) => acc.map((v, i) => v + (r.daily.oct[i] ?? 0)), group.daily.oct.slice());
     return { mtd: total.spendMtd, prior: total.spendPrior, vsPriorPct: total.vsPriorPct, daily, projected: projectMonth(total.spendMtd), rows: scoped };
   }, [rows, group, scope]);
-}
-
-function SpentThisMonth({ loading, className }: { loading: boolean; className?: string }) {
-  const s = useSpendInScope();
-  const maxDay = Math.max(...s.daily, s.projected / DAYS_IN_MONTH);
-  const perDot = niceDotUnit(maxDay, 9);
-  const dots = spendDots(s.daily, s.projected, DAYS_IN_MONTH, perDot);
-  return (
-    <Card className={cn("flex flex-col", className)}>
-      <div className="flex items-start justify-between gap-3">
-        <CardLabel>Spent this month</CardLabel>
-        <Legend items={[{ label: "Actual", color: INK }, { label: "Projected", color: LAVENDER }]} />
-      </div>
-      {loading ? (
-        <OverviewSkeleton lines={[40, 22]} chart={110} />
-      ) : (
-        <>
-          <Figure value={formatCurrency(s.mtd)} size="tile" className="mt-3" />
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px] text-text-tertiary">
-            <DeltaPill value={s.vsPriorPct}>{formatSignedPercent(s.vsPriorPct)}</DeltaPill>
-            vs {formatDate(PRIOR_MONTH.start)} – {formatDate(addDays(PRIOR_MONTH.start, s.daily.length - 1))}
-          </div>
-          <DotHistogram
-            className="mt-auto pt-6"
-            ariaLabel={`Daily spend, October 1 to ${formatDate(TODAY)}, then projected`}
-            columns={dots.map((d) => ({ key: String(d.day), dots: Math.max(d.dots, d.amount > 0 ? 1 : 0), projected: d.projected, title: `Oct ${d.day}: ${compact(d.amount)}${d.projected ? " projected" : ""}` }))}
-          />
-          <div className="mt-2 flex justify-between text-[11px] text-text-tertiary">
-            <span>Oct 1</span>
-            <span>Oct 31</span>
-          </div>
-          <p className="mt-3 text-[12px] text-text-tertiary">
-            Each dot is about {compact(perDot)} · {compact(s.projected)} projected for October
-          </p>
-        </>
-      )}
-    </Card>
-  );
 }
 
 // ---------- Row 2 ----------
@@ -470,33 +435,6 @@ export function useSpendBySourceInRange(rangeKey: DateRangeKey) {
     }
     return { range, bySource: { bill: Math.round(totals.bill * 100) / 100, card: Math.round(totals.card * 100) / 100, expense: Math.round(totals.expense * 100) / 100 } };
   }, [inputs, scope, rangeKey]);
-}
-
-function WhereSpendGoes({ rangeKey, loading, className }: { rangeKey: DateRangeKey; loading: boolean; className?: string }) {
-  const { range, bySource } = useSpendBySourceInRange(rangeKey);
-  const total = bySource.bill + bySource.card + bySource.expense;
-  return (
-    <Card className={cn("flex flex-col", className)}>
-      <CardTitle>Where spend goes</CardTitle>
-      <p className="mt-1 text-[13px] text-text-tertiary">
-        {range.label} · {compact(total)}
-      </p>
-      {loading ? (
-        <OverviewSkeleton rows={3} chart={14} />
-      ) : (
-        <SegmentBar
-          className="mt-5"
-          compact
-          ariaLabel={`Spend by source, ${range.label}`}
-          segments={[
-            { key: "bill", label: "Bills", value: bySource.bill, amount: compact(bySource.bill), color: INK },
-            { key: "card", label: "Card", value: bySource.card, amount: compact(bySource.card), color: ORANGE },
-            { key: "expense", label: "Expenses", value: bySource.expense, amount: compact(bySource.expense), color: LAVENDER },
-          ]}
-        />
-      )}
-    </Card>
-  );
 }
 
 // ---------- Row 4 ----------

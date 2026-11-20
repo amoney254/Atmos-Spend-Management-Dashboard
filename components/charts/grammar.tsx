@@ -44,8 +44,10 @@ export type CapsuleDatum = {
   state: CapsuleState;
   /** Above the column, 11px grey. */
   valueLabel?: string;
-  /** Tooltip: line 1 date range + tag, line 2 amount, line 3 a grey fact. */
-  tooltip?: { title: string; tag?: string; amount: string; fact?: string };
+  /** Tooltip: line 1 date range + tag, line 2 amount, then grey facts. */
+  tooltip?: { title: string; tag?: string; amount: string; fact?: string; facts?: string[] };
+  /** A soft band behind the column (e.g. a season); neighbors with the same band join up. */
+  band?: { color: string; label: string };
 };
 
 const FILL: Record<CapsuleState, string> = { past: INK, current: ORANGE, future: LAVENDER };
@@ -97,18 +99,26 @@ export function CapsuleColumns({
               onMouseEnter={() => setHover(d.key)}
               onFocus={() => setHover(d.key)}
               onBlur={() => setHover(null)}
-              className="group relative flex min-w-0 flex-1 flex-col items-center gap-2 outline-none transition-opacity duration-150"
-              style={{ opacity: dim ? 0.5 : 1 }}
+              className={cn("group relative flex min-w-0 flex-1 flex-col items-center gap-2 outline-none [&>*:not([data-band-fill])]:transition-opacity [&>*:not([data-band-fill])]:duration-150", dim && "[&>*:not([data-band-fill])]:opacity-50")}
               data-state={d.state}
+              data-band={d.band?.label}
             >
-              <div className="flex h-[38px] flex-col items-center justify-end gap-1">
+              {d.band && (
+                <span
+                  aria-hidden
+                  data-band-fill=""
+                  className={cn("pointer-events-none absolute -bottom-1 top-[34px] -z-0", dense ? "-left-[1.5px] -right-[1.5px]" : "-left-[3px] -right-[3px]", data[i - 1]?.band?.label !== d.band.label && "rounded-l-[12px]", data[i + 1]?.band?.label !== d.band.label && "rounded-r-[12px]")}
+                  style={{ backgroundColor: d.band.color }}
+                />
+              )}
+              <div className="relative flex h-[38px] flex-col items-center justify-end gap-1">
                 {d.state === "current" && (
                   <span className={cn("whitespace-nowrap rounded-full px-2 py-[1px] text-[11px] font-medium", glass ? "bg-white text-text-primary" : "bg-accent-tint text-accent-ink")}>{todayLabel}</span>
                 )}
                 {showValues && !dense && d.valueLabel && <span className={cn("whitespace-nowrap text-[11px] tabular-nums", data.length > 6 && "max-sm:hidden", glass ? "text-white/80" : "text-text-tertiary")}>{d.valueLabel}</span>}
               </div>
               <div
-                className={cn("relative overflow-hidden rounded-full", glass ? "glass-capsule" : "bg-track", "group-focus-visible:ring-2 group-focus-visible:ring-text-primary/30")}
+                className={cn("relative overflow-hidden rounded-full", glass ? "glass-capsule" : d.band ? "bg-white/70" : "bg-track", "group-focus-visible:ring-2 group-focus-visible:ring-text-primary/30")}
                 style={{ height, width: "100%", maxWidth: columnWidth }}
               >
                 <div
@@ -122,7 +132,7 @@ export function CapsuleColumns({
                   {d.state === "current" && share > 0 && <span className="absolute left-1/2 top-[5px] h-[6px] w-[6px] -translate-x-1/2 rounded-full bg-white" style={glass ? { backgroundColor: "var(--color-accent)" } : undefined} />}
                 </div>
               </div>
-              <span className={cn("whitespace-nowrap text-[11px] tabular-nums", data.length > 6 && i % 2 === 1 && d.state !== "current" && "max-sm:invisible",
+              <span className={cn("relative whitespace-nowrap text-[11px] tabular-nums", data.length > 6 && i % 2 === 1 && d.state !== "current" && "max-sm:invisible",
                   dense && i % labelEvery !== 0 && i !== data.length - 1 && "invisible", glass ? "text-white/70" : "text-text-tertiary", d.state === "current" && !glass && "font-medium text-text-primary")}>{d.label}</span>
             </div>
           );
@@ -156,6 +166,11 @@ function ChartTooltip({ index, count, tooltip }: { index: number; count: number;
       </p>
       <p className="mt-0.5 text-[17px] font-medium tabular-nums tracking-[-0.01em] text-text-primary">{tooltip.amount}</p>
       {tooltip.fact && <p className="mt-0.5 text-[12px] text-text-tertiary">{tooltip.fact}</p>}
+      {tooltip.facts?.map((f) => (
+        <p key={f} className="mt-0.5 text-[12px] text-text-tertiary">
+          {f}
+        </p>
+      ))}
     </div>
   );
 }
