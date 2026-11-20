@@ -471,6 +471,50 @@ function policyDemoTxns(): CardTransaction[] {
   ];
 }
 
+/**
+ * Hotel supplies bought at general-merchandise stores, which earn Everything
+ * else until someone asks Atmos to review them for Hotel operations
+ * (see lib/seed/tier-requests.ts).
+ */
+function tierDemoTxns(): CardTransaction[] {
+  const housekeepers = CARDHOLDERS.filter((h) => h.title === "Executive Housekeeper");
+  const cardOf = (i: number) => PHYSICAL_CARDS.find((c) => c.cardholderId === housekeepers[i % housekeepers.length].id && c.status === "active")!;
+  const make = (id: string, i: number, merchant: string, mcc: string, category: string, gl: string, amount: number, date: ISODate, time: string, receipt: boolean, memo: string | null): CardTransaction => {
+    const card = cardOf(i);
+    const cb = cashBackFor(merchant, mcc);
+    return {
+      id,
+      merchant,
+      mcc,
+      category,
+      department: "rooms",
+      glAccount: gl,
+      amount,
+      date,
+      time,
+      cardId: card.id,
+      cardLast4: card.last4,
+      cardholderId: card.cardholderId,
+      cardholderName: card.cardholderName,
+      propertyCode: card.propertyCode,
+      cashBackRate: cb.rate,
+      cashBack: fromCents(Math.round(toCents(amount) * cb.rate)),
+      status: "cleared",
+      flagged: false,
+      receipt,
+      memo,
+      receiptRequired: amount > 75,
+      memoRequired: false,
+    };
+  };
+  return [
+    make("T-5101", 0, "Amazon Business", "5999", "Laundry and linen", "5230", 638.2, "2026-09-24", "11:05", true, "Bath towels for the fourth-floor refresh"),
+    make("T-5102", 1, "Target", "5310", "Guest amenities", "5220", 286.4, "2026-10-08", "16:22", true, "Kids' welcome kits for the weekend"),
+    make("T-5103", 2, "Walmart", "5310", "Cleaning and janitorial", "5240", 412.75, "2026-10-03", "09:40", true, "Glass cleaner and microfiber cloths"),
+    make("T-5104", 0, "Amazon Business", "5999", "Guest amenities", "5220", 164.9, "2026-10-16", "13:12", false, "Travel-size toothpaste"),
+  ];
+}
+
 /** A furniture order at Hotelify Airport that would have taken it over its card sub-limit. */
 function subLimitDecline(existing: CardTransaction[]): CardTransaction {
   const base = existing.find((t) => t.cardholderId === "u-sam" && t.status !== "declined")!;
@@ -503,7 +547,7 @@ function subLimitDecline(existing: CardTransaction[]): CardTransaction {
   };
 }
 
-const BASE_TXNS = [...buildTransactions(), ...policyDemoTxns(), ...VCC.txns, ...physicalRecurringTxns()];
+const BASE_TXNS = [...buildTransactions(), ...policyDemoTxns(), ...VCC.txns, ...physicalRecurringTxns(), ...tierDemoTxns()];
 export const CARD_TRANSACTIONS: CardTransaction[] = [...BASE_TXNS, subLimitDecline(BASE_TXNS)].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
 
 export const CARD_CHARGE_ARCHIVE: CardTransaction[] = ARCHIVE.sort((a, b) => a.date.localeCompare(b.date));

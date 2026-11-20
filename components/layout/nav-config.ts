@@ -40,9 +40,10 @@ export const NAV_SECTIONS: NavSection[] = [
     href: "/card/transactions",
     items: [
       { label: "Transactions", href: "/card/transactions" },
-      { label: "Analytics", href: "/card/analytics" },
       { label: "Cards", href: "/card/cards" },
       { label: "Statements", href: "/card/statements" },
+      { label: "Rewards", href: "/card/rewards" },
+      { label: "Analytics", href: "/card/analytics" },
       { label: "Card Policies", href: "/card/policies" },
     ],
   },
