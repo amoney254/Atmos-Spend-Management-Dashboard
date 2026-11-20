@@ -55,7 +55,7 @@ describe("Expenses › Recurring", () => {
     render(<RecurringView />);
     expect(screen.getByText("Missed · expected Oct 8")).toBeInTheDocument();
     const opera = bodyRows().find((r) => r.textContent?.includes("•••• ") && r.textContent.includes("Price changed"))!;
-    expect(opera).toHaveTextContent("Oracle Opera Cloud");
+    expect(opera).toHaveTextContent("Oracle Hospitality");
   });
 
   it("\"Not recurring\" removes a detected item and stops detecting it", () => {

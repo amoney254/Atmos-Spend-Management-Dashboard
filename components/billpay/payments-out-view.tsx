@@ -188,7 +188,7 @@ export function PaymentsOutView() {
         <p className="mt-4 text-[12px] text-text-tertiary">FlexPay bills count when you repay them, not when the vendor is paid.</p>
       </Card>
 
-      <PageTabs tabs={TABS.map((t) => ({ id: t, label: LEDGER_STATUS_LABEL[t], count: counts[t], countTone: t === "failed" ? "negative" : "neutral" }))} active={tab} onChange={setTab} />
+      <PageTabs tabs={TABS.filter((t) => (t !== "failed" && t !== "returned") || counts[t] > 0 || tab === t).map((t) => ({ id: t, label: LEDGER_STATUS_LABEL[t], count: counts[t], countTone: t === "failed" ? "negative" : "neutral" }))} active={tab} onChange={setTab} />
 
       {counts[tab] === 0 && !loading ? (
         <EmptyState icon={Send} title={`No ${LEDGER_STATUS_LABEL[tab].toLowerCase()} payments.`} description="Payments appear here as they move through ACH." />

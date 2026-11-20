@@ -769,8 +769,7 @@ for (let i = 0; i < 5; i++) plans.push({ status: "needs-approval" });
 for (let i = 0; i < 3; i++) plans.push({ status: "draft" });
 for (let i = 0; i < 29; i++) plans.push({ status: "scheduled" });
 plans.push({ status: "processing", paymentStatus: "processing" }, { status: "processing", paymentStatus: "processing" }, { status: "processing", paymentStatus: "sent" }, { status: "processing", paymentStatus: "sent" });
-for (let i = 0; i < 4; i++) plans.push({ status: "sent-back" });
-plans.push({ status: "failed", paymentStatus: "failed", returnCode: "R03" }, { status: "failed", paymentStatus: "failed", returnCode: "R04" });
+for (let i = 0; i < 2; i++) plans.push({ status: "sent-back" });
 for (let i = 0; i < 3; i++) plans.push({ status: "void" });
 const GENERIC_COUNT = 308;
 while (plans.length < GENERIC_COUNT) plans.push({ status: "paid" });
@@ -861,12 +860,7 @@ function datesFor(plan: Plan, termDays: number, r: () => number): { invoiceDate:
   }
 }
 
-const SENT_BACK_NOTES = [
-  "Quantities don't match the receiving log. Please confirm with the vendor.",
-  "Wrong property. This belongs to the Boston order.",
-  "Needs the signed work order attached.",
-  "Price per case is above the contract rate. Please check.",
-];
+const SENT_BACK_NOTES = ["Hold until the work is finished.", "Waiting on the signed delivery note."];
 const VOID_NOTES = ["Vendor reissued the invoice under a new number.", "Entered twice from the inbox.", "Vendor credited the full amount."];
 
 const generic: Draft[] = [];

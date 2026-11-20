@@ -55,7 +55,8 @@ describe("Overview", () => {
     expect(row("Bills for approval")).toHaveTextContent(String(badges.billsForApproval));
     expect(row("Vendors for approval")).toHaveTextContent(String(badges.vendorsForApproval));
     expect(row("Bill drafts")).toHaveTextContent(String(badges.billDrafts));
-    expect(row("Failed payments")).toHaveTextContent(String(badges.failedPayments));
+    expect(badges.failedPayments).toBe(0);
+    expect(within(card).queryByRole("link", { name: /Failed payments/ })).toBeNull();
     expect(row("Card transactions missing items")).toHaveAttribute("href", "/card/transactions?tab=missing");
   });
 

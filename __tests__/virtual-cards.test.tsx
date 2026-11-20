@@ -21,7 +21,7 @@ describe("virtual cards", () => {
 
   it("seeds about two dozen virtual cards of each kind", () => {
     expect(VIRTUAL_CARDS.length).toBeGreaterThanOrEqual(24);
-    expect(VIRTUAL_CARDS.filter((c) => c.merchantLock?.merchantName === "Oracle Opera Cloud")).toHaveLength(7);
+    expect(VIRTUAL_CARDS.filter((c) => c.merchantLock?.merchantName === "Oracle Hospitality")).toHaveLength(7);
     expect(VIRTUAL_CARDS.filter((c) => c.merchantLock?.merchantName === "Mews Systems")).toHaveLength(5);
     const single = VIRTUAL_CARDS.filter((c) => c.type === "virtual-single-use");
     expect(single).toHaveLength(3);

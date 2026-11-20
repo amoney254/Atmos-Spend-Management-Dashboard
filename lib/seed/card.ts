@@ -149,7 +149,7 @@ const mewsFee = (code: PropertyOwner) => Math.round(rooms(code) * 4.9 * 100) / 1
 const capAbove = (v: number) => Math.ceil((v * 1.0) / 100) * 100;
 
 const VCC_SEEDS: VccSeed[] = [
-  ...OPERA.map((p): VccSeed => ({ id: `VC-OP-${p.code}`, merchant: "Oracle Opera Cloud", mcc: "5734", category: "Software", department: "its", gl: "6420", owner: p.code, frequency: "monthly", day: 1, amount: operaFee, cap: capAbove(operaFee(p.code)), monthly: capAbove(operaFee(p.code)), holder: gmOf(p.code) })),
+  ...OPERA.map((p): VccSeed => ({ id: `VC-OP-${p.code}`, merchant: "Oracle Hospitality", mcc: "5734", category: "Software", department: "its", gl: "6420", owner: p.code, frequency: "monthly", day: 1, amount: operaFee, cap: capAbove(operaFee(p.code)), monthly: capAbove(operaFee(p.code)), holder: gmOf(p.code) })),
   ...MEWS.map((p): VccSeed => ({ id: `VC-MW-${p.code}`, merchant: "Mews Systems", mcc: "5734", category: "Software", department: "its", gl: "6420", owner: p.code, frequency: "monthly", day: 3, amount: mewsFee, cap: capAbove(mewsFee(p.code)), monthly: capAbove(mewsFee(p.code)), holder: gmOf(p.code) })),
   { id: "VC-LIGHTHOUSE", merchant: "Lighthouse", mcc: "7372", category: "Software", department: "sm", gl: "6420", owner: "GROUP", rule: "rooms", frequency: "monthly", day: 7, amount: () => 4_850, cap: 5_000, monthly: 5_000, holder: "u-amanda" },
   { id: "VC-GOOGLE-ADS", merchant: "Google Ads", mcc: "7311", category: "Advertising", department: "sm", gl: "6210", owner: "GROUP", rule: "rooms", frequency: "usage-based", day: 0, amount: () => 0, cap: 5_000, monthly: 18_000, holder: "u-priya" },
@@ -290,6 +290,9 @@ function weightedMerchant(r: () => number, allowed: string[]): Merchant {
   return list[0];
 }
 
+/** The per-charge limit on physical cards; larger charges wait for GM approval. */
+const PER_CHARGE_LIMIT = 2_000;
+
 /** Physical card spend. Software and advertising go on virtual cards. */
 function buildTransactions(): CardTransaction[] {
   const txns: CardTransaction[] = [];
@@ -306,16 +309,17 @@ function buildTransactions(): CardTransaction[] {
       const m = weightedMerchant(rng, card.allowedCategories);
       const amount = Math.round(range(rng, m.range[0], m.range[1]) * 100) / 100;
       const daysAgo = diffDays(date, TODAY);
-      const declined = rng() < 0.018;
+      rng(); // the old random-decline roll, kept so later draws stay put; declines are seeded on purpose below
+      const declined = false;
       const status = declined ? "declined" : daysAgo <= 2 && rng() < 0.7 ? "pending" : "cleared";
       const cb = cashBackFor(m.name, m.mcc);
       const receiptRequired = amount > 75;
       const memoRequired = amount > 500 || m.department === "sm";
       const recent = daysAgo <= 14;
       const missRoll = rng();
-      const receipt = !receiptRequired || !(recent ? missRoll < 0.22 : missRoll < 0.04);
-      const memo = !memoRequired || rng() > (recent ? 0.18 : 0.03) ? `${m.category} for ${card.nickname.split(" · ")[0].toLowerCase()}` : null;
-      const glMissing = recent && rng() < 0.08;
+      const receipt = !receiptRequired || !(recent ? missRoll < 0.08 : missRoll < 0.02);
+      const memo = !memoRequired || rng() > (recent ? 0.06 : 0.01) ? `${m.category} for ${card.nickname.split(" · ")[0].toLowerCase()}` : null;
+      const glMissing = recent && rng() < 0.03;
       seq++;
       txns.push({
         id: `T-${String(seq).padStart(4, "0")}`,
@@ -343,18 +347,26 @@ function buildTransactions(): CardTransaction[] {
       });
     }
   }
-  // Flags (facts only): repeated charges and charges outside the card's categories.
-  const recent = txns.filter((t) => t.status !== "declined" && diffDays(t.date, TODAY) <= 30);
-  for (let i = 0; i < 6 && i < recent.length; i++) {
-    const t = recent[(i * 37 + 11) % recent.length];
-    const twin: CardTransaction = { ...t, id: `T-${String(txns.length + 1).padStart(4, "0")}`, time: t.time.replace(/:(\d)/, ":5"), flagged: true, flagReason: `Same merchant, amount and day as ${t.id}` };
-    txns.push(twin);
+  // A few ordinary exceptions, on purpose and nothing more (well under 1% of
+  // charges): one merchant double-charge Atmos caught, one charge above the
+  // per-charge limit waiting on the GM, and two everyday declines.
+  const id = () => `T-${String(txns.length + 1).padStart(4, "0")}`;
+  const recent = txns.filter((t) => t.status === "cleared" && diffDays(t.date, TODAY) <= 30);
+  const once = recent[11 % recent.length];
+  txns.push({ ...once, id: id(), time: once.time.replace(/:(\d)/, ":5"), flagged: true, flagReason: `Charged twice by the merchant: same amount and day as ${once.id}. Refund requested.` });
+  const big = [...recent].sort((a, b) => b.amount - a.amount).find((t) => diffDays(t.date, TODAY) <= 4 && t.amount > PER_CHARGE_LIMIT);
+  if (big) {
+    big.status = "pending";
+    big.flagged = true;
+    big.flagReason = `Above the $${PER_CHARGE_LIMIT.toLocaleString("en-US")} per-charge limit on this card · waiting on GM approval`;
   }
-  const outside = txns.filter((t) => t.status === "cleared" && diffDays(t.date, TODAY) <= 20).slice(5, 8);
-  for (const t of outside) {
-    t.flagged = true;
-    t.flagReason = "Weekend charge above $500";
-  }
+  const declined = (t: CardTransaction, reason: string, date: ISODate, time: string): CardTransaction => ({ ...t, id: id(), date, time, status: "declined", declineReason: reason, cashBack: 0, cashBackRate: 0, receipt: true, memo: null, receiptRequired: false, memoRequired: false, flagged: false, flagReason: undefined });
+  const frozen = usable.find((c) => c.status === "frozen");
+  const lastOnFrozen = frozen && txns.filter((x) => x.cardId === frozen.id).at(-1);
+  if (lastOnFrozen) txns.push(declined(lastOnFrozen, "Card frozen", "2026-10-06", "09:14"));
+  const blockedOn = usable.find((c) => c.status === "active" && !c.allowedCategories.includes("Electronics") && recent.some((x) => x.cardId === c.id));
+  const blockedBase = blockedOn && recent.find((x) => x.cardId === blockedOn.id);
+  if (blockedBase) txns.push({ ...declined(blockedBase, "Merchant category blocked on this card", "2026-10-12", "14:41"), merchant: "Best Buy Business", mcc: "5732", category: "Electronics", department: "its", glAccount: "6410", amount: 349.99 });
   // Random purchases that happen to land a month apart would read as
   // recurring; move one of them by a week so only the seeded ones do.
   for (const d of detectRecurring(txns)) {

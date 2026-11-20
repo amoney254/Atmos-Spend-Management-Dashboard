@@ -84,7 +84,8 @@ export function waitingOnYou(input: { bills: Bill[]; requests: VendorRequest[]; 
     { key: "vendors", title: "Vendors for approval", count: vendors.length, amount: null, href: "/billpay/vendors/approvals" },
     { key: "card", title: "Card transactions missing items", count: missing.length, amount: Math.round(sum(missing.map((t) => t.amount)) * 100) / 100, href: "/card/transactions?tab=missing" },
     { key: "drafts", title: "Bill drafts", count: drafts.length, amount: amount(drafts), href: "/billpay/drafts" },
-    { key: "failed", title: "Failed payments", count: failed.length, amount: amount(failed), href: "/billpay/payments-out?tab=failed" },
+    // Shown only when a payment has actually failed.
+    ...(failed.length ? [{ key: "failed" as const, title: "Failed payments", count: failed.length, amount: amount(failed), href: "/billpay/payments-out?tab=failed" }] : []),
   ];
 }
 

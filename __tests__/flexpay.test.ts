@@ -108,7 +108,10 @@ describe("FlexPay sub-limits", () => {
   });
 
   it("names the property when a bill exceeds the property sub-limit but not the group", () => {
-    const big = { ...BILLS.find((b) => b.propertyCode === "ORD-APT" && b.status === "needs-approval")!, total: 55_000 };
+    const bill = BILLS.find((b) => b.propertyCode === "ORD-APT" && b.status === "needs-approval")!;
+    const room = flexPayRoomsForBill(bill, byProperty)[0].available;
+    const big = { ...bill, total: room + 5_000 };
+    expect(flexPayAvailable(loans)).toBeGreaterThan(big.total);
     const a = flexPayAvailability(big, { status: "active" }, flexPayAvailable(loans), 0, flexPayRoomsForBill(big, byProperty));
     expect(a.available).toBe(false);
     if (!a.available) expect(a.reason).toMatch(/^Bill exceeds Hotelify Airport FlexPay available of \$/);

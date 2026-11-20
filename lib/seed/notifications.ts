@@ -2,7 +2,9 @@ import { CHANNELS, NOTIFICATION_EVENTS, NOTIFICATION_ROLES, REQUIRED_CHANNELS, e
 import type { PropertyCode, Role, User } from "@/lib/types";
 import { USERS } from "./users";
 import { PROPERTIES, REGIONS } from "./properties";
-import { CARDS } from "./card";
+import { CARDS, CARD_TRANSACTIONS } from "./card";
+import { BILLS } from "./bills";
+import { BASE_VENDORS as VENDORS } from "./vendors";
 import { EXPENSES } from "./expenses";
 
 // Notification preferences: each user's channels per event, the company's
@@ -147,22 +149,35 @@ export type InAppNotification = { id: string; eventId: string; at: string; fact:
 
 const n = (id: string, eventId: string, at: string, fact: string, message: string, href: string, propertyCode: PropertyCode | null, read = false): InAppNotification => ({ id, eventId, at, fact, message, href, propertyCode, read });
 
+const usd = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const propName = (code: PropertyCode) => PROPERTIES.find((p) => p.code === code)?.name ?? code;
+const vendorName = (id: string | null) => VENDORS.find((v) => v.id === id)?.name ?? "Vendor";
+const overLimitTxn = CARD_TRANSACTIONS.find((t) => t.flagReason?.includes("per-charge limit"))!;
+const OVER_LIMIT = {
+  txn: overLimitTxn,
+  at: `${overLimitTxn.date}T${overLimitTxn.time}:00-04:00`,
+  day: new Date(`${overLimitTxn.date}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }),
+};
+const SENT_BACK = BILLS.find((b) => b.status === "sent-back")!;
+const SENT_BACK_NOTE = SENT_BACK.history.find((h) => h.action === "Sent back")?.detail ?? "";
+const SETTLED = BILLS.filter((b) => b.status === "paid" && b.payment.payDate === "2026-10-14").slice(0, 2);
+
 export const IN_APP_NOTIFICATIONS: InAppNotification[] = [
   n("N-01", "bill-approval", "2026-10-19T09:12:00-04:00", "Sysco INV-88213 · $16,780.40 · Hotelify Midtown", "Sysco INV-88213 for $16,780.40 at Hotelify Midtown is waiting for your approval. Due Oct 28.", "/billpay/bills/B-1001", "NYC-MID"),
-  n("N-02", "connection-degraded", "2026-10-19T08:54:00-04:00", "Mews · Hotelify LoDo · last successful sync 3 hours ago", "Mews at Hotelify LoDo is degraded. Last successful sync 3 hours ago.", "/settings?tab=connections&connection=mews", "DEN-LDO"),
+  n("N-02", "card-large", `${OVER_LIMIT.at}`, `${OVER_LIMIT.txn.merchant} · ${usd(OVER_LIMIT.txn.amount)} · ${propName(OVER_LIMIT.txn.propertyCode as PropertyCode)}`, `${OVER_LIMIT.txn.merchant}, ${usd(OVER_LIMIT.txn.amount)} on ${OVER_LIMIT.day} is above the card's per-charge limit and is waiting on GM approval.`, `/card/transactions?txn=${OVER_LIMIT.txn.id}`, OVER_LIMIT.txn.propertyCode === "GROUP" ? null : OVER_LIMIT.txn.propertyCode),
   n("N-03", "card-posted", "2026-10-19T03:12:00-04:00", "Google Ads · $2,264.44 · Portfolio · 12 properties", "Google Ads, $2,264.44 posted to the Google Ads virtual card. Receipt from vendor email.", "/card/cards/VC-GOOGLE-ADS", null),
   n("N-04", "bill-approval", "2026-10-18T09:10:00-04:00", "Otis Elevator OT-55102 · $214,000.00 · Hotelify Midtown", "Otis Elevator OT-55102 for $214,000.00 at Hotelify Midtown is waiting for your approval. Due Nov 16.", "/billpay/bills/B-1004", "NYC-MID"),
   n("N-05", "policy-outside", "2026-10-18T07:40:00-04:00", "Marlowe's Steakhouse · $412.00 · Hotelify Union Square", "Marlowe's Steakhouse, $412.00 on Oct 9 is $103.00 per person including tip. Card policy, sentence 5.", "/card/transactions?txn=T-5004", "SFO-UNS", true),
-  n("N-06", "policy-info-needed", "2026-10-17T16:05:00-04:00", "Uber · $58.20 · Hotelify Midtown", "Uber, $58.20 on Oct 13 needs a business trip on your calendar. Card policy, sentence 4.", "/card/transactions?txn=T-5003", "NYC-MID"),
+  n("N-06", "bill-sent-back", "2026-10-17T16:05:00-04:00", `${vendorName(SENT_BACK.vendorId)} ${SENT_BACK.invoiceNumber} · ${usd(SENT_BACK.total)}`, `${vendorName(SENT_BACK.vendorId)} ${SENT_BACK.invoiceNumber} was sent back: ${SENT_BACK_NOTE}`, `/billpay/bills/${SENT_BACK.id}`, SENT_BACK.propertyCode ?? null),
   n("N-07", "bill-approval", "2026-10-16T10:22:00-04:00", "US Foods UF-552190 · $11,244.18 · Hotelify Resort Bay", "US Foods UF-552190 for $11,244.18 at Hotelify Resort Bay is waiting for your approval. FlexPay 30, due Oct 29.", "/billpay/bills/B-1009", "MIA-RBY"),
   n("N-08", "flexpay-due", "2026-10-16T08:00:00-04:00", "Sysco SY-69053 · $13,490.45 · Hotelify Congress Avenue", "FlexPay repayment for Sysco SY-69053, $13,490.45, is due Oct 26 from Operating · AUS-CON.", "/credit/flexpay", "AUS-CON", true),
   n("N-09", "autopay", "2026-10-16T06:30:00-04:00", "Card statement Sep 2026 · $186,185.32", "Autopay sent $186,185.32 for the Sep 2026 card statement, split across each property's Operating account.", "/card/statements", null, true),
   n("N-10", "statement-due", "2026-10-13T08:00:00-04:00", "Card statement Sep 2026 · due Oct 16", "The Sep 2026 card statement, $186,185.32, is due Oct 16.", "/card/statements", null, true),
   n("N-11", "vendor-bank-change", "2026-10-12T14:08:00-04:00", "Lather and Co. Amenities · bank details changed", "Lather and Co. Amenities changed its bank details. The change is waiting for approval.", "/billpay/vendors/approvals", null),
-  n("N-12", "payment-failed", "2026-10-15T10:02:00-04:00", "Greenline Grounds GG-71267 · $5,416.32 · Hotelify Resort Bay", "ACH to Greenline Grounds for $5,416.32 was returned: R03 No account / unable to locate.", "/billpay/payments-out?tab=failed", "MIA-RBY"),
-  n("N-13", "payment-failed", "2026-10-15T10:02:00-04:00", "Pacific Casegoods PC-80747 · $79,760.05 · Hotelify The Gulch", "ACH to Pacific Casegoods for $79,760.05 failed: R04 Invalid account number.", "/billpay/payments-out?tab=failed", "NSH-GUL", true),
+  n("N-12", "payment-sent", "2026-10-15T10:02:00-04:00", `${vendorName(SETTLED[0].vendorId)} ${SETTLED[0].invoiceNumber} · ${usd(SETTLED[0].total)}`, `ACH to ${vendorName(SETTLED[0].vendorId)} for ${usd(SETTLED[0].total)} settled.`, "/billpay/payments-out?tab=settled", SETTLED[0].propertyCode ?? null),
+  n("N-13", "payment-sent", "2026-10-15T10:02:00-04:00", `${vendorName(SETTLED[1].vendorId)} ${SETTLED[1].invoiceNumber} · ${usd(SETTLED[1].total)}`, `ACH to ${vendorName(SETTLED[1].vendorId)} for ${usd(SETTLED[1].total)} settled.`, "/billpay/payments-out?tab=settled", SETTLED[1].propertyCode ?? null, true),
   n("N-14", "bill-reminder", "2026-10-15T09:00:00-04:00", "Ecolab 7741-0098 · $22,316.75 · 12 properties", "Ecolab 7741-0098 for $22,316.75 has waited 2 days at your approval step.", "/billpay/bills/B-1003", null, true),
-  n("N-15", "vcc-declined", "2026-10-13T08:40:00-04:00", "Oracle Opera Cloud · $2,640.00 · Hotelify Midtown", "Oracle Opera Cloud, $2,640.00 on Oct 1 was declined: over the card's per-charge cap of $2,400.00.", "/card/cards/VC-OP-NYC-MID", "NYC-MID", true),
+  n("N-15", "vcc-declined", "2026-10-13T08:40:00-04:00", "Oracle Hospitality · $2,640.00 · Hotelify Midtown", "Oracle Hospitality, $2,640.00 on Oct 1 was declined: over the card's per-charge cap of $2,400.00.", "/card/cards/VC-OP-NYC-MID", "NYC-MID", true),
   n("N-16", "card-large", "2026-10-15T11:24:00-04:00", "Wayfair Professional · $21,480.00 · Hotelify Airport", "Wayfair Professional, $21,480.00 at Hotelify Airport was declined: over Hotelify Airport card sub-limit.", "/card/transactions?txn=T-5007", "ORD-APT", true),
   n("N-17", "sub-limit", "2026-10-14T09:15:00-04:00", "Hotelify Downtown LA · FlexPay 91% of sub-limit", "Hotelify Downtown LA FlexPay balance is $109,680.86, 91% of its $120,000 sub-limit.", "/credit", "LAX-DTN", true),
   n("N-18", "bill-due-unapproved", "2026-10-17T08:00:00-04:00", "Coastal Linen Co. CL-20931 · $9,412.00 · Hotelify Harbourside", "Coastal Linen Co. CL-20931 for $9,412.00 at Hotelify Harbourside is due in 3 days and not approved. Flagged as a possible duplicate.", "/billpay/bills/B-1002", "BOS-HBR"),
@@ -173,6 +188,6 @@ export const IN_APP_NOTIFICATIONS: InAppNotification[] = [
   n("N-23", "card-posted", "2026-10-13T03:05:00-04:00", "Lighthouse · $4,850.00 · Portfolio · 12 properties", "Lighthouse, $4,850.00 posted to the Lighthouse virtual card. Receipt from vendor email.", "/card/cards/VC-LIGHTHOUSE", null, true),
   n("N-24", "security", "2026-10-13T07:58:00-04:00", "New sign-in · Chrome on macOS · New York, NY", "New sign-in to Atmos from Chrome on macOS in New York, NY.", "/settings?tab=security", null, true),
   n("N-25", "bill-approval", "2026-10-13T11:40:00-04:00", "Lather and Co. Amenities LA-7781 · $7,935.60 · Hotelify Union Square", "Lather and Co. Amenities LA-7781 for $7,935.60 at Hotelify Union Square is waiting for your approval. Vendor bank details changed.", "/billpay/bills/B-1010", "SFO-UNS"),
-  n("N-26", "recurring-price-change", "2026-10-01T04:20:00-04:00", "Oracle Opera Cloud · $2,400.00 → $2,640.00 · Hotelify Midtown", "Oracle Opera Cloud charged $2,640.00 on Oct 1. The charge before was $2,400.00 on Sep 1. The charge was declined over the card's per-charge cap.", "/expenses/recurring?item=RI-VC-OP-NYC-MID", "NYC-MID"),
+  n("N-26", "recurring-price-change", "2026-10-01T04:20:00-04:00", "Oracle Hospitality · $2,400.00 → $2,640.00 · Hotelify Midtown", "Oracle Hospitality charged $2,640.00 on Oct 1. The charge before was $2,400.00 on Sep 1. The charge was declined over the card's per-charge cap.", "/expenses/recurring?item=RI-VC-OP-NYC-MID", "NYC-MID"),
   n("N-27", "recurring-missed", "2026-10-14T06:00:00-04:00", "Zoom · expected Oct 8 · $479.60", `Zoom was expected to charge $479.60 on Oct 8 to virtual card •••• ${CARDS.find((c) => c.id === "VC-ZOOM")?.last4}. No charge has arrived.`, "/expenses/recurring?item=RI-VC-ZOOM", null),
 ];
