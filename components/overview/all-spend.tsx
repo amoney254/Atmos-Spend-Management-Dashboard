@@ -4,27 +4,23 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Card, CardLabel, CardTitle } from "@/components/primitives/card";
+import { Card, CardLabel } from "@/components/primitives/card";
 import { Figure } from "@/components/primitives/figure";
 import { DeltaPill } from "@/components/primitives/delta";
-import { SegmentedControl } from "@/components/primitives/segmented";
-import { CapsuleColumns, INK, Legend, ORANGE, SegmentBar } from "@/components/charts/grammar";
+import { INK, ORANGE, SegmentBar } from "@/components/charts/grammar";
 import { usePropertyScope } from "@/components/shared/property-scope-pill";
-import { useQueryState } from "@/hooks/use-query-state";
 
 import { CARD_CATEGORIES } from "@/lib/data/card";
 import { USALI_CHIP_LABEL } from "@/lib/data/card-filters";
 import { DEPARTMENT_LABEL } from "@/lib/config/usali";
-import { PROPERTIES, propertyName } from "@/lib/data/properties";
-import { SEASON_COLOR, SEASON_LABEL, allSpendInsights, allSpendRecords, dailySeries, inScope, monthlySeries, sameDaysLastMonth, sameMonthLastYear, seasonsFor, splitTotals, weeklySeries, type SpendBucket } from "@/lib/data/all-spend";
+import { propertyName } from "@/lib/data/properties";
+import { allSpendInsights, allSpendRecords, inScope, sameDaysLastMonth, splitTotals } from "@/lib/data/all-spend";
 import { addDays, type ISODate } from "@/lib/dates";
 import { formatCurrency, formatDate, formatSignedPercent, money } from "@/lib/format";
 import { TODAY } from "@/lib/seed/now";
-import { SPEND_HISTORY } from "@/lib/seed/spend-history";
 import { useBills, useVendors } from "@/lib/stores/billpay-store";
 import { useCardTxns } from "@/lib/stores/card-store";
 
-const compact = (v: number) => formatCurrency(v, { compact: true }).replace(/K$/, "k");
 const EARLIEST: ISODate = addDays(TODAY, -130);
 
 /** Card and invoice spend records from about four months back, in the current scope. */
@@ -109,7 +105,7 @@ export function AllSpendInsights({ className }: { className?: string }) {
       )}
       {i.vendor && (
         <li>
-          <Insight label="Top vendor" title={i.vendor.name} detail={`card ${money(i.vendor.card)} · invoices ${money(i.vendor.invoices)}`} href={`/billpay/vendors?q=${encodeURIComponent(i.vendor.name)}`} />
+          <Insight label="Top vendor" title={i.vendor.name} detail={`card ${money(i.vendor.card)} · invoices ${money(i.vendor.invoices)}`} href={`/overview?spend-page=2&vendor=${encodeURIComponent(i.vendor.key)}`} />
         </li>
       )}
       {i.property && (
@@ -143,76 +139,5 @@ export function AllSpendInsights({ className }: { className?: string }) {
         </li>
       )}
     </ul>
-  );
-}
-
-const VIEWS = ["day", "week", "month"] as const;
-type View = (typeof VIEWS)[number];
-const VIEW_LABEL: Record<View, string> = { day: "Day", week: "Week", month: "Month" };
-
-/** Card and invoice spend by day (30), week (13) or month (Oct 2025 – now), with season bands by month. */
-export function SpendOverTime({ className }: { className?: string }) {
-  const { scoped, scope } = useAllSpend();
-  const [view, setView] = useQueryState<View>("spend", "day", VIEWS);
-  const props = useMemo(() => (scope ? PROPERTIES.filter((p) => p.code === scope) : PROPERTIES), [scope]);
-  const seasons = useMemo(() => seasonsFor(props), [props]);
-  const buckets: SpendBucket[] = useMemo(() => {
-    if (view === "day") return dailySeries(scoped, TODAY);
-    if (view === "week") return weeklySeries(scoped, TODAY);
-    return monthlySeries(SPEND_HISTORY, scoped, scope, TODAY);
-  }, [view, scoped, scope]);
-  const total = buckets.reduce((s, b) => s + b.total, 0);
-  const current = buckets.find((b) => b.current);
-
-  const data = buckets.map((b) => {
-    const season = view === "month" ? (seasons[b.key] ?? (seasons[sameMonthLastYear(b.key)] ? { ...seasons[sameMonthLastYear(b.key)], fromLastYear: true } : undefined)) : undefined;
-    const fromLastYear = !!season && !seasons[b.key];
-    const title = view === "day" ? formatDate(b.start) : view === "week" ? `${formatDate(b.start)} – ${formatDate(b.end)}` : `${new Date(`${b.key}-15T12:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}`;
-    const facts = [`Invoices ${money(b.invoices)} · Card ${money(b.card)}`];
-    if (season) facts.push(fromLastYear ? `${SEASON_LABEL[season.season]} season, as in ${new Date(`${sameMonthLastYear(b.key)}-15T12:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" })}` : `${SEASON_LABEL[season.season]} season · ${season.occupancy.toFixed(1)}% occupancy, from Sage Intacct`);
-    if (fromLastYear) facts.push("Occupancy not closed yet");
-    return {
-      key: b.key,
-      label: b.label,
-      value: b.total,
-      state: b.current ? ("current" as const) : ("past" as const),
-      valueLabel: compact(b.total),
-      band: season ? { color: SEASON_COLOR[season.season], label: season.season } : undefined,
-      tooltip: { title, tag: b.current ? (view === "month" ? "Month to date" : view === "week" ? "This week" : "Today") : undefined, amount: money(b.total), facts },
-    };
-  });
-
-  return (
-    <Card className={cn("flex flex-col", className)} data-testid="spend-over-time">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <CardTitle>Spend over time</CardTitle>
-          <p className="mt-1 text-[0.8125rem] text-text-tertiary">
-            card and invoices · {compact(total)} {view === "day" ? "in the last 30 days" : view === "week" ? "in the last 13 weeks" : "Oct 2025 to date"}
-            {current ? ` · ${view === "month" ? "October to date" : view === "week" ? "this week" : "today"} ${compact(current.total)}` : ""}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          {view === "month" && (
-            <Legend
-              items={[
-                { label: "Peak", color: SEASON_COLOR.peak },
-                { label: "Shoulder", color: SEASON_COLOR.shoulder },
-                { label: "Low", color: SEASON_COLOR.low },
-              ]}
-            />
-          )}
-          <SegmentedControl size="sm" role="tablist" ariaLabel="Spend over time by" active={view} onChange={(k) => setView(k as View)} segments={VIEWS.map((v) => ({ key: v, label: VIEW_LABEL[v] }))} />
-        </div>
-      </div>
-      <CapsuleColumns
-        className="mt-6"
-        height={168}
-        todayLabel={view === "month" ? "Oct" : view === "week" ? "This week" : "Today"}
-        ariaLabel={`Card and invoice spend by ${view}${scope ? ` at ${propertyName(scope)}` : ""}`}
-        data={data}
-      />
-      {view === "month" && <p className="mt-4 text-[0.75rem] text-text-tertiary">Seasons by occupancy terciles across the 12 closed months{scope ? "" : ", weighted by rooms"}. Occupancy from Sage Intacct statistical accounts.</p>}
-    </Card>
   );
 }

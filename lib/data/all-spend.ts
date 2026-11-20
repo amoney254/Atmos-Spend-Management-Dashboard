@@ -12,7 +12,7 @@ import { HISTORY_MONTHS, occupancyForMonth, type MonthSpend } from "@/lib/seed/s
 // projects are kept out, as everywhere else operating spend is shown.
 
 export type AllSpendSource = "card" | "invoice";
-export type AllSpendRecord = { id: string; source: AllSpendSource; date: ISODate; owner: PropertyOwner; amount: number; department: Department; category: string; vendor: string; vendorKey: string };
+export type AllSpendRecord = { id: string; source: AllSpendSource; date: ISODate; owner: PropertyOwner; amount: number; department: Department; category: string; vendor: string; vendorKey: string; vendorId?: string | null };
 
 const GL_NAME = new Map(CHART_OF_ACCOUNTS.map((a) => [a.code, a.name]));
 
@@ -38,7 +38,7 @@ export function allSpendRecords(input: { bills: Bill[]; txns: CardTransaction[];
   for (const b of input.bills) {
     if (!billCounts(b) || b.invoiceDate < start || b.invoiceDate > end || isCapexGl(b.glAccount)) continue;
     const vendor = input.vendorName(b.vendorId);
-    const base = { id: b.id, source: "invoice" as const, date: b.invoiceDate, department: b.department, category: (b.glAccount && GL_NAME.get(b.glAccount)) || "Uncategorized", vendor, vendorKey: normalizeVendor(vendor) };
+    const base = { id: b.id, source: "invoice" as const, date: b.invoiceDate, department: b.department, category: (b.glAccount && GL_NAME.get(b.glAccount)) || "Uncategorized", vendor, vendorKey: normalizeVendor(vendor), vendorId: b.vendorId };
     if (b.allocation && b.allocation.splits.length > 1) for (const s of b.allocation.splits) out.push({ ...base, owner: s.propertyCode, amount: s.amount });
     else out.push({ ...base, owner: b.propertyCode ?? "GROUP", amount: b.total });
   }
@@ -73,7 +73,7 @@ export function allSpendInsights(current: AllSpendRecord[], previous: AllSpendRe
   const vendorTop = topBy(current, (r) => r.vendorKey)[0];
   const vendorRecs = vendorTop ? current.filter((r) => r.vendorKey === vendorTop.key) : [];
   const vendor = vendorTop
-    ? { name: topBy(vendorRecs, (r) => r.vendor)[0].key, ...splitTotals(vendorRecs) }
+    ? { key: vendorTop.key, name: topBy(vendorRecs, (r) => r.vendor)[0].key, ...splitTotals(vendorRecs) }
     : null;
   // Largest single charge or invoice (allocated items summed back to one).
   const whole = topBy(current, (r) => `${r.source}:${r.id}`)[0];
@@ -192,4 +192,48 @@ export function sameDaysLastMonth(start: ISODate, end: ISODate): { start: ISODat
   const pStart = `${prevMonth}-01`;
   const pEnd = addDays(pStart, days) > lastDayOf(prevMonth) ? lastDayOf(prevMonth) : addDays(pStart, days);
   return { start: pStart, end: pEnd };
+}
+
+// ---------- Top vendors ----------
+
+export type RankedVendor = { key: string; name: string; total: number; card: number; invoices: number; share: number; vendorId: string | null };
+
+/**
+ * Vendors ranked by total spend across card and invoices, one row per
+ * normalized name ("Sysco" on the card and "Sysco Corporation" on invoices
+ * are one vendor). The display name is the invoice vendor's name when there
+ * is one, else the merchant's. Ties break by name.
+ */
+export function rankVendors(records: AllSpendRecord[]): RankedVendor[] {
+  const all = toCents(splitTotals(records).total);
+  const by = new Map<string, AllSpendRecord[]>();
+  for (const r of records) by.set(r.vendorKey, [...(by.get(r.vendorKey) ?? []), r]);
+  const rows = [...by.entries()].map(([key, rs]) => {
+    const t = splitTotals(rs);
+    const invoice = rs.find((r) => r.source === "invoice");
+    const name = invoice?.vendor ?? topBy(rs, (r) => r.vendor)[0].key;
+    return { key, name, total: t.total, card: t.card, invoices: t.invoices, share: all ? toCents(t.total) / all : 0, vendorId: invoice?.vendorId ?? null };
+  });
+  return rows.sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+}
+
+export type VendorBucket = { key: string; label: string; current: boolean; start: ISODate; end: ISODate; vendors: { key: string; total: number; card: number; invoices: number }[] };
+
+/** Each period's spend for the given vendors, on the same time axis as the All spend page. */
+export function vendorSeries(records: AllSpendRecord[], buckets: Pick<SpendBucket, "key" | "label" | "current" | "start" | "end">[], vendorKeys: string[]): VendorBucket[] {
+  return buckets.map((b) => ({
+    key: b.key,
+    label: b.label,
+    current: b.current,
+    start: b.start,
+    end: b.end,
+    vendors: vendorKeys.map((k) => ({ key: k, ...splitTotals(records.filter((r) => r.vendorKey === k && r.date >= b.start && r.date <= b.end)) })),
+  }));
+}
+
+/** The date range a Day / Week / Month view covers. */
+export function viewRange(view: "day" | "week" | "month", today: ISODate): { start: ISODate; end: ISODate } {
+  if (view === "day") return { start: addDays(today, -29), end: today };
+  if (view === "week") return { start: addDays(weekStart(today), -84), end: today };
+  return { start: `${HISTORY_MONTHS[0]}-01`, end: today };
 }

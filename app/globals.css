@@ -1017,3 +1017,31 @@ html[data-window="frosted"] {
 .figure-stat-long { font-size: clamp(1.25rem, 10cqw, 1.6875rem); }
 .figure-stat-longer { font-size: clamp(1.1rem, 8.5cqw, 1.4375rem); }
 .figure { max-width: 100%; }
+
+/* ---------- Update 3: the spend container ----------
+   Two pages slide horizontally (320ms); with reduced motion they crossfade.
+   Vendor rows slide (240ms) and the vendor series crossfade (300ms). */
+.spend-track {
+  transform: translateX(calc(var(--page, 0) * -100%));
+  transition: transform 320ms var(--ease-out);
+}
+.spend-page {
+  transition: opacity 320ms var(--ease-out);
+}
+.spend-page:not([data-active]) {
+  opacity: 0;
+}
+@keyframes vendor-rows-in {
+  from { transform: translateX(1.5rem); opacity: 0; }
+}
+@keyframes vendor-series-in {
+  from { opacity: 0; }
+}
+.vendor-rows { animation: vendor-rows-in 240ms var(--ease-out); }
+.vendor-series { animation: vendor-series-in 300ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .spend-track { transition: none; }
+  .spend-page { transition: opacity 200ms linear; }
+  .spend-page:not([data-active]) { opacity: 0; }
+  .vendor-rows, .vendor-series { animation: none; }
+}

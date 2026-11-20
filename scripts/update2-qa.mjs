@@ -76,7 +76,7 @@ const browser = await chromium.launch();
 
 // Overview: spend over time by day, week and month (month with a tooltip over a season band).
 for (const v of ["day", "week", "month"]) {
-  await element(browser, `/overview?spend=${v}`, "[data-testid=spend-over-time]", `overview-spend-${v}.jpg`, v === "month" ? { hover: "[data-testid=spend-over-time] [data-state]:nth-child(9)" } : {});
+  await element(browser, `/overview?spend=${v}`, "[data-testid=spend-container]", `overview-spend-${v}.jpg`);
 }
 await full(browser, "/overview", "overview-full.jpg");
 

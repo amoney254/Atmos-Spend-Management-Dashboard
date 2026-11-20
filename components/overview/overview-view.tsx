@@ -4,7 +4,8 @@ import { NeedsYouCard } from "./needs-you";
 
 import { Accordion } from "@/components/primitives/accordion";
 
-import { AllSpendInsights, AllSpendThisMonth, SpendOverTime } from "./all-spend";
+import { AllSpendInsights, AllSpendThisMonth } from "./all-spend";
+import { SpendContainer } from "./spend-container";
 
 
 import { useMemo } from "react";
@@ -96,7 +97,7 @@ export function OverviewView() {
         <StatementDue loading={loading} className="lg:col-span-4" />
         <AllSpendThisMonth className="lg:col-span-4" />
         <AllSpendInsights className="lg:col-span-8" />
-        <SpendOverTime className="lg:col-span-12" />
+        <SpendContainer className="lg:col-span-12" />
         <PropertiesStrip loading={loading} className="lg:col-span-12" />
         <SinceLastMonday loading={loading} className="lg:col-span-12" />
       </div>

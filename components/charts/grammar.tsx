@@ -151,7 +151,7 @@ export function CapsuleColumns({
   );
 }
 
-function ChartTooltip({ index, count, tooltip }: { index: number; count: number; tooltip: NonNullable<CapsuleDatum["tooltip"]> }) {
+export function ChartTooltip({ index, count, tooltip }: { index: number; count: number; tooltip: NonNullable<CapsuleDatum["tooltip"]> }) {
   const center = ((index + 0.5) / count) * 100;
   const align = center < 20 ? "0%" : center > 80 ? "-100%" : "-50%";
   return (
