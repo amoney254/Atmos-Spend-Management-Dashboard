@@ -1,5 +1,7 @@
 "use client";
 
+import { Accordion } from "@/components/primitives/accordion";
+
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Building, Upload } from "lucide-react";
@@ -19,7 +21,7 @@ import { paymentTimingColor, urgencyColor } from "@/lib/chart-colors";
 import { PageTabs } from "@/components/shared/page-tabs";
 import { DateRangePill } from "@/components/shared/date-range-pill";
 import { useQueryState } from "@/hooks/use-query-state";
-import { formatCurrency, formatDate, formatDateLong, formatMonth, formatNumber, money } from "@/lib/format";
+import { formatCurrency, formatDate, formatDateLong, formatMonth, formatNumber, money, plural } from "@/lib/format";
 import { DEPARTMENT_LABEL } from "@/lib/config/usali";
 import { TODAY } from "@/lib/seed/now";
 import { dateRangeFor, DATE_RANGE_KEYS, type DateRangeKey } from "@/lib/date-range";
@@ -140,22 +142,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
 
       {tab === "overview" && (
         <div className="flex flex-wrap gap-4">
-          <Card className="min-w-0 flex-1 basis-[360px]">
-            <CardTitle className="mb-4">Details</CardTitle>
-            <Facts
-              rows={[
-                ["Contact", `${vendor.contact.name}`],
-                ["Email", vendor.contact.email],
-                ["Phone", vendor.contact.phone],
-                ["Address", vendor.address],
-                ["Net terms", vendor.netTerms],
-                ["Default pay method", METHOD_LABEL[vendor.defaultMethod]],
-                ["Properties served", vendor.propertiesServed.length ? vendor.propertiesServed.map((c) => propertyName(c).replace("Hotelify ", "")).join(", ") : "None yet"],
-                ["Contract", vendor.contract.status === "on-file" ? `${formatDateLong(vendor.contract.start)} – ${formatDateLong(vendor.contract.end)}${vendor.contract.monthlyAmount ? ` · ${money(vendor.contract.monthlyAmount)} a month` : ""}` : "None"],
-              ]}
-            />
-          </Card>
-          <Card className="min-w-0 flex-[1.4] basis-[420px]">
+          <Card className="min-w-0 basis-full">
             <CardTitle>Spend by month</CardTitle>
             <p className="mt-1 text-[13px] text-text-tertiary">Last 12 months · paid invoices, from Sage Intacct before Aug 2026</p>
             <CapsuleColumns
@@ -173,14 +160,8 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
               }))}
             />
           </Card>
-          <Card className="min-w-0 basis-full">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <CardTitle>Days from invoice to payment</CardTitle>
-                <p className="mt-1 text-[13px] text-text-tertiary">
-                  Last {daysToPay.length} paid invoices · {vendor.netTerms}
-                </p>
-              </div>
+          <Accordion id="days-to-pay" className="min-w-0 basis-full" title="Days from invoice to payment" summary={`Last ${daysToPay.length} paid invoices · ${daysToPay.filter((d) => d.late).length} after ${vendor.netTerms}`}>
+            <div className="flex flex-wrap items-start justify-end gap-3">
               <Legend items={[{ label: "Within terms", color: urgencyColor("notDue") }, { label: "Near terms", color: urgencyColor("dueThisWeek") }, { label: "1–30 days late", color: urgencyColor("overdue") }, { label: "31+ days late", color: urgencyColor("longOverdue") }]} />
             </div>
             {daysToPay.length === 0 ? (
@@ -195,7 +176,21 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
                 points={daysToPay.map((d) => ({ key: d.billId, value: d.days, late: d.late, color: paymentTimingColor(d.days, netTermsDays(vendor.netTerms)), label: formatDate(d.invoiceDate), detail: `${d.invoiceNumber} · invoiced ${formatDate(d.invoiceDate)}, paid ${formatDate(d.paidDate)}` }))}
               />
             )}
-          </Card>
+          </Accordion>
+          <Accordion id="vendor-details" className="min-w-0 basis-full" title="Details" summary={`${vendor.contact.name} · ${vendor.netTerms} · ${METHOD_LABEL[vendor.defaultMethod]}`}>
+            <Facts
+              rows={[
+                ["Contact", `${vendor.contact.name}`],
+                ["Email", vendor.contact.email],
+                ["Phone", vendor.contact.phone],
+                ["Address", vendor.address],
+                ["Net terms", vendor.netTerms],
+                ["Default pay method", METHOD_LABEL[vendor.defaultMethod]],
+                ["Properties served", vendor.propertiesServed.length ? vendor.propertiesServed.map((c) => propertyName(c).replace("Hotelify ", "")).join(", ") : "None yet"],
+                ["Contract", vendor.contract.status === "on-file" ? `${formatDateLong(vendor.contract.start)} – ${formatDateLong(vendor.contract.end)}${vendor.contract.monthlyAmount ? ` · ${money(vendor.contract.monthlyAmount)} a month` : ""}` : "None"],
+              ]}
+            />
+          </Accordion>
         </div>
       )}
 
@@ -256,8 +251,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
               ]}
             />
           </Card>
-          <Card className="p-5">
-            <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-3">Change history</h2>
+          <Accordion id="bank-history" title="Change history" summary={vendor.bankHistory.length ? `${plural(vendor.bankHistory.length, "change")} · latest ${formatDateLong(vendor.bankHistory[0].at)}` : "No changes"}>
             <ul className="flex flex-col gap-2 text-[13px]">
               {vendor.bankHistory.map((h, i) => (
                 <li key={i} className="flex justify-between gap-3">
@@ -270,7 +264,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
                 </li>
               ))}
             </ul>
-          </Card>
+          </Accordion>
         </div>
       )}
 

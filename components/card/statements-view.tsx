@@ -1,5 +1,7 @@
 "use client";
 
+import { Accordion } from "@/components/primitives/accordion";
+
 import { Download } from "lucide-react";
 import { Card } from "@/components/primitives/card";
 import { Button } from "@/components/primitives/button";
@@ -27,6 +29,10 @@ export function StatementsView() {
   const rows = statements.map((s) => (s.id === OPEN_STATEMENT_ID ? { ...s, balance: balance.balance, cashBack: balance.openTxns.reduce((a, t) => a + t.cashBack, 0) } : s));
   const autopay = useAutopay();
   const open = rows.find((s) => s.id === OPEN_STATEMENT_ID)!;
+  // The open statement and the two before it; older periods fold away.
+  const byNewest = [...rows].sort((a, b) => b.periodStart.localeCompare(a.periodStart));
+  const recent = byNewest.slice(0, 3);
+  const earlier = byNewest.slice(3);
   const cashBackYtd = CASH_BACK_ARCHIVE_2026 + rows.filter((s) => s.periodStart.startsWith(TODAY.slice(0, 4))).reduce((a, s) => a + s.cashBack, 0);
   const shownCashBack = rows.reduce((a, s) => a + s.cashBack, 0);
   const daysToDue = diffDays(TODAY, open.dueDate);
@@ -73,11 +79,16 @@ export function StatementsView() {
         </Card>
       )}
       <Card className="p-0">
-        <SectionHeader title="Statements" description="May – Oct 2026" />
+        <SectionHeader title="Statements" description={`${formatMonth(recent.at(-1)!.periodStart)} – ${formatMonth(recent[0].periodStart)}`} />
         <div className="mt-4">
-          <DataTable ariaLabel="Card statements" columns={columns} data={rows} rowKey={(s) => s.id} loading={loading} initialSortKey="period" />
+          <DataTable ariaLabel="Card statements" columns={columns} data={recent} rowKey={(s) => s.id} loading={loading} initialSortKey="period" />
         </div>
       </Card>
+      {earlier.length > 0 && (
+        <Accordion id="earlier-statements" title="Earlier statements" summary={`${earlier.length} statements · ${formatMonth(earlier.at(-1)!.periodStart)} – ${formatMonth(earlier[0].periodStart)} · all paid`}>
+          <DataTable ariaLabel="Earlier card statements" columns={columns} data={earlier} rowKey={(s) => s.id} initialSortKey="period" />
+        </Accordion>
+      )}
     </PageBody>
   );
 }

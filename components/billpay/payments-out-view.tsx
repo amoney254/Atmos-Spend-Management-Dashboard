@@ -164,6 +164,28 @@ export function PaymentsOutView() {
         </StatRow>
       )}
 
+      <PageTabs tabs={TABS.filter((t) => (t !== "failed" && t !== "returned") || counts[t] > 0 || tab === t).map((t) => ({ id: t, label: LEDGER_STATUS_LABEL[t], count: counts[t], countTone: t === "failed" ? "negative" : "neutral" }))} active={tab} onChange={setTab} />
+
+      {counts[tab] === 0 && !loading ? (
+        <EmptyState icon={Send} title={`No ${LEDGER_STATUS_LABEL[tab].toLowerCase()} payments.`} description="Payments appear here as they move through ACH." />
+      ) : (
+        <Card className="p-0">
+          <SectionHeader title={`${LEDGER_STATUS_LABEL[tab]} payments`} description={`${tabRows.length} payments · ${money(sum(tabRows.map((r) => r.amount)))}`} />
+          <div className="mt-4">
+            <DataTable
+              ariaLabel={`${LEDGER_STATUS_LABEL[tab]} payments`}
+              columns={columns}
+              data={tabRows}
+              rowKey={(e) => e.id}
+              pageSize={25}
+              loading={loading}
+              onRowClick={(e) => e.billId && router.push(e.type === "flexpay-repayment" && e.loanId ? `/credit/flexpay/${e.loanId}` : `/billpay/invoices/${e.billId}`)}
+              rowClassName={(e) => (e.status === "failed" || e.status === "returned" ? "bg-negative/5" : undefined)}
+            />
+          </div>
+        </Card>
+      )}
+
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -187,28 +209,6 @@ export function PaymentsOutView() {
         />
         <p className="mt-4 text-[12px] text-text-tertiary">FlexPay invoices count when you repay them, not when the vendor is paid.</p>
       </Card>
-
-      <PageTabs tabs={TABS.filter((t) => (t !== "failed" && t !== "returned") || counts[t] > 0 || tab === t).map((t) => ({ id: t, label: LEDGER_STATUS_LABEL[t], count: counts[t], countTone: t === "failed" ? "negative" : "neutral" }))} active={tab} onChange={setTab} />
-
-      {counts[tab] === 0 && !loading ? (
-        <EmptyState icon={Send} title={`No ${LEDGER_STATUS_LABEL[tab].toLowerCase()} payments.`} description="Payments appear here as they move through ACH." />
-      ) : (
-        <Card className="p-0">
-          <SectionHeader title={`${LEDGER_STATUS_LABEL[tab]} payments`} description={`${tabRows.length} payments · ${money(sum(tabRows.map((r) => r.amount)))}`} />
-          <div className="mt-4">
-            <DataTable
-              ariaLabel={`${LEDGER_STATUS_LABEL[tab]} payments`}
-              columns={columns}
-              data={tabRows}
-              rowKey={(e) => e.id}
-              pageSize={25}
-              loading={loading}
-              onRowClick={(e) => e.billId && router.push(e.type === "flexpay-repayment" && e.loanId ? `/credit/flexpay/${e.loanId}` : `/billpay/invoices/${e.billId}`)}
-              rowClassName={(e) => (e.status === "failed" || e.status === "returned" ? "bg-negative/5" : undefined)}
-            />
-          </div>
-        </Card>
-      )}
 
       <Card className="p-0">
         <SectionHeader title="By property, next 4 weeks" description="Virtual account balances from the bank feed, and cash out by the account that pays it." />

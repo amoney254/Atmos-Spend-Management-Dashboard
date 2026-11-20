@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Card } from "@/components/primitives/card";
+import { Accordion } from "@/components/primitives/accordion";
 import { Avatar } from "@/components/primitives/avatar";
 import { Button } from "@/components/primitives/button";
 import { Input } from "@/components/primitives/input";
-import { formatTimestamp } from "@/lib/format";
+import { formatTimestamp, plural } from "@/lib/format";
 import { actorName, CURRENT_USER_ID } from "@/lib/data/users";
 import { addBillNote } from "@/lib/stores/billpay-store";
 import { toast } from "@/lib/stores/toast-store";
@@ -35,8 +35,7 @@ export function ActivityCard({ billId, history }: { billId: string; history: His
   const [note, setNote] = useState("");
   const sorted = [...history].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
   return (
-    <Card className="p-5">
-      <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4 text-text-primary">Activity</h2>
+    <Accordion id="activity" title="Activity" summary={sorted[0] ? `${plural(sorted.length, "entry", "entries")} · latest ${sorted[0].action.toLowerCase()}, ${formatTimestamp(sorted[0].timestamp)}` : "No activity yet"}>
       <form
         className="mb-5 flex gap-2"
         onSubmit={(e) => {
@@ -53,6 +52,6 @@ export function ActivityCard({ billId, history }: { billId: string; history: His
         </Button>
       </form>
       <Timeline entries={sorted} />
-    </Card>
+    </Accordion>
   );
 }

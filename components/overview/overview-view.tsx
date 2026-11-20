@@ -1,5 +1,7 @@
 "use client";
 
+import { Accordion } from "@/components/primitives/accordion";
+
 import { AllSpendInsights, AllSpendThisMonth, SpendOverTime } from "./all-spend";
 
 import { AgentStatusLine } from "@/components/agents/agent-timeline";
@@ -392,15 +394,11 @@ export function useSinceLastMonday() {
 function SinceLastMonday({ loading, className }: { loading: boolean; className?: string }) {
   const items = useSinceLastMonday();
   return (
-    <Card className={cn("flex flex-col", className)}>
-      <div className="flex items-baseline justify-between gap-3">
-        <CardTitle>Since last Monday</CardTitle>
-        <span className="text-[13px] tabular-nums text-text-tertiary">{plural(items.length, "event")}</span>
-      </div>
+    <Accordion id="since-last-monday" className={className} title="Since last Monday" summary={items[0] ? `${plural(items.length, "event")} · latest: ${eventById(items[0].eventId).label.replace(/\s*\{threshold\}/, "")}, ${formatAgo(items[0].at)}` : `No activity since ${formatDate(lastMonday())}`}>
       {loading ? (
         <OverviewSkeleton rows={5} />
       ) : (
-        <ol className="relative mt-4 flex flex-col">
+        <ol className="relative flex flex-col">
           {items.slice(0, 6).map((n, i, arr) => (
             <li key={n.id} className="relative flex gap-3 pb-4 last:pb-0">
               {i < arr.length - 1 && <span className="absolute left-[3px] top-3 h-full w-px bg-border" aria-hidden />}
@@ -416,7 +414,7 @@ function SinceLastMonday({ loading, className }: { loading: boolean; className?:
           {items.length === 0 && <li className="text-[13px] text-text-tertiary">No activity since {formatDate(lastMonday())}.</li>}
         </ol>
       )}
-    </Card>
+    </Accordion>
   );
 }
 

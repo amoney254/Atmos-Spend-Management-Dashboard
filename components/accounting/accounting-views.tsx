@@ -1,5 +1,7 @@
 "use client";
 
+import { Accordion } from "@/components/primitives/accordion";
+
 import { useMemo } from "react";
 import Link from "next/link";
 import { Card } from "@/components/primitives/card";
@@ -135,12 +137,9 @@ export function SyncStatusView() {
       )}
       </div>
 
-      <Card className="p-0">
-        <SectionHeader title="Recently posted" description={`${formatNumber(posted.length)} journal lines in Sage Intacct`} />
-        <div className="mt-4">
-          <DataTable ariaLabel="Recently posted" columns={columns} data={posted} rowKey={(l) => l.id} loading={loading} pageSize={25} initialSortKey="postedAt" />
-        </div>
-      </Card>
+      <Accordion id="recently-posted" title="Recently posted" summary={`${formatNumber(posted.length)} journal lines in Sage Intacct`}>
+        <DataTable ariaLabel="Recently posted" columns={columns} data={posted} rowKey={(l) => l.id} loading={loading} pageSize={25} initialSortKey="postedAt" />
+      </Accordion>
     </PageBody>
   );
 }

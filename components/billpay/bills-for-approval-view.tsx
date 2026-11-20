@@ -240,32 +240,6 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
         </StatRow>
       )}
 
-      {!locked && !loading && (
-        <Card>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <CardTitle>Aging</CardTitle>
-              <p className="mt-1 text-[13px] text-text-tertiary">
-                {plural(aging.count, "unpaid invoice")} · {formatCurrency(aging.total, { compact: true }).replace(/K$/, "k")} by due date
-              </p>
-            </div>
-            <Legend items={[{ label: "Not due", color: urgencyColor("notDue") }, { label: "Due this week", color: urgencyColor("dueThisWeek") }, { label: "1–30 days past", color: urgencyColor("overdue") }, { label: "31+ days past", color: urgencyColor("longOverdue") }]} />
-          </div>
-          <DotGrid
-            className="mt-6"
-            rows={5}
-            ariaLabel={`Unpaid invoices by due date: ${aging.buckets.map((b) => `${b.label} ${money(b.total)}`).join(", ")}`}
-            unitNote={`Each dot is about ${formatCurrency(aging.unit, { compact: true }).replace(/K$/, "k")}`}
-            groups={aging.buckets.map((b) => ({
-              key: b.key,
-              label: `${b.label} · ${plural(b.count, "invoice")}`,
-              amount: money(b.total),
-              dots: Math.round(b.total / aging.unit),
-              color: urgencyColor(b.urgency),
-            }))}
-          />
-        </Card>
-      )}
       <PageTabs
         tabs={TABS.map((t) => ({ id: t, label: TAB_LABEL[t], count: counts[t] }))}
         active={tab}
@@ -396,6 +370,32 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
         </>
       )}
 
+      {!locked && !loading && (
+        <Card>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <CardTitle>Aging</CardTitle>
+              <p className="mt-1 text-[13px] text-text-tertiary">
+                {plural(aging.count, "unpaid invoice")} · {formatCurrency(aging.total, { compact: true }).replace(/K$/, "k")} by due date
+              </p>
+            </div>
+            <Legend items={[{ label: "Not due", color: urgencyColor("notDue") }, { label: "Due this week", color: urgencyColor("dueThisWeek") }, { label: "1–30 days past", color: urgencyColor("overdue") }, { label: "31+ days past", color: urgencyColor("longOverdue") }]} />
+          </div>
+          <DotGrid
+            className="mt-6"
+            rows={5}
+            ariaLabel={`Unpaid invoices by due date: ${aging.buckets.map((b) => `${b.label} ${money(b.total)}`).join(", ")}`}
+            unitNote={`Each dot is about ${formatCurrency(aging.unit, { compact: true }).replace(/K$/, "k")}`}
+            groups={aging.buckets.map((b) => ({
+              key: b.key,
+              label: `${b.label} · ${plural(b.count, "invoice")}`,
+              amount: money(b.total),
+              dots: Math.round(b.total / aging.unit),
+              color: urgencyColor(b.urgency),
+            }))}
+          />
+        </Card>
+      )}
       <ApproveModal open={modal === "approve"} onClose={() => setModal(null)} bills={selectedBills.filter((b) => canApprove(CURRENT_USER, b))} onDone={() => setSelected(new Set())} />
       <SendBackModal open={modal === "send-back"} onClose={() => setModal(null)} bills={selectedBills} onDone={() => setSelected(new Set())} />
       <ChangeMethodModal open={modal === "method"} onClose={() => setModal(null)} bills={selectedBills} onDone={() => setSelected(new Set())} />
