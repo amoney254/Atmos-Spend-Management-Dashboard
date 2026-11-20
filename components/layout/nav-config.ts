@@ -1,4 +1,4 @@
-import { ArrowLeftRight, BookOpen, Building2, CreditCard, FileText, Gauge, LayoutGrid, Receipt, Settings, Users, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, BookOpen, Building2, CreditCard, FileText, Gauge, LayoutGrid, Receipt, Settings, Sparkles, Users, type LucideIcon } from "lucide-react";
 
 /** Keys for the live counts shown on sub-page segments (see lib/data/nav-badges.ts). */
 export type NavBadgeKey = "billsForApproval" | "vendorsForApproval" | "failedPayments" | "billDrafts" | "recurringBills" | "vendors";
@@ -137,6 +137,7 @@ export function splitSegments(section: NavSection): { visible: NavItem[]; more: 
 /** Pages reached from the account menu rather than the pill nav. */
 export const ACCOUNT_NAV: { label: string; href: string; icon: LucideIcon }[] = [
   { label: "Team", href: "/team", icon: Users },
+  { label: "Agents", href: "/agents", icon: Sparkles },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
 

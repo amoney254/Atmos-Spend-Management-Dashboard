@@ -4,6 +4,8 @@ import { USERS } from "./users";
 import { PROPERTIES, REGIONS } from "./properties";
 import { CARDS, CARD_TRANSACTIONS } from "./card";
 import { BILLS } from "./bills";
+import { buildFollowUp, receiptAgentTxns, txnSubject, formatAgentDay } from "@/lib/data/agents";
+import { TODAY } from "./now";
 import { BASE_VENDORS as VENDORS } from "./vendors";
 import { EXPENSES } from "./expenses";
 
@@ -162,6 +164,12 @@ const SENT_BACK = BILLS.find((b) => b.status === "sent-back")!;
 const SENT_BACK_NOTE = SENT_BACK.history.find((h) => h.action === "Sent back")?.detail ?? "";
 const SETTLED = BILLS.filter((b) => b.status === "paid" && b.payment.payDate === "2026-10-14").slice(0, 2);
 
+// The receipt agent's latest results: one receipt collected, one still being asked for.
+const AGENT = receiptAgentTxns(CARD_TRANSACTIONS, TODAY).map((t) => buildFollowUp(txnSubject(t), { received: t.receipt }));
+const lastAt = (f: (typeof AGENT)[number]) => f.events.at(-1)?.at ?? "";
+const COLLECTED = AGENT.filter((f) => f.status === "received").sort((a, b) => lastAt(b).localeCompare(lastAt(a)))[0];
+const CHASING = AGENT.filter((f) => f.status === "waiting" && f.events.some((e) => e.kind === "reminder")).sort((a, b) => lastAt(b).localeCompare(lastAt(a)))[0];
+
 export const IN_APP_NOTIFICATIONS: InAppNotification[] = [
   n("N-01", "bill-approval", "2026-10-19T09:12:00-04:00", "Sysco INV-88213 · $16,780.40 · Hotelify Midtown", "Sysco INV-88213 for $16,780.40 at Hotelify Midtown is waiting for your approval. Due Oct 28.", "/billpay/bills/B-1001", "NYC-MID"),
   n("N-02", "card-large", `${OVER_LIMIT.at}`, `${OVER_LIMIT.txn.merchant} · ${usd(OVER_LIMIT.txn.amount)} · ${propName(OVER_LIMIT.txn.propertyCode as PropertyCode)}`, `${OVER_LIMIT.txn.merchant}, ${usd(OVER_LIMIT.txn.amount)} on ${OVER_LIMIT.day} is above the card's per-charge limit and is waiting on GM approval.`, `/card/transactions?txn=${OVER_LIMIT.txn.id}`, OVER_LIMIT.txn.propertyCode === "GROUP" ? null : OVER_LIMIT.txn.propertyCode),
@@ -190,4 +198,6 @@ export const IN_APP_NOTIFICATIONS: InAppNotification[] = [
   n("N-25", "bill-approval", "2026-10-13T11:40:00-04:00", "Lather and Co. Amenities LA-7781 · $7,935.60 · Hotelify Union Square", "Lather and Co. Amenities LA-7781 for $7,935.60 at Hotelify Union Square is waiting for your approval. Vendor bank details changed.", "/billpay/bills/B-1010", "SFO-UNS"),
   n("N-26", "recurring-price-change", "2026-10-01T04:20:00-04:00", "Oracle Hospitality · $2,400.00 → $2,640.00 · Hotelify Midtown", "Oracle Hospitality charged $2,640.00 on Oct 1. The charge before was $2,400.00 on Sep 1. The charge was declined over the card's per-charge cap.", "/expenses/recurring?item=RI-VC-OP-NYC-MID", "NYC-MID"),
   n("N-27", "recurring-missed", "2026-10-14T06:00:00-04:00", "Zoom · expected Oct 8 · $479.60", `Zoom was expected to charge $479.60 on Oct 8 to virtual card •••• ${CARDS.find((c) => c.id === "VC-ZOOM")?.last4}. No charge has arrived.`, "/expenses/recurring?item=RI-VC-ZOOM", null),
+  ...(COLLECTED ? [n("N-28", "card-items-needed", lastAt(COLLECTED), `${COLLECTED.subject.merchant} · ${usd(COLLECTED.subject.amount)} · ${COLLECTED.subject.personName}`, `Atmos collected the receipt from ${COLLECTED.subject.personName} for ${COLLECTED.subject.merchant}, ${usd(COLLECTED.subject.amount)}. Received and matched ${formatAgentDay(lastAt(COLLECTED))}.`, `/card/transactions?txn=${COLLECTED.subject.id}`, COLLECTED.subject.propertyCode === "GROUP" ? null : (COLLECTED.subject.propertyCode as PropertyCode))] : []),
+  ...(CHASING ? [n("N-29", "card-items-needed", lastAt(CHASING), `${CHASING.subject.merchant} · ${usd(CHASING.subject.amount)} · ${CHASING.subject.personName}`, `Atmos reminded ${CHASING.subject.personName} about the ${CHASING.subject.merchant} receipt, ${usd(CHASING.subject.amount)}. Waiting on reply.`, `/card/transactions?txn=${CHASING.subject.id}`, CHASING.subject.propertyCode === "GROUP" ? null : (CHASING.subject.propertyCode as PropertyCode), true)] : []),
 ];

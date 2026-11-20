@@ -1,5 +1,8 @@
 "use client";
 
+import { AgentStatusLine } from "@/components/agents/agent-timeline";
+import { useFollowUps } from "@/lib/stores/agents-store";
+
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Receipt, SearchX } from "lucide-react";
@@ -67,6 +70,8 @@ export function ExpensesView({ lockedPropertyCode }: { lockedPropertyCode?: Prop
   const q = get("q") ?? "";
   const scoped = useMemo(() => expenses.filter((e) => !scope || e.propertyCode === scope), [expenses, scope]);
   const policy = useExpensePolicyResults();
+  const followUps = useFollowUps();
+  const followUpOf = (e: Expense) => followUps.find((f) => f.subject.id === e.id || (!!e.cardTransactionId && f.subject.id === e.cardTransactionId));
   const txns = useCardTxns();
   const recurring = useRecurringItems();
   const recurringOf = (e: Expense) => {
@@ -103,7 +108,7 @@ export function ExpensesView({ lockedPropertyCode }: { lockedPropertyCode?: Prop
     { key: "date", header: "Date", render: (e) => <span className="whitespace-nowrap">{formatDate(e.date)}</span>, sortValue: (e) => e.date },
     { key: "prop", header: "Property", render: (e) => <span className="whitespace-nowrap">{propertyName(e.propertyCode).replace("Hotelify ", "")}</span> },
     { key: "source", header: "Source", render: (e) => <span className="whitespace-nowrap text-text-secondary">{e.source === "card" ? "Card transaction" : "Out of pocket"}</span> },
-    { key: "receipt", header: "Receipt", render: (e) => <Tooltip label={e.receipt === "attached" ? "Receipt attached" : "Receipt missing"}><Receipt size={14} className={e.receipt === "attached" ? "text-text-primary" : "text-warning"} aria-label={e.receipt === "attached" ? "Receipt attached" : "Receipt missing"} /></Tooltip> },
+    { key: "receipt", header: "Receipt", render: (e) => { const f = e.receipt === "missing" ? followUpOf(e) : undefined; return <span className="flex min-w-[150px] items-center gap-2"><Tooltip label={e.receipt === "attached" ? "Receipt attached" : "Receipt missing"}><Receipt size={14} className={e.receipt === "attached" ? "text-text-primary" : "text-warning"} aria-label={e.receipt === "attached" ? "Receipt attached" : "Receipt missing"} /></Tooltip>{f && <AgentStatusLine followUp={f} />}</span>; } },
     { key: "policy", header: "Policy", render: (e) => { const r = policy.get(e.id); return r ? <PolicyPill status={r.status} /> : null; }, sortValue: (e) => policy.get(e.id)?.status ?? "" },
     { key: "report", header: "Report", render: (e) => <span className="whitespace-nowrap tabular-nums text-[12px] text-text-secondary">{e.reportId}</span> },
   ];

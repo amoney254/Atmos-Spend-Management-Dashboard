@@ -1,5 +1,8 @@
 "use client";
 
+import { AgentTimeline } from "@/components/agents/agent-timeline";
+import { useFollowUpFor } from "@/lib/stores/agents-store";
+
 import { UsageBar } from "@/components/primitives/usage-bar";
 import { useMemo } from "react";
 import Link from "next/link";
@@ -335,6 +338,7 @@ export function TxnDrawer({
   const { doc, clauses } = useCurrentPolicy("card");
   const details = detailsStore.useStore();
   const t = txn;
+  const followUp = useFollowUpFor(t?.id);
   return (
     <Drawer
       open={!!t}
@@ -389,6 +393,12 @@ export function TxnDrawer({
               </label>
             )}
           </div>
+          {followUp && (
+            <section aria-label="Atmos receipt follow-up">
+              <p className="mb-2 text-[12px] text-text-secondary">{followUp.status === "received" ? "Atmos collected the receipt" : "Atmos is on it"}</p>
+              <AgentTimeline followUp={followUp} />
+            </section>
+          )}
           <Field
             label={`Memo${t.memoRequired ? " (required)" : ""}`}
             htmlFor={`memo-${t.id}`}

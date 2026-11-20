@@ -1,5 +1,9 @@
 "use client";
 
+import { AgentStatusLine } from "@/components/agents/agent-timeline";
+import { useFollowUps } from "@/lib/stores/agents-store";
+import { receiptAgentStats } from "@/lib/data/agents";
+
 import { useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -295,6 +299,43 @@ function StatementDue({ loading, className }: { loading: boolean; className?: st
 
 // ---------- Row 3 ----------
 
+/** What the agents are handling, so nobody has to: receipts being chased and collected. */
+function AtmosIsOnIt() {
+  const followUps = useFollowUps();
+  const { scope } = usePropertyScope();
+  const scoped = followUps.filter((f) => !scope || f.subject.propertyCode === scope);
+  const waiting = scoped.filter((f) => f.status === "waiting").sort((a, b) => (b.events.at(-1)?.at ?? "").localeCompare(a.events.at(-1)?.at ?? ""));
+  const stats = receiptAgentStats(scoped, TODAY.slice(0, 7));
+  return (
+    <section aria-label="Atmos is on it" className="mt-4 border-t border-border pt-4">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-[14px] font-semibold text-text-primary">Atmos is on it</h3>
+        <Link href="/agents" className="text-[12px] text-text-secondary hover:text-text-primary">
+          Agents
+        </Link>
+      </div>
+      <p className="mt-1 text-[12px] tabular-nums text-text-tertiary">
+        {plural(waiting.length, "receipt")} being collected · {stats.collected} collected this month
+      </p>
+      <ul className="mt-2 flex flex-col">
+        {waiting.slice(0, 3).map((f) => (
+          <li key={f.subject.id}>
+            <Link href={f.subject.kind === "txn" ? `/card/transactions?tab=missing&txn=${f.subject.id}` : `/expenses/${f.subject.id}`} className="-mx-3 flex items-center justify-between gap-3 rounded-[12px] px-3 py-2 hover:bg-bg">
+              <span className="min-w-0">
+                <span className="block truncate text-[13px] text-text-primary">
+                  {f.subject.personName} · {f.subject.merchant}
+                </span>
+                <AgentStatusLine followUp={f} />
+              </span>
+              <span className="shrink-0 text-[12px] tabular-nums text-text-tertiary">{money(f.subject.amount)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 const WAITING_ICON: Record<WaitingItem["key"], typeof FileText> = { bills: FileText, vendors: Store, card: CreditCard, drafts: FilePen, failed: AlertTriangle };
 
 export function useWaitingOnYou() {
@@ -311,7 +352,7 @@ function WaitingOnYou({ loading, className }: { loading: boolean; className?: st
   return (
     <Card className={cn("flex flex-col", className)}>
       <div className="flex items-center justify-between gap-3">
-        <CardTitle>Waiting on you</CardTitle>
+        <CardTitle>Needs you</CardTitle>
         {total > 0 ? <span className="rounded-full bg-accent-tint px-2.5 py-0.5 text-[12px] font-medium tabular-nums text-accent-ink">{total}</span> : null}
       </div>
       {loading ? (
@@ -351,6 +392,7 @@ function WaitingOnYou({ loading, className }: { loading: boolean; className?: st
           })}
         </ul>
       )}
+      <AtmosIsOnIt />
     </Card>
   );
 }

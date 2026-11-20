@@ -77,7 +77,8 @@ export function waitingOnYou(input: { bills: Bill[]; requests: VendorRequest[]; 
   const forApproval = billsNeedingApprovalBy(scoped, userId);
   const drafts = scoped.filter((b) => b.status === "draft");
   const failed = scoped.filter((b) => b.status === "failed");
-  const missing = txns.filter((t) => (!scope || t.propertyCode === scope) && t.date >= monthStart && t.date <= today && txnMissing(t).length > 0);
+  // Receipts are the receipt agent's job ("Atmos is on it"); memos and coding need a person.
+  const missing = txns.filter((t) => (!scope || t.propertyCode === scope) && t.date >= monthStart && t.date <= today && txnMissing(t).some((m) => m !== "receipt"));
   const vendors = requests.filter((r) => r.status === "pending");
   return [
     { key: "bills", title: "Bills for approval", count: forApproval.length, amount: amount(forApproval), href: "/billpay/approvals" },

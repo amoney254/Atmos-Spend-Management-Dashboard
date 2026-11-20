@@ -49,7 +49,7 @@ describe("Overview", () => {
   it("lists what is waiting on Amanda with counts from the nav badges", () => {
     const { badges } = selectors();
     render(<OverviewView />);
-    const card = screen.getByRole("heading", { name: "Waiting on you" }).closest("[data-card]") as HTMLElement;
+    const card = screen.getByRole("heading", { name: "Needs you" }).closest("[data-card]") as HTMLElement;
     const row = (name: string) => within(card).getByRole("link", { name: new RegExp(name) });
     expect(row("Bills for approval")).toHaveAttribute("href", "/billpay/approvals");
     expect(row("Bills for approval")).toHaveTextContent(String(badges.billsForApproval));

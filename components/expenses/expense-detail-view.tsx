@@ -1,5 +1,8 @@
 "use client";
 
+import { AgentTimeline } from "@/components/agents/agent-timeline";
+import { useFollowUps } from "@/lib/stores/agents-store";
+
 import { FileText, Receipt, UploadCloud } from "lucide-react";
 import Link from "next/link";
 import { Card } from "@/components/primitives/card";
@@ -21,6 +24,8 @@ export function ExpenseDetailView({ expenseId }: { expenseId: string }) {
   const results = useExpensePolicyResults();
   const { doc, clauses } = useCurrentPolicy("expense");
   const e = expenses.find((x) => x.id === expenseId);
+  const followUps = useFollowUps();
+  const followUp = e && e.receipt === "missing" ? followUps.find((f) => f.subject.id === e.id || f.subject.id === e.cardTransactionId) : undefined;
   if (!e)
     return (
       <PageBody>
@@ -57,6 +62,12 @@ export function ExpenseDetailView({ expenseId }: { expenseId: string }) {
               No receipt yet · choose a file
               <input type="file" className="sr-only" accept="image/*,.pdf" onChange={() => { attachExpenseReceipt(e.id); recheck(e.id, "expense"); toast("Receipt attached."); }} />
             </label>
+          )}
+          {followUp && (
+            <section aria-label="Atmos receipt follow-up" className="mt-5">
+              <p className="mb-2 text-[12px] text-text-secondary">Atmos is on it</p>
+              <AgentTimeline followUp={followUp} />
+            </section>
           )}
         </Card>
         <Card className="min-w-0 flex-1 basis-[360px] p-5">
