@@ -317,7 +317,7 @@ function buildTransactions(): CardTransaction[] {
       const memoRequired = amount > 500 || m.department === "sm";
       const recent = daysAgo <= 14;
       const missRoll = rng();
-      const receipt = !receiptRequired || !(recent ? missRoll < 0.08 : missRoll < 0.02);
+      const receipt = !receiptRequired || !(recent && missRoll < 0.08);
       const memo = !memoRequired || rng() > (recent ? 0.06 : 0.01) ? `${m.category} for ${card.nickname.split(" · ")[0].toLowerCase()}` : null;
       const glMissing = recent && rng() < 0.03;
       seq++;

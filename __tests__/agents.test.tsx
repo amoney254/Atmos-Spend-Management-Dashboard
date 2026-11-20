@@ -90,9 +90,35 @@ describe("/agents", () => {
     expect(agentsStore.getState().enabled.receipts).toBe(false);
     expect(within(receipts).getAllByText("Paused").length).toBeGreaterThan(0);
     const settings = screen.getByTestId("followup-settings");
+    // Autonomous by default: guardrails, a live tone sample and the policy threshold.
+    expect(within(settings).getByTestId("guardrails")).toBeInTheDocument();
+    expect(within(settings).queryByTestId("fixed-cadence")).toBeNull();
+    expect(within(settings).getByTestId("receipt-threshold")).toHaveTextContent("Receipts over $75.00");
+    expect(within(settings).getByLabelText("Most messages per person per week")).toHaveValue("3");
+    const sample = within(settings).getByTestId("tone-sample");
+    expect(sample).toHaveTextContent(/^Hi Maria! Could you send the receipt/);
+    fireEvent.click(within(settings).getByRole("tab", { name: "Firm" }));
+    expect(sample).toHaveTextContent(/^Maria, the receipt for Home Depot Pro/);
+    // Fixed schedule reveals the old cadence instead.
+    fireEvent.click(within(settings).getByRole("tab", { name: "Fixed schedule" }));
+    expect(agentsStore.getState().settings.mode).toBe("fixed");
+    expect(within(settings).queryByTestId("guardrails")).toBeNull();
     expect(within(settings).getByLabelText("First reminder after (hours)")).toHaveValue("24");
     expect(within(settings).getByLabelText("Second reminder after (hours)")).toHaveValue("72");
     expect(within(settings).getByLabelText("Let their manager know after (days)")).toHaveValue("5");
+  });
+
+  it("every agent offers Autonomous or fixed rules, with why lines in its decision feed", () => {
+    render(<AgentsView />);
+    const coding = screen.getByTestId("agent-coding");
+    expect(within(coding).getByRole("tab", { name: "Autonomous" })).toHaveAttribute("aria-selected", "true");
+    fireEvent.click(within(coding).getByRole("tab", { name: "Fixed rules" }));
+    expect(agentsStore.getState().modes.coding).toBe("fixed");
+    expect(within(coding).getAllByText("Fixed rules: merchant mapping").length).toBeGreaterThan(0);
+    const receipts = screen.getByTestId("agent-receipts");
+    expect(within(receipts).getByText("Messages per receipt")).toBeInTheDocument();
+    expect(within(receipts).getByText("Matched from forwarded email")).toBeInTheDocument();
+    expect(receipts.querySelectorAll("[data-why]").length).toBeGreaterThan(0);
   });
 
   it("messaging channels are connected in Settings › Connections", () => {

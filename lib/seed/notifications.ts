@@ -4,8 +4,8 @@ import { USERS } from "./users";
 import { PROPERTIES, REGIONS } from "./properties";
 import { CARDS, CARD_TRANSACTIONS } from "./card";
 import { BILLS } from "./bills";
-import { buildFollowUp, receiptAgentTxns, txnSubject, formatAgentDay } from "@/lib/data/agents";
-import { TODAY } from "./now";
+import { formatAgentDay } from "@/lib/data/agents";
+import { planFollowUps } from "@/lib/data/agent-plan";
 import { BASE_VENDORS as VENDORS } from "./vendors";
 import { EXPENSES } from "./expenses";
 
@@ -165,7 +165,7 @@ const SENT_BACK_NOTE = SENT_BACK.history.find((h) => h.action === "Sent back")?.
 const SETTLED = BILLS.filter((b) => b.status === "paid" && b.payment.payDate === "2026-10-14").slice(0, 2);
 
 // The receipt agent's latest results: one receipt collected, one still being asked for.
-const AGENT = receiptAgentTxns(CARD_TRANSACTIONS, TODAY).map((t) => buildFollowUp(txnSubject(t), { received: t.receipt }));
+const AGENT = planFollowUps(CARD_TRANSACTIONS, []);
 const lastAt = (f: (typeof AGENT)[number]) => f.events.at(-1)?.at ?? "";
 const COLLECTED = AGENT.filter((f) => f.status === "received").sort((a, b) => lastAt(b).localeCompare(lastAt(a)))[0];
 const CHASING = AGENT.filter((f) => f.status === "waiting" && f.events.some((e) => e.kind === "reminder")).sort((a, b) => lastAt(b).localeCompare(lastAt(a)))[0];

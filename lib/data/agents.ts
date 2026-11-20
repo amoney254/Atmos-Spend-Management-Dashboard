@@ -13,8 +13,18 @@ export const CHANNEL_LABEL: Record<AgentChannel, string> = { sms: "Text", email:
 const CHANNEL_VERB: Record<AgentChannel, [string, string]> = { sms: ["texted", ""], email: ["emailed", ""], slack: ["messaged", " on Slack"], teams: ["messaged", " on Teams"] };
 const CHANNEL_ON: Record<AgentChannel, string> = { sms: "by text", email: "by email", slack: "on Slack", teams: "on Teams" };
 
+export type AgentMode = "autonomous" | "fixed";
+export type AgentTone = "warm" | "neutral" | "firm";
+
 export type FollowUpSettings = {
+  /** Autonomous (default): the agent decides when, where and how often, within the guardrails. Fixed: the cadence below. */
+  mode: AgentMode;
   channels: Record<AgentChannel, boolean>;
+  /** Autonomous guardrails. */
+  maxPerWeek: number;
+  tone: AgentTone;
+  escalateTo: "manager" | "finance";
+  tellBeforeEscalating: boolean;
   firstReminderHours: number;
   secondReminderHours: number;
   escalateAfterDays: number;
@@ -24,7 +34,12 @@ export type FollowUpSettings = {
 };
 
 export const DEFAULT_FOLLOWUP_SETTINGS: FollowUpSettings = {
+  mode: "autonomous",
   channels: { sms: true, email: true, slack: true, teams: true },
+  maxPerWeek: 3,
+  tone: "warm",
+  escalateTo: "manager",
+  tellBeforeEscalating: true,
   firstReminderHours: 24,
   secondReminderHours: 72,
   escalateAfterDays: 5,
@@ -32,12 +47,17 @@ export const DEFAULT_FOLLOWUP_SETTINGS: FollowUpSettings = {
   escalate: true,
 };
 
-export type FollowUpEventKind = "request" | "reminder" | "escalated" | "received" | "nudge" | "paused";
-export type FollowUpEvent = { kind: FollowUpEventKind; at: string; channel?: AgentChannel; label: string; message?: string };
+export type FollowUpEventKind = "request" | "reminder" | "escalated" | "received" | "nudge" | "paused" | "reply" | "told" | "stopped";
+/** One step in a timeline. `why` is a short factual reason for the decision. */
+export type FollowUpEvent = { kind: FollowUpEventKind; at: string; channel?: AgentChannel; label: string; message?: string; why?: string };
+/** What the agent will do next, if anything. */
+export type NextStep = { at: string; channel?: AgentChannel; label: string; why?: string };
+/** What is missing on a charge: the agent asks for exactly these. */
+export type Ask = "receipt" | "memo" | "attendees";
 
-export type FollowUpSubject = { kind: "txn" | "expense"; id: string; personId: string; personName: string; merchant: string; amount: number; postedAt: string; propertyCode: string };
+export type FollowUpSubject = { kind: "txn" | "expense"; id: string; personId: string; personName: string; merchant: string; amount: number; postedAt: string; propertyCode: string; asks?: Ask[] };
 
-export type FollowUp = { subject: FollowUpSubject; events: FollowUpEvent[]; status: "waiting" | "received" | "paused"; receivedAt?: string; manager: string };
+export type FollowUp = { subject: FollowUpSubject; events: FollowUpEvent[]; status: "waiting" | "received" | "paused"; receivedAt?: string; manager: string; mode?: AgentMode; next?: NextStep; via?: "message" | "forwarded"; messages?: number };
 
 const HOUR = 3_600_000;
 
@@ -48,7 +68,7 @@ function hash(s: string): number {
 }
 
 /** New York hour of an instant. */
-function localHour(ms: number): number {
+export function localHour(ms: number): number {
   return Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hourCycle: "h23" }).format(ms));
 }
 
@@ -134,12 +154,16 @@ export function buildFollowUp(subject: FollowUpSubject, opts: { received: boolea
   for (const n of opts.nudges ?? []) events.push({ kind: "nudge", at: n, channel: c1, label: `Nudged ${CHANNEL_ON[c1]}`, message: `Hi ${first(name)}, one more nudge on the ${subject.merchant} receipt for ${usd(subject.amount)}.` });
   if (arrival !== null && arrival <= now) events.push({ kind: "received", at: at(arrival), label: "Receipt received and matched" });
   events.sort((a, b) => a.at.localeCompare(b.at));
+  for (const e of events) if (e.kind !== "received" && e.kind !== "nudge") e.why = "On schedule";
   const status = arrival !== null && arrival <= now ? "received" : opts.paused ? "paused" : "waiting";
-  return { subject, events, status, receivedAt: arrival !== null && arrival <= now ? at(arrival) : undefined, manager };
+  const messages = events.filter((e) => e.kind === "request" || e.kind === "reminder" || e.kind === "nudge").length;
+  return { subject, events, status, receivedAt: arrival !== null && arrival <= now ? at(arrival) : undefined, manager, mode: "fixed", messages, via: "message" };
 }
 
 export function txnSubject(t: CardTransaction): FollowUpSubject {
-  return { kind: "txn", id: t.id, personId: t.cardholderId, personName: t.cardholderName, merchant: t.merchant, amount: t.amount, postedAt: `${t.date}T${t.time}:00-04:00`, propertyCode: t.propertyCode };
+  const asks: Ask[] = ["receipt"];
+  if (t.memoRequired && !t.memo) asks.push(t.category === "Meals with guests" ? "attendees" : "memo");
+  return { kind: "txn", id: t.id, personId: t.cardholderId, personName: t.cardholderName, merchant: t.merchant, amount: t.amount, postedAt: `${t.date}T${t.time}:00-04:00`, propertyCode: t.propertyCode, asks };
 }
 
 export function expenseSubject(e: Expense): FollowUpSubject {
@@ -164,7 +188,12 @@ export function receiptAgentStats(followUps: FollowUp[], monthPrefix: string) {
   const collected = followUps.filter((f) => f.status === "received" && f.receivedAt && new Date(f.receivedAt).toISOString().slice(0, 7) === monthPrefix);
   const hours = collected.map((f) => (Date.parse(f.receivedAt!) - Date.parse(f.subject.postedAt)) / HOUR);
   const afterOneReminder = collected.filter((f) => f.events.filter((e) => e.kind === "reminder").length <= 1).length;
-  return { collected: collected.length, waiting: followUps.filter((f) => f.status === "waiting").length, paused: followUps.filter((f) => f.status === "paused").length, medianHours: median(hours), afterOneReminder };
+  const messaged = collected.filter((f) => f.via !== "forwarded");
+  const messagesPerReceipt = messaged.length ? messaged.reduce((n, f) => n + (f.messages ?? f.events.filter((e) => e.kind === "request" || e.kind === "reminder").length), 0) / messaged.length : null;
+  // No human involved: nobody nudged by hand and no one else was asked.
+  const noHuman = collected.filter((f) => !f.events.some((e) => e.kind === "nudge" || e.kind === "escalated")).length;
+  const forwarded = collected.filter((f) => f.via === "forwarded").length;
+  return { collected: collected.length, waiting: followUps.filter((f) => f.status === "waiting").length, paused: followUps.filter((f) => f.status === "paused").length, medianHours: median(hours), afterOneReminder, messagesPerReceipt, noHumanShare: collected.length ? noHuman / collected.length : null, forwarded };
 }
 
 export function formatHours(h: number | null): string {

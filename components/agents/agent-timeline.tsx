@@ -1,7 +1,7 @@
 "use client";
 
 import { createElement } from "react";
-import { Check, Clock, Hash, Mail, MessagesSquare, Pause, Play, Send, Smartphone, UserRound, type LucideIcon } from "lucide-react";
+import { Check, Clock, Hash, Mail, MessageCircleReply, MessagesSquare, Pause, Play, Send, Smartphone, UserRound, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/primitives/button";
 import { CHANNEL_LABEL, formatAgentDay, formatAgentTime, type AgentChannel, type FollowUp, type FollowUpEvent } from "@/lib/data/agents";
@@ -12,8 +12,10 @@ export const CHANNEL_ICON: Record<AgentChannel, LucideIcon> = { sms: Smartphone,
 
 function eventIcon(e: FollowUpEvent): LucideIcon {
   if (e.kind === "received") return Check;
-  if (e.kind === "escalated") return UserRound;
+  if (e.kind === "escalated" || e.kind === "told") return UserRound;
   if (e.kind === "paused") return Pause;
+  if (e.kind === "stopped") return Check;
+  if (e.kind === "reply") return MessageCircleReply;
   return e.channel ? CHANNEL_ICON[e.channel] : Send;
 }
 
@@ -50,12 +52,15 @@ export function AgentTimeline({ followUp, showPreview = true, showActions = true
       <ol className="relative flex flex-col gap-3 before:absolute before:bottom-3 before:left-[0.6875rem] before:top-3 before:w-px before:bg-border" aria-label="Receipt follow-up">
         {followUp.events.map((e, i) => {
           return (
-            <li key={`${e.kind}-${e.at}-${i}`} className="relative flex items-center gap-3 text-[0.8125rem]">
+            <li key={`${e.kind}-${e.at}-${i}`} className="relative flex items-start gap-3 text-[0.8125rem]">
               <span className={cn("relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full", e.kind === "received" ? "bg-positive text-white" : "bg-surface-1 text-text-secondary shadow-[0_0_0_1px_var(--color-border-strong)]")}>
                 {createElement(eventIcon(e), { size: "0.75rem", strokeWidth: 2 })}
               </span>
-              <span className="text-text-primary">
-                {e.label} <span className="text-text-tertiary">· {formatAgentDay(e.at)}</span>
+              <span className="min-w-0">
+                <span className="block text-text-primary">
+                  {e.label} <span className="text-text-tertiary">· {formatAgentDay(e.at)}, {formatAgentTime(e.at)}</span>
+                </span>
+                {e.why && <span className="block text-[0.75rem] text-text-tertiary" data-why="">{e.why}</span>}
               </span>
             </li>
           );
@@ -65,7 +70,10 @@ export function AgentTimeline({ followUp, showPreview = true, showActions = true
             <span className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-2 text-text-tertiary">
               {followUp.status === "paused" ? <Pause size="0.75rem" /> : <Clock size="0.75rem" />}
             </span>
-            <span className="text-text-secondary">{followUp.status === "paused" ? "Follow-ups paused" : "Waiting on reply"}</span>
+            <span className="min-w-0">
+              <span className="block text-text-secondary">{followUp.status === "paused" ? "Follow-ups paused" : followUp.next ? `Next: ${followUp.next.label}` : "Waiting on reply"}</span>
+              {followUp.status !== "paused" && followUp.next?.why && <span className="block text-[0.75rem] text-text-tertiary" data-why="">{followUp.next.why}</span>}
+            </span>
           </li>
         )}
       </ol>
@@ -99,15 +107,18 @@ export function AgentTimeline({ followUp, showPreview = true, showActions = true
   );
 }
 
-/** One line for tables and lists: the latest step. */
+/** One line for tables and lists: the last action, then the next planned step. */
 export function AgentStatusLine({ followUp }: { followUp: FollowUp }) {
   const last = followUp.events.at(-1);
-  if (followUp.status === "received" && last) return <span className="text-[0.75rem] text-positive">Receipt received and matched · {formatAgentDay(last.at)}</span>;
-  if (!last) return <span className="text-[0.75rem] text-text-tertiary">ΛTMOS asks shortly</span>;
+  if (followUp.status === "received" && last) return <span className="text-[0.75rem] text-positive">{last.label} · {formatAgentDay(last.at)}</span>;
+  if (followUp.status === "paused") return <span className="text-[0.75rem] text-text-secondary">Paused</span>;
   return (
-    <span className="inline-flex items-center gap-1.5 text-[0.75rem] text-text-secondary">
-      {createElement(eventIcon(last), { size: "0.75rem", className: "shrink-0", "aria-hidden": true })}
-      {followUp.status === "paused" ? "Paused" : `${last.label} · ${formatAgentDay(last.at)}`}
+    <span className="inline-flex min-w-0 items-center gap-1.5 text-[0.75rem] text-text-secondary">
+      {last && createElement(eventIcon(last), { size: "0.75rem", className: "shrink-0", "aria-hidden": true })}
+      <span className="truncate">
+        {last ? `${last.label} · ${formatAgentDay(last.at)}` : "No message yet"}
+        {followUp.next ? <span className="text-text-tertiary"> · Next: {followUp.next.label}</span> : null}
+      </span>
     </span>
   );
 }
