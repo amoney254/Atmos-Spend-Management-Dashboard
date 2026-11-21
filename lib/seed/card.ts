@@ -1,14 +1,15 @@
 import type { AtmosCard, CardFrequency, CardStatement, CardTransaction, CardType, Department, PropertyCode, PropertyOwner } from "@/lib/types";
 import { allocate } from "@/lib/logic/allocation";
 import { addDays, diffDays, type ISODate } from "@/lib/dates";
-import { nextBusinessDay } from "@/lib/logic/business-days";
 import { fromCents, toCents } from "@/lib/logic/money";
 import { cashBackFor } from "@/lib/config/rewards";
 import { CARD_LIMIT, CARD_SUB_LIMITS } from "@/lib/config/credit";
 import { authorizeCardCharge } from "@/lib/logic/card-limits";
 import { detectRecurring } from "@/lib/logic/recurring-detection";
-import { mulberry32, pick, range, rangeInt } from "./rng";
+import { mulberry32, range, rangeInt } from "./rng";
 import { PROPERTIES, PMS_SOFTWARE } from "./properties";
+import { PLAN_DEPARTMENTS, plannedRange, plannedSpend } from "./budget-plan";
+import { autopayDate, statementClose, statementDue, statementStart } from "@/lib/logic/statement-dates";
 import { TODAY } from "./now";
 import { USERS } from "./users";
 
@@ -23,34 +24,35 @@ type Merchant = { name: string; mcc: string; category: string; department: Depar
 const MERCHANTS: Merchant[] = [
   { name: "Sysco", mcc: "5141", category: "Food and beverage", department: "fnb", gl: "5110", range: [180, 2_400], weight: 6 },
   { name: "US Foods", mcc: "5141", category: "Food and beverage", department: "fnb", gl: "5110", range: [150, 2_100], weight: 4 },
-  { name: "Restaurant Depot", mcc: "5300", category: "Food and beverage", department: "fnb", gl: "5110", range: [90, 1_400], weight: 5 },
-  { name: "Whole Foods Market", mcc: "5411", category: "Food and beverage", department: "fnb", gl: "5110", range: [40, 620], weight: 5 },
-  { name: "Instacart Business", mcc: "5411", category: "Food and beverage", department: "fnb", gl: "5110", range: [60, 540], weight: 3 },
-  { name: "Ferrara Bakery", mcc: "5462", category: "Food and beverage", department: "fnb", gl: "5110", range: [45, 380], weight: 2 },
+  { name: "Restaurant Depot", mcc: "5300", category: "Food and beverage", department: "fnb", gl: "5110", range: [140, 1_400], weight: 5 },
+  { name: "Whole Foods Market", mcc: "5411", category: "Food and beverage", department: "fnb", gl: "5110", range: [80, 620], weight: 5 },
+  { name: "Instacart Business", mcc: "5411", category: "Food and beverage", department: "fnb", gl: "5110", range: [120, 540], weight: 3 },
+  { name: "Ferrara Bakery", mcc: "5462", category: "Food and beverage", department: "fnb", gl: "5110", range: [90, 380], weight: 2 },
   { name: "Dairy Fresh Wholesale", mcc: "5451", category: "Food and beverage", department: "fnb", gl: "5110", range: [80, 720], weight: 2 },
   { name: "Total Wine and More", mcc: "5921", category: "Beverage", department: "fnb", gl: "5120", range: [120, 1_800], weight: 2 },
   { name: "Webstaurant Store", mcc: "5046", category: "China, glass and silver", department: "fnb", gl: "5130", range: [90, 1_600], weight: 3 },
   { name: "Costco Business Center", mcc: "5300", category: "Food and beverage", department: "fnb", gl: "5110", range: [120, 1_900], weight: 3 },
   { name: "Ecolab", mcc: "5169", category: "Cleaning and janitorial", department: "rooms", gl: "5240", range: [140, 1_500], weight: 2 },
-  { name: "CleanSource Janitorial", mcc: "5087", category: "Cleaning and janitorial", department: "rooms", gl: "5240", range: [60, 900], weight: 3 },
+  { name: "CleanSource Janitorial", mcc: "5087", category: "Cleaning and janitorial", department: "rooms", gl: "5240", range: [90, 900], weight: 3 },
   { name: "Uline", mcc: "5113", category: "Cleaning and janitorial", department: "rooms", gl: "5240", range: [70, 1_100], weight: 2 },
   { name: "Hotel Amenity Direct", mcc: "5139", category: "Guest amenities", department: "rooms", gl: "5220", range: [120, 1_400], weight: 3 },
   { name: "Lather and Co. Amenities", mcc: "5139", category: "Guest amenities", department: "rooms", gl: "5220", range: [200, 1_200], weight: 1 },
   { name: "Linen Outlet Pro", mcc: "5137", category: "Laundry and linen", department: "rooms", gl: "5230", range: [90, 1_300], weight: 2 },
-  { name: "Home Depot Pro", mcc: "5200", category: "Maintenance and repairs", department: "pom", gl: "6510", range: [35, 1_800], weight: 6 },
-  { name: "Lowe's", mcc: "5200", category: "Maintenance and repairs", department: "pom", gl: "6510", range: [30, 1_200], weight: 3 },
+  { name: "Home Depot Pro", mcc: "5200", category: "Maintenance and repairs", department: "pom", gl: "6510", range: [70, 1_800], weight: 6 },
+  { name: "Lowe's", mcc: "5200", category: "Maintenance and repairs", department: "pom", gl: "6510", range: [60, 1_200], weight: 3 },
   { name: "Grainger", mcc: "5085", category: "Maintenance and repairs", department: "pom", gl: "6510", range: [60, 2_200], weight: 3 },
-  { name: "Ace Hardware", mcc: "5251", category: "Maintenance and repairs", department: "pom", gl: "6510", range: [12, 260], weight: 3 },
+  { name: "Ace Hardware", mcc: "5251", category: "Maintenance and repairs", department: "pom", gl: "6510", range: [40, 260], weight: 3 },
   { name: "SiteOne Landscape Supply", mcc: "5261", category: "Grounds and landscaping", department: "pom", gl: "6520", range: [60, 900], weight: 1 },
-  { name: "Staples", mcc: "5111", category: "Office supplies", department: "ag", gl: "6130", range: [20, 480], weight: 4 },
-  { name: "Amazon Business", mcc: "5999", category: "Office supplies", department: "ag", gl: "6130", range: [15, 650], weight: 5 },
+  { name: "Staples", mcc: "5111", category: "Office supplies", department: "ag", gl: "6130", range: [45, 480], weight: 4 },
+  { name: "Amazon Business", mcc: "5999", category: "Office supplies", department: "ag", gl: "6130", range: [40, 650], weight: 5 },
   { name: "Zoom", mcc: "5734", category: "Software", department: "its", gl: "6420", range: [16, 220], weight: 1 },
   { name: "Adobe", mcc: "5734", category: "Software", department: "its", gl: "6420", range: [30, 180], weight: 1 },
   { name: "Canva", mcc: "5734", category: "Software", department: "its", gl: "6420", range: [15, 120], weight: 1 },
   { name: "Best Buy Business", mcc: "5732", category: "Electronics", department: "its", gl: "6410", range: [80, 1_600], weight: 1 },
   { name: "Google Ads", mcc: "7311", category: "Advertising", department: "sm", gl: "6210", range: [250, 3_200], weight: 2 },
   { name: "Meta Ads", mcc: "7311", category: "Advertising", department: "sm", gl: "6210", range: [150, 2_400], weight: 2 },
-  { name: "Vistaprint", mcc: "7338", category: "Printing and collateral", department: "sm", gl: "6230", range: [40, 900], weight: 2 },
+  { name: "Vistaprint", mcc: "7338", category: "Printing and collateral", department: "sm", gl: "6230", range: [90, 900], weight: 2 },
+  { name: "FedEx Office", mcc: "7338", category: "Printing and collateral", department: "sm", gl: "6230", range: [60, 1_200], weight: 2 },
 ];
 
 export const CARD_CATEGORIES = [...new Set([...MERCHANTS.map((m) => m.category), "Ground transportation", "Meals with guests", "Gift cards", "Furniture and fixtures"])];
@@ -112,7 +114,9 @@ function buildCards(): AtmosCard[] {
   CARDHOLDERS.forEach((h, i) => {
     const r = mulberry32(600 + i);
     const isGm = h.role === "General Manager";
-    const limit = isGm ? 25_000 : h.title === "Executive Chef" || h.title === "F&B Director" ? 15_000 : h.title === "Chief Engineer" ? 10_000 : 5_000;
+    // Monthly limits sized to each role's share of its hotel's card budget (design/NUMBERS.md).
+    const grand = PROPERTIES.find((p) => p.code === h.property)?.brand === "Hotelify Grand";
+    const limit = isGm ? (grand ? 100_000 : 60_000) : h.title === "Executive Chef" || h.title === "F&B Director" ? (grand ? 90_000 : 50_000) : h.title === "Chief Engineer" || h.title === "Executive Housekeeper" ? 40_000 : 25_000;
     cards.push({
       id: `C-${String(i + 1).padStart(2, "0")}`,
       last4: last4(r, h.id === "u-ortiz" ? "4821" : undefined),
@@ -278,84 +282,101 @@ export const KNOWN_MERCHANTS: { name: string; mcc: string; category: string; gl:
 export const CARDS: AtmosCard[] = [...PHYSICAL_CARDS, ...VIRTUAL_CARDS];
 
 
-function weightedMerchant(r: () => number, allowed: string[]): Merchant {
-  const pool = MERCHANTS.filter((m) => allowed.includes(m.category));
-  const list = pool.length ? pool : MERCHANTS;
-  const total = list.reduce((s, m) => s + m.weight, 0);
-  let x = r() * total;
-  for (const m of list) {
-    x -= m.weight;
-    if (x <= 0) return m;
-  }
-  return list[0];
-}
 
 /** The per-charge limit on physical cards; larger charges wait for GM approval. */
-const PER_CHARGE_LIMIT = 2_000;
+const PER_CHARGE_LIMIT = 5_000;
 
-/** Physical card spend. Software and advertising go on virtual cards. */
+/** A long-tailed amount in a merchant's range: mostly small tickets, a few large ones. */
+function ticket(r: () => number, [lo, hi]: [number, number]): number {
+  return Math.round(lo * (hi / lo) ** (r() ** 0.7) * 100) / 100;
+}
+
+/** Physical card spend, drawn from each property's card budget by department (lib/seed/budget-plan.ts). Software and advertising go on virtual cards. */
 function buildTransactions(): CardTransaction[] {
   const txns: CardTransaction[] = [];
   const usable = PHYSICAL_CARDS.filter((c) => c.status !== "closed").map((c) => ({ ...c, allowedCategories: c.allowedCategories.filter((x) => x !== "Software" && x !== "Advertising") }));
   const days = diffDays(TXN_WINDOW_START, TODAY) + 1;
-  let seq = 0;
+  const owed = new Map<string, number>();
+  const usedThisMonth = new Map<string, number>();
+  const pools = new Map<Department, Merchant[]>();
+  for (const m of MERCHANTS) if (m.category !== "Software" && m.category !== "Advertising") pools.set(m.department, [...(pools.get(m.department) ?? []), m]);
+  let seq = 10_000;
   for (let d = 0; d < days; d++) {
     const date = addDays(TXN_WINDOW_START, d);
     const wd = new Date(`${date}T00:00:00Z`).getUTCDay();
-    const n = wd === 0 || wd === 6 ? rangeInt(rng, 4, 7) : rangeInt(rng, 9, 13);
-    for (let k = 0; k < n; k++) {
-      const card = pick(rng, usable);
-      if (card.status === "frozen" && date > "2026-10-02") continue;
-      const m = weightedMerchant(rng, card.allowedCategories);
-      const amount = Math.round(range(rng, m.range[0], m.range[1]) * 100) / 100;
-      const daysAgo = diffDays(date, TODAY);
-      rng(); // the old random-decline roll, kept so later draws stay put; declines are seeded on purpose below
-      const declined = false;
-      const status = declined ? "declined" : daysAgo <= 2 && rng() < 0.7 ? "pending" : "cleared";
-      const cb = cashBackFor(m.name, m.mcc);
-      const receiptRequired = amount > 75;
-      const memoRequired = amount > 500 || m.department === "sm";
-      const recent = daysAgo <= 14;
-      const missRoll = rng();
-      const receipt = !receiptRequired || !(recent && missRoll < 0.08);
-      const memo = !memoRequired || rng() > (recent ? 0.06 : 0.01) ? `${m.category} for ${card.nickname.split(" · ")[0].toLowerCase()}` : null;
-      const glMissing = recent && rng() < 0.03;
-      seq++;
-      txns.push({
-        id: `T-${String(seq).padStart(4, "0")}`,
-        merchant: m.name,
-        mcc: m.mcc,
-        category: m.category,
-        department: m.department,
-        glAccount: glMissing ? null : m.gl,
-        amount,
-        date,
-        time: `${String(rangeInt(rng, 6, 21)).padStart(2, "0")}:${String(rangeInt(rng, 0, 59)).padStart(2, "0")}`,
-        cardId: card.id,
-        cardLast4: card.last4,
-        cardholderId: card.cardholderId,
-        cardholderName: card.cardholderName,
-        propertyCode: card.propertyCode,
-        cashBackRate: declined ? 0 : cb.rate,
-        cashBack: declined ? 0 : fromCents(Math.round(toCents(amount) * cb.rate)),
-        status,
-        flagged: false,
-        receipt: declined ? true : receipt,
-        memo: declined ? null : memo,
-        receiptRequired: declined ? false : receiptRequired,
-        memoRequired: declined ? false : memoRequired,
-      });
+    // Purchases bunch on weekdays: a week's budget lands 1.2× on weekdays and 0.5× on weekends.
+    const dayWeight = wd === 0 || wd === 6 ? 0.5 : 1.2;
+    const daysAgo = diffDays(date, TODAY);
+    for (const p of PROPERTIES) {
+      const cards = usable.filter((c) => c.propertyCode === p.code && !(c.status === "frozen" && date > "2026-10-02"));
+      for (const dept of PLAN_DEPARTMENTS) {
+        const pool = pools.get(dept);
+        if (!pool?.length) continue;
+        const key = `${p.code}:${dept}`;
+        let budget = (owed.get(key) ?? 0) + plannedSpend(p, date, dept).card * dayWeight;
+        for (let guard = 0; guard < 60; guard++) {
+          const total = pool.reduce((s, m) => s + m.weight, 0);
+          let x = rng() * total;
+          const m = pool.find((mm) => (x -= mm.weight) <= 0) ?? pool[0];
+          const amount = ticket(rng, m.range);
+          if (amount > budget) break;
+          const monthKey = (c: AtmosCard) => `${c.id}:${date.slice(0, 7)}`;
+          const eligible = cards.filter((c) => c.allowedCategories.includes(m.category) && (usedThisMonth.get(monthKey(c)) ?? 0) + amount <= c.monthlyLimit * 0.92);
+          const card = eligible.length ? eligible[Math.floor(rng() * eligible.length)] : null;
+          if (!card) break;
+          budget -= amount;
+          usedThisMonth.set(monthKey(card), (usedThisMonth.get(monthKey(card)) ?? 0) + amount);
+          const status = daysAgo <= 2 && rng() < 0.7 ? "pending" : "cleared";
+          const cb = cashBackFor(m.name, m.mcc);
+          const receiptRequired = amount > 75;
+          const memoRequired = amount > 500 || m.department === "sm";
+          const recent = daysAgo <= 14;
+          const receipt = !receiptRequired || !(recent && rng() < 0.02);
+          const memo = !memoRequired || rng() > (recent ? 0.03 : 0.005) ? `${m.category} for ${card.nickname.split(" · ")[0].toLowerCase()}` : null;
+          const glMissing = recent && rng() < 0.006;
+          seq++;
+          txns.push({
+            id: `T-${seq}`,
+            merchant: m.name,
+            mcc: m.mcc,
+            category: m.category,
+            department: m.department,
+            glAccount: glMissing ? null : m.gl,
+            amount,
+            date,
+            time: `${String(rangeInt(rng, 6, 21)).padStart(2, "0")}:${String(rangeInt(rng, 0, 59)).padStart(2, "0")}`,
+            cardId: card.id,
+            cardLast4: card.last4,
+            cardholderId: card.cardholderId,
+            cardholderName: card.cardholderName,
+            propertyCode: card.propertyCode,
+            cashBackRate: cb.rate,
+            cashBack: fromCents(Math.round(toCents(amount) * cb.rate)),
+            status,
+            flagged: false,
+            receipt,
+            memo,
+            receiptRequired,
+            memoRequired,
+          });
+        }
+        owed.set(key, budget);
+      }
     }
   }
   // A few ordinary exceptions, on purpose and nothing more (well under 1% of
   // charges): one merchant double-charge Atmos caught, one charge above the
   // per-charge limit waiting on the GM, and two everyday declines.
-  const id = () => `T-${String(txns.length + 1).padStart(4, "0")}`;
+  let extra = 90_000;
+  const id = () => `T-${++extra}`;
   const recent = txns.filter((t) => t.status === "cleared" && diffDays(t.date, TODAY) <= 30);
   const once = recent[11 % recent.length];
   txns.push({ ...once, id: id(), time: once.time.replace(/:(\d)/, ":5"), flagged: true, flagReason: `Charged twice by the merchant: same amount and day as ${once.id}. Refund requested.` });
-  const big = [...recent].sort((a, b) => b.amount - a.amount).find((t) => diffDays(t.date, TODAY) <= 4 && t.amount > PER_CHARGE_LIMIT);
+  // One large equipment order above the per-charge limit, waiting on the GM.
+  const big = [...txns].sort((a, b) => b.amount - a.amount).find((t) => t.status === "cleared" && diffDays(t.date, TODAY) <= 4 && t.department === "pom");
   if (big) {
+    big.amount = PER_CHARGE_LIMIT + 860;
+    big.cashBack = fromCents(Math.round(toCents(big.amount) * big.cashBackRate));
     big.status = "pending";
     big.flagged = true;
     big.flagReason = `Above the $${PER_CHARGE_LIMIT.toLocaleString("en-US")} per-charge limit on this card · waiting on GM approval`;
@@ -515,15 +536,16 @@ function tierDemoTxns(): CardTransaction[] {
   ];
 }
 
-/** A furniture order at Hotelify Airport that would have taken it over its card sub-limit. */
+/** A lobby furniture order at Hotelify Airport that would have taken it over its card sub-limit. */
 function subLimitDecline(existing: CardTransaction[]): CardTransaction {
   const base = existing.find((t) => t.cardholderId === "u-sam" && t.status !== "declined")!;
   const p = PROPERTIES.find((x) => x.code === base.propertyCode)!;
   const cycle = existing.filter((t) => t.propertyCode === p.code && t.status !== "declined" && t.date >= "2026-10-01" && t.date < "2026-10-15");
   const used = fromCents(cycle.reduce((s, t) => s + toCents(t.amount), 0));
   const company = fromCents(existing.filter((t) => t.status !== "declined" && t.date >= "2026-10-01" && t.date < "2026-10-15").reduce((s, t) => s + toCents(t.amount), 0));
-  const amount = 21_480;
-  const auth = authorizeCardCharge(amount, { name: p.name, used, limit: CARD_SUB_LIMITS[p.brand] }, { used: company, limit: CARD_LIMIT });
+  // A lobby furniture order sized just past what is left of the sub-limit.
+  const amount = Math.ceil((CARD_SUB_LIMITS[p.code] - used + 1_480) / 10) * 10;
+  const auth = authorizeCardCharge(amount, { name: p.name, used, limit: CARD_SUB_LIMITS[p.code] }, { used: company, limit: CARD_LIMIT });
   return {
     ...base,
     id: "T-5007",
@@ -552,44 +574,104 @@ export const CARD_TRANSACTIONS: CardTransaction[] = [...BASE_TXNS, subLimitDecli
 
 export const CARD_CHARGE_ARCHIVE: CardTransaction[] = ARCHIVE.sort((a, b) => a.date.localeCompare(b.date));
 
-function statementDueDate(periodStart: ISODate): ISODate {
-  return nextBusinessDay(addDays(periodStart, 45));
-}
+// ---------- Monthly totals and statements ----------
+// Inside the 90-day window every charge is a record. Before it, each
+// property's physical card spend is the budget plan's card amount for those
+// days (what the generator spends day by day), plus the virtual and
+// recurring charges kept in the archive. One table feeds the statements, the
+// 13-month charts (lib/seed/spend-history.ts) and cash back year to date, so
+// they tie.
 
-function monthSums(month: string): { balance: number; cashBack: number } {
-  const ts = CARD_TRANSACTIONS.filter((t) => t.date.startsWith(month) && t.status !== "declined");
-  return {
-    balance: fromCents(ts.reduce((s, t) => s + toCents(t.amount), 0)),
-    cashBack: fromCents(ts.reduce((s, t) => s + toCents(t.cashBack), 0)),
-  };
-}
+export const CARD_HISTORY_MONTHS = ["2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10"];
+export type CardMonth = { card: number; cashBack: number; byDepartment: Partial<Record<Department, number>> };
 
-// May–Jul fall before the 90-day transaction window; their totals come from
-// the statement archive. Aug–Oct are summed from transactions.
-/** Cash back on the Jan–Apr 2026 statements, from the statement archive. */
-export const CASH_BACK_ARCHIVE_2026 = 13_918.53;
-
-const ARCHIVED: Record<string, { balance: number; cashBack: number }> = {
-  "2026-05": { balance: 248_612.44, cashBack: 3_620.18 },
-  "2026-06": { balance: 271_904.07, cashBack: 3_977.41 },
-  "2026-07": { balance: 263_118.9, cashBack: 3_842.66 },
+const monthEnd = (m: string) => {
+  const [y, mm] = m.split("-").map(Number);
+  return new Date(Date.UTC(y, mm, 0)).toISOString().slice(0, 10);
 };
 
+function buildCardMonthly(): Record<PropertyOwner, Record<string, CardMonth>> {
+  const owners: PropertyOwner[] = [...PROPERTIES.map((p) => p.code), "GROUP"];
+  const live = [...CARD_TRANSACTIONS, ...ARCHIVE].filter((t) => t.status !== "declined");
+  // Each property's own cash back per dollar on physical cards, from the detailed window.
+  const rate = new Map<PropertyOwner, number>();
+  const mix = new Map<PropertyOwner, Partial<Record<Department, number>>>();
+  for (const o of owners) {
+    const own = CARD_TRANSACTIONS.filter((t) => t.status !== "declined" && t.propertyCode === o && t.id.length >= 7 && /^T-\d{5}$/.test(t.id));
+    const amt = own.reduce((s, t) => s + t.amount, 0);
+    rate.set(o, amt ? own.reduce((s, t) => s + t.cashBack, 0) / amt : 0);
+    const dm: Partial<Record<Department, number>> = {};
+    for (const t of own) dm[t.department] = (dm[t.department] ?? 0) + t.amount / (amt || 1);
+    mix.set(o, dm);
+  }
+  const out = {} as Record<PropertyOwner, Record<string, CardMonth>>;
+  for (const o of owners) {
+    out[o] = {};
+    const p = PROPERTIES.find((x) => x.code === o);
+    for (const m of CARD_HISTORY_MONTHS) {
+      const start = `${m}-01`;
+      const end = monthEnd(m);
+      const recs = live.filter((t) => t.propertyCode === o && t.date >= start && t.date <= end);
+      const cents = { card: 0, cb: 0 };
+      const dept: Partial<Record<Department, number>> = {};
+      for (const t of recs) {
+        cents.card += toCents(t.amount);
+        cents.cb += toCents(t.cashBack);
+        dept[t.department] = (dept[t.department] ?? 0) + toCents(t.amount);
+      }
+      // Physical card days before the detailed window come from the plan.
+      if (p && start < TXN_WINDOW_START) {
+        const planEnd = end < TXN_WINDOW_START ? end : addDays(TXN_WINDOW_START, -1);
+        const planned = Math.round(plannedRange(p, start, planEnd, PLAN_DEPARTMENTS).card * 100);
+        cents.card += planned;
+        cents.cb += Math.round(planned * (rate.get(o) ?? 0));
+        for (const [d, share] of Object.entries(mix.get(o) ?? {})) dept[d as Department] = (dept[d as Department] ?? 0) + Math.round(planned * (share ?? 0));
+      }
+      // Department cents carry the rounding so they sum to the month exactly.
+      const keys = Object.keys(dept) as Department[];
+      const dsum = keys.reduce((s, k) => s + (dept[k] ?? 0), 0);
+      if (keys.length && dsum !== cents.card) dept[keys[0]] = (dept[keys[0]] ?? 0) + (cents.card - dsum);
+      out[o][m] = { card: fromCents(cents.card), cashBack: fromCents(cents.cb), byDepartment: Object.fromEntries(keys.map((k) => [k, fromCents(dept[k] ?? 0)])) };
+    }
+  }
+  return out;
+}
+
+/** Card spend and cash back per owner and month, Oct 2025 – Oct 2026. */
+export const CARD_MONTHLY: Record<PropertyOwner, Record<string, CardMonth>> = buildCardMonthly();
+
+export function cardMonthTotal(month: string): { balance: number; cashBack: number } {
+  let c = 0;
+  let cb = 0;
+  for (const o of Object.keys(CARD_MONTHLY) as PropertyOwner[]) {
+    c += toCents(CARD_MONTHLY[o][month]?.card ?? 0);
+    cb += toCents(CARD_MONTHLY[o][month]?.cashBack ?? 0);
+  }
+  return { balance: fromCents(c), cashBack: fromCents(cb) };
+}
+
+/** Cash back on the Jan–Apr 2026 statements. */
+export const CASH_BACK_ARCHIVE_2026 = fromCents(["2026-01", "2026-02", "2026-03", "2026-04"].reduce((s, m) => s + toCents(cardMonthTotal(m).cashBack), 0));
+
+/**
+ * Statements per calendar month (lib/logic/statement-dates.ts): closes on the
+ * last day, due 21 days later, autopay 3 days before the due date. A
+ * statement is paid once its autopay date has passed.
+ */
 export const CARD_STATEMENTS: CardStatement[] = ["2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10"].map((month) => {
-  const start = `${month}-01`;
-  const end = addDays(`${month.slice(0, 5)}${String(Number(month.slice(5)) + 1).padStart(2, "0")}-01`, -1);
-  const sums = ARCHIVED[month] ?? monthSums(month);
-  const dueDate = statementDueDate(start);
-  const paid = dueDate < TODAY;
+  const sums = cardMonthTotal(month);
+  const dueDate = statementDue(month);
+  const auto = autopayDate(month);
+  const paid = auto <= TODAY;
   return {
     id: `S-${month}`,
-    periodStart: start,
-    periodEnd: end,
+    periodStart: statementStart(month),
+    periodEnd: statementClose(month),
     balance: sums.balance,
     cashBack: sums.cashBack,
     dueDate,
     status: paid ? "paid" : "due",
-    paidDate: paid ? dueDate : null,
+    paidDate: paid ? auto : null,
   };
 });
 

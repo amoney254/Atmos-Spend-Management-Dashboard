@@ -93,8 +93,8 @@ describe("FlexPay sub-limits", () => {
 
   it("sets each property's sub-limit by brand and keeps every property inside it", () => {
     expect(byProperty["NYC-MID"].limit).toBe(FLEXPAY_SUB_LIMITS["Hotelify Grand"]);
-    expect(byProperty["BOS-HBR"].limit).toBe(120_000);
-    expect(byProperty["ORD-APT"].limit).toBe(60_000);
+    expect(byProperty["BOS-HBR"].limit).toBe(200_000);
+    expect(byProperty["ORD-APT"].limit).toBe(100_000);
     for (const p of Object.values(byProperty)) expect(p.used).toBeLessThanOrEqual(p.limit);
   });
 

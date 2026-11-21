@@ -41,16 +41,37 @@ const OUTLET_NAMES: Record<PropertyCode, string[]> = {
 
 const GROUP_NAMES = ["Atlas Insurance", "Northwind Robotics", "Bluewater Medical", "Cedar Health Summit", "Pioneer Logistics", "Vantage Software", "Summit Realty", "Keystone Bank", "Harborview Law", "Crescent Media"];
 
-/** Budgeted AP cost per occupied room, MTD, by department (scaled per property). */
-const BUDGET_PER_OCC_ROOM: Partial<Record<Department, number>> = {
-  rooms: 4.0,
-  fnb: 5.0,
-  ag: 0.5,
-  sm: 0.35,
-  utilities: 2.0,
-  its: 0.2,
-  pom: 0.25,
-  nonop: 0.1,
+/**
+ * Budgeted non-payroll operating cost per occupied room, by brand and USALI
+ * department (design/NUMBERS.md): 26% of revenue per occupied room (Grand
+ * $395, Select $290, Express $205), split by each brand's department mix.
+ * Each property's budget is this ±5%.
+ */
+export const BUDGET_PER_OCC_ROOM: Record<Property["brand"], Partial<Record<Department, number>>> = {
+  "Hotelify Grand": { fnb: 38.5, rooms: 15.4, utilities: 12.3, pom: 10.3, ag: 12.3, sm: 8.2, its: 4.1, nonop: 1.5 },
+  "Hotelify Select": { fnb: 28.3, rooms: 11.3, utilities: 9.0, pom: 7.5, ag: 9.0, sm: 6.0, its: 3.0, nonop: 1.1 },
+  "Hotelify Express": { fnb: 5.3, rooms: 16.0, utilities: 9.6, pom: 7.5, ag: 7.5, sm: 4.8, its: 2.7 },
+};
+
+/**
+ * Occupancy by month relative to October, by market (Jan … Dec). Miami Beach
+ * peaks in winter; Seattle, Boston, Chicago, Denver and San Francisco in
+ * summer; Charleston, Nashville and Austin in spring and fall; New York in
+ * the fall and December.
+ */
+export const SEASON_CURVE: Record<PropertyCode, number[]> = {
+  "NYC-MID": [-12, -10, -5, -1, 1, 0, -2, -3, 2, 0, 1, 3],
+  "BOS-HBR": [-14, -11, -7, -3, 2, 6, 8, 8, 4, 0, -6, -10],
+  "CHS-KNG": [-10, -6, 2, 5, 6, 3, 1, -3, -2, 0, -4, -8],
+  "MIA-RBY": [8, 10, 9, 3, -4, -8, -7, -10, -14, 0, 2, 6],
+  "NSH-GUL": [-12, -8, -2, 3, 5, 4, 3, 1, 1, 0, -3, -6],
+  "ORD-APT": [-10, -8, -4, -1, 3, 6, 7, 6, 3, 0, -5, -9],
+  "AUS-CON": [-6, -2, 6, 3, 2, -1, -3, -4, -3, 0, -2, -7],
+  "DEN-LDO": [-9, -6, -3, -5, 1, 7, 9, 8, 4, 0, -6, -7],
+  "SFO-UNS": [-10, -7, -3, 0, 2, 5, 6, 6, 4, 0, -4, -9],
+  "LAX-DTN": [-5, -3, 0, 1, 2, 4, 6, 6, 1, 0, -3, -4],
+  "SAN-GAS": [-6, -3, 1, 2, 4, 7, 9, 9, 2, 0, -4, -5],
+  "SEA-PKE": [-12, -9, -5, -2, 3, 8, 10, 10, 5, 0, -7, -9],
 };
 
 /**
@@ -114,16 +135,15 @@ function buildProperty(base: Base, i: number): Property {
   const headcount = Math.round(base.rooms * (isGrand ? range(rng, 0.62, 0.72) : isExpress ? range(rng, 0.26, 0.34) : range(rng, 0.4, 0.5)));
   // Cash now comes from the bank's virtual accounts (lib/seed/banking.ts); this draw keeps the seed sequence stable.
   range(rng, 2_100, 3_400);
-  const scale = isGrand ? 1.18 : isExpress ? 0.82 : 1;
   const budgetCostPerOccupiedRoom: Partial<Record<Department, number>> = {};
-  for (const [dept, v] of Object.entries(BUDGET_PER_OCC_ROOM) as [Department, number][]) {
-    budgetCostPerOccupiedRoom[dept] = Math.round(v * scale * range(rng, 0.95, 1.05) * 100) / 100;
+  const drift = range(rng, 0.95, 1.05);
+  for (const [dept, v] of Object.entries(BUDGET_PER_OCC_ROOM[base.brand]) as [Department, number][]) {
+    budgetCostPerOccupiedRoom[dept] = Math.round(v * drift * range(rng, 0.98, 1.02) * 100) / 100;
   }
 
-  const seasonal = [-9, -7, -2, 1, 3, 6, 8, 7, 2];
   const occupancyByMonth: Record<string, number> = {};
-  seasonal.forEach((delta, m) => {
-    occupancyByMonth[`2026-${String(m + 1).padStart(2, "0")}`] = Math.round(Math.min(97, typical + delta + range(rng, -3, 3)) * 10) / 10;
+  SEASON_CURVE[base.code].slice(0, 9).forEach((delta, m) => {
+    occupancyByMonth[`2026-${String(m + 1).padStart(2, "0")}`] = Math.round(Math.max(48, Math.min(97, typical + delta + range(rng, -2, 2))) * 10) / 10;
   });
 
   rangeInt(rng, 0, isGrand ? 9 : 4);

@@ -18,7 +18,7 @@ describe("Property detail", () => {
   });
 
   it("the Invoices tab shows B-1001 and hides the Property column", () => {
-    navState.search = "tab=bills";
+    navState.search = "tab=bills&q=INV-88213";
     render(<PropertyDetailView code="NYC-MID" />);
     expect(screen.getByText("Scoped to Hotelify Midtown")).toBeInTheDocument();
     const table = screen.getByRole("table");

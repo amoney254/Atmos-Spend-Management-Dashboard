@@ -173,7 +173,7 @@ export function expenseSubject(e: Expense): FollowUpSubject {
 /** Charges the receipt agent works on: receipts required, not virtual cards, in the last 30 days. */
 export function receiptAgentTxns(txns: CardTransaction[], today: string): CardTransaction[] {
   const since = new Date(Date.parse(`${today}T00:00:00Z`) - 30 * 24 * HOUR).toISOString().slice(0, 10);
-  return txns.filter((t) => t.status !== "declined" && t.receiptRequired && !t.cardId.startsWith("VC-") && t.date >= since && t.date <= today && (!t.receipt || hash(`${t.id}:agent`) % 10 < 7));
+  return txns.filter((t) => t.status !== "declined" && t.receiptRequired && !t.cardId.startsWith("VC-") && t.date >= since && t.date <= today && (!t.receipt || hash(`${t.id}:agent`) % 100 < 8));
 }
 
 export function median(values: number[]): number | null {

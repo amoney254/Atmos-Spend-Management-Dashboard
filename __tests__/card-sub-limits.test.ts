@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { authorizeCardCharge } from "@/lib/logic/card-limits";
 import { CARD_TRANSACTIONS } from "@/lib/seed/card";
-import { CARD_SUB_LIMITS } from "@/lib/config/credit";
+import { CARD_LIMIT, CARD_SUB_LIMITS } from "@/lib/config/credit";
 
 describe("card sub-limits", () => {
   it("declines a charge that would exceed the property sub-limit", () => {
@@ -15,10 +15,13 @@ describe("card sub-limits", () => {
 
   it("seeds the Hotelify Airport decline with its reason", () => {
     const t = CARD_TRANSACTIONS.find((x) => x.id === "T-5007")!;
-    expect(t).toMatchObject({ propertyCode: "ORD-APT", status: "declined", declineReason: "Over Hotelify Airport card sub-limit", amount: 21_480 });
+    expect(t).toMatchObject({ propertyCode: "ORD-APT", status: "declined", declineReason: "Over Hotelify Airport card sub-limit" });
+    const used = CARD_TRANSACTIONS.filter((x) => x.propertyCode === "ORD-APT" && x.status !== "declined" && x.date >= "2026-10-01" && x.date < "2026-10-15").reduce((s, x) => s + x.amount, 0);
+    expect(used + t.amount).toBeGreaterThan(CARD_SUB_LIMITS["ORD-APT"]);
   });
 
-  it("sets sub-limits by brand, with Group at $100,000", () => {
-    expect(CARD_SUB_LIMITS).toEqual({ "Hotelify Grand": 60_000, "Hotelify Select": 40_000, "Hotelify Express": 25_000, Group: 100_000 });
+  it("sets sub-limits by revenue share that, with Group, sum to the $3M card limit", () => {
+    expect(Object.values(CARD_SUB_LIMITS).reduce((a, b) => a + b, 0)).toBe(CARD_LIMIT);
+    expect(CARD_SUB_LIMITS["MIA-RBY"]).toBeGreaterThan(CARD_SUB_LIMITS["DEN-LDO"]);
   });
 });

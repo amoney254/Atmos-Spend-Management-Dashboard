@@ -54,23 +54,43 @@ function last4For(id: string): string {
   return String((h >>> 0) % 10_000).padStart(4, "0");
 }
 
-/** Balances the bank reports today. */
+/** Cash out of an Operating virtual account over the next 4 weeks (Oct 19 – Nov 15): ACH invoices still to go out and open FlexPay repayments. */
+export function operatingCashOutNext4Weeks(owner: PropertyCode | "GROUP"): number {
+  const end = addDays(TODAY, 27);
+  const id = virtualAccountId("operating", owner);
+  let cents = 0;
+  for (const b of BILLS) {
+    if (resolvePayingAccountId(b) !== id) continue;
+    if (b.payment.flexpay) {
+      const loan = loanForBill(b, "", OVERDUE_FLEXPAY_BILL_IDS);
+      const open = b.status === "needs-approval" || loan?.status === "scheduled" || loan?.status === "active";
+      const date = loan?.repayDate ?? b.payment.flexpay.repayDate;
+      if (open && date >= TODAY && date <= end) cents += toCents(loan?.totalRepay ?? b.payment.flexpay.totalRepay);
+    } else if ((b.status === "scheduled" || b.status === "needs-approval") && b.payment.payDate >= TODAY && b.payment.payDate <= end) cents += toCents(b.total);
+  }
+  return fromCents(cents);
+}
+
+/**
+ * Balances the bank reports today. Operating covers 1.35–1.9× its next 4
+ * weeks of cash out; Payroll holds about one biweekly run; Reserve is what
+ * monthly funding at RESERVE_FUNDING_RATE leaves after capex (the activity
+ * below is built backward from it).
+ */
 function targetBalance(purpose: BankAccountPurpose, owner: PropertyCode | "GROUP"): number {
-  if (owner === "GROUP") return 186_450;
+  if (owner === "GROUP") return Math.max(186_450, Math.round((operatingCashOutNext4Weeks("GROUP") * 1.45) / 100) * 100);
   const p = BY_CODE.get(owner)!;
   const r = mulberry32(9_100 + PROPERTIES.indexOf(p) * 13 + (purpose === "operating" ? 0 : purpose === "payroll" ? 1 : 2));
   const size = (p.rooms - 164) / (448 - 164);
-  if (purpose === "operating") return owner === "NYC-MID" ? 1_120_400 : Math.round((150_000 + size * 1_000_000 * range(r, 0.92, 1.06)) / 100) * 100;
-  if (purpose === "payroll") return Math.round((60_000 + size * 200_000 * range(r, 0.9, 1.0)) / 100) * 100;
+  if (purpose === "operating") return owner === "NYC-MID" ? Math.max(1_120_400, Math.round((operatingCashOutNext4Weeks(owner) * 1.6) / 100) * 100) : Math.round((operatingCashOutNext4Weeks(owner) * range(r, 1.35, 1.9)) / 100) * 100;
+  if (purpose === "payroll") return Math.round((PAYROLL_PER_RUN[owner] * range(r, 1.0, 1.08)) / 100) * 100;
   if (owner === "NYC-MID") return 380_000;
   if (owner === "MIA-RBY") return 455_000;
   return Math.round((120_000 + size * 480_000 * range(r, 0.85, 1.0)) / 100) * 100;
 }
 
-/** Each property's biweekly payroll, moved to its Payroll virtual account two business days before the run. */
-export const PAYROLL_PER_RUN: Record<PropertyCode, number> = Object.fromEntries(
-  PROPERTIES.map((p) => [p.code, Math.round(Math.min(p.headcount * 1_150, targetBalance("operating", p.code) * 0.28) / 10) * 10])
-) as Record<PropertyCode, number>;
+/** Each property's biweekly payroll (about $2,000 a head), moved to its Payroll virtual account two business days before the run. */
+export const PAYROLL_PER_RUN: Record<PropertyCode, number> = Object.fromEntries(PROPERTIES.map((p) => [p.code, Math.round((p.headcount * 2_000) / 10) * 10])) as Record<PropertyCode, number>;
 
 /** Payroll runs every other Friday; the anchor run was Oct 9, 2026. */
 export function payrollRuns(from: ISODate, to: ISODate): ISODate[] {
@@ -86,7 +106,7 @@ export function payrollFundingDate(run: ISODate): ISODate {
 }
 
 /** Group's shared costs are funded on the first business day of each month, split by rooms. */
-export const GROUP_FUNDING_MONTHLY = 48_000;
+export const GROUP_FUNDING_MONTHLY = 96_000;
 export function groupFundingShare(code: PropertyCode): number {
   return fromCents(Math.round((toCents(GROUP_FUNDING_MONTHLY) * BY_CODE.get(code)!.rooms) / ROOMS_TOTAL));
 }

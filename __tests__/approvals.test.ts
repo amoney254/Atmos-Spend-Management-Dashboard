@@ -61,8 +61,13 @@ describe("canApprove", () => {
     expect(canApprove(amanda, bill("B-1004"))).toBe(true);
   });
 
-  it("seeds nine invoices waiting on Amanda and twenty needing approval", () => {
-    expect(BILLS.filter((b) => canApprove(amanda, b))).toHaveLength(9);
-    expect(BILLS.filter((b) => b.status === "needs-approval")).toHaveLength(20);
+  it("seeds a realistic approval queue: 20–40 invoices, mostly small, a few waiting on Amanda", () => {
+    const queue = BILLS.filter((b) => b.status === "needs-approval");
+    expect(queue.length).toBeGreaterThanOrEqual(20);
+    expect(queue.length).toBeLessThanOrEqual(40);
+    expect(queue.filter((b) => b.total < 12_000).length).toBeGreaterThan(queue.length / 2);
+    const amandas = BILLS.filter((b) => canApprove(amanda, b));
+    expect(amandas.length).toBeGreaterThanOrEqual(5);
+    expect(amandas.length).toBeLessThanOrEqual(queue.length);
   });
 });

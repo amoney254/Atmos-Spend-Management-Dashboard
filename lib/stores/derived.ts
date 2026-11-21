@@ -87,8 +87,8 @@ export function useCardBalance(): CardBalance {
     const used = new Map<PropertyCode | "GROUP", number>();
     for (const t of openTxns) used.set(t.propertyCode, (used.get(t.propertyCode) ?? 0) + t.amount);
     const byProperty = [
-      ...PROPERTIES.map((p) => ({ owner: p.code, name: p.name, used: Math.round((used.get(p.code) ?? 0) * 100) / 100, limit: CARD_SUB_LIMITS[p.brand] })),
-      { owner: "GROUP" as const, name: "Group", used: Math.round((used.get("GROUP") ?? 0) * 100) / 100, limit: CARD_SUB_LIMITS.Group },
+      ...PROPERTIES.map((p) => ({ owner: p.code, name: p.name, used: Math.round((used.get(p.code) ?? 0) * 100) / 100, limit: CARD_SUB_LIMITS[p.code] })),
+      { owner: "GROUP" as const, name: "Group", used: Math.round((used.get("GROUP") ?? 0) * 100) / 100, limit: CARD_SUB_LIMITS.GROUP },
     ];
     return { balance, pending, available: CARD_LIMIT - balance, limit: CARD_LIMIT, closesOn: open.periodEnd, dueDate: open.dueDate, openTxns, shareByProperty: share, byProperty };
   }, [txns, statements, manual]);
