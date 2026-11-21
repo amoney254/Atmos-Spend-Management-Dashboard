@@ -491,11 +491,6 @@ html[data-daypart="night"] .greeting[data-greeting="evening"] {
 .glass-button:hover svg {
   transform: translate(0.125rem, -0.125rem);
 }
-.glass-capsule {
-  background: rgba(255, 255, 255, 0.28);
-  -webkit-backdrop-filter: blur(0.5rem);
-  backdrop-filter: blur(0.5rem);
-}
 
 /* ---------- Table rows ---------- */
 
@@ -565,36 +560,9 @@ html:not(.js) .photo-tile-img {
   transition: transform 1200ms var(--ease-out);
 }
 
-/* Segment bars grow left to right on mount. */
-@keyframes seg-grow {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-.js .seg-grow {
-  transform-origin: left center;
-  animation: seg-grow 600ms var(--ease-out) backwards;
-  animation-delay: calc(var(--i, 0) * 60ms);
-}
 
 /* ---------- Charts: entrances run once per mount; changes tween ---------- */
 
-.capsule-fill {
-  transform: translateY(var(--y, 100%));
-  transition: transform 500ms var(--ease-out);
-}
-@keyframes capsule-rise {
-  from {
-    transform: translateY(100%);
-  }
-}
-.js .capsule-fill {
-  animation: capsule-rise 700ms var(--ease-out) backwards;
-  animation-delay: calc(var(--i, 0) * 35ms);
-}
 
 @keyframes chart-tip {
   from {
@@ -830,11 +798,9 @@ html:not(.js) .photo-tile-img {
     clip-path: none;
     animation: none;
   }
-  .js .capsule-fill,
   .js .dot-in,
   .js .stem-in,
   .js .head-in,
-  .js .seg-grow,
   .chart-tooltip,
   [data-countup="running"] {
     animation-name: fade-only !important;
@@ -1020,7 +986,7 @@ html[data-window="frosted"] {
 
 /* ---------- Update 3: the spend container ----------
    Two pages slide horizontally (320ms); with reduced motion they crossfade.
-   Vendor rows slide (240ms) and the vendor series crossfade (300ms). */
+   Vendor rows slide (240ms) on a page change. */
 .spend-track {
   transform: translateX(calc(var(--page, 0) * -100%));
   transition: transform 320ms var(--ease-out);
@@ -1034,14 +1000,37 @@ html[data-window="frosted"] {
 @keyframes vendor-rows-in {
   from { transform: translateX(1.5rem); opacity: 0; }
 }
-@keyframes vendor-series-in {
-  from { opacity: 0; }
-}
 .vendor-rows { animation: vendor-rows-in 240ms var(--ease-out); }
-.vendor-series { animation: vendor-series-in 300ms var(--ease-out); }
 @media (prefers-reduced-motion: reduce) {
   .spend-track { transition: none; }
   .spend-page { transition: opacity 200ms linear; }
   .spend-page:not([data-active]) { opacity: 0; }
-  .vendor-rows, .vendor-series { animation: none; }
+  .vendor-rows { animation: none; }
 }
+
+/* ---------- Update 4: bars are one shape ----------
+   Each bar is a clipPath of one rounded rect; the clip grows from the
+   baseline (700ms, 25ms stagger) so the bar rises as one shape and the
+   join between segments stays flat. Hover dims the other bars over 150ms. */
+.bar-dim { transition: opacity 150ms var(--ease-out); }
+@keyframes bar-grow-v { from { y: var(--base); height: 0px; } }
+@keyframes bar-grow-h { from { width: 0px; } }
+.js .bar-grow-v {
+  animation: bar-grow-v 700ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 25ms);
+}
+.js .bar-grow-h {
+  animation: bar-grow-h 600ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+.chart-grid { stroke: #ECEAE6; stroke-width: 1; shape-rendering: crispEdges; }
+.chart-baseline { stroke: var(--color-border-strong); stroke-width: 1; shape-rendering: crispEdges; }
+html[data-window="frosted"] .chart-grid { stroke: rgba(255, 255, 255, 0.5); }
+@keyframes chart-fade-in { from { opacity: 0; } }
+.chart-fade-in { animation: chart-fade-in 250ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .js .bar-grow-v, .js .bar-grow-h, .chart-fade-in { animation: none; }
+}
+/* Both container pages are one height (rem, so they follow the root scale):
+   the chart + legend or five vendor rows + pager, whichever is taller. */
+.spend-body { height: 19.5rem; }

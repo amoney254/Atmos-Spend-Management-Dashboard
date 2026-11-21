@@ -201,6 +201,7 @@ function CashOutByWeek({ loading, className }: { loading: boolean; className?: s
         <CapsuleColumns
           className="mt-6"
           height={176}
+          todayLabel="This week"
           ariaLabel="Cash out by week: four weeks paid, this week, and five weeks scheduled"
           data={series.map((b) => ({
             key: b.weekStart,

@@ -70,7 +70,10 @@ describe("Overview", () => {
     const container = screen.getByText("Cash out, by week").closest("[data-card]") as HTMLElement;
     const columns = container.querySelectorAll("[data-state]");
     expect([...columns].map((c) => c.getAttribute("data-state"))).toEqual(series.map((b) => b.state));
-    expect(within(container.querySelector('[data-state="current"]') as HTMLElement).getByText("Today")).toBeInTheDocument();
+    // Update 4: the partial week is its real bar at 55% with a grey "This week" pill, no track.
+    expect(container.querySelector("[data-current-pill]")).toHaveTextContent("This week");
+    expect(container.querySelectorAll("[data-bar]")).toHaveLength(series.filter((b) => b.amount > 0).length);
+    expect(container.querySelector(".bg-track, .glass-capsule")).toBeNull();
   });
 
   it("respects the property scope", () => {
