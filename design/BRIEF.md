@@ -404,3 +404,156 @@ The fix: one shape per bar, a quiet scale, and a ranked list with a fixed scale.
 ### 5. Tests and QA
 Unit tests: bar geometry (outer corners only, flat join, radius clamp, 2px minimum, nothing for zero); gridlines from the nice-number function; vendor ranking (unification, ties, scale max = #1's total on every page, a page-2 bar never longer than #5's, a new period recomputes ranks and scale); pager bounds; drawer search keeping true ranks. Playwright: All spend in Day, Week and Month at rest and hovering; Top vendors pages 1, 2 and last, plus the drawer; "Cash out, by week" and "Where spend goes" after the bar rules; at 1288×648 and 1920×1080 in Solid and Frosted, into design/screenshots/update-4/; before/after images of both container pages in the PR. Lint, test and build green; README chart grammar updated.
 
+
+## Update 5
+
+Payments, agents, a numbers audit, frosted glass, then hand-off to samarthpa/Atmos. Apply on top of the brief and Updates 1–4. Every earlier rule still holds: facts only and no suggestions; the bar rules; no PMS; realistic flags; unique photos; the scaling rules.
+
+### 0. Ship it as a preview first
+Keep working on `update-2` (its PR is still open and main is untouched). Commit one step per section, push, and let Vercel rebuild the preview. Don't merge to main. Section 7 hands the finished code to Samarth's repo once everything here is green.
+
+### 1. Payments Out › "By property, next 4 weeks"
+Today this is a bare HTML table (Property · Operating · Payroll · Reserve · Cash out next 4 weeks). It has no totals, no breakdown, nothing showing whether each property's cash covers what's going out, and no click-through. Rebuild it with the DataTable pattern.
+- **Rows:** all 12 properties plus a "Group" row for shared costs. The property cell is avatar + name + city.
+- **Columns:**
+  - **Operating:** the operating virtual account balance, with a grey line under it: "Payroll $X · Reserve $Y". Those accounts don't fund these payments, so they're secondary.
+  - **Cash out next 4 weeks:** the amount, plus a small single-shape stacked bar (Update 4 bar rules) split into ACH invoices (ink), card statement share (orange) and FlexPay repayments (lavender).
+  - **Covered:** Operating ÷ cash out next 4 weeks, shown as "2.4×", with a completion-gradient bar that fills at 1× and "Covered" above it. The demo data keeps every property at ≥1.2×.
+  - **Next payment:** date · payee · amount.
+- **Expanding a row** shows the four weeks side by side (week start, amount, split) and the property's next 5 payments.
+- **Totals row:** pinned at the bottom. Its Operating and Cash out totals equal the "Cash on hand" and "Cash out next 4 weeks" tiles above and the "Weekly cash out" chart (tested).
+- **Behaviour:**
+  - Default sort is cash out, descending.
+  - It respects the property scope.
+  - Cells show compact currency; tooltips show full amounts.
+  - A row click opens the payments ledger filtered to that property.
+
+### 2. Make a Payment: card statement dates like Nitra, and FlexPay as a way to pay
+This page pays ΛTMOS: the card statement, or FlexPay repayments early.
+
+**Statement timing (Nitra's rules).** These live in one lib/logic module, with tests, used by Statements, the Overview "Statement due" tile, Autopay, Make a Payment and the cash-out forecasts.
+- A statement covers the calendar month and closes on its last day.
+- Payment is due 21 days after the statement closes.
+- Payments made before 11:00 AM ET process the same business day; later ones process the next business day.
+- One-day courtesy: a payment on the due date after 11:00 AM ET processes the next business day and still counts as on time. The page states this as a fact under the date picker.
+- Autopay pays 3 days before the due date.
+- Demo data as of Oct 19: the September statement (due Oct 21) was paid by autopay on Oct 18, and that payment appears in Payments › History. The Overview "Statement due" tile counts down to Nov 21 for the October statement.
+
+**The payment.**
+- **Amount:** statement balance, current balance, or custom.
+- **Date:** any business day from today through the due date. The default is the due date.
+- **Pay with ACH or FlexPay.**
+  - ACH: each property's share leaves its Operating virtual account.
+  - FlexPay: ΛTMOS pays on the due date and the hotel repays in 30 or 60 days for a fee of 1.57% or 3.15%. The page shows the fee in dollars, the repayment date and amount, and FlexPay available against the limit.
+  - If the amount exceeds what's available, FlexPay is disabled with the reason ("$X available").
+  - The repayments it creates appear in Credit › FlexPay, Payments Out and the cash-out forecasts.
+- The pay button keeps the paper plane. The existing "FlexPay repayments" choice (paying back early) stays.
+
+### 3. Agents: receipt follow-ups only
+USALI coding and invoice capture follow fixed, predetermined rules, so they aren't agents.
+- **Remove both completely:** their cards, settings, metrics, activity, demo data, tests, command-palette entries and any copy calling them agents. Coding and captured drafts still appear on transactions and invoices as plain facts.
+- **The Agents page** becomes the sorbet hero, then the Receipt follow-ups container (settings, metrics, decision feed). Follow-up style stays Autonomous (default) | Fixed schedule.
+- **Per-hotel bounds.** These are the hotel's limits; autonomous mode decides inside them.
+  - Leniency:
+    - Relaxed waits past the person's usual reply window, sends at most 2 messages a week, and escalates only in the last 2 days before statement close.
+    - Balanced is the default.
+    - Strict asks the same day, reminds daily within quiet hours, and escalates sooner.
+  - Urgency:
+    - "Speed up __ days before statement close" (default 5).
+    - "Chase sooner above $__" (default $1,000).
+    - The receipt threshold, read-only from the card policy.
+  - There is a group default plus a per-property table. The table's columns are property, leniency, speed-up days, amount threshold, escalation contact (the GM) and open follow-ups. Each row is editable and has "Reset to group default". The settings persist in the client store.
+  - The "why" lines cite these bounds ("Strict at Midtown · statement closes in 3 days").
+  - The fixed schedule uses the cadence fields and ignores leniency.
+- **Demo data:** Midtown is Strict, King Street Relaxed, the rest Balanced.
+- **Overview:** "ΛTMOS is on it" and its "Agents" link refer only to receipts.
+
+### 4. Audit every number: make the demo financially coherent
+Start from the benchmark, size Hotelify from its own revenue, and make every figure tie. The audit is written up in design/NUMBERS.md before the demo data changes, and the invariants are enforced with tests.
+
+**4a. Benchmark (Nitra).**
+- About $1B of annual card volume across 700+ clinics: about $1.43M per clinic a year (about $119k a month).
+- Revenue of $29M on that is about 2.9% of volume, or about $41k per clinic a year.
+- Public reports cite $33M ARR as of Dec 2025, about 3.3%.
+
+**4b. Hotelify's size, from the demo data.**
+- Total revenue comes from lib/seed/revenue.ts: rooms × occupancy × revenue per occupied room by brand (Grand $395, Select $290, Express $205). The brief expected about $268M a year across 3,168 rooms.
+- Working assumptions:
+  - Non-payroll operating spend is 25–30% of total revenue.
+  - The USALI mix of that spend differs for Grand/Select and for Express.
+  - The card carries 15–20% of non-payroll spend; the rest, 80–85%, arrives as invoices.
+- Targets:
+  - Card spend of about $70–110k per hotel a month (about $0.85–1.3M for the portfolio).
+  - Invoices of about $4.5–5.5M a month.
+- At Nitra's ~2.9%, that card volume is worth about $300–450k a year to ΛTMOS. This figure goes in NUMBERS.md only.
+- Raise the per-occupied-room budgets to these targets, and keep each property's cost per occupied room within ±10% of its budget.
+
+**4c. Make it realistic, not just bigger.**
+- **Card records:** an average ticket of $250–600 with a long tail, about 2,000–3,500 charges a month.
+- **Invoice records:** about 60–100 per hotel a month, mostly $500–15k.
+- **Vendors:** regionally plausible. Utilities are local; one electric and gas utility per city.
+- **Approval queue:** about 20–40 invoices, mostly small.
+- **Card limit:** about $3M (≈1.1% of annual revenue), with utilization of 35–65% at statement close. Property sub-limits follow revenue share and sum to no more than the group limit.
+- **FlexPay:** outstanding at 30–60% of the limit, with exact fees.
+- **Cash back:** each transaction earns its tier on its own amount, with about 70–80% of card spend in the hotel-operations tier, so the blend lands near 1.8%. Year to date equals the sum of the months.
+- **Bank balances:**
+  - Operating covers ≥1.2× its next 4 weeks of cash out.
+  - Payroll holds about one cycle.
+  - Reserves follow RESERVE_FUNDING_RATE.
+- **Seasonality:** monthly spend follows each property's occupancy and season.
+
+**4d. Congruence: every figure ties, everywhere.** __tests__/numbers.test.ts checks these invariants, all within a cent:
+1. Totals equal the sum of their parts.
+2. The same figure shows the same value on every screen.
+3. Statement math holds.
+4. Cash out agrees across Overview, Payments Out, the by-property totals and Upcoming.
+5. Counts match their lists.
+6. Agent metrics match the follow-up records.
+
+NUMBERS.md includes a before/after table of the headline figures.
+
+### 5. Frosted: a little more see-through
+| Surface | Before | After |
+| --- | ---: | ---: |
+| Canvas on color wallpapers | 0.40 | 0.30 |
+| Canvas on morning/day photos | 0.78 | 0.62 |
+| Canvas on dusk/night/graphite | 0.86 | 0.72 |
+| `.info-surface` | 0.58 | 0.46 |
+| Tables and forms | 0.94 | 0.90 |
+| Top bar | 0.6 | 0.5 |
+
+Text stays at ≥4.5:1 on every wallpaper; the secondary and tertiary greys are darkened where needed, and the contrast checks are re-run. Solid mode is unchanged.
+
+### 6. Tests and QA
+- **Tests:**
+  - statement dates
+  - FlexPay on a statement
+  - the by-property totals tying to the tiles
+  - leniency and urgency bounds
+  - no remaining USALI coding or invoice capture references
+  - the numbers invariants
+  - frosted contrast
+- **Playwright:** at 1288×648 and 1920×1080, in Solid and Frosted, saved to design/screenshots/update-5/. The shots cover:
+  - Payments Out, with the by-property table expanded and collapsed
+  - Make a Payment, with ACH and with FlexPay
+  - Agents
+  - Overview
+  - Card › Statements and Rewards
+- Keep lint, test and build green, and update the README.
+
+### 7. Hand the code to Samarth's repo (samarthpa/Atmos)
+Only after sections 1–6 are pushed, the preview builds, and lint, test and build pass.
+
+samarthpa/Atmos is public and already holds Samarth's work: a research database (supabase/, scripts/, data/) and his live, Supabase-backed dashboard in apps/dashboard. Don't touch any of it.
+1. Clone it fresh and create the branch `add-spend-dashboard` from its main.
+2. Export this repo's `update-2` HEAD with `git archive` into `apps/spend-dashboard/`. Exclude:
+   - design/screenshots/
+   - design/photo-sources/
+   - design/photos-held/
+   - any .env* file
+   - node_modules
+   - .next
+3. Change nothing outside apps/spend-dashboard/ except appending a short "Apps" section to the root README: what each app is, how to run the new one, and the Vercel root directory.
+4. Inside apps/spend-dashboard, `npm ci`, lint, test and build must pass.
+5. Scan the exported tree for secrets, tokens, keys and personal data. Stop and report if anything turns up.
+6. Make one commit noting the source repo and commit SHA. Push the branch and open a pull request to main. Don't push to main and don't merge.

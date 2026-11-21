@@ -187,7 +187,35 @@ Dots, an arrow, ←/→ and a horizontal swipe switch pages, and the page is rem
 
 ### Agents
 
-Agents are autonomous by default, with fixed rules as the option. The receipt agent (`lib/logic/receipt-agent.ts`) picks the send time from each person's reply history (`lib/seed/reply-history.ts`), the channel they answer fastest, batches open receipts into one message, asks for exactly what's missing, reads replies, speeds up near statement close, escalates only near close after several unanswered messages (telling the cardholder first), and stops when the item arrives or policy doesn't need it. Every step has a factual why line; open items show the next step. USALI coding and invoice capture follow the same pattern (`lib/logic/other-agents.ts`). Guardrails and modes are on the Agents page.
+Receipt follow-ups are the only agent: USALI coding and invoice capture follow fixed rules and appear as plain facts on transactions and invoices. The receipt agent (`lib/logic/receipt-agent.ts`) is autonomous by default, with a fixed schedule as the option. It:
+- picks the send time from each person's reply history (`lib/seed/reply-history.ts`) and uses the channel they answer fastest;
+- batches open receipts into one message and asks for exactly what's missing;
+- reads replies, speeds up near statement close, and escalates only near close (telling the cardholder first);
+- stops when the item arrives or policy doesn't need it.
+
+It decides inside each hotel's bounds (`lib/logic/receipt-bounds.ts`): a group default plus a per-property table on the Agents page.
+- Leniency:
+  - Relaxed waits past the usual reply window, sends at most 2 a week, and escalates only in the last 2 days.
+  - Balanced is the default.
+  - Strict asks the same day, reminds daily, and escalates in the last 5 days.
+- Urgency: speed up N days before close (default 5) and chase sooner above $X (default $1,000).
+- Escalation contact: the hotel's GM, or Finance.
+
+Every step has a factual why line that cites the bounds ("Strict at Midtown · statement closes in 3 days"); open items show the next step. The fixed schedule ignores leniency.
+
+### Card statements and payments
+
+Statement timing lives in `lib/logic/statement-dates.ts`. A statement covers the calendar month and closes on its last day. It is due 21 days later, and autopay pays 3 days before. Payments before 11:00 AM ET process the same business day; a payment on the due date after the cutoff processes the next business day and still counts as on time.
+
+Make a Payment pays the statement balance, the current balance or a custom amount, by ACH (each property's Operating account) or FlexPay. With FlexPay, ΛTMOS pays on the due date and each property repays its share plus 1.57% (30 days) or 3.15% (60 days); those repayments show in Credit › FlexPay, Payments Out and the forecasts.
+
+### Cash out
+
+`lib/data/cash.ts` builds every payment still to leave the accounts once: ACH invoices, FlexPay repayments and the card statement. The Overview "Cash out, by week", Payments Out (tiles, weekly chart and "By property, next 4 weeks") and Upcoming all read it, so they tie. The by-property table shows each Operating account's balance against its next 4 weeks of cash out (Covered = Operating ÷ cash out) and expands to the weeks and the next 5 payments.
+
+### The numbers
+
+`design/NUMBERS.md` sizes Hotelify from its own revenue (≈ $295M a year), lists the assumptions and targets, and has a before/after table. `lib/seed/budget-plan.ts` drives card and invoice spend from each property's budget per occupied room. `__tests__/numbers.test.ts` checks that every figure ties within a cent.
 
 ## Update 2
 
@@ -197,7 +225,7 @@ Agents are autonomous by default, with fixed rules as the option. The receipt ag
 - **Pay buttons**: `components/primitives/pay-button.tsx`, the paper plane.
 - **Teams**: Card › Cards by People, Departments or Properties, and Settings › Departments (`lib/data/teams.ts`, `lib/stores/teams-store.ts`).
 - **Rewards**: Card › Rewards with Hotel operations and Everything else tiers and tier reviews (`lib/data/rewards.ts`, `lib/seed/tier-requests.ts`).
-- **Agents**: receipt follow-ups with a channel timeline, USALI coding and invoice capture (`lib/data/agents.ts`, `/agents`).
+- **Agents**: receipt follow-ups with a channel timeline (`lib/data/agents.ts`, `/agents`). Update 5 removed the USALI coding and invoice capture cards; those follow fixed rules.
 - **Connections**: ΛTMOS connects to Sage Intacct, the bank, email, SMS, Slack and Microsoft Teams only; occupancy and cost per occupied room come from Sage Intacct statistical accounts for closed months.
 - **Realism**: a well-run portfolio with a few ordinary exceptions; `__tests__/realism.test.ts` keeps failures, overdue FlexPay and degraded connections out of the seed.
 - **Wording**: the UI says invoice, not bill; BillPay keeps its name.
@@ -210,4 +238,18 @@ See the Design notes above (Scaling, The first screen, The spend container, Agen
 ## Update 4
 
 The spend charts are rebuilt on one bar grammar (see Chart grammar and The spend container above). Screenshots at 1288×648 and 1920×1080 in Solid and Frosted, and before/after images of both container pages, are in `design/screenshots/update-4/`. Run `node scripts/update4-qa.mjs http://localhost:3200` against a production build to repeat the checks.
+
+## Update 5
+
+- **Payments Out:** a "By property, next 4 weeks" table with coverage and expandable weeks; its totals tie to the tiles.
+- **Make a Payment:** pays the statement by ACH or FlexPay, on statement dates that follow Nitra's rules.
+- **Agents:** receipt follow-ups only, inside each hotel's leniency and urgency.
+- **Demo data:** sized and audited; see `design/NUMBERS.md`.
+- **Frosted:** more see-through, with text still at 4.5:1 on every wallpaper (`node scripts/contrast-check.mjs`).
+
+Screenshots and checks are in `design/screenshots/update-5/`. To repeat them against a production build, run:
+
+```bash
+node scripts/update5-qa.mjs http://localhost:3200
+```
 
