@@ -14,27 +14,26 @@ import type { Bill, Vendor } from "@/lib/types";
 import { routedAccountShortLabel } from "@/lib/logic/routing";
 import { ApprovalStack } from "./approval-stack";
 import { BillIssuePills, BillStatusPill } from "./bill-pills";
-import { PmsHeadline } from "@/components/shared/pms-facts";
 
 export function VendorCell({ vendor, sub }: { vendor: Vendor | undefined; sub: string }) {
   return (
-    <span className="flex min-w-[170px] max-w-[230px] items-center gap-2.5">
+    <span className="flex min-w-[10.625rem] max-w-[14.375rem] items-center gap-2.5">
       <Avatar name={vendor?.name ?? "Unknown vendor"} initials={vendor?.initials ?? "?"} />
       <span className="min-w-0">
-        <span className="block truncate text-[13px] text-text-primary">{vendor?.name ?? "Unknown vendor"}</span>
-        <span className="block text-[12px] text-text-tertiary">{sub || "—"}</span>
+        <span className="block truncate text-[0.8125rem] text-text-primary">{vendor?.name ?? "Unknown vendor"}</span>
+        <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{sub || "—"}</span>
       </span>
     </span>
   );
 }
 
 export function PropertyCell({ bill }: { bill: Bill }) {
-  if (bill.propertyCode) return <span className="block min-w-[110px] text-[13px] text-text-primary">{propertyName(bill.propertyCode).replace("Hotelify ", "")}</span>;
-  if (!bill.allocation) return <span className="text-[12px] text-text-tertiary">—</span>;
+  if (bill.propertyCode) return <span className="block min-w-[6.875rem] text-[0.8125rem] text-text-primary">{propertyName(bill.propertyCode).replace("Hotelify ", "")}</span>;
+  if (!bill.allocation) return <span className="text-[max(11px,0.75rem)] text-text-tertiary">—</span>;
   const label = bill.allocation.splits.map((s) => `${propertyName(s.propertyCode)} · ${formatPercent(s.percent, 2)} · ${money(s.amount)}`).join("\n");
   return (
     <Tooltip label={label} title="Allocation">
-      <span className="whitespace-nowrap text-[13px] text-text-primary underline decoration-dotted underline-offset-4">{billPropertyLabel(bill)}</span>
+      <span className="whitespace-nowrap text-[0.8125rem] text-text-primary underline decoration-dotted underline-offset-4">{billPropertyLabel(bill)}</span>
     </Tooltip>
   );
 }
@@ -43,8 +42,8 @@ export function DueCell({ bill }: { bill: Bill }) {
   const overdue = isOverdue(bill);
   return (
     <span className="block whitespace-nowrap">
-      <span className={cn("block text-[13px]", overdue ? "text-accent-ink" : "text-text-primary")}>{formatDate(bill.dueDate)}</span>
-      <span className="block text-[12px] text-text-tertiary">{formatDueRelative(bill.dueDate, TODAY)}</span>
+      <span className={cn("block text-[0.8125rem]", overdue ? "text-accent-ink" : "text-text-primary")}>{formatDate(bill.dueDate)}</span>
+      <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{formatDueRelative(bill.dueDate, TODAY)}</span>
     </span>
   );
 }
@@ -52,14 +51,14 @@ export function DueCell({ bill }: { bill: Bill }) {
 export function PayWithCell({ bill }: { bill: Bill }) {
   return (
     <span className="block whitespace-nowrap">
-      <span className="block text-[13px] text-text-primary">{paymentLabel(bill.payment)}</span>
-      {bill.payment.flexpay && <span className="block text-[12px] text-text-tertiary">Fee {money(bill.payment.flexpay.fee)}</span>}
-      <span className="block text-[12px] text-text-tertiary">{routedAccountShortLabel(bill)}</span>
+      <span className="block text-[0.8125rem] text-text-primary">{paymentLabel(bill.payment)}</span>
+      {bill.payment.flexpay && <span className="block text-[max(11px,0.75rem)] text-text-tertiary">Fee {money(bill.payment.flexpay.fee)}</span>}
+      <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{routedAccountShortLabel(bill)}</span>
     </span>
   );
 }
 
-export function billColumns(vendors: Vendor[], headlineFor: (b: Bill) => string): Column<Bill>[] {
+export function billColumns(vendors: Vendor[]): Column<Bill>[] {
   return [
     { key: "vendor", header: "Vendor", render: (b) => <VendorCell vendor={vendorOf(b, vendors)} sub={b.invoiceNumber} />, sortValue: (b) => vendorOf(b, vendors)?.name ?? "" },
     { key: "property", header: "Property", render: (b) => <PropertyCell bill={b} />, sortValue: (b) => billPropertyLabel(b) },
@@ -67,14 +66,13 @@ export function billColumns(vendors: Vendor[], headlineFor: (b: Bill) => string)
       key: "department",
       header: "Department",
       render: (b) => (
-        <span className="block min-w-[110px] max-w-[150px]">
-          <span className="block truncate text-[13px] text-text-primary" title={DEPARTMENT_LABEL[b.department]}>{DEPARTMENT_LABEL[b.department]}</span>
-          <span className="block text-[12px] text-text-tertiary">GL {b.glAccount || "—"}</span>
+        <span className="block min-w-[6.875rem] max-w-[9.375rem]">
+          <span className="block truncate text-[0.8125rem] text-text-primary" title={DEPARTMENT_LABEL[b.department]}>{DEPARTMENT_LABEL[b.department]}</span>
+          <span className="block text-[max(11px,0.75rem)] text-text-tertiary">GL {b.glAccount || "—"}</span>
         </span>
       ),
       sortValue: (b) => b.glAccount,
     },
-    { key: "pms", header: "From the PMS", render: (b) => <PmsHeadline text={headlineFor(b)} /> },
     { key: "amount", header: "Amount", align: "right", render: (b) => <span className="whitespace-nowrap">{money(b.total)}</span>, sortValue: (b) => b.total },
     { key: "due", header: "Due", render: (b) => <DueCell bill={b} />, sortValue: (b) => b.dueDate },
     { key: "method", header: "Pay with", render: (b) => <PayWithCell bill={b} />, sortValue: (b) => b.payment.method },
@@ -83,7 +81,7 @@ export function billColumns(vendors: Vendor[], headlineFor: (b: Bill) => string)
       key: "status",
       header: "Status",
       render: (b) => (
-        <span className="flex min-w-[130px] max-w-[260px] flex-wrap items-center gap-1.5">
+        <span className="flex min-w-[8.125rem] max-w-[16.25rem] flex-wrap items-center gap-1.5">
           <BillStatusPill status={b.status} />
           <BillIssuePills flags={b.flags} missing={b.missingItems} />
         </span>

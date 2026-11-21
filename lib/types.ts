@@ -20,22 +20,14 @@ export type PropertyCode =
 
 export type Region = "Northeast" | "Southeast" | "Midwest" | "Southwest" | "West";
 export type Brand = "Hotelify Grand" | "Hotelify Select" | "Hotelify Express";
-export type PmsSystem = "Opera Cloud" | "Mews";
-export type DataSource = "Opera Cloud" | "Mews" | "Micros" | "ADP" | "Sage Intacct" | "Bank feeds" | "Microsoft 365 calendars" | "Microsoft Teams";
+/** What Atmos connects to: the accounting system, the bank, and messaging for follow-ups. */
+export type DataSource = "Sage Intacct" | "Bank feeds" | "Email" | "SMS" | "Slack" | "Microsoft Teams";
 
 /** USALI 11th edition departments, plus capex. */
 export type Department = "rooms" | "fnb" | "ag" | "sm" | "utilities" | "its" | "pom" | "nonop" | "capex";
 
-export type GroupOnBooks = {
-  name: string;
-  roomsPerNight: number;
-  arrival: ISODate;
-  departure: ISODate;
-  banquetEvents: number;
-  banquetCovers: number;
-};
-
-export type Outlet = { id: string; name: string; coversLast14Days: number };
+/** A restaurant or bar at a property: an accounting dimension in Sage Intacct. */
+export type Outlet = { id: string; name: string };
 
 export type Property = {
   code: PropertyCode;
@@ -46,21 +38,21 @@ export type Property = {
   region: Region;
   brand: Brand;
   rooms: number;
-  pms: PmsSystem;
   gmUserId: string;
-  occupancyMtd: number;
-  occupancyNext7: number;
+  /** Occupancy for October last year, from Sage Intacct statistical accounts. */
   typicalOccupancyOctober: number;
   occupancySameMonthLastYear: number;
-  occupiedRoomNightsMtd: number;
-  /** Monthly occupancy history from the PMS, "YYYY-MM" → percent (Jan–Sep 2026; October is occupancyMtd). */
+  /**
+   * Occupancy for closed months (Jan–Sep 2026), percent, from Sage Intacct
+   * statistical accounts. Atmos isn't connected to a PMS, so there is no
+   * occupancy for the open month.
+   */
   occupancyByMonth: Record<string, number>;
-  /** Revenue on the books (rooms + groups + F&B) for the next 13 weeks, starting the week of Oct 19. */
-  revenueOnBooksByWeek: number[];
-  groupsOnBooks: GroupOnBooks[];
-  outlets: Outlet[];
+  /** Occupied room nights in the last closed month (September), from Sage Intacct statistical accounts. */
+  occupiedRoomNightsClosedMonth: number;
+  /** Headcount, from a Sage Intacct statistical account. Used by "split by headcount" allocations. */
   headcount: number;
-  roomsOutOfOrder: number;
+  outlets: Outlet[];
   /** Budgeted cost per occupied room, MTD, per USALI department. */
   budgetCostPerOccupiedRoom: Partial<Record<Department, number>>;
 };

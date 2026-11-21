@@ -134,7 +134,7 @@ describe("section sub-pages", () => {
     render(<MenuSheet open onClose={() => {}} />);
     const sheet = within(screen.getByRole("dialog", { name: "Sections" }));
     for (const p of ALL_PAGES) expect(sheet.getAllByRole("link", { name: new RegExp(`^${p.label}`) }).length).toBeGreaterThan(0);
-    expect(sheet.getByRole("link", { name: /^Bill Drafts/ })).toHaveAttribute("aria-current", "page");
+    expect(sheet.getByRole("link", { name: /^Invoice Drafts/ })).toHaveAttribute("aria-current", "page");
   });
 });
 

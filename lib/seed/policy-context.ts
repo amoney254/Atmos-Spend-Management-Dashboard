@@ -1,43 +1,28 @@
-import { addDays, type ISODate } from "@/lib/dates";
-import { mulberry32, rangeInt } from "./rng";
-import { PROPERTIES } from "./properties";
 import { USERS } from "./users";
 import { CARDHOLDERS } from "./card";
-import type { EvidenceSource } from "@/lib/policy/types";
+import { teamForTitle, teamName } from "./teams";
 
-// Context the policy evaluator reads: ADP employee records, groups and
-// banquets (with BEOs) from the PMS, property locations, Microsoft 365
-// calendar trips, receipt details and prior approvals in Atmos.
+// Context the policy evaluator reads, all from Atmos: the team directory
+// (Settings › Departments), property locations, receipt details and prior
+// approvals. Atmos connects only to the accounting system, bank accounts and
+// messaging, so nothing here comes from a PMS, payroll or calendar.
 
-export type AdpEmployee = { id: string; name: string; role: string; department: string; homeProperty: string };
+export type DirectoryPerson = { id: string; name: string; role: string; department: string; homeProperty: string };
 
-const USER_DEPARTMENT: Record<string, string> = {
-  "u-amanda": "Finance",
-  "u-marcus": "Executive",
-  "u-priya": "Finance",
-  "u-jordan": "Finance",
-  "u-ortiz": "Culinary",
-  "u-nina": "Finance",
-};
 const USER_HOME: Record<string, string> = { "u-amanda": "NYC-MID", "u-marcus": "NYC-MID", "u-priya": "NYC-MID", "u-jordan": "ORD-APT", "u-ortiz": "NYC-MID", "u-nina": "NYC-MID" };
-const TITLE_DEPARTMENT: Record<string, string> = {
-  "Executive Chef": "Culinary",
-  "F&B Director": "F&B",
-  "Executive Housekeeper": "Rooms",
-  "Front Office Manager": "Rooms",
-  "Chief Engineer": "Engineering",
-  "Director of Sales": "Sales",
-  "General Manager": "Executive",
-  "AP Manager": "Finance",
-};
 
-export const ADP_EMPLOYEES: Record<string, AdpEmployee> = (() => {
-  const out: Record<string, AdpEmployee> = {};
+/** Everyone with a card or a login, with their team (department) and home property. */
+export const TEAM_DIRECTORY: Record<string, DirectoryPerson> = (() => {
+  const out: Record<string, DirectoryPerson> = {};
   for (const u of USERS) {
     const home = u.scope === "all" ? USER_HOME[u.id] ?? "NYC-MID" : u.scope[0];
-    out[u.id] = { id: u.id, name: u.name, role: u.role, department: USER_DEPARTMENT[u.id] ?? (u.role === "General Manager" ? "Executive" : "Finance"), homeProperty: home };
+    out[u.id] = { id: u.id, name: u.name, role: u.role, department: teamName(teamForTitle(u.title)), homeProperty: home };
   }
-  for (const h of CARDHOLDERS) if (!out[h.id]) out[h.id] = { id: h.id, name: h.name, role: h.title, department: TITLE_DEPARTMENT[h.title] ?? "Rooms", homeProperty: h.property };
+  for (const h of CARDHOLDERS) {
+    const team = teamName(teamForTitle(h.title));
+    if (!out[h.id]) out[h.id] = { id: h.id, name: h.name, role: h.title, department: team, homeProperty: h.property };
+    else out[h.id].department = team;
+  }
   return out;
 })();
 
@@ -62,49 +47,6 @@ export const PROPERTY_LOCATIONS: Record<string, PlaceLocation> = {
 export const OTHER_CITIES: Record<string, PlaceLocation> = {
   Houston: { city: "Houston", state: "TX", lat: 29.76, lng: -95.37 },
 };
-
-export type GroupEvent = { propertyCode: string; name: string; arrival: ISODate; departure: ISODate; banquet: ISODate | null; barPackage: boolean; source: EvidenceSource };
-
-const GROUP_NAMES = ["Atlas Insurance", "Northwind Robotics", "Bluewater Medical", "Cedar Health", "Pioneer Logistics", "Vantage Software", "Summit Realty", "Harborview Law", "Crescent Media", "Lumen Energy", "Orchid Pharma", "Granite Partners"];
-
-/** Groups and banquets on the books, Jul 15 – Nov 30, with BEO bar packages. */
-export const GROUP_EVENTS: GroupEvent[] = (() => {
-  const out: GroupEvent[] = [];
-  PROPERTIES.forEach((p, i) => {
-    const r = mulberry32(3_300 + i * 17);
-    const source: EvidenceSource = p.pms === "Opera Cloud" ? "Opera Cloud" : "Mews";
-    let d: ISODate = addDays("2026-07-15", rangeInt(r, 0, 8));
-    let n = 0;
-    while (d < "2026-11-30") {
-      const nights = rangeInt(r, 2, 4);
-      const departure = addDays(d, nights);
-      const banquet = r() < 0.7 ? addDays(d, 1) : null;
-      const blackout = p.code === "NYC-MID" && departure >= "2026-10-05" && d <= "2026-10-27";
-      if (!blackout) out.push({ propertyCode: p.code, name: GROUP_NAMES[(i * 5 + n) % GROUP_NAMES.length], arrival: d, departure, banquet, barPackage: !!banquet && r() < 0.6, source });
-      d = addDays(departure, rangeInt(r, 6, 13));
-      n++;
-    }
-    for (const g of p.groupsOnBooks) {
-      out.push({ propertyCode: p.code, name: g.name, arrival: g.arrival, departure: g.departure, banquet: g.banquetEvents > 0 ? addDays(g.arrival, 1) : null, barPackage: g.name === "Meridian Pharma", source });
-    }
-  });
-  // No banquet at Resort Bay has a bar package between Oct 7 and Oct 21.
-  for (const g of out) if (g.propertyCode === "MIA-RBY" && g.banquet && g.banquet >= "2026-10-07" && g.banquet <= "2026-10-21") g.barPackage = false;
-  return out.sort((a, b) => a.arrival.localeCompare(b.arrival));
-})();
-
-export type CalendarTrip = { userId: string; title: string; start: ISODate; end: ISODate; from?: string; to: string; destinationCity: string };
-
-/** 9 of 12 users have connected Microsoft 365. */
-export const CALENDAR_CONNECTED = ["u-amanda", "u-marcus", "u-priya", "u-jordan", "u-dana", "u-luis", "u-hannah", "u-theo", "u-renee"];
-
-export const CALENDAR_TRIPS: CalendarTrip[] = [
-  { userId: "u-theo", title: "Midtown operations review", start: "2026-10-06", end: "2026-10-06", from: "BOS-HBR", to: "NYC-MID", destinationCity: "New York" },
-  { userId: "u-renee", title: "Owners meeting", start: "2026-10-07", end: "2026-10-08", from: "AUS-CON", to: "Houston", destinationCity: "Houston" },
-  { userId: "u-hannah", title: "Downtown LA budget review", start: "2026-10-22", end: "2026-10-23", from: "SFO-UNS", to: "LAX-DTN", destinationCity: "Los Angeles" },
-  { userId: "u-amanda", title: "Resort Bay site visit", start: "2026-10-26", end: "2026-10-27", from: "NYC-MID", to: "MIA-RBY", destinationCity: "Miami Beach" },
-  { userId: "u-dana", title: "Harbourside visit", start: "2026-10-28", end: "2026-10-28", from: "NYC-MID", to: "BOS-HBR", destinationCity: "Boston" },
-];
 
 export type ItemDetails = {
   itemizedReceipt?: boolean;

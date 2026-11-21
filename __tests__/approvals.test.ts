@@ -24,12 +24,12 @@ describe("resolveApprovalChain", () => {
     expect(chain(bill("B-1009"))).toEqual(["Luis Ortega", "Amanda Yeung"]);
   });
 
-  it("small bills only need the GM", () => {
+  it("small invoices only need the GM", () => {
     expect(chain(bill("B-1007"))).toEqual(["Luis Ortega"]);
     expect(chain(bill("B-1008"))).toEqual(["Sam Patel"]);
   });
 
-  it("adds the AP Manager for a vendor's first bill, in role order", () => {
+  it("adds the AP Manager for a vendor's first invoice, in role order", () => {
     expect(chain(bill("B-1001"), true)).toEqual(["Dana Whitfield", "Priya Raman", "Amanda Yeung"]);
   });
 
@@ -61,8 +61,13 @@ describe("canApprove", () => {
     expect(canApprove(amanda, bill("B-1004"))).toBe(true);
   });
 
-  it("seeds nine bills waiting on Amanda and twenty needing approval", () => {
-    expect(BILLS.filter((b) => canApprove(amanda, b))).toHaveLength(9);
-    expect(BILLS.filter((b) => b.status === "needs-approval")).toHaveLength(20);
+  it("seeds a realistic approval queue: 20–40 invoices, mostly small, a few waiting on Amanda", () => {
+    const queue = BILLS.filter((b) => b.status === "needs-approval");
+    expect(queue.length).toBeGreaterThanOrEqual(20);
+    expect(queue.length).toBeLessThanOrEqual(40);
+    expect(queue.filter((b) => b.total < 12_000).length).toBeGreaterThan(queue.length / 2);
+    const amandas = BILLS.filter((b) => canApprove(amanda, b));
+    expect(amandas.length).toBeGreaterThanOrEqual(5);
+    expect(amandas.length).toBeLessThanOrEqual(queue.length);
   });
 });

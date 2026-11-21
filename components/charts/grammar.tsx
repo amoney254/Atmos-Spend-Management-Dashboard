@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { cn } from "@/lib/utils";
+import { cn, rem } from "@/lib/utils";
+import { ColumnChart, HBar } from "./bars";
 
 // One chart grammar for the whole app. Color meaning is fixed: ink = actual or
 // paid, orange = this period or needs attention, lavender = scheduled or
@@ -21,7 +22,7 @@ export const TRACK = "var(--color-track)";
 /** Dot + label legend, for the top-right of a card. */
 export function Legend({ items, className, onPhoto = false }: { items: { label: string; color: string }[]; className?: string; onPhoto?: boolean }) {
   return (
-    <ul className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px]", onPhoto ? "text-white/85" : "text-text-secondary", className)}>
+    <ul className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-[max(11px,0.75rem)]", onPhoto ? "text-white/85" : "text-text-secondary", className)}>
       {items.map((i) => (
         <li key={i.label} className="flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: i.color }} aria-hidden />
@@ -44,17 +45,19 @@ export type CapsuleDatum = {
   state: CapsuleState;
   /** Above the column, 11px grey. */
   valueLabel?: string;
-  /** Tooltip: line 1 date range + tag, line 2 amount, line 3 a grey fact. */
-  tooltip?: { title: string; tag?: string; amount: string; fact?: string };
+  /** Tooltip: line 1 date range + tag, line 2 amount, then grey facts. */
+  tooltip?: { title: string; tag?: string; amount: string; fact?: string; facts?: string[] };
+  /** A soft band behind the column (e.g. a season); neighbors with the same band join up. */
+  band?: { color: string; label: string };
 };
 
 const FILL: Record<CapsuleState, string> = { past: INK, current: ORANGE, future: LAVENDER };
 
 /**
- * Capsule columns: each column is a full-height track capsule with a filled
- * capsule rising from the bottom. Past = ink, current = orange with a white
- * dot and a "Today" pill, future = lavender. `glass` draws them for a photo
- * tile: translucent white tracks, solid white fills, white/70 labels.
+ * Single-value columns (Update 4 bar rules): one rounded shape per column,
+ * no track, r ≤ 0.375rem. Past = ink, current = orange at 55% with a grey
+ * pill above, future = lavender. Value labels above in 11px grey. `glass`
+ * draws white bars and labels for a photo tile.
  */
 export function CapsuleColumns({
   data,
@@ -77,85 +80,52 @@ export function CapsuleColumns({
   showValues?: boolean;
   todayLabel?: string;
 }) {
-  const [hover, setHover] = useState<string | null>(null);
-  const top = Math.max(max ?? 0, ...data.map((d) => d.value), 1);
-  // Dense series (e.g. 90 days) get thin gaps, no value labels and a label every few columns.
   const dense = data.length > 16;
   const labelEvery = Math.max(1, Math.ceil(data.length / 12));
-  const hovered = data.find((d) => d.key === hover);
-
   return (
-    <div className={cn("relative", className)}>
-      <div role="img" aria-label={ariaLabel} className={cn("flex items-end justify-between", dense ? "gap-[3px]" : "gap-1.5")} onMouseLeave={() => setHover(null)}>
-        {data.map((d, i) => {
-          const share = Math.max(0, Math.min(1, d.value / top));
-          const dim = hover !== null && hover !== d.key;
-          return (
-            <div
-              key={d.key}
-              tabIndex={d.tooltip ? 0 : -1}
-              onMouseEnter={() => setHover(d.key)}
-              onFocus={() => setHover(d.key)}
-              onBlur={() => setHover(null)}
-              className="group relative flex min-w-0 flex-1 flex-col items-center gap-2 outline-none transition-opacity duration-150"
-              style={{ opacity: dim ? 0.5 : 1 }}
-              data-state={d.state}
-            >
-              <div className="flex h-[38px] flex-col items-center justify-end gap-1">
-                {d.state === "current" && (
-                  <span className={cn("whitespace-nowrap rounded-full px-2 py-[1px] text-[11px] font-medium", glass ? "bg-white text-text-primary" : "bg-accent-tint text-accent-ink")}>{todayLabel}</span>
-                )}
-                {showValues && !dense && d.valueLabel && <span className={cn("whitespace-nowrap text-[11px] tabular-nums", data.length > 6 && "max-sm:hidden", glass ? "text-white/80" : "text-text-tertiary")}>{d.valueLabel}</span>}
-              </div>
-              <div
-                className={cn("relative overflow-hidden rounded-full", glass ? "glass-capsule" : "bg-track", "group-focus-visible:ring-2 group-focus-visible:ring-text-primary/30")}
-                style={{ height, width: "100%", maxWidth: columnWidth }}
-              >
-                <div
-                  className="capsule-fill absolute inset-x-0 bottom-0 h-full rounded-full"
-                  style={{
-                    backgroundColor: glass ? "#fff" : FILL[d.state],
-                    ["--y" as string]: `${(1 - share) * 100}%`,
-                    ["--i" as string]: i,
-                  }}
-                >
-                  {d.state === "current" && share > 0 && <span className="absolute left-1/2 top-[5px] h-[6px] w-[6px] -translate-x-1/2 rounded-full bg-white" style={glass ? { backgroundColor: "var(--color-accent)" } : undefined} />}
-                </div>
-              </div>
-              <span className={cn("whitespace-nowrap text-[11px] tabular-nums", data.length > 6 && i % 2 === 1 && d.state !== "current" && "max-sm:invisible",
-                  dense && i % labelEvery !== 0 && i !== data.length - 1 && "invisible", glass ? "text-white/70" : "text-text-tertiary", d.state === "current" && !glass && "font-medium text-text-primary")}>{d.label}</span>
-            </div>
-          );
-        })}
-      </div>
-      {hovered?.tooltip && <ChartTooltip key={hovered.key} index={data.indexOf(hovered)} count={data.length} tooltip={hovered.tooltip} />}
-      <ul className="sr-only">
-        {data.map((d) => (
-          <li key={d.key}>
-            {d.label}: {d.tooltip?.amount ?? d.valueLabel ?? d.value}
-            {d.state === "current" ? ` (${todayLabel})` : ""}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ColumnChart
+      className={className}
+      ariaLabel={ariaLabel}
+      glass={glass}
+      max={max}
+      heightRem={height / 16 + 1.75}
+      maxColumnRem={columnWidth / 16}
+      gap={dense ? 0.25 : 0.4}
+      data={data.map((d, i) => ({
+        key: d.key,
+        label: dense && i % labelEvery !== 0 && i !== data.length - 1 ? "" : d.label,
+        segments: [{ value: d.value, color: FILL[d.state] }],
+        current: d.state === "current",
+        state: d.state,
+        currentLabel: todayLabel,
+        valueLabel: showValues && !dense ? d.valueLabel : undefined,
+        band: d.band,
+        tooltip: d.tooltip,
+      }))}
+    />
   );
 }
 
-function ChartTooltip({ index, count, tooltip }: { index: number; count: number; tooltip: NonNullable<CapsuleDatum["tooltip"]> }) {
-  const center = ((index + 0.5) / count) * 100;
+export function ChartTooltip({ index, count, tooltip, centerPct }: { index: number; count: number; tooltip: NonNullable<CapsuleDatum["tooltip"]>; centerPct?: number }) {
+  const center = centerPct ?? ((index + 0.5) / count) * 100;
   const align = center < 20 ? "0%" : center > 80 ? "-100%" : "-50%";
   return (
     <div
-      className="chart-tooltip pointer-events-none absolute bottom-full z-20 mb-2 w-max max-w-[240px] rounded-[14px] bg-surface-elevated px-3.5 py-3 text-left shadow-pop"
+      className="chart-tooltip pointer-events-none absolute bottom-full z-20 mb-2 w-max max-w-[15rem] rounded-[0.875rem] bg-surface-elevated px-3.5 py-3 text-left shadow-pop"
       style={{ left: `${center}%`, ["--tx" as string]: align }}
       role="tooltip"
     >
-      <p className="flex items-center gap-2 text-[12px] text-text-secondary">
+      <p className="flex items-center gap-2 text-[max(11px,0.75rem)] text-text-secondary">
         {tooltip.title}
-        {tooltip.tag && <span className="rounded-full bg-surface-2 px-1.5 text-[11px] text-text-secondary">{tooltip.tag}</span>}
+        {tooltip.tag && <span className="rounded-full bg-surface-2 px-1.5 text-[max(11px,0.6875rem)] text-text-secondary">{tooltip.tag}</span>}
       </p>
-      <p className="mt-0.5 text-[17px] font-medium tabular-nums tracking-[-0.01em] text-text-primary">{tooltip.amount}</p>
-      {tooltip.fact && <p className="mt-0.5 text-[12px] text-text-tertiary">{tooltip.fact}</p>}
+      <p className="mt-0.5 text-[1.0625rem] font-medium tabular-nums tracking-[-0.01em] text-text-primary">{tooltip.amount}</p>
+      {tooltip.fact && <p className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">{tooltip.fact}</p>}
+      {tooltip.facts?.map((f) => (
+        <p key={f} className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">
+          {f}
+        </p>
+      ))}
     </div>
   );
 }
@@ -178,24 +148,24 @@ export function DotGrid({ groups, rows = 6, unitNote, ariaLabel, className }: { 
           const start = starts[gi];
           return (
             <div key={g.key} className="flex min-w-0 flex-col gap-2.5">
-              <div className="grid grid-flow-col gap-1" style={{ gridTemplateRows: `repeat(${rows}, 7px)`, gridAutoColumns: "7px" }}>
+              <div className="grid grid-flow-col gap-1" style={{ gridTemplateRows: `repeat(${rows}, 0.4375rem)`, gridAutoColumns: "0.4375rem" }}>
                 {Array.from({ length: Math.max(g.dots, 1) }, (_, i) => (
                   <span
                     key={i}
-                    className="dot-in h-[7px] w-[7px] rounded-full"
+                    className="dot-in h-[0.4375rem] w-[0.4375rem] rounded-full"
                     style={{ backgroundColor: g.dots === 0 ? TRACK : g.color, ["--c" as string]: start + Math.floor(i / rows) }}
                   />
                 ))}
               </div>
               <div>
-                <p className="text-[14px] font-medium tabular-nums text-text-primary">{g.amount}</p>
-                <p className="text-[12px] text-text-tertiary">{g.label}</p>
+                <p className="text-[0.875rem] font-medium tabular-nums text-text-primary">{g.amount}</p>
+                <p className="text-[max(11px,0.75rem)] text-text-tertiary">{g.label}</p>
               </div>
             </div>
           );
         })}
       </div>
-      {unitNote && <p className="mt-4 text-[12px] text-text-tertiary">{unitNote}</p>}
+      {unitNote && <p className="mt-4 text-[max(11px,0.75rem)] text-text-tertiary">{unitNote}</p>}
     </div>
   );
 }
@@ -210,11 +180,11 @@ export function DotHistogram({ columns, maxDots, ariaLabel, className, dot = 5, 
   const height = top * dot + (top - 1) * gap;
   return (
     <div className={className}>
-      <div role="img" aria-label={ariaLabel} className="flex items-end justify-between" style={{ height }}>
+      <div role="img" aria-label={ariaLabel} className="flex items-end justify-between" style={{ height: rem(height) }}>
         {columns.map((c, ci) => (
-          <div key={c.key} className="flex flex-col-reverse" style={{ gap }} title={c.title}>
+          <div key={c.key} className="flex flex-col-reverse" style={{ gap: rem(gap) }} title={c.title}>
             {Array.from({ length: c.dots }, (_, i) => (
-              <span key={i} className="dot-in rounded-full" style={{ width: dot, height: dot, backgroundColor: c.projected ? LAVENDER : INK, ["--c" as string]: ci }} />
+              <span key={i} className="dot-in rounded-full" style={{ width: rem(dot), height: rem(dot), backgroundColor: c.projected ? LAVENDER : INK, ["--c" as string]: ci }} />
             ))}
           </div>
         ))}
@@ -253,10 +223,10 @@ export function Lollipop({
   const y = (v: number) => (1 - v / top) * height;
   return (
     <div className={cn("relative", className)}>
-      <div role="img" aria-label={ariaLabel} className="relative" style={{ height }}>
+      <div role="img" aria-label={ariaLabel} className="relative" style={{ height: rem(height) }}>
         {reference !== undefined && (
-          <div className="absolute inset-x-0 border-t border-dashed border-text-tertiary/60" style={{ top: y(reference) }}>
-            {referenceLabel && <span className="absolute -top-[18px] left-0 bg-surface-1 pr-1.5 text-[11px] text-text-tertiary">{referenceLabel}</span>}
+          <div className="absolute inset-x-0 border-t border-dashed border-text-tertiary/60" style={{ top: rem(y(reference)) }}>
+            {referenceLabel && <span className="absolute -top-[1.125rem] left-0 bg-surface-1 pr-1.5 text-[max(11px,0.6875rem)] text-text-tertiary">{referenceLabel}</span>}
           </div>
         )}
         <div className="absolute inset-0 flex items-end justify-between px-1">
@@ -272,10 +242,10 @@ export function Lollipop({
                 aria-label={`${p.label}: ${p.value} ${unit}${p.late ? ", late" : ""}`}
                 className="relative flex h-full w-4 flex-col items-center justify-end outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
               >
-                <span className="stem-in absolute bottom-0 w-[1.5px]" style={{ height: height - y(p.value), backgroundColor: color, ["--i" as string]: i }} />
-                <span className="head-in absolute h-2 w-2 rounded-full" style={{ bottom: height - y(p.value) - 4, backgroundColor: color, ["--i" as string]: i }} />
+                <span className="stem-in absolute bottom-0 w-[0.0938rem]" style={{ height: rem(height - y(p.value)), backgroundColor: color, ["--i" as string]: i }} />
+                <span className="head-in absolute h-2 w-2 rounded-full" style={{ bottom: rem(height - y(p.value) - 4), backgroundColor: color, ["--i" as string]: i }} />
                 {isSel && (
-                  <span className="absolute z-10 -translate-y-full whitespace-nowrap rounded-full bg-text-primary px-2 py-0.5 text-[11px] font-medium tabular-nums text-white" style={{ bottom: height - y(p.value) + 10 }}>
+                  <span className="absolute z-10 -translate-y-full whitespace-nowrap rounded-full bg-text-primary px-2 py-0.5 text-[max(11px,0.6875rem)] font-medium tabular-nums text-white" style={{ bottom: height - y(p.value) + 10 }}>
                     {p.value} {unit}
                   </span>
                 )}
@@ -284,13 +254,13 @@ export function Lollipop({
           })}
         </div>
       </div>
-      <div className="mt-2 flex justify-between px-1 text-[11px] text-text-tertiary">
+      <div className="mt-2 flex justify-between px-1 text-[max(11px,0.6875rem)] text-text-tertiary">
         <span>{points[0]?.label}</span>
         <span>{points[points.length - 1]?.label}</span>
       </div>
       {selected && (() => {
         const p = points.find((x) => x.key === selected);
-        return p?.detail ? <p className="mt-2 text-[12px] text-text-secondary">{p.detail}</p> : null;
+        return p?.detail ? <p className="mt-2 text-[max(11px,0.75rem)] text-text-secondary">{p.detail}</p> : null;
       })()}
     </div>
   );
@@ -300,25 +270,17 @@ export function Lollipop({
 
 export type Segment = { key: string; label: string; value: number; color: string; amount: string };
 
-/** Segment bar: 14px rounded segments with 4px gaps, then rows of dot, label, amount and %. */
+/** Segment bar: one 14px bar, segments joined flat with only the outer ends rounded, then rows of dot, label, amount and %. */
 export function SegmentBar({ segments, ariaLabel, className, rows = true, compact = false }: { segments: Segment[]; ariaLabel: string; className?: string; rows?: boolean; compact?: boolean }) {
   const total = segments.reduce((s, x) => s + Math.max(0, x.value), 0);
   const pct = (v: number) => (total > 0 ? (v / total) * 100 : 0);
   return (
     <div className={className}>
-      <div role="img" aria-label={ariaLabel} className="flex h-3.5 w-full gap-1">
-        {total === 0 ? (
-          <span className="h-full w-full rounded-full bg-track" />
-        ) : (
-          segments
-            .filter((s) => s.value > 0)
-            .map((s, i) => <span key={s.key} className="seg-grow h-full min-w-[4px] rounded-full transition-[width] duration-500" style={{ width: `${pct(s.value)}%`, backgroundColor: s.color, ["--i" as string]: i }} />)
-        )}
-      </div>
+      <HBar ariaLabel={ariaLabel} thicknessRem={0.875} segments={segments.map((s) => ({ value: s.value, color: s.color }))} />
       {rows && (
         <ul className={cn("flex flex-col", compact ? "mt-3" : "mt-5")}>
           {segments.map((s) => (
-            <li key={s.key} className={cn("flex items-center gap-3 border-b border-border text-[13px] last:border-b-0", compact ? "py-1.5" : "py-2.5")}>
+            <li key={s.key} className={cn("flex items-center gap-3 border-b border-border text-[0.8125rem] last:border-b-0", compact ? "py-1.5" : "py-2.5")}>
               <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: s.color }} aria-hidden />
               <span className="min-w-0 flex-1 truncate text-text-primary">{s.label}</span>
               <span className="tabular-nums text-text-primary">{s.amount}</span>

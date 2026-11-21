@@ -28,14 +28,14 @@ export function PaymentSummary({ bill, method, payDate }: { bill: Bill; method: 
   const arrival = railArrivalDate(railOf({ method, rail: bill.payment.rail }), payDate);
   const lateBy = diffDays(bill.dueDate, arrival);
   const rows: [string, string][] = [
-    [quote ? "Atmos pays the vendor" : `Sent by ${paymentLabel({ method, rail: bill.payment.rail })}`, formatDateLong(payDate)],
+    [quote ? "ΛTMOS pays the vendor" : `Sent by ${paymentLabel({ method, rail: bill.payment.rail })}`, formatDateLong(payDate)],
     ["Vendor receives", formatDateLong(arrival)],
-    ["Bill amount", money(bill.total)],
+    ["Invoice amount", money(bill.total)],
     ["FlexPay fee", money(quote?.fee ?? 0)],
   ];
   return (
-    <div className="rounded-[16px] bg-surface-2 p-4">
-      <dl className="flex flex-col gap-1.5 text-[13px]">
+    <div className="rounded-[1rem] bg-surface-2 p-4">
+      <dl className="flex flex-col gap-1.5 text-[0.8125rem]">
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4">
             <dt className="text-text-secondary">{k}</dt>
@@ -65,7 +65,7 @@ export function PaymentSummary({ bill, method, payDate }: { bill: Bill; method: 
         )}
       </dl>
       {lateBy > 0 && (
-        <p className="mt-3 text-[12px] text-warning">
+        <p className="mt-3 text-[max(11px,0.75rem)] text-warning">
           Vendor receives this {lateBy} {lateBy === 1 ? "day" : "days"} after the due date.
         </p>
       )}
@@ -114,7 +114,7 @@ export function PayWithCard({
 
   return (
     <Card className="p-5">
-      <h2 className="mb-4 text-[17px] font-semibold tracking-[-0.01em] text-text-primary">Pay with</h2>
+      <h2 className="mb-4 text-[1.0625rem] font-semibold tracking-[-0.01em] text-text-primary">Pay with</h2>
       <fieldset className="flex flex-col gap-2" disabled={!editable}>
         <legend className="sr-only">Pay with</legend>
         {groups.map((g) => {
@@ -176,13 +176,13 @@ export function PayWithCard({
       </fieldset>
       <PaysFrom bill={bill} />
       <div className="mt-4">
-        <p className="mb-1.5 text-[12px] text-text-secondary" aria-hidden>
+        <p className="mb-1.5 text-[max(11px,0.75rem)] text-text-secondary" aria-hidden>
           Pay date
         </p>
         {editable ? (
           <DatePicker label="Pay date" value={payDate} onChange={(d) => onChange(method, d, bill.payment.rail)} businessDaysOnly min={earliestPayDate(SEED_NOW)} />
         ) : (
-          <p id={`pay-date-${bill.id}`} className="text-[13px] tabular-nums text-text-primary">
+          <p id={`pay-date-${bill.id}`} className="text-[0.8125rem] tabular-nums text-text-primary">
             {formatDateLong(payDate)}
           </p>
         )}
@@ -203,19 +203,19 @@ export function PaysFrom({ bill }: { bill: Bill }) {
   const limit = account.limits.perPayment;
   return (
     <div className="mt-4" data-testid="pays-from">
-      <p className="mb-1.5 text-[12px] text-text-secondary">{bill.payment.flexpay ? "Repays from" : "Pays from"}</p>
+      <p className="mb-1.5 text-[max(11px,0.75rem)] text-text-secondary">{bill.payment.flexpay ? "Repays from" : "Pays from"}</p>
       <Tooltip title="Set by routing rules" label={rule.text}>
-        <span className="inline-flex items-center gap-1.5 text-[13px] text-text-primary" tabIndex={0}>
-          <Lock size={12} className="shrink-0 text-text-tertiary" aria-label="Set by routing rules" />
+        <span className="inline-flex items-center gap-1.5 text-[0.8125rem] text-text-primary" tabIndex={0}>
+          <Lock size="0.75rem" className="shrink-0 text-text-tertiary" aria-label="Set by routing rules" />
           {virtualAccountLabel(account)}
         </span>
       </Tooltip>
-      <p className="mt-0.5 text-[12px] text-text-tertiary">
+      <p className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">
         Available {formatCurrency(account.availableBalance)}
         {limit !== null && ` · limit ${formatCurrency(limit)} per payment`}
       </p>
       {check.problems.map((p) => (
-        <p key={p} className="mt-1 text-[12px] text-negative">
+        <p key={p} className="mt-1 text-[max(11px,0.75rem)] text-negative">
           {p}
         </p>
       ))}

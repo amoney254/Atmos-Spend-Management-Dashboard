@@ -9,7 +9,7 @@ describe("recurring items", () => {
   it("has an item for every recurring virtual card", () => {
     const vcs = RECURRING_ITEMS.filter((i) => i.source === "virtual-card");
     expect(vcs).toHaveLength(VIRTUAL_CARDS.filter((c) => c.type === "virtual-recurring").length);
-    expect(vcs.filter((i) => i.name === "Oracle Opera Cloud")).toHaveLength(7);
+    expect(vcs.filter((i) => i.name === "Oracle Hospitality")).toHaveLength(7);
     expect(vcs.filter((i) => i.name === "Mews Systems")).toHaveLength(5);
     for (const m of ["Lighthouse", "Google Ads", "Meta Ads", "Microsoft 365", "Slack", "Adobe Creative Cloud", "DocuSign", "Zoom", "Canva"]) expect(vcs.some((i) => i.name === m)).toBe(true);
   });

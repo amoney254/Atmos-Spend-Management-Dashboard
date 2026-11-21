@@ -145,7 +145,7 @@ export function Tooltip({ label, title, action, children }: { label: string; tit
             onMouseLeave={scheduleClose}
             onClick={(e) => e.stopPropagation()}
             className={cn(
-              "fixed z-[60] flex animate-drop-in flex-col gap-1 whitespace-pre-line rounded-[14px] bg-surface-elevated px-4 py-3.5 text-[13px] leading-relaxed text-text-secondary shadow-pop"
+              "fixed z-[60] flex animate-drop-in flex-col gap-1 whitespace-pre-line rounded-[0.875rem] bg-surface-elevated px-4 py-3.5 text-[0.8125rem] leading-relaxed text-text-secondary shadow-pop"
             )}
             style={{
               top: coords.top,
@@ -154,10 +154,10 @@ export function Tooltip({ label, title, action, children }: { label: string; tit
               transform: coords.placement === "top" ? "translateY(-100%)" : undefined,
             }}
           >
-            {title && <span className="text-[13px] font-medium text-text-primary">{title}</span>}
+            {title && <span className="text-[0.8125rem] font-medium text-text-primary">{title}</span>}
             {label}
             {action && (
-              <Link href={action.href} className="text-[12px] font-medium text-text-primary underline underline-offset-2">
+              <Link href={action.href} className="text-[max(11px,0.75rem)] font-medium text-text-primary underline underline-offset-2">
                 {action.label}
               </Link>
             )}

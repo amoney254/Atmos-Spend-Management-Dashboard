@@ -8,7 +8,8 @@ import { PROPERTIES } from "./properties";
 import { billPropertyLabel } from "./bills";
 
 /** UI name for a FlexPay, by its bill: "FlexPay · Otis Elevator OT-55102". */
-export function flexPayLabel(l: Pick<FlexPayLoan, "invoiceNumber">, vendorName: string): string {
+export function flexPayLabel(l: Pick<FlexPayLoan, "invoiceNumber"> & Partial<Pick<FlexPayLoan, "billId">>, vendorName: string): string {
+  if (l.billId?.startsWith("S-")) return `FlexPay · ${l.invoiceNumber}`;
   return `FlexPay · ${vendorName} ${l.invoiceNumber}`;
 }
 
@@ -30,6 +31,16 @@ export function loanForBillId(loans: FlexPayLoan[], billId: string): FlexPayLoan
   return loans.find((l) => l.billId === billId);
 }
 
+/** FlexPay that paid a card statement (Make a Payment) rather than an invoice: one loan per property share. */
+export function isStatementLoan(l: Pick<FlexPayLoan, "billId">): boolean {
+  return l.billId.startsWith("S-");
+}
+
+/** The owner of a statement loan's share, from the Operating account that repays it. */
+export function statementLoanOwner(l: Pick<FlexPayLoan, "repaymentAccountId">): PropertyCode | "GROUP" {
+  return l.repaymentAccountId.replace("VA-OP-", "") as PropertyCode | "GROUP";
+}
+
 export type PropertyFlexPay = { code: PropertyCode; name: string; used: number; limit: number; available: number };
 
 /** Open FlexPay balance per property against its sub-limit. Allocated bills count by each property's share. */
@@ -38,6 +49,11 @@ export function flexPayByProperty(loans: FlexPayLoan[], bills: Bill[]): Record<P
   const used = new Map<PropertyCode, number>();
   for (const l of loans) {
     if (!isOutstanding(l)) continue;
+    if (isStatementLoan(l)) {
+      const owner = statementLoanOwner(l);
+      if (owner !== "GROUP") used.set(owner, (used.get(owner) ?? 0) + toCents(l.totalRepay));
+      continue;
+    }
     const b = byBill.get(l.billId);
     if (!b) continue;
     for (const [code, share] of billShares(b)) used.set(code, (used.get(code) ?? 0) + toCents(l.totalRepay) * share);

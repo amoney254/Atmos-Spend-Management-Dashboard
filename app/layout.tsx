@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { AppShell } from "@/components/layout/app-shell";
 import { Backdrop } from "@/components/layout/backdrop";
-import { DAYPART_SCRIPT } from "@/lib/daypart";
+import { HEAD_SCRIPT } from "@/lib/appearance";
 
 const TITLE = "ΛTMOS Dashboard";
-const DESCRIPTION = "Bills, payments, card and credit for Hotelify Group.";
+const DESCRIPTION = "Invoices, payments, card and credit for Hotelify Group.";
 
 // The title is what shows in browser tabs and in link previews (iMessage,
 // Slack, WhatsApp, email) when the dashboard URL is shared.
@@ -23,13 +23,13 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // The inline script sets data-daypart (the viewer's time of day) and the "js"
-  // class before first paint, so CSS picks one backdrop and one greeting with no
-  // flicker. suppressHydrationWarning: the script changes <html>'s attributes.
+  // The inline script sets data-daypart (the viewer's time of day), the saved
+  // wallpaper and window style, and the "js" class before first paint, so CSS
+  // picks one backdrop and one greeting with no flicker. suppressHydrationWarning: the script changes <html>'s attributes.
   return (
-    <html lang="en" data-theme="light" data-daypart="morning" className="antialiased" suppressHydrationWarning>
+    <html lang="en" data-theme="light" data-daypart="morning" data-wallpaper="dynamic" data-window="solid" className="antialiased" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: DAYPART_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
       </head>
       <body className="text-text-primary">
         <Backdrop />

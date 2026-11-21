@@ -13,5 +13,8 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
     globals: true,
+    // The seed is a full portfolio (≈9k card charges, ≈3k invoices); page renders take a few seconds in jsdom.
+    testTimeout: 30_000,
+    maxWorkers: 3,
   },
 });

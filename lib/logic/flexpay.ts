@@ -78,18 +78,46 @@ export function flexPayAvailability(
   /** Each property the bill belongs to, with its FlexPay room under the property sub-limit. */
   properties: PropertyFlexPayRoom[] = []
 ): FlexPayAvailability {
-  if (bill.flags.includes("possible-duplicate")) return { available: false, reason: "Unavailable while the bill is flagged as a possible duplicate." };
+  if (bill.flags.includes("possible-duplicate")) return { available: false, reason: "Unavailable while the invoice is flagged as a possible duplicate." };
   if (bill.flags.includes("bank-details-changed")) return { available: false, reason: "Unavailable while the vendor's bank details change is pending approval." };
   if (vendor?.status === "pending-approval") return { available: false, reason: "Unavailable until the vendor is approved." };
   const limit = fromCents(toCents(available) + toCents(ownOutstanding));
   for (const p of properties) {
     const room = fromCents(toCents(p.available) + toCents(p.ownOutstanding ?? 0));
-    if (p.amount > room) return { available: false, reason: `Bill exceeds ${p.name} FlexPay available of ${formatUsd(room)}.` };
+    if (p.amount > room) return { available: false, reason: `Invoice exceeds ${p.name} FlexPay available of ${formatUsd(room)}.` };
   }
-  if (bill.total > limit) return { available: false, reason: `Bill exceeds group FlexPay available of ${formatUsd(limit)}.` };
+  if (bill.total > limit) return { available: false, reason: `Invoice exceeds group FlexPay available of ${formatUsd(limit)}.` };
   return { available: true };
 }
 
 function formatUsd(v: number): string {
   return `$${new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v)}`;
+}
+
+export type StatementFlexPayQuote = { term: FlexPayTerm; rate: number; payDate: ISODate; repayDate: ISODate; amount: number; fee: number; totalRepay: number; shares: { owner: string; amount: number; fee: number; totalRepay: number }[] };
+
+/**
+ * FlexPay on a card statement (Make a Payment): ΛTMOS pays the statement on
+ * its due date and the hotel repays 30 or 60 days from that date, plus a fee
+ * of exactly 1.57% or 3.15% of the financed amount. The fee is split across
+ * the property shares to the cent (the last share takes the rounding).
+ */
+export function statementFlexPayQuote(shares: { owner: string; amount: number }[], term: FlexPayTerm, dueDate: ISODate): StatementFlexPayQuote {
+  const amount = fromCents(shares.reduce((s, x) => s + toCents(x.amount), 0));
+  const q = computeFlexPay(amount, term, dueDate);
+  const totalFee = toCents(q.fee);
+  let left = totalFee;
+  const out = shares.map((sh, i) => {
+    const fee = i === shares.length - 1 ? left : Math.round((totalFee * toCents(sh.amount)) / Math.max(1, toCents(amount)));
+    left -= fee;
+    return { owner: sh.owner, amount: sh.amount, fee: fromCents(fee), totalRepay: fromCents(toCents(sh.amount) + fee) };
+  });
+  return { term, rate: q.rate, payDate: dueDate, repayDate: q.repayDate, amount, fee: q.fee, totalRepay: q.totalRepay, shares: out };
+}
+
+/** FlexPay can pay a statement only up to what is available under the FlexPay limit; otherwise the reason is "$X available". */
+export function statementFlexPayAvailability(amount: number, available: number): { ok: true } | { ok: false; reason: string } {
+  if (amount <= 0) return { ok: false, reason: "Choose an amount" };
+  if (amount > available) return { ok: false, reason: `${formatUsd(available)} available` };
+  return { ok: true };
 }

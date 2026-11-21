@@ -7,7 +7,7 @@ import { fromCents, toCents } from "@/lib/logic/money";
 import { resolvePayingAccountId, virtualAccountId } from "@/lib/logic/routing";
 import { mulberry32, range } from "./rng";
 import { TODAY } from "./now";
-import { PROPERTIES } from "./properties";
+import { PROPERTIES, OCTOBER_PACE_SEED } from "./properties";
 import { BILLS, OVERDUE_FLEXPAY_BILL_IDS, VENDORS } from "./bills";
 import { loanForBill } from "./flexpay-loans";
 import { CARD_STATEMENTS, CARD_TRANSACTIONS } from "./card";
@@ -27,8 +27,8 @@ const ACCOUNT_META: Record<BankAccountPurpose, { id: string; name: string; last4
 };
 
 export const BANK_ACCOUNT_PURPOSE_TEXT: Record<BankAccountPurpose, string> = {
-  operating: "Day-to-day vendor bills, card statements and FlexPay repayments.",
-  payroll: "Funded before each ADP run. ADP debits only.",
+  operating: "Day-to-day vendor invoices, card statements and FlexPay repayments.",
+  payroll: "Funded before each payroll run. Payroll debits only.",
   reserve: "FF&E and capital expenditure reserve.",
 };
 
@@ -54,25 +54,45 @@ function last4For(id: string): string {
   return String((h >>> 0) % 10_000).padStart(4, "0");
 }
 
-/** Balances the bank reports today. */
+/** Cash out of an Operating virtual account over the next 4 weeks (Oct 19 – Nov 15): ACH invoices still to go out and open FlexPay repayments. */
+export function operatingCashOutNext4Weeks(owner: PropertyCode | "GROUP"): number {
+  const end = addDays(TODAY, 27);
+  const id = virtualAccountId("operating", owner);
+  let cents = 0;
+  for (const b of BILLS) {
+    if (resolvePayingAccountId(b) !== id) continue;
+    if (b.payment.flexpay) {
+      const loan = loanForBill(b, "", OVERDUE_FLEXPAY_BILL_IDS);
+      const open = b.status === "needs-approval" || loan?.status === "scheduled" || loan?.status === "active";
+      const date = loan?.repayDate ?? b.payment.flexpay.repayDate;
+      if (open && date >= TODAY && date <= end) cents += toCents(loan?.totalRepay ?? b.payment.flexpay.totalRepay);
+    } else if ((b.status === "scheduled" || b.status === "needs-approval") && b.payment.payDate >= TODAY && b.payment.payDate <= end) cents += toCents(b.total);
+  }
+  return fromCents(cents);
+}
+
+/**
+ * Balances the bank reports today. Operating covers 1.35–1.9× its next 4
+ * weeks of cash out; Payroll holds about one biweekly run; Reserve is what
+ * monthly funding at RESERVE_FUNDING_RATE leaves after capex (the activity
+ * below is built backward from it).
+ */
 function targetBalance(purpose: BankAccountPurpose, owner: PropertyCode | "GROUP"): number {
-  if (owner === "GROUP") return 186_450;
+  if (owner === "GROUP") return Math.max(186_450, Math.round((operatingCashOutNext4Weeks("GROUP") * 1.45) / 100) * 100);
   const p = BY_CODE.get(owner)!;
   const r = mulberry32(9_100 + PROPERTIES.indexOf(p) * 13 + (purpose === "operating" ? 0 : purpose === "payroll" ? 1 : 2));
   const size = (p.rooms - 164) / (448 - 164);
-  if (purpose === "operating") return owner === "NYC-MID" ? 1_120_400 : Math.round((150_000 + size * 1_000_000 * range(r, 0.92, 1.06)) / 100) * 100;
-  if (purpose === "payroll") return Math.round((60_000 + size * 200_000 * range(r, 0.9, 1.0)) / 100) * 100;
+  if (purpose === "operating") return owner === "NYC-MID" ? Math.max(1_120_400, Math.round((operatingCashOutNext4Weeks(owner) * 1.6) / 100) * 100) : Math.round((operatingCashOutNext4Weeks(owner) * range(r, 1.35, 1.9)) / 100) * 100;
+  if (purpose === "payroll") return Math.round((PAYROLL_PER_RUN[owner] * range(r, 1.0, 1.08)) / 100) * 100;
   if (owner === "NYC-MID") return 380_000;
   if (owner === "MIA-RBY") return 455_000;
   return Math.round((120_000 + size * 480_000 * range(r, 0.85, 1.0)) / 100) * 100;
 }
 
-/** Each property's biweekly ADP payroll, moved to its Payroll virtual account two business days before the run. */
-export const PAYROLL_PER_RUN: Record<PropertyCode, number> = Object.fromEntries(
-  PROPERTIES.map((p) => [p.code, Math.round(Math.min(p.headcount * 1_150, targetBalance("operating", p.code) * 0.28) / 10) * 10])
-) as Record<PropertyCode, number>;
+/** Each property's biweekly payroll (about $2,000 a head), moved to its Payroll virtual account two business days before the run. */
+export const PAYROLL_PER_RUN: Record<PropertyCode, number> = Object.fromEntries(PROPERTIES.map((p) => [p.code, Math.round((p.headcount * 2_000) / 10) * 10])) as Record<PropertyCode, number>;
 
-/** ADP runs every other Friday; the anchor run was Oct 9, 2026. */
+/** Payroll runs every other Friday; the anchor run was Oct 9, 2026. */
 export function payrollRuns(from: ISODate, to: ISODate): ISODate[] {
   const out: ISODate[] = [];
   let d: ISODate = "2026-10-09";
@@ -86,7 +106,7 @@ export function payrollFundingDate(run: ISODate): ISODate {
 }
 
 /** Group's shared costs are funded on the first business day of each month, split by rooms. */
-export const GROUP_FUNDING_MONTHLY = 48_000;
+export const GROUP_FUNDING_MONTHLY = 96_000;
 export function groupFundingShare(code: PropertyCode): number {
   return fromCents(Math.round((toCents(GROUP_FUNDING_MONTHLY) * BY_CODE.get(code)!.rooms) / ROOMS_TOTAL));
 }
@@ -135,12 +155,12 @@ function buildActivity(): { accounts: VirtualAccount[]; txns: VirtualAccountTxn[
     push(to[0], to[1], { date, kind, description, direction: "in", amount, counterparty: `${ACCOUNT_META[from[0]].name} · ${propertyLabel(from[1])}`, transferId: id });
   };
 
-  // Payroll funding and ADP runs.
+  // Payroll funding and payroll runs.
   for (const run of payrollRuns(addDays(ACTIVITY_START, PAYROLL_FUNDING_LEAD_DAYS + 2), TODAY)) {
     const fund = payrollFundingDate(run);
     for (const p of PROPERTIES) {
-      if (fund >= ACTIVITY_START && fund <= TODAY) transfer(`TR-PR-${p.code}-${run}`, fund, "payroll-funding", PAYROLL_PER_RUN[p.code], ["operating", p.code], ["payroll", p.code], `Payroll funding · ADP run ${run}`);
-      if (run <= TODAY) push("payroll", p.code, { date: run, kind: "payroll-run", description: `ADP payroll · ${p.code}`, direction: "out", amount: PAYROLL_PER_RUN[p.code], counterparty: "ADP" });
+      if (fund >= ACTIVITY_START && fund <= TODAY) transfer(`TR-PR-${p.code}-${run}`, fund, "payroll-funding", PAYROLL_PER_RUN[p.code], ["operating", p.code], ["payroll", p.code], `Payroll funding · payroll run ${run}`);
+      if (run <= TODAY) push("payroll", p.code, { date: run, kind: "payroll-run", description: `Payroll · ${p.code}`, direction: "out", amount: PAYROLL_PER_RUN[p.code], counterparty: "Payroll" });
     }
   }
 
@@ -162,7 +182,7 @@ function buildActivity(): { accounts: VirtualAccount[]; txns: VirtualAccountTxn[
     if (b.payment.flexpay) {
       const loan = loanForBill(b, "", OVERDUE_FLEXPAY_BILL_IDS);
       if (loan?.status === "repaid" && loan.repayDate >= ACTIVITY_START && loan.repayDate <= TODAY)
-        push(purpose, owner, { date: loan.repayDate, kind: "flexpay-repayment", description: `FlexPay repayment · ${b.invoiceNumber}`, direction: "out", amount: loan.totalRepay, counterparty: "Atmos", billId: b.id });
+        push(purpose, owner, { date: loan.repayDate, kind: "flexpay-repayment", description: `FlexPay repayment · ${b.invoiceNumber}`, direction: "out", amount: loan.totalRepay, counterparty: "ΛTMOS", billId: b.id });
     } else if ((b.status === "paid" || b.status === "processing") && b.payment.payDate >= ACTIVITY_START && b.payment.payDate <= TODAY) {
       push(purpose, owner, { date: b.payment.payDate, kind: "bill-payment", description: `ACH ${owner === "GROUP" ? "HTLFY GROUP" : `HTLFY ${owner}`} ${b.invoiceNumber}`, direction: "out", amount: b.total, counterparty: VENDORS.find((v) => v.id === b.vendorId)?.name ?? "Vendor", billId: b.id });
     }
@@ -171,7 +191,7 @@ function buildActivity(): { accounts: VirtualAccount[]; txns: VirtualAccountTxn[
   // Card statement autopay: each property's share from its Operating account.
   for (const s of CARD_STATEMENTS) {
     if (s.status !== "paid" || !s.paidDate || s.paidDate < ACTIVITY_START || s.paidDate > TODAY) continue;
-    for (const share of statementShares(s.id)) push("operating", share.owner, { date: s.paidDate, kind: "card-autopay", description: `Atmos card statement · ${s.periodStart.slice(0, 7)}`, direction: "out", amount: share.amount, counterparty: "Atmos" });
+    for (const share of statementShares(s.id)) push("operating", share.owner, { date: s.paidDate, kind: "card-autopay", description: `ΛTMOS card statement · ${s.periodStart.slice(0, 7)}`, direction: "out", amount: share.amount, counterparty: "ΛTMOS" });
   }
 
   for (const batch of REIMBURSEMENT_BATCHES) {
@@ -189,7 +209,7 @@ function buildActivity(): { accounts: VirtualAccount[]; txns: VirtualAccountTxn[
     const opening = Math.round(target * range(r, 0.88, 1.02));
     const total = target - opening - net;
     const days = diffDays(ACTIVITY_START, TODAY) + 1;
-    const weights = Array.from({ length: days }, (_, i) => (p.occupancyByMonth[addDays(ACTIVITY_START, i).slice(0, 7)] ?? p.occupancyMtd) * range(r, 0.8, 1.2));
+    const weights = Array.from({ length: days }, (_, i) => (p.occupancyByMonth[addDays(ACTIVITY_START, i).slice(0, 7)] ?? OCTOBER_PACE_SEED[p.code]) * range(r, 0.8, 1.2));
     const wTotal = weights.reduce((a, b) => a + b, 0);
     const merchant = last4For(`MID-${p.code}`);
     let left = total;

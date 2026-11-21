@@ -97,8 +97,8 @@ Color meaning, everywhere (charts, pills, dots):
 - Approval progress: 4–5 short dashes (14×4, r2): ink done, orange current, track pending (the "Agent progress" pattern in settle-02).
 
 ## Charts (one grammar; keep Recharts only where it helps)
-- Capsule columns (settle-01 "Cash expected"): each column is a full-height track capsule with a filled capsule rising from the bottom. Past = ink, current = orange with a white dot marker and a "Today" pill above, future = lavender. Value labels above in 11px grey. No gridlines or axis lines. Tooltip = white card radius 14 with shadow: line 1 date range + tag, line 2 amount, line 3 a grey fact.
-- Glass capsules on photo tiles (settle-02 "Due this week"): translucent white rgba(255,255,255,.28) + blur, filled = solid white, day labels in white/70.
+- **[Superseded by Update 4: one shape per bar, no tracks.]** Capsule columns (settle-01 "Cash expected"): each column is a full-height track capsule with a filled capsule rising from the bottom. Past = ink, current = orange with a white dot marker and a "Today" pill above, future = lavender. Value labels above in 11px grey. No gridlines or axis lines. Tooltip = white card radius 14 with shadow: line 1 date range + tag, line 2 amount, line 3 a grey fact.
+- **[Superseded by Update 4: no tracks; white bars on photos.]** Glass capsules on photo tiles (settle-02 "Due this week"): translucent white rgba(255,255,255,.28) + blur, filled = solid white, day labels in white/70.
 - Dot grids (settle-02 "Aging"): one dot = a stated amount ("Each dot is about $4k"), dots 7px with 4px gaps, colored by state, amount + grey label under each group.
 - Dot-column histogram (settle-01 "Settled this month"): small stacked dots per day, ink actual, lavender projected.
 - Lollipop (settle-08): 1.5px stems with 8px heads, ink on time, orange late, dashed reference line with label, selected point shows an ink pill label.
@@ -261,3 +261,299 @@ Commit this as its own steps (progress gradient → Atmos card → photo cleanup
 ## Update 2 (payment options)
 
 Pay with offers ACH, Wire, Check and FlexPay. Picking one shows its two options: Standard ACH or Same-day ACH, Domestic wire or International wire, e-Check or Paper check, FlexPay 30 or 60.
+
+## Update 2 — insights, appearance, cards, rewards, agents, realism
+
+> Notes on how this update met reality:
+> - fur-umber, meadow and avocado-glow were not in the repo (design/photos-held/ held only flare and two originals). Their containers stay white cards, wired so dropping the photos into design/photo-sources and rebuilding turns them into photo tiles. The held Plasmanica photo (pink to violet) is used as sorbet.
+
+Apply on top of the brief and Update 1. Everything there still holds: facts only and no suggestions, no LED font, Atmos gradient for progress, spend-colored cards, copy rules.
+
+### 0. Ship this as a preview, not to main
+Create a branch `update-2` from main. Commit in steps (one per section below), push the branch, and open a pull request titled "Update 2: insights, appearance, cards, rewards, agents" with a short summary and screenshots. Vercel builds a preview from the PR. Don't merge to main. When the preview is up, give me its URL. If the preview doesn't build, fix it on the branch.
+
+### 1. Card spend filters
+On Card › Transactions, Card › Analytics and Card › Rewards add a filter row:
+- USALI chips (All · F&B · Rooms · POM · ITS · S&M · A&G · Utilities · Capex), each with its --dept color dot. Multi-select.
+- A "Category" dropdown with the merchant categories from the seed (Food and beverage, Software, Maintenance and repairs, …).
+- A "Department" dropdown (the team departments from section 7) and a "Cardholder" dropdown.
+Filters live in the URL via the existing query-state hook, show as removable FilterChips, combine with the property scope, and update every total, chart and card face on the page. The empty result uses the olive-light empty state.
+
+### 2. Overview: all spend, card + invoices
+Add insights across ALL spend (card transactions + vendor invoices). Build one unified spend selector in lib/data (card: posted, not declined, by transaction date; invoices: by invoice date) with unit tests. Say "card and invoices" in a caption so the basis is clear.
+- "All spend this month": a tile <Figure>, a split bar for invoices vs card (ink / orange), and the delta vs the same days last month.
+- An insight row of small white cards, each linking to a filtered view: top USALI department (color dot, amount, share); top category; top vendor, unified across card merchants and bill vendors by normalized name, showing "card $x · invoices $y" when it's both; top property; largest single charge or invoice; biggest movers vs last month ("F&B up $4.2k vs September"). Facts only.
+- "Spend over time" chart with a Day / Week / Month segmented control (all spend, respects scope and filters): Day: last 30 days. Week: last 13 weeks. Month: Oct 2025 → Oct 2026 from lib/seed/spend-history.ts, with October marked "month to date". Capsule columns in ink, the current period in orange. In Month view, highlight hotel seasons with soft full-height bands behind the columns, labelled at the top: Peak (warm sand #F3E7D3), Shoulder (#F1EEE8), Low (lavender tint). Derive the seasons from occupancy history: top third of months = Peak, bottom third = Low, the rest Shoulder. For a single property use its own months; for the group, weight by rooms. Occupancy comes from the accounting system's statistics for closed months (see section 11). Tooltip: period, total, invoices vs card, season, and occupancy for the month.
+
+### 3. Hierarchy follows the order of operations; fold the rest into accordions
+- Sub-nav order follows the work. Card: Transactions → Cards → Statements → Rewards → Analytics. BillPay: Drafts → For Approval → Payments Out → Recurring → Vendors → Vendors for Approval (More: workflows, roles, settings). Apply the same logic to the other sections.
+- Inside a page, top to bottom: what needs action → the working table → summaries → reference.
+- Overview order: 1. Card balance hero + "Waiting on you"; 2. Cash out by week + Statement due; 3. All spend insights; 4. Spend over time; 5. Properties; 6. Since last Monday (activity).
+- Build an Accordion component: a white card; a 56px header with title, a grey one-line summary that carries the key fact ("Activity · 14 events since Monday") and a chevron that rotates. Height animates with the grid-rows 0fr→1fr technique over 280ms. button + aria-expanded + region. Open state is remembered per page (localStorage wrapped in try/catch).
+- Collapse by default: activity feeds, audit trails, approval history, explainers and policy text, older periods and statements, breakdown tables beyond the top 5, vendor admin details (tax docs, bank info) and secondary charts. Never collapse anything that needs action.
+
+### 4. Pay buttons get a paper plane
+Every button that sends money ("Make payment", "Pay", "Pay now", "Schedule payment", "Pay bills") gets the lucide Send (paper plane) icon to the left of its label, inside a 16px overflow-hidden box. On hover, loop until the pointer leaves: the plane flies off up-right (translate 18px,-14px, rotate -8°, fades out by 45%), then a new plane glides back in from the lower-left to its resting place. ~1.1s per loop, --ease-out. On click, the plane flies fully away once before the existing action runs. Reduced motion: a 2px nudge, no loop. These buttons stay solid ink in every appearance mode.
+
+### 5. Appearance: wallpapers, fixed frame, frosted mode
+Add Settings › Appearance.
+- Wallpaper picker in the style of macOS System Settings › Wallpaper: a grid of rounded thumbnails in sections, the selection shown with an ink ring + check, live preview. Dynamic (default; changes with the time of day as now). Photos: the 4 backdrop photos as fixed stills (Morning, Day, Dusk, Night). Colors: Stone #E7E3DD, Sand #E9DCC6, Sage #CBD5C4, Mist #C9D4DC, Lilac #D8D2EA, Graphite #2C2C2E, plus two soft gradients: Dawn (#F3D9C4→#D8D2EA) and Tide (#C9D4DC→#E7E3DD). Never offer page photos as wallpapers, so no photo appears twice on screen.
+- Store appearance in localStorage (try/catch). Extend the inline <head> script to set data-wallpaper and data-window on <html> before first paint, so there's no flicker.
+- Fixed frame: the window is inset by the same gap at every desktop size: 16px (12px at 640–1023, none under 640). No max-width on the window, so no growing side gutters. The window fills the viewport inside that gap and scrolls internally; the top bar is sticky, so the rounded frame stays visible at the top and bottom. The canvas stretches to fill the window even when content is short. Content inside centers at max-width 1440. Reset the window's scroll position on route changes.
+- Window style: a Solid / Frosted segmented control. Frosted: the window canvas becomes rgba(242,241,238,.40) so the wallpaper glows through. Informational containers become frosted: rgba(255,255,255,.58) with a 1px rgba(255,255,255,.65) border and a soft inner highlight (pill-nav container, sub-nav track, search capsule, avatar and bell buttons, chart and insight cards, activity feeds, accordions, list cards and empty states). Stays solid in frosted mode: primary and pay buttons (ink), secondary buttons (white), tables and forms (white at 94%), inputs, menus, popovers, tooltips, modals, drawers, toasts, the command palette, status pills, card faces and photo tiles. Don't stack backdrop-filter on cards; use backdrop-filter only on the sticky top bar. Text must keep 4.5:1 contrast on every wallpaper, including Night and Graphite. Check with Playwright.
+
+### 6. Realistic flags only — this is a sales demo
+Audit the seed and UI so every flag, error and exception is common in real hotel finance, appears rarely, and shows Atmos's controls working. Never show flaws in Atmos or mistakes a good employee wouldn't make. You may edit seed data for this; update the affected tests deliberately.
+- Remove: accounting sync failures, timeouts and partial syncs; "degraded"/"disconnected" connections; failed message deliveries; the "Weekend charge above $500" card flag; FlexPay "overdue"; failed or returned payments; unreadable receipts, receipt/invoice amount mismatches and wrong-property coding by staff; anything that suggests Atmos got something wrong.
+- Keep a few of each, and no more: a vendor sending the same invoice twice (Atmos holds it); vendor bank details changed (payment held until verified); expired vendor certificates of insurance or W-9s; receipts not yet received, being chased by Atmos agents, most resolving after one reminder; one charge above a per-transaction policy limit awaiting the GM's approval; one merchant double-charge caught automatically; a couple of ordinary declines (card frozen; merchant category blocked by policy); 1–2 approvals "sent back" with ordinary business reasons.
+- Keep flagged records under ~3% of records. Where a flag resolves, show the resolution in the activity feed.
+
+### 7. Cards: People, Departments and Properties views
+On Card › Cards, add a segmented control: People · Departments · Properties. People: one card per cardholder. Departments: one spend-colored card per team department, with member avatars, card count, cycle spend, and a UsageBar against the combined limits. Properties: one spend-colored card per property, the same way. Clicking a department or property card opens the filtered People list. Team departments are the hotel's own teams, separate from USALI, seeded from cardholder titles (Executive Chef → Kitchen; F&B Director → Food & Beverage; Executive Housekeeper → Housekeeping; Chief Engineer → Engineering; Director of Sales → Sales & Marketing; Front Office Manager → Front Office; General Manager → Management; AP Manager and Regional Controller → Finance). Each team has a default USALI department (Kitchen and F&B → F&B, Housekeeping and Front Office → Rooms, Engineering → POM, Sales & Marketing → S&M, Management and Finance → A&G). Settings › Departments lists each team with members, card count and default USALI department; moves people between teams; creates, renames and deletes custom departments (delete only after reassigning members); persists in the client store.
+
+### 8. Card › Rewards (new sub-page, after Statements)
+Cash back tracked at the transaction level (date, merchant, cardholder, property, USALI department, tier, cash back earned). Summaries: this cycle, year to date (CASH_BACK_ARCHIVE_2026) and lifetime, plus by tier, department, property and cardholder. Never show a cash back rate; name the tiers "Hotel operations" and "Everything else". Hero: a meadow photo tile with "Cash back earned this year". Tier review: on "Everything else" transactions, a "Request hotel operations tier" action opens a short form (category plus a note); the receipt must already be attached, otherwise the action is disabled with "Attach the receipt first" and an attach button. Statuses: "With Atmos for review", "Approved · $X added", "Stays at Everything else" (rare, with a plain reason). Seed a handful at general-merchandise merchants; new requests from the demo stay "With Atmos for review".
+
+### 9. Agentic receipt follow-ups + Agents page
+Replace every "Follow up with X" with what the Atmos agent did: a small timeline with channel icons and a message preview card. Show it in Expenses missing items, the card transaction drawer, notifications and the Overview. Cadence: request when the charge posts, reminders at 24h and 72h, escalation to the cardholder's manager after 5 days. Humans can "Nudge now" or "Pause follow-ups". Overview "Waiting on you" splits into "Needs you" and "Atmos is on it". New Agents page (/agents), linked from the account menu and the command palette: a sorbet photo tile with "Receipts collected by Atmos this month"; agents for receipt follow-ups, USALI coding of card transactions and invoice capture into BillPay drafts; per agent a status toggle, this month's counts, median time to receipt and an activity feed (accordion); follow-up settings (channels, cadence, quiet hours, escalation). Settings › Connections shows email, SMS, Slack and Teams as connected.
+
+### 10. More photos, never repeated
+Each photo appears in at most one place. The 4 backdrop photos are only wallpapers. One photo tile per page at most, on the container holding that page's most important figure. Placements: sunset-clouds (Overview card balance), reeds-dusk (Payments going out), olive-light (empty states), flare (Card section's current balance, white text, bottom scrim), fur-umber (Expenses "This month", white text), meadow (Rewards cash back earned, white text), avocado-glow (Credit "Available credit", ink text; bar track ink at 12%), sorbet (Agents hero, ink text). Check contrast on each.
+
+### 11. Atmos is not connected to the PMS
+Atmos connects to the accounting system (Sage Intacct here), bank accounts, and messaging (email, SMS, Slack, Teams) for follow-ups. Nothing else. Remove Opera Cloud and Mews; POS (Micros), payroll (ADP) and calendar sources; everything sourced from a PMS ("From the PMS" fact cards, PMS columns, filters and connection settings, "revenue on the books", groups on the books and BEOs, month-to-date occupancy, "costed against the PMS" copy). Occupancy and cost per occupied room stay only for closed months, sourced from Sage Intacct statistical accounts and labelled "From Sage Intacct".
+
+### 12. Tests and QA
+Tests for the unified spend selector, season banding, filters and URL state, department CRUD, tier-review gating, agent timeline states, photo uniqueness, no PMS/POS/payroll copy, and the realism rules. Playwright screenshots and a short video into design/screenshots/update-2/, attached to the PR. Update the README.
+
+## Update 3
+
+Applies on top of the brief, Update 1 and Update 2; everything there still holds (facts only, system font, the Atmos progress gradient, spend-colored cards, no PMS, realistic flags only, unique photos). Shipped on the `update-2` branch and its open PR, since Update 2 hasn't been merged.
+
+### 1. The same view on every screen
+Design size 1440×900. One root font size scales the whole interface: `html { font-size: clamp(13.6px, min(100vw / 90, 100vh / 56.25), 20px) }` (85% to 125% of design size), pure CSS. Every fixed size in the app is in rem so it follows the root (arbitrary Tailwind values, inline styles, chart dimensions, icon sizes, capsules, dots, paddings, gaps, radii); 1px hairlines, focus rings and media-query breakpoints stay in px. No transform: scale() and no CSS zoom. Charts measure their container. Below 640px the mobile layout stays as it is.
+- Numbers sized by their container: PhotoTiles, stat tiles and hero cards are CSS containers; <Figure> sizes from cqh/cqw inside a clamp (hero clamp(3rem, min(22cqh, 14cqw), 6rem)); a number never overflows its tile; the character-count shrink stays as a backstop.
+- The first screen fits the window height: page header plus the first row of content fully inside the window frame at every desktop size, with about 1.5rem of the next row peeking. Overview's first row is clamp(20rem, 100dvh − top bar − page header − frame gaps − 1.5rem, 34rem), from shared CSS variables; both cards fill it exactly. Under 46rem of window height the page header compacts (smaller greeting; eyebrow and subtitle join the pickers on one row). The card balance figure, legend and bar are always visible.
+- Lists that fit: "Needs you" shows as many fixed-height rows as fit (ResizeObserver), then "View all 22"; "ΛTMOS is on it" shows its summary plus as many items as fit, then "View all" → /agents. Same pattern for every list inside a fixed-height card.
+- Below the first screen everything scrolls normally; only min-heights.
+- The top-bar avatar stack overlaps about 25%, each with a 2px canvas-colored ring; initials stay readable; hover spread stays.
+- Playwright at 1280×720, 1288×648, 1440×900, 1512×860, 1728×1000, 1920×1080 and 2560×1440, Solid and Frosted: card balance figure, legend and bar inside the visible window; bottom of "Needs you" visible; no element overflows its container; no text under 11px. Screenshots of Overview, Card › Transactions and Invoices for Approval at every size in design/screenshots/update-3/; a side-by-side of 1288×648 vs 1920×1080 in the PR.
+
+### 2. The Overview spend container gets two pages
+Replaces "Spend over time". The All spend tile and the insight row stay.
+- Shared frame: the title follows the page ("All spend" / "Top vendors"), a grey fact line ("Card and invoices · Oct 1–19"), and a Day / Week / Month control shared by both pages. Centered at the bottom: two page dots (active ink 0.5rem, inactive ink 20% 0.375rem) and one 1.75rem circular arrow (right on page 1, left on page 2); dots are clickable. Trackpad swipe and ←/→ when focused switch pages. Pages slide 320ms with --ease-out; reduced motion crossfades. aria-roledescription="carousel", pages "1 of 2" / "2 of 2", labelled buttons. The open page is remembered for the session; the Top vendor insight links to page 2 at that vendor.
+- **[Superseded by Update 4 §2: one shape per column, flat join, no gap, no dashed outline.]** Page 1, All spend: stacked capsules per period, invoices (ink) below and card (orange) above with a 2px gap; the current partial period dashed with a "Month to date" / "This week" / "Today" pill; Month view keeps season bands; legend under the chart, "● Invoices $X · Y%" and "● Card $X · Y%"; tooltip with period, total, invoices, card and season.
+- **[Superseded by Update 4 §3: a ranked list of five per page on a fixed scale; no per-vendor time chart.]** Page 2, Top vendors: total per vendor across card and invoices for the range and scope, using the unified normalized vendor list (Inc/LLC/Corp/Corporation/Co and punctuation stripped), ties by name. Two vendors at a time where page 1's legend sits: rank badge, avatar, name, total, share, and "card $x · invoices $y" (or "invoices only" / "card only"). Pager "‹ 1–2 of 24 ›", disabled at the ends; rows slide 240ms and series crossfade 300ms; range or scope changes re-rank and reset. Chart: paired thin capsules per period, the higher-ranked vendor ink, the other #5E52A8, matching legend dots; tooltip per vendor with its card vs invoice split. Clicking a vendor opens its BillPay vendor page if it has invoices, otherwise Card › Transactions filtered to that merchant.
+- Unit test for the ranking; component test for paging.
+
+### 3. Agents are autonomous; a fixed schedule is only an option
+- Per agent, "Follow-up style": Autonomous (default) or Fixed schedule. Fixed reveals the old cadence. Autonomous reveals guardrails: allowed channels, quiet hours, maximum messages per person per week, tone (Warm / Neutral / Firm with a live sample), whether and to whom it may escalate, and "Tell the cardholder before escalating" (on). The receipt threshold is read from the expense policy, read-only.
+- The receipt agent decides, deterministically in lib/logic and unit-tested: when (a send time within quiet hours from when the person has replied before), channel (the fastest-replied channel, switching after no answer), batching (one message listing several receipts), what to ask (exactly what's missing: receipt, memo, or attendees for meals with guests, with merchant, date and amount), reading replies (a photo matched by merchant, date and amount; "I'll send it tonight" followed up then; forwarded email receipts matched with no message), urgency (faster near statement close and for larger amounts; escalates only when close is near after several unanswered attempts, telling the cardholder first), and stopping (as soon as the item arrives anywhere, or when policy doesn't require it). Every action carries a factual "why" line. Fixed mode uses the old cadence and says "On schedule".
+- Seed: each cardholder has a deterministic reply history (preferred channel, typical reply hours). Most resolve after the first message, a few batched, one "will send tonight", a few forwarded with no message, at most one gentle escalation two days before close. Update 2's realism rules hold.
+- Overview "ΛTMOS is on it" shows the last action and the next step ("Next: Slack · Tue 9:10am"); the transaction drawer and Expenses show the full timeline with why lines; the Agents page shows each agent's mode, this month's receipts collected, median time to receipt, messages per receipt, share with no human involved, receipts matched from forwarded email, and a decision feed. USALI coding and invoice capture get the same autonomy, guardrails, why lines and a fixed-rules option.
+
+### 4. Tests and QA
+Unit tests for the root scale bounds, send time, channel, batching, urgency and stop rules (autonomous vs fixed), vendor ranking and fitted-list row counting. Playwright for the size matrix, spend container paging (dots, arrow, pager, keyboard, swipe) and agent mode switching, plus a short video (resize 2560×1440 → 1288×648, page the spend container and vendor ranks, open an agent timeline). Lint, test and build green; README Design section updated.
+
+## Update 4
+
+Rebuild the spend charts. Apply on top of the brief and Updates 1–3. This update replaces the chart parts of those documents: the original brief's capsule columns with full-height grey tracks, Update 3's 2px gap between card and invoice segments, and Update 3's two-vendors-per-page time chart are retired (marked superseded above).
+
+### 0. Ship it as a preview
+If the previous update's PR is still open, keep working on that branch. If it was merged, create `update-4` from main. Commit in steps, push, and let Vercel build the preview. Don't merge to main. Report the preview URL.
+
+### Why
+- All spend drew each day as two separately rounded pills with a gap, so the total read as two objects; small card amounts became orange balls and small invoice amounts half-moons.
+- 30 full-height grey tracks were busier than the data, with no scale to read amounts against.
+- Top vendors answered the wrong question (two vendors' daily spend over time instead of "who do we spend the most with?"), and its colors changed meaning between pages.
+
+The fix: one shape per bar, a quiet scale, and a ranked list with a fixed scale.
+
+### 1. Bar rules, everywhere in the app
+1. One shape per stacked bar: a single rounded rectangle, rounded only at its outer ends; segments meet along a flat line with no gap and no divider. Build each bar as an SVG clipPath (a rounded rect for the bar's full size) with the segments as plain rects inside; don't round the segments.
+2. Corner radius r = min(0.375rem, bar thickness / 2, bar length / 2).
+3. Any non-zero segment is at least 2px long (a flat band); a zero segment draws nothing; a bar whose total is zero draws nothing.
+4. No grey background tracks on time-series or ranking charts. Tracks stay only where a real maximum exists (UsageBar and other progress bars).
+5. No dashed outlines for partial periods: the real bar at 55% opacity with a small grey pill above ("Today", "This week", "Month to date").
+6. Apply to every stacked or segmented bar: the invoices/card split bar in "All spend this month", the "Where spend goes" segment bar (no 4px gaps), "Cash out, by week" (no tracks; keeps paid ink, this week orange, scheduled lavender), and any other capsule column chart. Approval progress dashes are discrete steps and stay separate.
+
+### 2. All spend (container page 1)
+- Stacked bars per period: invoices (ink) at the bottom, card (orange) on top, flat join, rounded only at the top and bottom. Column width = available width / count with gaps of about 40% of a column. Day = last 30 days, Week = last 13 weeks, Month = last 13 months.
+- Scale: three hairline gridlines (#ECEAE6; white at 50% in Frosted) at round values from a nice-number function (e.g. $0 · $50k · $100k), small compact labels (11px, tertiary) at the left inside the chart, a solid baseline hairline.
+- Month view keeps the Peak / Shoulder / Low bands behind the gridlines.
+- X labels: Day every 3rd day plus today; Week the week's start date ("Oct 12"); Month "Oct", with the year on January.
+- Legend under the chart: "● Invoices $1.08M · 82%" and "● Card $244k · 18%" in compact currency for the range; while hovering a column it shows that period ("Oct 11 · Invoices $182.4k · Card $3.1k") and returns on leave.
+- Hover and focus: full-height hit areas; the hovered column stays full and the others dim to 40% (150ms); a white tooltip card with date range, total, invoices and card; ←/→ move between columns when the chart has focus.
+- Default view Week, remembered for the session.
+- Motion: columns grow up from the baseline as one shape (animate the clip so the join stays flat), 700ms with a 25ms stagger; switching Day/Week/Month crossfades and regrows; no growth under reduced motion.
+
+### 3. Top vendors (container page 2): a ranked list, not a time chart
+- Ranks total spend per vendor across card and invoices for the period set by Day/Week/Month and the property scope, with the unified, name-normalized vendor list; ties by name. Subtitle states the period ("Card and invoices · Sep 20 – Oct 19").
+- Five rows per page: rank (tabular, grey, 2rem column), 1.5rem avatar, vendor name with a 0.5rem horizontal stacked bar under it, compact amount right-aligned ("$158.3k"), share of all spend ("12%"). Columns line up across rows; no per-vendor colors.
+- Bars follow section 1: invoices (ink) left, card (orange) right. A legend line above the list ("● Invoices ● Card").
+- Fixed scale: bar length = vendor total / the #1 vendor's total for the period, across all pages. Paging never rescales; only the period or property scope does.
+- Row hover tints and shows "Invoices $116,973.70 · Card $37,581.25". Clicking opens the vendor's BillPay page if it has bills, otherwise Card › Transactions filtered to that merchant.
+- Pager at the bottom right: "1–5 of 92" with ‹ › buttons disabled at the ends; the last page shows the remainder ("91–92 of 92"). Rows slide on page change (240ms; crossfade under reduced motion). A new period or scope re-ranks and resets to 1–5.
+- "See all vendors" at the bottom left opens a drawer: every vendor in the same row design and fixed scale, with a search box that filters but keeps true rank numbers.
+
+### 4. The container
+- Both pages keep the same frame (header, body, page dots and arrow) and the same height, sized in rem to fit the taller of chart + legend or five rows + pager.
+- Ink = invoices and orange = card on both pages.
+- The Day/Week/Month control is shared: granularity on page 1, period on page 2.
+
+### 5. Tests and QA
+Unit tests: bar geometry (outer corners only, flat join, radius clamp, 2px minimum, nothing for zero); gridlines from the nice-number function; vendor ranking (unification, ties, scale max = #1's total on every page, a page-2 bar never longer than #5's, a new period recomputes ranks and scale); pager bounds; drawer search keeping true ranks. Playwright: All spend in Day, Week and Month at rest and hovering; Top vendors pages 1, 2 and last, plus the drawer; "Cash out, by week" and "Where spend goes" after the bar rules; at 1288×648 and 1920×1080 in Solid and Frosted, into design/screenshots/update-4/; before/after images of both container pages in the PR. Lint, test and build green; README chart grammar updated.
+
+
+## Update 5
+
+Payments, agents, a numbers audit, frosted glass, then hand-off to samarthpa/Atmos. Apply on top of the brief and Updates 1–4. Every earlier rule still holds: facts only and no suggestions; the bar rules; no PMS; realistic flags; unique photos; the scaling rules.
+
+### 0. Ship it as a preview first
+Keep working on `update-2` (its PR is still open and main is untouched). Commit one step per section, push, and let Vercel rebuild the preview. Don't merge to main. Section 7 hands the finished code to Samarth's repo once everything here is green.
+
+### 1. Payments Out › "By property, next 4 weeks"
+Today this is a bare HTML table (Property · Operating · Payroll · Reserve · Cash out next 4 weeks). It has no totals, no breakdown, nothing showing whether each property's cash covers what's going out, and no click-through. Rebuild it with the DataTable pattern.
+- **Rows:** all 12 properties plus a "Group" row for shared costs. The property cell is avatar + name + city.
+- **Columns:**
+  - **Operating:** the operating virtual account balance, with a grey line under it: "Payroll $X · Reserve $Y". Those accounts don't fund these payments, so they're secondary.
+  - **Cash out next 4 weeks:** the amount, plus a small single-shape stacked bar (Update 4 bar rules) split into ACH invoices (ink), card statement share (orange) and FlexPay repayments (lavender).
+  - **Covered:** Operating ÷ cash out next 4 weeks, shown as "2.4×", with a completion-gradient bar that fills at 1× and "Covered" above it. The demo data keeps every property at ≥1.2×.
+  - **Next payment:** date · payee · amount.
+- **Expanding a row** shows the four weeks side by side (week start, amount, split) and the property's next 5 payments.
+- **Totals row:** pinned at the bottom. Its Operating and Cash out totals equal the "Cash on hand" and "Cash out next 4 weeks" tiles above and the "Weekly cash out" chart (tested).
+- **Behaviour:**
+  - Default sort is cash out, descending.
+  - It respects the property scope.
+  - Cells show compact currency; tooltips show full amounts.
+  - A row click opens the payments ledger filtered to that property.
+
+### 2. Make a Payment: card statement dates like Nitra, and FlexPay as a way to pay
+This page pays ΛTMOS: the card statement, or FlexPay repayments early.
+
+**Statement timing (Nitra's rules).** These live in one lib/logic module, with tests, used by Statements, the Overview "Statement due" tile, Autopay, Make a Payment and the cash-out forecasts.
+- A statement covers the calendar month and closes on its last day.
+- Payment is due 21 days after the statement closes.
+- Payments made before 11:00 AM ET process the same business day; later ones process the next business day.
+- One-day courtesy: a payment on the due date after 11:00 AM ET processes the next business day and still counts as on time. The page states this as a fact under the date picker.
+- Autopay pays 3 days before the due date.
+- Demo data as of Oct 19: the September statement (due Oct 21) was paid by autopay on Oct 18, and that payment appears in Payments › History. The Overview "Statement due" tile counts down to Nov 21 for the October statement.
+
+**The payment.**
+- **Amount:** statement balance, current balance, or custom.
+- **Date:** any business day from today through the due date. The default is the due date.
+- **Pay with ACH or FlexPay.**
+  - ACH: each property's share leaves its Operating virtual account.
+  - FlexPay: ΛTMOS pays on the due date and the hotel repays in 30 or 60 days for a fee of 1.57% or 3.15%. The page shows the fee in dollars, the repayment date and amount, and FlexPay available against the limit.
+  - If the amount exceeds what's available, FlexPay is disabled with the reason ("$X available").
+  - The repayments it creates appear in Credit › FlexPay, Payments Out and the cash-out forecasts.
+- The pay button keeps the paper plane. The existing "FlexPay repayments" choice (paying back early) stays.
+
+### 3. Agents: receipt follow-ups only
+USALI coding and invoice capture follow fixed, predetermined rules, so they aren't agents.
+- **Remove both completely:** their cards, settings, metrics, activity, demo data, tests, command-palette entries and any copy calling them agents. Coding and captured drafts still appear on transactions and invoices as plain facts.
+- **The Agents page** becomes the sorbet hero, then the Receipt follow-ups container (settings, metrics, decision feed). Follow-up style stays Autonomous (default) | Fixed schedule.
+- **Per-hotel bounds.** These are the hotel's limits; autonomous mode decides inside them.
+  - Leniency:
+    - Relaxed waits past the person's usual reply window, sends at most 2 messages a week, and escalates only in the last 2 days before statement close.
+    - Balanced is the default.
+    - Strict asks the same day, reminds daily within quiet hours, and escalates sooner.
+  - Urgency:
+    - "Speed up __ days before statement close" (default 5).
+    - "Chase sooner above $__" (default $1,000).
+    - The receipt threshold, read-only from the card policy.
+  - There is a group default plus a per-property table. The table's columns are property, leniency, speed-up days, amount threshold, escalation contact (the GM) and open follow-ups. Each row is editable and has "Reset to group default". The settings persist in the client store.
+  - The "why" lines cite these bounds ("Strict at Midtown · statement closes in 3 days").
+  - The fixed schedule uses the cadence fields and ignores leniency.
+- **Demo data:** Midtown is Strict, King Street Relaxed, the rest Balanced.
+- **Overview:** "ΛTMOS is on it" and its "Agents" link refer only to receipts.
+
+### 4. Audit every number: make the demo financially coherent
+Start from the benchmark, size Hotelify from its own revenue, and make every figure tie. The audit is written up in design/NUMBERS.md before the demo data changes, and the invariants are enforced with tests.
+
+**4a. Benchmark (Nitra).**
+- About $1B of annual card volume across 700+ clinics: about $1.43M per clinic a year (about $119k a month).
+- Revenue of $29M on that is about 2.9% of volume, or about $41k per clinic a year.
+- Public reports cite $33M ARR as of Dec 2025, about 3.3%.
+
+**4b. Hotelify's size, from the demo data.**
+- Total revenue comes from lib/seed/revenue.ts: rooms × occupancy × revenue per occupied room by brand (Grand $395, Select $290, Express $205). The brief expected about $268M a year across 3,168 rooms.
+- Working assumptions:
+  - Non-payroll operating spend is 25–30% of total revenue.
+  - The USALI mix of that spend differs for Grand/Select and for Express.
+  - The card carries 15–20% of non-payroll spend; the rest, 80–85%, arrives as invoices.
+- Targets:
+  - Card spend of about $70–110k per hotel a month (about $0.85–1.3M for the portfolio).
+  - Invoices of about $4.5–5.5M a month.
+- At Nitra's ~2.9%, that card volume is worth about $300–450k a year to ΛTMOS. This figure goes in NUMBERS.md only.
+- Raise the per-occupied-room budgets to these targets, and keep each property's cost per occupied room within ±10% of its budget.
+
+**4c. Make it realistic, not just bigger.**
+- **Card records:** an average ticket of $250–600 with a long tail, about 2,000–3,500 charges a month.
+- **Invoice records:** about 60–100 per hotel a month, mostly $500–15k.
+- **Vendors:** regionally plausible. Utilities are local; one electric and gas utility per city.
+- **Approval queue:** about 20–40 invoices, mostly small.
+- **Card limit:** about $3M (≈1.1% of annual revenue), with utilization of 35–65% at statement close. Property sub-limits follow revenue share and sum to no more than the group limit.
+- **FlexPay:** outstanding at 30–60% of the limit, with exact fees.
+- **Cash back:** each transaction earns its tier on its own amount, with about 70–80% of card spend in the hotel-operations tier, so the blend lands near 1.8%. Year to date equals the sum of the months.
+- **Bank balances:**
+  - Operating covers ≥1.2× its next 4 weeks of cash out.
+  - Payroll holds about one cycle.
+  - Reserves follow RESERVE_FUNDING_RATE.
+- **Seasonality:** monthly spend follows each property's occupancy and season.
+
+**4d. Congruence: every figure ties, everywhere.** __tests__/numbers.test.ts checks these invariants, all within a cent:
+1. Totals equal the sum of their parts.
+2. The same figure shows the same value on every screen.
+3. Statement math holds.
+4. Cash out agrees across Overview, Payments Out, the by-property totals and Upcoming.
+5. Counts match their lists.
+6. Agent metrics match the follow-up records.
+
+NUMBERS.md includes a before/after table of the headline figures.
+
+### 5. Frosted: a little more see-through
+| Surface | Before | After |
+| --- | ---: | ---: |
+| Canvas on color wallpapers | 0.40 | 0.30 |
+| Canvas on morning/day photos | 0.78 | 0.62 |
+| Canvas on dusk/night/graphite | 0.86 | 0.72 |
+| `.info-surface` | 0.58 | 0.46 |
+| Tables and forms | 0.94 | 0.90 |
+| Top bar | 0.6 | 0.5 |
+
+Text stays at ≥4.5:1 on every wallpaper; the secondary and tertiary greys are darkened where needed, and the contrast checks are re-run. Solid mode is unchanged.
+
+### 6. Tests and QA
+- **Tests:**
+  - statement dates
+  - FlexPay on a statement
+  - the by-property totals tying to the tiles
+  - leniency and urgency bounds
+  - no remaining USALI coding or invoice capture references
+  - the numbers invariants
+  - frosted contrast
+- **Playwright:** at 1288×648 and 1920×1080, in Solid and Frosted, saved to design/screenshots/update-5/. The shots cover:
+  - Payments Out, with the by-property table expanded and collapsed
+  - Make a Payment, with ACH and with FlexPay
+  - Agents
+  - Overview
+  - Card › Statements and Rewards
+- Keep lint, test and build green, and update the README.
+
+### 7. Hand the code to Samarth's repo (samarthpa/Atmos)
+Only after sections 1–6 are pushed, the preview builds, and lint, test and build pass.
+
+samarthpa/Atmos is public and already holds Samarth's work: a research database (supabase/, scripts/, data/) and his live, Supabase-backed dashboard in apps/dashboard. Don't touch any of it.
+1. Clone it fresh and create the branch `add-spend-dashboard` from its main.
+2. Export this repo's `update-2` HEAD with `git archive` into `apps/spend-dashboard/`. Exclude:
+   - design/screenshots/
+   - design/photo-sources/
+   - design/photos-held/
+   - any .env* file
+   - node_modules
+   - .next
+3. Change nothing outside apps/spend-dashboard/ except appending a short "Apps" section to the root README: what each app is, how to run the new one, and the Vercel root directory.
+4. Inside apps/spend-dashboard, `npm ci`, lint, test and build must pass.
+5. Scan the exported tree for secrets, tokens, keys and personal data. Stop and report if anything turns up.
+6. Make one commit noting the source repo and commit SHA. Push the branch and open a pull request to main. Don't push to main and don't merge.

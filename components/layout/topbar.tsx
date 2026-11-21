@@ -16,8 +16,8 @@ import { ACCOUNT_NAV, HOME_HREF } from "./nav-config";
 export { HOME_HREF };
 
 const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30";
-const MENU = "absolute right-0 top-[calc(100%+8px)] z-40 animate-drop-in overflow-hidden rounded-[18px] bg-surface-elevated shadow-pop";
-const MENU_ROW = "flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-[13px] text-text-secondary transition-colors hover:bg-surface-2 hover:text-text-primary";
+const MENU = "absolute right-0 top-[calc(100%+0.5rem)] z-40 animate-drop-in overflow-hidden rounded-[1.125rem] bg-surface-elevated shadow-pop";
+const MENU_ROW = "flex w-full items-center gap-2.5 rounded-[0.625rem] px-3 py-2 text-left text-[0.8125rem] text-text-secondary transition-colors hover:bg-surface-2 hover:text-text-primary";
 
 /** Three overlapping team avatars, with the signed-in user in front. */
 const STACK = [CURRENT_USER, ...USERS.filter((u) => u.id !== CURRENT_USER_ID && u.status === "active").slice(0, 2)];
@@ -43,19 +43,19 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
         type="button"
         onClick={onOpenPalette}
         aria-label="Search"
-        className={cn("press hidden h-9 items-center gap-2 rounded-full bg-surface-1 pl-3.5 pr-1.5 text-[13px] text-text-tertiary shadow-[0_0_0_1px_var(--color-border)] hover:text-text-secondary xl:flex", FOCUS)}
+        className={cn("info-surface press hidden h-9 items-center gap-2 rounded-full bg-surface-1 pl-3.5 pr-1.5 text-[0.8125rem] text-text-tertiary shadow-[0_0_0_1px_var(--color-border)] hover:text-text-secondary xl:flex", FOCUS)}
       >
-        <Search size={14} />
+        <Search size="0.875rem" />
         <span className="pr-6">Search</span>
-        <kbd className="rounded-full bg-surface-2 px-2 py-0.5 font-sans text-[11px] text-text-tertiary">⌘K</kbd>
+        <kbd className="rounded-full bg-surface-2 px-2 py-0.5 font-sans text-[max(11px,0.6875rem)] text-text-tertiary">⌘K</kbd>
       </button>
       <button
         type="button"
         onClick={onOpenPalette}
         aria-label="Search"
-        className={cn("press flex h-9 w-9 items-center justify-center rounded-full bg-surface-1 text-text-secondary shadow-[0_0_0_1px_var(--color-border)] hover:text-text-primary xl:hidden", FOCUS)}
+        className={cn("info-surface press flex h-9 w-9 items-center justify-center rounded-full bg-surface-1 text-text-secondary shadow-[0_0_0_1px_var(--color-border)] hover:text-text-primary xl:hidden", FOCUS)}
       >
-        <Search size={15} />
+        <Search size="0.9375rem" />
       </button>
 
       <div className="relative">
@@ -68,7 +68,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
           className={cn("avatar-stack flex h-9 items-center rounded-full px-0.5", FOCUS)}
         >
           {STACK.map((u, i) => (
-            <span key={u.id} className="rounded-full ring-2 ring-bg" style={{ marginLeft: i === 0 ? 0 : -10, zIndex: STACK.length - i }}>
+            <span key={u.id} className="rounded-full ring-2 ring-bg" style={{ marginLeft: i === 0 ? 0 : "-0.3125rem", zIndex: i + 1 }}>
               <Avatar name={u.name} size="md" />
             </span>
           ))}
@@ -81,14 +81,14 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
               <div className="flex items-center gap-3 px-3 pb-3 pt-2.5">
                 <Avatar name={CURRENT_USER.name} size="lg" />
                 <div className="min-w-0">
-                  <p className="truncate text-[14px] font-medium text-text-primary">{CURRENT_USER.name}</p>
-                  <p className="truncate text-[12px] text-text-tertiary">Regional Controller · Hotelify Group</p>
+                  <p className="truncate text-[0.875rem] font-medium text-text-primary">{CURRENT_USER.name}</p>
+                  <p className="truncate text-[max(11px,0.75rem)] text-text-tertiary">Regional Controller · Hotelify Group</p>
                 </div>
               </div>
               <div className="mx-1.5 mb-1.5 h-px bg-border" />
               {ACCOUNT_NAV.map(({ label, href, icon: Icon }) => (
                 <Link key={href} role="menuitem" href={href} onClick={() => setAvatarOpen(false)} className={MENU_ROW}>
-                  <Icon size={14} className="text-text-tertiary" />
+                  <Icon size="0.875rem" className="text-text-tertiary" />
                   {label}
                 </Link>
               ))}
@@ -116,13 +116,13 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
           onClick={() => setBellOpen((o) => !o)}
           aria-label={`Notifications, ${total} unread`}
           aria-expanded={bellOpen}
-          className={cn("press relative flex h-9 w-9 items-center justify-center rounded-full bg-surface-1 text-text-secondary shadow-[0_0_0_1px_var(--color-border)] hover:text-text-primary", FOCUS)}
+          className={cn("info-surface press relative flex h-9 w-9 items-center justify-center rounded-full bg-surface-1 text-text-secondary shadow-[0_0_0_1px_var(--color-border)] hover:text-text-primary", FOCUS)}
         >
-          <Bell size={15} />
+          <Bell size="0.9375rem" />
           {total > 0 && (
             <span
               key={pop}
-              className="absolute right-[7px] top-[7px] h-2 w-2 rounded-full bg-accent ring-2 ring-surface-1"
+              className="absolute right-[0.4375rem] top-[0.4375rem] h-2 w-2 rounded-full bg-accent ring-2 ring-surface-1"
               style={pop ? { animation: "dot-pop 360ms var(--ease-out)" } : undefined}
               aria-hidden
             />
@@ -132,14 +132,14 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
         {bellOpen && (
           <>
             <div className="fixed inset-0 z-30" onClick={() => setBellOpen(false)} />
-            <div className={cn(MENU, "w-[400px] max-w-[calc(100vw-32px)]")}>
+            <div className={cn(MENU, "w-[25rem] max-w-[calc(100vw-2rem)]")}>
               <div className="flex items-center justify-between px-4 pb-2 pt-3.5">
-                <p className="text-[15px] font-semibold tracking-[-0.01em] text-text-primary">Notifications</p>
-                <button type="button" onClick={markAllRead} disabled={total === 0} className="press rounded-full px-2.5 py-1 text-[12px] text-text-secondary hover:bg-surface-2 hover:text-text-primary disabled:opacity-50">
+                <p className="text-[0.9375rem] font-semibold tracking-[-0.01em] text-text-primary">Notifications</p>
+                <button type="button" onClick={markAllRead} disabled={total === 0} className="press rounded-full px-2.5 py-1 text-[max(11px,0.75rem)] text-text-secondary hover:bg-surface-2 hover:text-text-primary disabled:opacity-50">
                   Mark all as read
                 </button>
               </div>
-              <ul className="max-h-[420px] overflow-y-auto px-1.5" aria-label="Notifications">
+              <ul className="max-h-[26.25rem] overflow-y-auto px-1.5" aria-label="Notifications">
                 {notifications.map((n) => (
                   <li key={n.id} data-testid="bell-row" data-event={n.eventId}>
                     <Link
@@ -148,21 +148,21 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
                         markRead(n.id);
                         setBellOpen(false);
                       }}
-                      className="flex gap-3 rounded-[12px] px-2.5 py-2.5 text-left text-[13px] transition-colors hover:bg-surface-2"
+                      className="flex gap-3 rounded-[0.75rem] px-2.5 py-2.5 text-left text-[0.8125rem] transition-colors hover:bg-surface-2"
                     >
                       <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", n.read ? "bg-transparent" : "bg-accent")} aria-label={n.read ? undefined : "Unread"} />
                       <span className="min-w-0">
                         <span className="block font-medium text-text-primary">{eventById(n.eventId).label.replace(/\s*\{threshold\}/, "")}</span>
-                        <span className="block truncate text-[12px] text-text-secondary">{n.fact}</span>
-                        <span className="block text-[12px] text-text-tertiary">{formatAgo(n.at)}</span>
+                        <span className="block truncate text-[max(11px,0.75rem)] text-text-secondary">{n.fact}</span>
+                        <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{formatAgo(n.at)}</span>
                       </span>
                     </Link>
                   </li>
                 ))}
-                {notifications.length === 0 && <li className="px-3 py-6 text-center text-[13px] text-text-tertiary">No notifications.</li>}
+                {notifications.length === 0 && <li className="px-3 py-6 text-center text-[0.8125rem] text-text-tertiary">No notifications.</li>}
               </ul>
               <div className="mt-1 border-t border-border px-4 py-2.5">
-                <Link href="/settings?tab=notifications" onClick={() => setBellOpen(false)} className="text-[12px] text-text-secondary hover:text-text-primary">
+                <Link href="/settings?tab=notifications" onClick={() => setBellOpen(false)} className="text-[max(11px,0.75rem)] text-text-secondary hover:text-text-primary">
                   Notification settings
                 </Link>
               </div>

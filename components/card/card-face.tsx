@@ -30,9 +30,12 @@ export function CardFace({
   virtual = false,
   state = "active",
   size = "lg",
+  caption,
   className,
 }: {
   cardId: string;
+  /** Replaces the masked number, e.g. "8 cards" on a department's face. */
+  caption?: string;
   spend: Partial<Record<Department, number>>;
   name: string;
   last4: string;
@@ -64,8 +67,8 @@ export function CardFace({
     const y = (e.clientY - r.top) / r.height;
     el.style.setProperty("--rx", `${(0.5 - y) * 2 * MAX_TILT}deg`);
     el.style.setProperty("--ry", `${(x - 0.5) * 2 * MAX_TILT}deg`);
-    el.style.setProperty("--bx", `${(0.5 - x) * 14}px`);
-    el.style.setProperty("--by", `${(0.5 - y) * 10}px`);
+    el.style.setProperty("--bx", `${((0.5 - x) * 14) / 16}rem`);
+    el.style.setProperty("--by", `${((0.5 - y) * 10) / 16}rem`);
     el.style.setProperty("--sx", `${x * 100}%`);
     el.style.setProperty("--sy", `${y * 100}%`);
     el.style.setProperty("--sheen", "1");
@@ -80,17 +83,17 @@ export function CardFace({
 
   const ink = colored ? "text-white" : "text-[#78766F]";
   return (
-    <div className={cn("card-face-wrap shrink-0", className)} style={{ perspective: 900 }}>
+    <div className={cn("card-face-wrap shrink-0", className)} style={{ perspective: "56.25rem" }}>
       <div
         ref={ref}
         onPointerMove={onMove}
         onPointerLeave={onLeave}
         role="img"
-        aria-label={`${virtual ? "Virtual" : "Physical"} card ending ${last4}, ${name}${state !== "active" ? `, ${state}` : ""}`}
+        aria-label={caption ? `${name}, ${caption}` : `${virtual ? "Virtual" : "Physical"} card ending ${last4}, ${name}${state !== "active" ? `, ${state}` : ""}`}
         data-blooms={colorCount}
         data-state={state}
         className={cn(
-          "card-face relative flex aspect-[1.586/1] w-full flex-col justify-between overflow-hidden rounded-[18px] bg-[#FAF9F7] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.04),0_14px_34px_-16px_rgba(0,0,0,0.22)]",
+          "card-face relative flex aspect-[1.586/1] w-full flex-col justify-between overflow-hidden rounded-[1.125rem] bg-[#FAF9F7] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06),0_1px_0.125rem_rgba(0,0,0,0.04),0_0.875rem_2.125rem_-1rem_rgba(0,0,0,0.22)]",
           size === "lg" ? "p-5" : "p-4",
           state === "frozen" && "saturate-[0.15]",
           state === "closed" && "opacity-60"
@@ -101,21 +104,21 @@ export function CardFace({
             <span
               key={l.key || "white"}
               className={cn("absolute inset-0", i > 0 && "card-bloom-in")}
-              style={{ background: l.background || undefined, filter: size === "lg" ? "blur(32px) saturate(1.12)" : "blur(22px) saturate(1.08)", opacity: 0.9 }}
+              style={{ background: l.background || undefined, filter: size === "lg" ? "blur(2rem) saturate(1.12)" : "blur(1.375rem) saturate(1.08)", opacity: 0.9 }}
             />
           ))}
         </span>
         <span className="pointer-events-none absolute inset-0" style={{ backgroundImage: PEARL }} aria-hidden />
         <span className="card-sheen pointer-events-none absolute inset-0" aria-hidden />
         <div className="relative flex items-start justify-between">
-          <span className={cn("text-[12px] font-medium tracking-[0.32em]", ink)} style={colored ? { textShadow: "0 1px 10px rgba(0,0,0,.18)" } : undefined}>
+          <span className={cn("text-[max(11px,0.75rem)] font-medium tracking-[0.32em]", ink)} style={colored ? { textShadow: "0 1px 0.625rem rgba(0,0,0,.18)" } : undefined}>
             ΛTMOS
           </span>
-          {virtual && <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", colored ? "bg-white/30 text-white" : "bg-black/[0.05] text-[#78766F]")}>Virtual</span>}
+          {virtual && <span className={cn("rounded-full px-2 py-0.5 text-[max(11px,0.6875rem)] font-medium", colored ? "bg-white/30 text-white" : "bg-black/[0.05] text-[#78766F]")}>Virtual</span>}
         </div>
-        <div className={cn("relative text-[13px]", ink)} style={colored ? { textShadow: "0 1px 10px rgba(0,0,0,.2)" } : undefined}>
+        <div className={cn("relative text-[0.8125rem]", ink)} style={colored ? { textShadow: "0 1px 0.625rem rgba(0,0,0,.2)" } : undefined}>
           <p className="truncate">{name}</p>
-          <p className="tabular-nums tracking-[0.08em]">•••• {last4}</p>
+          <p className="tabular-nums tracking-[0.08em]">{caption ?? `•••• ${last4}`}</p>
         </div>
       </div>
     </div>
@@ -127,11 +130,11 @@ export function CardThumb({ cardId, spend, state = "active" }: { cardId: string;
   const field = state === "closed" ? null : cardColorField(cardId, spend);
   return (
     <span
-      className={cn("relative inline-block h-[25px] w-10 shrink-0 overflow-hidden rounded-[4px] bg-[#FAF9F7] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)]", state === "frozen" && "saturate-[0.15]", state === "closed" && "opacity-60")}
+      className={cn("relative inline-block h-[1.5625rem] w-10 shrink-0 overflow-hidden rounded-[0.25rem] bg-[#FAF9F7] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)]", state === "frozen" && "saturate-[0.15]", state === "closed" && "opacity-60")}
       data-blooms={field ? new Set(field.cells).size : 0}
       aria-hidden
     >
-      <span className="absolute" style={{ ...fieldInset(), background: fieldBackground(field) || undefined, filter: "blur(2.5px)", opacity: 0.92 }} />
+      <span className="absolute" style={{ ...fieldInset(), background: fieldBackground(field) || undefined, filter: "blur(0.15625rem)", opacity: 0.92 }} />
       <span className="absolute inset-0" style={{ backgroundImage: PEARL }} />
     </span>
   );
@@ -140,11 +143,11 @@ export function CardThumb({ cardId, spend, state = "active" }: { cardId: string;
 /** The legend beside a card face: department dot, short label, amount and share. */
 export function CardSpendLegend({ spend, className }: { spend: Partial<Record<Department, number>>; className?: string }) {
   const shares = deptShares(spend);
-  if (shares.length === 0) return <p className={cn("text-[13px] text-text-tertiary", className)}>No spend this cycle.</p>;
+  if (shares.length === 0) return <p className={cn("text-[0.8125rem] text-text-tertiary", className)}>No spend this cycle.</p>;
   return (
     <ul className={cn("flex flex-col", className)} aria-label="Spend by department">
       {shares.map((s) => (
-        <li key={s.dept} className="flex items-center gap-3 border-b border-border py-2 text-[13px] last:border-b-0">
+        <li key={s.dept} className="flex items-center gap-3 border-b border-border py-2 text-[0.8125rem] last:border-b-0">
           <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: DEPT_COLOR[s.dept] }} aria-hidden />
           <span className="min-w-0 flex-1 truncate text-text-primary">{DEPARTMENT_SHORT[s.dept]}</span>
           <span className="tabular-nums text-text-primary">{money(s.amount)}</span>

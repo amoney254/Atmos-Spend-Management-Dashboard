@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { PayButton } from "@/components/primitives/pay-button";
+
 import { Card } from "@/components/primitives/card";
 import { PageBody, PageHeader, SectionHeader } from "@/components/shared/page-header";
 import { StatRow, StatTile } from "@/components/shared/stat-tile";
@@ -9,15 +10,16 @@ import { addDays } from "@/lib/dates";
 import { TODAY } from "@/lib/seed/now";
 import { formatCurrency, formatDate, money } from "@/lib/format";
 import { sum } from "@/lib/data/bills";
-import { useRepayments, useScheduledFlows } from "@/lib/stores/derived";
+import { useMemo } from "react";
+import { useCardBalance, useFlexPaySummary, useRepayments } from "@/lib/stores/derived";
+import { useBills } from "@/lib/stores/billpay-store";
+import { cashOutFlows } from "@/lib/data/cash";
 import { startOfWeek } from "@/lib/dates";
 import { formatWeekday } from "@/lib/format";
-import { buttonClass } from "@/components/primitives/button";
 import { CardTitle } from "@/components/primitives/card";
 import { PhotoLegend, PhotoTile } from "@/components/primitives/photo-tile";
 import { CapsuleColumns, INK, LAVENDER, SegmentBar } from "@/components/charts/grammar";
 
-const CASH_OUT_KINDS = ["bill", "flexpay-repayment", "card-autopay"];
 const compactK = (v: number) => formatCurrency(v, { compact: true }).replace(/K$/, "k");
 import { useAutopay } from "@/lib/stores/payments-store";
 import { RepaymentsTable } from "./repayments-table";
@@ -31,13 +33,17 @@ export function UpcomingView() {
   const card = cardLines.length ? { amount: sum(cardLines.map((r) => r.amount)), dueDate: cardLines[0].dueDate, reference: cardLines[0].reference } : undefined;
   const flexRows = rows.filter((r) => r.kind === "flexpay");
   const flex30 = in30.filter((r) => r.kind === "flexpay");
-  // Mon–Fri of this week: ACH bills, FlexPay repayments and card autopay leaving the virtual accounts.
-  const flows = useScheduledFlows();
+  // Mon–Fri of this week: ACH invoices, FlexPay repayments and the card statement leaving the
+  // virtual accounts, from the same flows as Payments Out and the Overview (lib/data/cash.ts).
+  const bills = useBills();
+  const { loans } = useFlexPaySummary();
+  const balance = useCardBalance();
+  const flows = useMemo(() => cashOutFlows(bills, loans, { amount: balance.balance, dueDate: balance.paysOn, shareByProperty: balance.shareByProperty }), [bills, loans, balance]);
   const monday = startOfWeek(TODAY);
   const week = Array.from({ length: 5 }, (_, i) => {
     const date = addDays(monday, i);
-    const out = flows.filter((f) => f.direction === "out" && CASH_OUT_KINDS.includes(f.kind) && f.date === date);
-    return { date, amount: sum(out.map((f) => f.amount)), count: out.length, ach: sum(out.filter((f) => f.kind === "bill").map((f) => f.amount)) };
+    const out = flows.filter((f) => f.date === date);
+    return { date, amount: sum(out.map((f) => f.amount)), count: out.length, ach: sum(out.filter((f) => f.kind === "ach").map((f) => f.amount)) };
   });
   const weekTotal = sum(week.map((d) => d.amount));
   const weekCount = week.reduce((n, d) => n + d.count, 0);
@@ -48,11 +54,9 @@ export function UpcomingView() {
     <PageBody>
       <PageHeader
         title="Upcoming"
-        subtitle="What you owe Atmos: card statements and FlexPay repayments."
+        subtitle="What you owe ΛTMOS: card statements and FlexPay repayments."
         right={
-          <Link href="/payments/new" className={buttonClass({ variant: "primary" })}>
-            Make a payment
-          </Link>
+          <PayButton href="/payments/new">Make a payment</PayButton>
         }
       />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -67,7 +71,7 @@ export function UpcomingView() {
           aside={
             <CapsuleColumns
               glass
-              className="w-[200px] shrink-0 sm:w-[240px]"
+              className="w-[12.5rem] shrink-0 sm:w-[15rem]"
               height={120}
               columnWidth={26}
               todayLabel="Today"
@@ -83,14 +87,14 @@ export function UpcomingView() {
             />
           }
         >
-          <PhotoLegend items={[{ label: `${weekCount} payments`, color: "#fff" }, { label: `${compactK(weekAch)} ACH bills`, color: "rgba(255,255,255,.6)" }]} />
+          <PhotoLegend items={[{ label: `${weekCount} payments`, color: "#fff" }, { label: `${compactK(weekAch)} ACH invoices`, color: "rgba(255,255,255,.6)" }]} />
         </PhotoTile>
         <Card className="lg:col-span-5">
-          <CardTitle>Owed to Atmos, next 30 days</CardTitle>
-          <p className="mt-1 text-[13px] text-text-tertiary">{money(card30 + flexDue30)} · {in30.length} lines</p>
+          <CardTitle>Owed to ΛTMOS, next 30 days</CardTitle>
+          <p className="mt-1 text-[0.8125rem] text-text-tertiary">{money(card30 + flexDue30)} · {in30.length} lines</p>
           <SegmentBar
             className="mt-5"
-            ariaLabel="Owed to Atmos in the next 30 days by kind"
+            ariaLabel="Owed to ΛTMOS in the next 30 days by kind"
             segments={[
               { key: "card", label: "Card statement", value: card30, amount: money(card30), color: INK },
               { key: "flexpay", label: "FlexPay repayments", value: flexDue30, amount: money(flexDue30), color: LAVENDER },

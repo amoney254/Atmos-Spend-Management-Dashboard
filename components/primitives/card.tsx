@@ -16,7 +16,7 @@ export function Card({ className, interactive = false, ...props }: HTMLAttribute
   return (
     <div
       data-card=""
-      className={cn("rounded-[22px] bg-surface-1 shadow-card", !HAS_PADDING.test(cls) && "p-6", interactive && "card-lift cursor-pointer", cls)}
+      className={cn("info-surface rounded-[1.375rem] bg-surface-1 shadow-card", !HAS_PADDING.test(cls) && "p-6", interactive && "card-lift cursor-pointer", cls)}
       {...props}
     />
   );
@@ -28,15 +28,15 @@ export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElemen
 
 /** Card title: 17px / 600 / -0.01em. */
 export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
-  return <h2 className={cn("text-[17px] font-semibold leading-snug tracking-[-0.01em] text-text-primary", className)} {...props} />;
+  return <h2 className={cn("text-[1.0625rem] font-semibold leading-snug tracking-[-0.01em] text-text-primary", className)} {...props} />;
 }
 
 /** Small grey label above a figure, sentence case. */
 export function CardLabel({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn("text-[13px] leading-[1.3] text-text-secondary", className)} {...props} />;
+  return <p className={cn("text-[0.8125rem] leading-[1.3] text-text-secondary", className)} {...props} />;
 }
 
 /** Inner tile on a card: radius 16, warm canvas fill. */
 export function InnerTile({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-[16px] bg-surface-2 p-4", className)} {...props} />;
+  return <div className={cn("rounded-[1rem] bg-surface-2 p-4", className)} {...props} />;
 }

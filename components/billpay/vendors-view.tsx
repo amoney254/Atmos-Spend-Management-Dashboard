@@ -38,7 +38,7 @@ function DocIcon({ label, status }: { label: string; status: DocStatus }) {
   const text = status === "on-file" ? "on file" : status;
   return (
     <Tooltip label={`${label} ${text}`}>
-      <Icon size={14} className={status === "on-file" ? "text-text-primary" : "text-warning"} aria-label={`${label} ${text}`} />
+      <Icon size="0.875rem" className={status === "on-file" ? "text-text-primary" : "text-warning"} aria-label={`${label} ${text}`} />
     </Tooltip>
   );
 }
@@ -114,7 +114,7 @@ export function AddVendorForm({ onClose }: { onClose: () => void }) {
         </Field>
       </div>
       <div className="flex flex-col gap-3 rounded-lg bg-surface-2 p-3">
-        <p className="text-[12px] text-text-tertiary">Bank details for ACH</p>
+        <p className="text-[max(11px,0.75rem)] text-text-tertiary">Bank details for ACH</p>
         <Field label="Bank name" htmlFor="v-bank">
           <Input id="v-bank" value={f.bankName} onChange={(e) => set({ bankName: e.target.value })} />
         </Field>
@@ -227,7 +227,7 @@ export function VendorsView() {
           <>
             <PropertyScopePill />
             <Button variant="primary" onClick={() => setAdding(true)}>
-              <Plus size={14} />
+              <Plus size="0.875rem" />
               Add vendor
             </Button>
           </>
@@ -269,7 +269,7 @@ export function VendorsView() {
           <FilterChip key={c.k} label={c.label} onRemove={c.clear} />
         ))}
         {chips.length > 0 && (
-          <button type="button" className="text-[12px] text-text-secondary hover:text-text-primary" onClick={clearAll}>
+          <button type="button" className="text-[max(11px,0.75rem)] text-text-secondary hover:text-text-primary" onClick={clearAll}>
             Clear all
           </button>
         )}

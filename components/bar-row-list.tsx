@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { HBar } from "@/components/charts/bars";
 
 export type BarRowDatum = {
   id: string;
@@ -8,12 +9,9 @@ export type BarRowDatum = {
   labelExtra?: React.ReactNode;
   value: number | null;
   rightText: string;
-  // Optional Tailwind bg-* class for this row's fill — used only when the
-  // chart visualizes multiple distinct variables/categories (e.g. revenue
-  // by channel, redemption mix) rather than one variable sliced by an
-  // interchangeable dimension (e.g. revenue by property), which stays
-  // greyscale via the existing selected/unselected default.
-  barColorClassName?: string;
+  // Optional fill color for this row — used only when the chart shows
+  // distinct categories; one variable sliced by property or merchant stays ink.
+  barColor?: string;
 };
 
 export function BarRowList({
@@ -21,7 +19,7 @@ export function BarRowList({
   maxValue,
   onSelect,
   selectedId,
-  minWidthPct = 3,
+  minWidthPct = 0,
   emptyText = "—",
 }: {
   items: BarRowDatum[];
@@ -43,26 +41,17 @@ export function BarRowList({
         const content = (
           <>
             <div className="flex items-center justify-between pb-2">
-              <span className="text-[13px] text-text-primary">
+              <span className="text-[0.8125rem] text-text-primary">
                 {item.label}
                 {item.labelExtra && <span className="ml-1.5 inline-flex align-middle">{item.labelExtra}</span>}
                 {item.sublabel && <span className="text-text-tertiary"> · {item.sublabel}</span>}
               </span>
-              <span className="tabular-nums text-[13px] text-text-primary">
+              <span className="tabular-nums text-[0.8125rem] text-text-primary">
                 {hasValue ? item.rightText : emptyText}
               </span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-track">
-              {hasValue && (
-                <div
-                  className={cn(
-                    "seg-grow h-full rounded-full transition-[width] duration-500",
-                    item.barColorClassName ?? (selected ? "bg-accent" : "bg-text-primary")
-                  )}
-                  style={{ width: `${widthPct}%` }}
-                />
-              )}
-            </div>
+            {/* Update 4: a ranking has no track; one bar, outer corners only, on a fixed scale. */}
+            <HBar thicknessRem={0.375} fraction={hasValue ? widthPct / 100 : 0} index={i} segments={[{ value: hasValue ? 1 : 0, color: item.barColor ?? (selected ? "var(--color-accent)" : "var(--color-text-primary)") }]} />
           </>
         );
 

@@ -54,14 +54,14 @@ describe("Notification settings", { timeout: 30_000 }, () => {
     expect(within(screen.getByTestId("teams-routing")).getByText("Hotel Finance > West")).toBeInTheDocument();
   });
 
-  it("approving B-1001 from the Teams preview records it in the bill history", () => {
+  it("approving B-1001 from the Teams preview records it in the invoice history", () => {
     render(<MyNotifications user={CURRENT_USER} />);
     fireEvent.click(screen.getByRole("button", { name: "Preview digest" }));
     const msg = screen.getByTestId("teams-approval-message");
     expect(within(msg).getByText("INV-88213")).toBeInTheDocument();
     expect(within(msg).getByText("Operating · NYC-MID")).toBeInTheDocument();
     fireEvent.click(within(msg).getByRole("button", { name: "Approve" }));
-    fireEvent.click(within(screen.getByRole("dialog", { name: "Approve this bill" })).getByRole("button", { name: "Approve" }));
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Approve this invoice" })).getByRole("button", { name: "Approve" }));
     const bill = billsStore.getState().find((b) => b.id === "B-1001")!;
     expect(bill.history.some((h) => h.action === "Approved from Microsoft Teams" && h.actor === "u-amanda")).toBe(true);
   });

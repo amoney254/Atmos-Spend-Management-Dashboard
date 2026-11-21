@@ -14,13 +14,6 @@
     "errors": []
   },
   {
-    "route": "/card/analytics",
-    "width": 1440,
-    "file": "1440/card-analytics.jpg",
-    "overflowPx": 0,
-    "errors": []
-  },
-  {
     "route": "/card/cards",
     "width": 1440,
     "file": "1440/card-cards.jpg",
@@ -31,6 +24,20 @@
     "route": "/card/statements",
     "width": 1440,
     "file": "1440/card-statements.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/card/rewards",
+    "width": 1440,
+    "file": "1440/card-rewards.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/card/analytics",
+    "width": 1440,
+    "file": "1440/card-analytics.jpg",
     "overflowPx": 0,
     "errors": []
   },
@@ -227,6 +234,13 @@
     "route": "/team",
     "width": 1440,
     "file": "1440/team.jpg",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "route": "/agents",
+    "width": 1440,
+    "file": "1440/agents.jpg",
     "overflowPx": 0,
     "errors": []
   },

@@ -1,5 +1,7 @@
 "use client";
 
+import { Accordion } from "@/components/primitives/accordion";
+
 import { Download } from "lucide-react";
 import { Card } from "@/components/primitives/card";
 import { Button } from "@/components/primitives/button";
@@ -27,11 +29,15 @@ export function StatementsView() {
   const rows = statements.map((s) => (s.id === OPEN_STATEMENT_ID ? { ...s, balance: balance.balance, cashBack: balance.openTxns.reduce((a, t) => a + t.cashBack, 0) } : s));
   const autopay = useAutopay();
   const open = rows.find((s) => s.id === OPEN_STATEMENT_ID)!;
+  // The open statement and the two before it; older periods fold away.
+  const byNewest = [...rows].sort((a, b) => b.periodStart.localeCompare(a.periodStart));
+  const recent = byNewest.slice(0, 3);
+  const earlier = byNewest.slice(3);
   const cashBackYtd = CASH_BACK_ARCHIVE_2026 + rows.filter((s) => s.periodStart.startsWith(TODAY.slice(0, 4))).reduce((a, s) => a + s.cashBack, 0);
   const shownCashBack = rows.reduce((a, s) => a + s.cashBack, 0);
   const daysToDue = diffDays(TODAY, open.dueDate);
   const columns: Column<CardStatement>[] = [
-    { key: "period", header: "Period", render: (s) => <span className="block">{formatMonth(s.periodStart)}{s.id === OPEN_STATEMENT_ID && <span className="block text-[12px] text-text-tertiary">Open · closes {formatDateLong(s.periodEnd)}</span>}</span>, sortValue: (s) => s.periodStart },
+    { key: "period", header: "Period", render: (s) => <span className="block">{formatMonth(s.periodStart)}{s.id === OPEN_STATEMENT_ID && <span className="block text-[max(11px,0.75rem)] text-text-tertiary">Open · closes {formatDateLong(s.periodEnd)}</span>}</span>, sortValue: (s) => s.periodStart },
     { key: "balance", header: "Statement balance", align: "right", render: (s) => money(s.balance), sortValue: (s) => s.balance },
     { key: "cb", header: "Cash back earned", align: "right", render: (s) => money(s.cashBack) },
     { key: "due", header: "Due date", render: (s) => formatDateLong(s.dueDate), sortValue: (s) => s.dueDate },
@@ -42,7 +48,7 @@ export function StatementsView() {
       header: "",
       render: () => (
         <Button size="sm" variant="ghost" onClick={() => toast("Statement downloaded")}>
-          <Download size={13} />
+          <Download size="0.8125rem" />
           Download PDF
         </Button>
       ),
@@ -50,7 +56,7 @@ export function StatementsView() {
   ];
   return (
     <PageBody>
-      <PageHeader title="Statements" subtitle="Monthly statements, paid in full about 45 days after each period starts." />
+      <PageHeader title="Statements" subtitle="Each statement covers a calendar month and closes on its last day. Payment is due 21 days later; autopay pays 3 days before." />
       {loading ? (
         <SkeletonTiles count={3} />
       ) : (
@@ -62,10 +68,10 @@ export function StatementsView() {
       )}
       {!loading && (
         <Card className="flex flex-wrap items-center gap-6">
-          <CardFace cardId="atmos-company-card" spend={departmentSpend(balance.openTxns)} name="Hotelify Group" last4="0001" className="w-[280px] max-w-full sm:w-[340px]" />
-          <div className="min-w-[220px] flex-1">
-            <p className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">Open statement by department</p>
-            <p className="mt-1 text-[13px] text-text-tertiary">
+          <CardFace cardId="atmos-company-card" spend={departmentSpend(balance.openTxns)} name="Hotelify Group" last4="0001" className="w-[17.5rem] max-w-full sm:w-[21.25rem]" />
+          <div className="min-w-[13.75rem] flex-1">
+            <p className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-text-primary">Open statement by department</p>
+            <p className="mt-1 text-[0.8125rem] text-text-tertiary">
               {formatMonth(open.periodStart)} · {money(open.balance)}
             </p>
             <CardSpendLegend spend={departmentSpend(balance.openTxns)} className="mt-3" />
@@ -73,11 +79,16 @@ export function StatementsView() {
         </Card>
       )}
       <Card className="p-0">
-        <SectionHeader title="Statements" description="May – Oct 2026" />
+        <SectionHeader title="Statements" description={`${formatMonth(recent.at(-1)!.periodStart)} – ${formatMonth(recent[0].periodStart)}`} />
         <div className="mt-4">
-          <DataTable ariaLabel="Card statements" columns={columns} data={rows} rowKey={(s) => s.id} loading={loading} initialSortKey="period" />
+          <DataTable ariaLabel="Card statements" columns={columns} data={recent} rowKey={(s) => s.id} loading={loading} initialSortKey="period" />
         </div>
       </Card>
+      {earlier.length > 0 && (
+        <Accordion id="earlier-statements" title="Earlier statements" summary={`${earlier.length} statements · ${formatMonth(earlier.at(-1)!.periodStart)} – ${formatMonth(earlier[0].periodStart)} · all paid`}>
+          <DataTable ariaLabel="Earlier card statements" columns={columns} data={earlier} rowKey={(s) => s.id} initialSortKey="period" />
+        </Accordion>
+      )}
     </PageBody>
   );
 }

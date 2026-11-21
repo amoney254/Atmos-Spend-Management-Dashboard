@@ -27,18 +27,18 @@ export function StatTile({
         <CardLabel>{label}</CardLabel>
         {definition && (
           <Tooltip label={definition} title={label}>
-            <Info size={12} className="shrink-0 text-text-tertiary" aria-label={`About ${label}`} />
+            <Info size="0.75rem" className="shrink-0 text-text-tertiary" aria-label={`About ${label}`} />
           </Tooltip>
         )}
       </div>
       <Figure value={value} size="stat" className="mt-1" />
       {delta}
-      {caption && <p className="text-[12px] text-text-tertiary">{caption}</p>}
+      {caption && <p className="text-[max(11px,0.75rem)] text-text-tertiary">{caption}</p>}
       {children}
     </Card>
   );
 }
 
 export function StatRow({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">{children}</div>;
+  return <div className="grid grid-cols-[repeat(auto-fit,minmax(13.75rem,1fr))] gap-4">{children}</div>;
 }

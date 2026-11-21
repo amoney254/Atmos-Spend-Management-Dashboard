@@ -9,7 +9,7 @@ import { billPropertyLabel } from "./bills";
 import { propertyName } from "./properties";
 
 export const JOURNAL_SOURCE_LABEL: Record<JournalSource, string> = {
-  "bill-approved": "Bill approved",
+  "bill-approved": "Invoice approved",
   "ach-payment": "ACH payment",
   "flexpay-disbursement": "FlexPay disbursement",
   "flexpay-fee": "FlexPay fee",

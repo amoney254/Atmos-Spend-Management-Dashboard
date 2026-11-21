@@ -5,7 +5,7 @@ import type { Property, PropertyCode } from "@/lib/types";
 import { addDays, type ISODate } from "@/lib/dates";
 import { TODAY } from "@/lib/seed/now";
 import { PROPERTIES } from "@/lib/data/properties";
-import { MONTH_START, PRIOR_MONTH, addSeries, dailySpend, paceSeries, budgetPerOccupiedRoom, costPerOccupiedRoom, historyFor, historyTotals, needsAttention, occupiedRoomNights, records, spendOf, spendSeries, type AttentionItem, type PaceSeries, type SpendInputs, type SpendSeries } from "@/lib/data/property-spend";
+import { CLOSED_MONTH, MONTH_START, PRIOR_MONTH, addSeries, dailySpend, paceSeries, budgetPerOccupiedRoom, costPerOccupiedRoom, historyFor, historyTotals, needsAttention, occupiedRoomNights, records, spendOf, spendSeries, type AttentionItem, type PaceSeries, type SpendInputs, type SpendSeries } from "@/lib/data/property-spend";
 import { monthTotal } from "@/lib/seed/spend-history";
 import { useBills, useVendors } from "@/lib/stores/billpay-store";
 import { useCardTxns } from "@/lib/stores/card-store";
@@ -21,7 +21,11 @@ export type PropertyRow = {
   spendMtd: number;
   spendPrior: number;
   vsPriorPct: number;
+  /** Occupied room nights in the last closed month (Sage Intacct). */
   nights: number;
+  /** Operating spend in the last closed month, the numerator of cpor. */
+  spendClosedMonth: number;
+  /** Cost per occupied room for the last closed month. */
   cpor: number;
   budget: number;
   vsBudgetPct: number;
@@ -55,31 +59,34 @@ export function usePropertyRows() {
   return useMemo(() => {
     const mtd = records(inputs, MONTH_START, TODAY);
     const prior = records(inputs, PRIOR_MONTH_START, PRIOR_MONTH_SAME_DAY);
+    const closed = records(inputs, CLOSED_MONTH.start, CLOSED_MONTH.end);
     const sepAll = records(inputs, PRIOR_MONTH.start, PRIOR_MONTH.end);
     const daily = (owner: PropertyCode | "GROUP") => ({ oct: dailySpend(mtd, owner, MONTH_START, TODAY), sep: dailySpend(sepAll, owner, PRIOR_MONTH.start, PRIOR_MONTH.end) });
     const rows: PropertyRow[] = PROPERTIES.map((p) => {
       const spendMtd = spendOf(mtd, p.code);
       const spendPrior = spendOf(prior, p.code);
-      const nights = occupiedRoomNights(p, MONTH_START, TODAY);
-      const cpor = costPerOccupiedRoom(spendMtd, nights);
+      // Cost per occupied room uses the last closed month: occupancy comes from Sage Intacct statistics.
+      const nights = occupiedRoomNights(p, CLOSED_MONTH.start, CLOSED_MONTH.end);
+      const spendClosedMonth = spendOf(closed, p.code);
+      const cpor = costPerOccupiedRoom(spendClosedMonth, nights);
       const budget = budgetPerOccupiedRoom(p);
       const history = historyFor(p.code).slice(1).map(monthTotal);
       const d = daily(p.code);
-      return { p, spendMtd, spendPrior, vsPriorPct: pct(spendMtd, spendPrior), nights, cpor, budget, vsBudgetPct: pct(cpor, budget), series: spendSeries(history, spendMtd), daily: d, pace: paceSeries(d.oct, d.sep), attention: needsAttention(p.code, inputs) };
+      return { p, spendMtd, spendPrior, vsPriorPct: pct(spendMtd, spendPrior), nights, spendClosedMonth, cpor, budget, vsBudgetPct: pct(cpor, budget), series: spendSeries(history, spendMtd), daily: d, pace: paceSeries(d.oct, d.sep), attention: needsAttention(p.code, inputs) };
     });
-    const group = { mtd: spendOf(mtd, "GROUP"), prior: spendOf(prior, "GROUP"), history: historyFor("GROUP").slice(1).map(monthTotal), daily: daily("GROUP") };
+    const group = { mtd: spendOf(mtd, "GROUP"), prior: spendOf(prior, "GROUP"), closed: spendOf(closed, "GROUP"), history: historyFor("GROUP").slice(1).map(monthTotal), daily: daily("GROUP") };
     return { rows, group };
   }, [inputs]);
 }
 
 /** The total row over a set of property rows, with Group-only costs included. */
-export function totalOf(rows: PropertyRow[], group: { mtd: number; prior: number; history: number[]; daily: { oct: number[]; sep: number[] } }) {
+export function totalOf(rows: PropertyRow[], group: { mtd: number; prior: number; closed: number; history: number[]; daily: { oct: number[]; sep: number[] } }) {
   const codes = rows.map((r) => r.p.code as PropertyCode);
   const spendMtd = rows.reduce((s, r) => s + r.spendMtd, 0) + group.mtd;
   const spendPrior = rows.reduce((s, r) => s + r.spendPrior, 0) + group.prior;
   const nights = rows.reduce((s, r) => s + r.nights, 0);
   const budgetSpend = rows.reduce((s, r) => s + r.budget * r.nights, 0);
-  const cpor = costPerOccupiedRoom(spendMtd, nights);
+  const cpor = costPerOccupiedRoom(rows.reduce((s, r) => s + r.spendClosedMonth, 0) + group.closed, nights);
   const budget = nights ? Math.round((budgetSpend / nights) * 100) / 100 : 0;
   const history = historyTotals(codes).map((v, i) => v + group.history[i]);
   const oct = rows.reduce((s, r) => addSeries(s, r.daily.oct), group.daily.oct);

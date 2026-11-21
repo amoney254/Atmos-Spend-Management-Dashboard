@@ -147,7 +147,7 @@ function virtualCardItems(): RecurringItem[] {
     const frequency: RecurringFrequency = variable ? "weekly" : card.frequency === "annual" ? "annual" : "monthly";
     const charges = ALL_CARD_CHARGES.filter((t) => t.cardId === card.id).map(chargeOf);
     const history: RecurringHistoryEntry[] = [{ at: at(card.issuedAt, "09:30"), by: "Priya Raman", text: `Issued virtual card •••• ${card.last4} locked to ${merchant}` }];
-    for (const c of charges.filter((x) => x.status === "declined")) history.push({ at: at(c.date, "04:12"), by: "Atmos", text: `${money(c.amount)} charge declined. ${c.declineReason ?? ""}`.trim() });
+    for (const c of charges.filter((x) => x.status === "declined")) history.push({ at: at(c.date, "04:12"), by: "ΛTMOS", text: `${money(c.amount)} charge declined. ${c.declineReason ?? ""}`.trim() });
     const item = withChargeFacts(
       {
         id: `RI-${card.id}`,
@@ -185,7 +185,7 @@ export function physicalCardItems(transactions: CardTransaction[] = ALL_CARD_CHA
     const charges = d.charges.map(chargeOf);
     const confirmed = SEED_CONFIRMATIONS[d.merchant];
     const third = d.charges[2];
-    const history: RecurringHistoryEntry[] = [{ at: at(third.date, "06:30"), by: "Atmos", text: `Detected from ${MIN_CHARGES} ${d.frequency} charges on •••• ${card.last4}` }];
+    const history: RecurringHistoryEntry[] = [{ at: at(third.date, "06:30"), by: "ΛTMOS", text: `Detected from ${MIN_CHARGES} ${d.frequency} charges on •••• ${card.last4}` }];
     if (confirmed) history.push({ at: confirmed.at, by: confirmed.name, text: "Confirmed as recurring" });
     return withChargeFacts(
       {

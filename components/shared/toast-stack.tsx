@@ -15,7 +15,7 @@ function ToastRow({ text }: { text: string }) {
   return (
     <div
       className={cn(
-        "max-w-[min(420px,calc(100vw-32px))] rounded-full bg-text-primary px-4 py-2.5 text-[13px] text-white shadow-pop transition-[transform,opacity] duration-[220ms] ease-[var(--ease-out)]",
+        "max-w-[min(26.25rem,calc(100vw-2rem))] rounded-full bg-text-primary px-4 py-2.5 text-[0.8125rem] text-white shadow-pop transition-[transform,opacity] duration-[220ms] ease-[var(--ease-out)]",
         shown ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
       )}
     >

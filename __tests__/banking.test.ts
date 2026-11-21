@@ -52,7 +52,7 @@ describe("banking seed", () => {
   it("payroll accounts are funded from Operating and debited by ADP only", () => {
     for (const t of VIRTUAL_ACCOUNT_TXNS.filter((x) => x.virtualAccountId.startsWith("VA-PR-"))) {
       expect(["payroll-funding", "payroll-run"]).toContain(t.kind);
-      if (t.direction === "out") expect(t.counterparty).toBe("ADP");
+      if (t.direction === "out") expect(t.counterparty).toBe("Payroll");
     }
   });
 });

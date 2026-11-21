@@ -42,13 +42,13 @@ function CardVisual({ card }: { card: AtmosCard }) {
   const spend = cardDepartmentSpend(card, txns, periodStart);
   const state = card.status === "frozen" ? "frozen" : card.status === "closed" ? "closed" : "active";
   return (
-    <Card className="flex min-w-0 flex-[2] basis-[620px] flex-wrap items-center gap-6">
+    <Card className="flex min-w-0 flex-[2] basis-[38.75rem] flex-wrap items-center gap-6">
       <div className="flex flex-col items-start gap-2.5">
-        <CardFace cardId={card.id} spend={spend} virtual={isVirtual(card)} state={state} name={card.merchantLock ? card.merchantLock.merchantName : card.cardholderName} last4={card.last4} className="w-[300px] max-w-full sm:w-[380px]" />
+        <CardFace cardId={card.id} spend={spend} virtual={isVirtual(card)} state={state} name={card.merchantLock ? card.merchantLock.merchantName : card.cardholderName} last4={card.last4} className="w-[18.75rem] max-w-full sm:w-[23.75rem]" />
         {state === "frozen" && <Pill tone="warning">Frozen</Pill>}
       </div>
-      <div className="min-w-[220px] flex-1">
-        <p className="text-[13px] text-text-secondary">This cycle by department</p>
+      <div className="min-w-[13.75rem] flex-1">
+        <p className="text-[0.8125rem] text-text-secondary">This cycle by department</p>
         <CardSpendLegend spend={spend} className="mt-2" />
       </div>
     </Card>
@@ -82,11 +82,11 @@ export function CardDetailView({ cardId }: { cardId: string }) {
       <PageHeader back={{ href: "/card/cards", label: "Cards" }} title={card.nickname} status={<CardStatusPill status={card.status} />} subtitle={`${card.cardholderName} · ${propertyName(card.propertyCode)} · •••• ${card.last4}`} />
       <div className="flex flex-wrap items-start gap-6">
         <CardVisual card={card} />
-        <Card className="min-w-0 flex-1 basis-[320px] p-5">
-          <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4">Controls</h2>
+        <Card className="min-w-0 flex-1 basis-[20rem] p-5">
+          <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] mb-4">Controls</h2>
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-4">
-              <span className="text-[13px]">Freeze card</span>
+              <span className="text-[0.8125rem]">Freeze card</span>
               <Toggle
                 checked={card.status === "frozen"}
                 disabled={closed}
@@ -121,7 +121,7 @@ export function CardDetailView({ cardId }: { cardId: string }) {
         <StatTile label="Cash back this cycle" value={formatCurrency(cardCycleCashBack(card, txns, periodStart), { cents: true })} />
       </StatRow>
       <Card className="p-5">
-        <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-3">Spent this cycle</h2>
+        <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] mb-3">Spent this cycle</h2>
         <UsageBar used={spent} limit={card.monthlyLimit} showLabel ariaLabel={`Card •••• ${card.last4} monthly limit`} />
       </Card>
       <Card className="p-0">
@@ -180,11 +180,11 @@ function VirtualCardDetail({ card }: { card: AtmosCard }) {
       <PageHeader back={{ href: "/card/cards?tab=virtual", label: "Cards" }} title={card.nickname} status={<CardStatusPill status={card.status} />} subtitle={`${CARD_TYPE_LABEL[card.type]} · ${cardOwnerLabel(card, short)} · •••• ${card.last4}`} />
       <div className="flex flex-wrap items-start gap-6">
         <CardVisual card={card} />
-        <Card className="min-w-0 flex-1 basis-[320px] p-5">
-          <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4">Controls</h2>
+        <Card className="min-w-0 flex-1 basis-[20rem] p-5">
+          <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] mb-4">Controls</h2>
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-4">
-              <span className="text-[13px]">Freeze card</span>
+              <span className="text-[0.8125rem]">Freeze card</span>
               <Toggle checked={card.status === "frozen"} disabled={ended} label="Freeze card" onChange={(on) => { updateCard(card.id, { status: on ? "frozen" : "active" }); toast(on ? `Card •••• ${card.last4} frozen.` : `Card •••• ${card.last4} unfrozen.`); }} />
             </div>
             <div className="flex flex-wrap gap-2 border-t border-border pt-3">
@@ -202,11 +202,11 @@ function VirtualCardDetail({ card }: { card: AtmosCard }) {
         <StatTile label="Charges this year" value={formatCurrency(year.reduce((x, t) => x + t.amount, 0), { cents: true })} caption={`${year.length} ${year.length === 1 ? "charge" : "charges"}`} />
       </StatRow>
       <Card className="p-5">
-        <h2 className="text-[17px] font-semibold tracking-[-0.01em] mb-4">Settings</h2>
-        <dl className="grid grid-cols-1 gap-3 text-[13px] sm:grid-cols-2">
+        <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] mb-4">Settings</h2>
+        <dl className="grid grid-cols-1 gap-3 text-[0.8125rem] sm:grid-cols-2">
           {settings.map(([k, v]) => (
             <div key={k}>
-              <dt className="text-[12px] text-text-tertiary">{k}</dt>
+              <dt className="text-[max(11px,0.75rem)] text-text-tertiary">{k}</dt>
               <dd className="mt-0.5 text-text-primary">{v}</dd>
             </div>
           ))}
@@ -217,16 +217,16 @@ function VirtualCardDetail({ card }: { card: AtmosCard }) {
         <ul className="mt-4 flex flex-col" aria-label="Charge history">
           {mine.map((t) => (
             <li key={t.id}>
-              <button type="button" onClick={() => setOpenTxn(t.id)} className="flex w-full flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 text-left text-[13px] hover:bg-surface-2" data-testid="vcc-charge">
+              <button type="button" onClick={() => setOpenTxn(t.id)} className="flex w-full flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 text-left text-[0.8125rem] hover:bg-surface-2" data-testid="vcc-charge">
                 <span>
                   <span className="text-text-primary">{formatDate(t.date)} · {t.merchant}</span>
-                  {t.declineReason ? <span className="block text-[12px] text-negative">Declined · {t.declineReason}</span> : <span className="block text-[12px] text-text-tertiary">{t.receiptSource === "vendor-email" ? "Receipt from vendor email" : t.receipt ? "Receipt attached" : "No receipt"} · GL {t.glAccount}</span>}
+                  {t.declineReason ? <span className="block text-[max(11px,0.75rem)] text-negative">Declined · {t.declineReason}</span> : <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{t.receiptSource === "vendor-email" ? "Receipt from vendor email" : t.receipt ? "Receipt attached" : "No receipt"} · GL {t.glAccount}</span>}
                 </span>
                 <span className={t.status === "declined" ? "tabular-nums text-text-tertiary line-through" : "tabular-nums text-text-primary"}>{money(t.amount)}</span>
               </button>
             </li>
           ))}
-          {mine.length === 0 && <li className="border-t border-border px-5 py-4 text-[13px] text-text-secondary">No charges on this card yet.</li>}
+          {mine.length === 0 && <li className="border-t border-border px-5 py-4 text-[0.8125rem] text-text-secondary">No charges on this card yet.</li>}
         </ul>
       </Card>
       <TxnDrawer txn={txns.find((t) => t.id === openTxn) ?? null} onClose={() => setOpenTxn("")} />
@@ -240,7 +240,7 @@ function VirtualCardDetail({ card }: { card: AtmosCard }) {
       </Modal>
       <Drawer open={modal === "settings"} onClose={() => setModal(null)} title="Card settings">
         <div className="flex flex-col gap-4">
-          <p className="text-[13px] text-text-secondary">
+          <p className="text-[0.8125rem] text-text-secondary">
             Locked to <Pill>{card.merchantLock?.merchantName}</Pill>
           </p>
           {card.type === "virtual-recurring" && (

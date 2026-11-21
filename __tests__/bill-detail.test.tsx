@@ -5,7 +5,7 @@ import { navState } from "./test-utils";
 import { BillDetailView } from "@/components/billpay/detail/bill-detail-view";
 import { billsStore } from "@/lib/stores/billpay-store";
 
-describe("bill detail", () => {
+describe("invoice detail", () => {
   beforeEach(() => {
     cleanup();
     billsStore.reset();
@@ -52,7 +52,7 @@ describe("bill detail", () => {
     expect(bill.history[0].action).toBe("Changed pay method to Same-day ACH");
   });
 
-  it("disables FlexPay with the reason when the bill is a possible duplicate", () => {
+  it("disables FlexPay with the reason when the invoice is a possible duplicate", () => {
     render(<BillDetailView billId="B-1002" />);
     const payWith = screen.getByRole("group", { name: "Pay with" });
     expect(within(payWith).getByRole("radio", { name: "FlexPay" })).toBeDisabled();

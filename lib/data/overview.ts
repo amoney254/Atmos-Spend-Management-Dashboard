@@ -77,14 +77,16 @@ export function waitingOnYou(input: { bills: Bill[]; requests: VendorRequest[]; 
   const forApproval = billsNeedingApprovalBy(scoped, userId);
   const drafts = scoped.filter((b) => b.status === "draft");
   const failed = scoped.filter((b) => b.status === "failed");
-  const missing = txns.filter((t) => (!scope || t.propertyCode === scope) && t.date >= monthStart && t.date <= today && txnMissing(t).length > 0);
+  // Receipts are the receipt agent's job ("Atmos is on it"); memos and coding need a person.
+  const missing = txns.filter((t) => (!scope || t.propertyCode === scope) && t.date >= monthStart && t.date <= today && txnMissing(t).some((m) => m !== "receipt"));
   const vendors = requests.filter((r) => r.status === "pending");
   return [
-    { key: "bills", title: "Bills for approval", count: forApproval.length, amount: amount(forApproval), href: "/billpay/approvals" },
+    { key: "bills", title: "Invoices for approval", count: forApproval.length, amount: amount(forApproval), href: "/billpay/approvals" },
     { key: "vendors", title: "Vendors for approval", count: vendors.length, amount: null, href: "/billpay/vendors/approvals" },
     { key: "card", title: "Card transactions missing items", count: missing.length, amount: Math.round(sum(missing.map((t) => t.amount)) * 100) / 100, href: "/card/transactions?tab=missing" },
-    { key: "drafts", title: "Bill drafts", count: drafts.length, amount: amount(drafts), href: "/billpay/drafts" },
-    { key: "failed", title: "Failed payments", count: failed.length, amount: amount(failed), href: "/billpay/payments-out?tab=failed" },
+    { key: "drafts", title: "Invoice drafts", count: drafts.length, amount: amount(drafts), href: "/billpay/drafts" },
+    // Shown only when a payment has actually failed.
+    ...(failed.length ? [{ key: "failed" as const, title: "Failed payments", count: failed.length, amount: amount(failed), href: "/billpay/payments-out?tab=failed" }] : []),
   ];
 }
 

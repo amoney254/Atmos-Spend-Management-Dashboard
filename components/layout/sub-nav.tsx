@@ -41,6 +41,7 @@ function SectionSegments({ section, activeHref }: { section: NavSection; activeH
   return (
     <nav aria-label={`${section.label} pages`} className="relative px-4 pb-1 pt-1 sm:px-6">
       <SegmentedControl
+        className="info-surface"
         ariaLabel={`${section.label} pages`}
         segments={segments}
         active={activeInMore ? MORE_KEY : activeHref}
@@ -57,13 +58,13 @@ function SectionSegments({ section, activeHref }: { section: NavSection; activeH
                 setOpen((o) => !o);
               }}
               className={cn(
-                "relative flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors duration-[140ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30",
+                "relative flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[0.8125rem] font-medium transition-colors duration-[140ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30",
                 activeInMore ? "text-text-primary" : "text-text-secondary hover:text-text-primary"
               )}
             >
               {activeInMore ? activeInMore.label : "More"}
               {moreCount > 0 && <SegmentCount count={moreCount} tone="alert" />}
-              <ChevronDown size={13} className={cn("text-text-tertiary transition-transform duration-[140ms]", open && "rotate-180")} aria-hidden />
+              <ChevronDown size="0.8125rem" className={cn("text-text-tertiary transition-transform duration-[140ms]", open && "rotate-180")} aria-hidden />
             </button>
           ) : undefined
         }
@@ -74,7 +75,7 @@ function SectionSegments({ section, activeHref }: { section: NavSection; activeH
           <div
             role="menu"
             aria-label={`More ${section.label} pages`}
-            className="absolute top-[calc(100%+4px)] z-40 w-60 animate-drop-in rounded-[18px] bg-surface-elevated p-1.5 shadow-pop"
+            className="absolute top-[calc(100%+0.25rem)] z-40 w-60 animate-drop-in rounded-[1.125rem] bg-surface-elevated p-1.5 shadow-pop"
             style={{ left: menuLeft }}
           >
             {more.map((i) => (
@@ -96,7 +97,7 @@ function MoreLink({ item, active, onNavigate, count }: { item: NavItem; active: 
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center justify-between gap-3 rounded-[10px] px-3 py-2 text-[13px] transition-colors hover:bg-surface-2",
+        "flex items-center justify-between gap-3 rounded-[0.625rem] px-3 py-2 text-[0.8125rem] transition-colors hover:bg-surface-2",
         active ? "font-medium text-text-primary" : "text-text-secondary hover:text-text-primary"
       )}
     >

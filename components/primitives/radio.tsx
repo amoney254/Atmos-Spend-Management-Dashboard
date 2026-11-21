@@ -23,7 +23,7 @@ export function Radio({
 }) {
   const id = useId();
   return (
-    <label htmlFor={id} className={cn("inline-flex cursor-pointer items-center gap-2 text-[13px] text-text-primary", disabled && "cursor-not-allowed opacity-50", className)}>
+    <label htmlFor={id} className={cn("inline-flex cursor-pointer items-center gap-2 text-[0.8125rem] text-text-primary", disabled && "cursor-not-allowed opacity-50", className)}>
       <RadioDot id={id} name={name} value={value} checked={checked} disabled={disabled} onChange={onChange} />
       <span>{label}</span>
     </label>
@@ -105,7 +105,7 @@ export function RadioCard({
     <label
       htmlFor={id}
       className={cn(
-        "flex cursor-pointer items-start gap-3 rounded-[16px] border transition-colors duration-[140ms]",
+        "flex cursor-pointer items-start gap-3 rounded-[1rem] border transition-colors duration-[140ms]",
         compact ? "p-3" : "p-4",
         checked ? "border-text-primary bg-surface-elevated" : "border-border bg-surface-1 hover:border-border-strong",
         disabled && "cursor-not-allowed"
@@ -115,11 +115,11 @@ export function RadioCard({
         <RadioDot id={id} name={name} value={value} checked={checked} disabled={disabled} onChange={onChange} ariaLabel={ariaLabel} />
       </span>
       <span className={cn("min-w-0 flex-1", disabled && "opacity-60")}>
-        <span className="block text-[14px] font-medium text-text-primary">{title}</span>
-        <span className="mt-0.5 block text-[12px] text-text-secondary">{description}</span>
-        {disabled && disabledReason && <span className="mt-1 block text-[12px] text-negative">{disabledReason}</span>}
+        <span className="block text-[0.875rem] font-medium text-text-primary">{title}</span>
+        <span className="mt-0.5 block text-[max(11px,0.75rem)] text-text-secondary">{description}</span>
+        {disabled && disabledReason && <span className="mt-1 block text-[max(11px,0.75rem)] text-negative">{disabledReason}</span>}
       </span>
-      {right && <span className={cn("shrink-0 text-[13px] font-medium tabular-nums text-text-primary", disabled && "opacity-60")}>{right}</span>}
+      {right && <span className={cn("shrink-0 text-[0.8125rem] font-medium tabular-nums text-text-primary", disabled && "opacity-60")}>{right}</span>}
     </label>
   );
 }

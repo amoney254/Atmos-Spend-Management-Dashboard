@@ -24,11 +24,11 @@ describe("resolvePayingAccount", () => {
     expect(resolvePayingAccountId(bill("B-1003"))).toBe("VA-OP-GROUP");
   });
 
-  it("never routes a bill to a Payroll account", () => {
+  it("never routes an invoice to a Payroll account", () => {
     for (const b of BILLS) expect(resolvePayingAccountId(b)).not.toMatch(/^VA-PR-/);
   });
 
-  it("FlexPay repayments debit the account that would have paid the bill", () => {
+  it("FlexPay repayments debit the account that would have paid the invoice", () => {
     for (const l of loansFromBills(BILLS)) expect(l.repaymentAccountId).toBe(resolvePayingAccountId(bill(l.billId)));
   });
 
@@ -71,7 +71,7 @@ describe("canPayFrom", () => {
 
   it("rejects a Payroll account and an account routing doesn't allow", () => {
     const payroll = { ...account, id: "VA-PR-NYC-MID", purpose: "payroll" as const, limits: { perPayment: null, dailyOutgoing: null } };
-    expect(canPayFrom(b, payroll, 1_000, "2026-10-26", [], "2026-10-19").problems).toContain("Payroll virtual accounts can't pay bills.");
-    expect(canPayFrom(b, { ...account, id: "VA-RS-NYC-MID", purpose: "reserve" }, 1_000, "2026-10-26", [], "2026-10-19").problems).toContain("The routing rules don't allow this account for this bill.");
+    expect(canPayFrom(b, payroll, 1_000, "2026-10-26", [], "2026-10-19").problems).toContain("Payroll virtual accounts can't pay invoices.");
+    expect(canPayFrom(b, { ...account, id: "VA-RS-NYC-MID", purpose: "reserve" }, 1_000, "2026-10-26", [], "2026-10-19").problems).toContain("The routing rules don't allow this account for this invoice.");
   });
 });

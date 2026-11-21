@@ -14,13 +14,13 @@
 
   /* Ink */
   --color-text-primary: #1c1c1e;
-  --color-text-secondary: #6e6e73;
-  --color-text-tertiary: #8e8e93;
+  --color-text-secondary: #5f5f64;
+  --color-text-tertiary: #636368;
 
   /* Orange: this period, or needs attention */
   --color-accent: #e67856;
   --color-accent-tint: #fbe8df;
-  --color-accent-ink: #b4522b;
+  --color-accent-ink: #a1461f;
   --color-warning: #b4522b;
 
   /* Lavender: scheduled, future, projected */
@@ -29,7 +29,7 @@
   --color-lavender-ink: #5e52a8;
 
   /* Green: matched, synced */
-  --color-positive: #2e8a4e;
+  --color-positive: #237640;
   --color-positive-tint: #e7f3ea;
 
   /* Red: failed, declined, errors and negative values only */
@@ -67,14 +67,14 @@
   --color-tier-urban: #4a6a4a;
   --color-tier-group: #7c1f2e;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 30px -14px rgba(0, 0, 0, 0.1);
-  --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.05), 0 18px 40px -16px rgba(0, 0, 0, 0.16);
-  --shadow-pop: 0 2px 6px rgba(0, 0, 0, 0.05), 0 24px 48px -20px rgba(0, 0, 0, 0.22);
-  --shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.06), 0 2px 8px -2px rgba(0, 0, 0, 0.08);
+  --shadow-card: 0 1px 0.125rem rgba(0, 0, 0, 0.04), 0 0.625rem 1.875rem -0.875rem rgba(0, 0, 0, 0.1);
+  --shadow-card-hover: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.05), 0 1.125rem 2.5rem -1rem rgba(0, 0, 0, 0.16);
+  --shadow-pop: 0 0.125rem 0.375rem rgba(0, 0, 0, 0.05), 0 1.5rem 3rem -1.25rem rgba(0, 0, 0, 0.22);
+  --shadow-thumb: 0 1px 0.125rem rgba(0, 0, 0, 0.06), 0 0.125rem 0.5rem -0.125rem rgba(0, 0, 0, 0.08);
 
-  --radius-card: 22px;
-  --radius-tile: 16px;
-  --radius-input: 12px;
+  --radius-card: 1.375rem;
+  --radius-tile: 1rem;
+  --radius-input: 0.75rem;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -157,7 +157,7 @@
   @keyframes fade-in {
     from {
       opacity: 0;
-      transform: translateY(4px);
+      transform: translateY(0.25rem);
     }
     to {
       opacity: 1;
@@ -177,7 +177,7 @@
   @keyframes drop-in {
     from {
       opacity: 0;
-      transform: translateY(-4px);
+      transform: translateY(-0.25rem);
     }
     to {
       opacity: 1;
@@ -190,8 +190,19 @@
   border-color: var(--color-border);
 }
 
+/* One scale for the whole interface. The design size is 1440×900 at a 16px
+   root; every size in the app is in rem, so the interface grows and shrinks
+   with the window, from 85% (13.6px) to 125% (20px) of the design size,
+   whichever of width and height is tighter. Pure CSS, so nothing flickers.
+   Phones keep the 16px mobile layout. */
 html {
   background: #c1a176;
+  font-size: clamp(13.6px, min(calc(100vw / 90), calc(100vh / 56.25)), 20px);
+}
+@media (max-width: 639px) {
+  html {
+    font-size: 16px;
+  }
 }
 
 /* No min-height on body: the window sets its own, and the window's top margin
@@ -200,7 +211,7 @@ body {
   background: transparent;
   color: var(--color-text-primary);
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: 0.875rem;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -246,12 +257,17 @@ strong,
   opacity: 0;
   transition: opacity 1.2s var(--ease-in-out);
 }
-/* Only the active layer (and one that is fading out) gets its image, so only one loads. */
-html:not([data-daypart]) .backdrop-layer[data-part="morning"],
-html[data-daypart="morning"] .backdrop-layer[data-part="morning"],
-html[data-daypart="day"] .backdrop-layer[data-part="day"],
-html[data-daypart="dusk"] .backdrop-layer[data-part="dusk"],
-html[data-daypart="night"] .backdrop-layer[data-part="night"] {
+/* Only the active layer (and one that is fading out) gets its image, so only one loads.
+   Dynamic follows the viewer's clock (data-daypart); a photo wallpaper pins one layer. */
+html:not([data-wallpaper]):not([data-daypart]) .backdrop-layer[data-part="morning"],
+html:is(:not([data-wallpaper]), [data-wallpaper="dynamic"])[data-daypart="morning"] .backdrop-layer[data-part="morning"],
+html:is(:not([data-wallpaper]), [data-wallpaper="dynamic"])[data-daypart="day"] .backdrop-layer[data-part="day"],
+html:is(:not([data-wallpaper]), [data-wallpaper="dynamic"])[data-daypart="dusk"] .backdrop-layer[data-part="dusk"],
+html:is(:not([data-wallpaper]), [data-wallpaper="dynamic"])[data-daypart="night"] .backdrop-layer[data-part="night"],
+html[data-wallpaper="morning"] .backdrop-layer[data-part="morning"],
+html[data-wallpaper="day"] .backdrop-layer[data-part="day"],
+html[data-wallpaper="dusk"] .backdrop-layer[data-part="dusk"],
+html[data-wallpaper="night"] .backdrop-layer[data-part="night"] {
   background-image: var(--img);
   opacity: 1;
 }
@@ -264,58 +280,85 @@ html[data-daypart="night"] .backdrop-layer[data-part="night"] {
   inset: 0;
   background: rgba(255, 255, 255, 0.1);
 }
-html[data-daypart="night"] .backdrop::after {
+html:is([data-wallpaper="dynamic"][data-daypart="night"], [data-wallpaper="night"]) .backdrop::after {
   background: rgba(255, 255, 255, 0.06);
 }
+/* Colors and gradients. */
+html[data-wallpaper="stone"] .backdrop { background: #e7e3dd; }
+html[data-wallpaper="sand"] .backdrop { background: #e9dcc6; }
+html[data-wallpaper="sage"] .backdrop { background: #cbd5c4; }
+html[data-wallpaper="mist"] .backdrop { background: #c9d4dc; }
+html[data-wallpaper="lilac"] .backdrop { background: #d8d2ea; }
+html[data-wallpaper="graphite"] .backdrop { background: #2c2c2e; }
+html[data-wallpaper="dawn"] .backdrop { background: linear-gradient(135deg, #f3d9c4 0%, #d8d2ea 100%); }
+html[data-wallpaper="tide"] .backdrop { background: linear-gradient(135deg, #c9d4dc 0%, #e7e3dd 100%); }
+html:is([data-wallpaper="stone"], [data-wallpaper="sand"], [data-wallpaper="sage"], [data-wallpaper="mist"], [data-wallpaper="lilac"], [data-wallpaper="graphite"], [data-wallpaper="dawn"], [data-wallpaper="tide"]) .backdrop::after {
+  background: none;
+}
 
-/* ---------- App window ---------- */
+/* ---------- App window ----------
+   A fixed frame over the wallpaper: inset 16px (12px from 640 to 1023px,
+   none on phones), no max width, filling the viewport and scrolling inside.
+   The top bar sticks inside it; content stays centered at 1440px. */
 
 .app-window {
-  position: relative;
+  position: fixed;
+  inset: 1rem;
   isolation: isolate;
-  max-width: 1520px;
-  margin: 16px auto;
-  min-height: calc(100vh - 32px);
-  border-radius: 28px;
-  overflow: clip;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 30px 80px -30px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.12);
+  border-radius: 1.75rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 1.875rem 5rem -1.875rem rgba(0, 0, 0, 0.35), 0 0.5rem 1.5rem -0.75rem rgba(0, 0, 0, 0.12);
+  /* The canvas: solid by default. */
+  background: var(--canvas, rgb(242 241 238));
 }
-/* The glass lives on a pseudo-element so fixed-position overlays inside the window still use the viewport. */
-.app-window::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: rgba(242, 241, 238, 0.94);
-  -webkit-backdrop-filter: blur(24px) saturate(1.2);
-  backdrop-filter: blur(24px) saturate(1.2);
-}
-@media (min-width: 1280px) {
+@media (min-width: 640px) and (max-width: 1023px) {
   .app-window {
-    margin: 24px auto;
-    min-height: calc(100vh - 48px);
-  }
-}
-@media (min-width: 1280px) and (max-width: 1567px) {
-  .app-window {
-    margin-left: 24px;
-    margin-right: 24px;
-  }
-}
-@media (min-width: 640px) and (max-width: 1279px) {
-  .app-window {
-    margin-left: 16px;
-    margin-right: 16px;
+    inset: 0.75rem;
   }
 }
 @media (max-width: 639px) {
   .app-window {
-    margin: 0;
-    min-height: 100vh;
+    inset: 0;
     border-radius: 0;
     box-shadow: none;
   }
+}
+
+/* Frosted: a see-through canvas (no blur; only the top bar blurs). Update 5
+   made it more see-through (canvas 0.30 / 0.62 / 0.72, info surfaces 0.46,
+   tables and forms 0.90, top bar 0.5); on dark wallpapers the canvas carries
+   more white and the greys are darker so text keeps 4.5:1. */
+html[data-window="frosted"] {
+  --canvas: rgb(242 241 238 / 0.3);
+}
+html[data-window="frosted"] {
+  --color-text-secondary: #55555a;
+  --color-text-tertiary: #58585d;
+}
+/* Photo wallpapers are busier: more white in the canvas, darker grays for text on it. */
+html[data-window="frosted"]:is([data-wallpaper="dynamic"], [data-wallpaper="morning"], [data-wallpaper="day"]) {
+  --canvas: rgb(242 241 238 / 0.62);
+  --color-text-secondary: #4f4f54;
+  --color-text-tertiary: #56565b;
+}
+/* Dusk, Night and Graphite: more white still. */
+html[data-window="frosted"]:is([data-wallpaper="dynamic"][data-daypart="dusk"], [data-wallpaper="dusk"], [data-wallpaper="dynamic"][data-daypart="night"], [data-wallpaper="night"], [data-wallpaper="graphite"]) {
+  --canvas: rgb(242 241 238 / 0.72);
+  --color-text-secondary: #3a3a3e;
+  --color-text-tertiary: #404044;
+}
+
+/* Informational containers turn translucent white with a hairline and an
+   inner highlight; anything holding a table or a form stays solid at 94%. */
+html[data-window="frosted"] .info-surface {
+  background-color: rgb(255 255 255 / 0.46) !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.85), 0 1px 0.125rem rgb(0 0 0 / 0.04), 0 0.75rem 2rem -1.125rem rgb(0 0 0 / 0.18) !important;
+}
+html[data-window="frosted"] .info-surface:has(table, form, input, select, textarea) {
+  background-color: rgb(255 255 255 / 0.9) !important;
 }
 
 .app-topbar {
@@ -329,9 +372,9 @@ html[data-daypart="night"] .backdrop::after {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: rgba(242, 241, 238, 0.82);
-  -webkit-backdrop-filter: blur(20px) saturate(1.2);
-  backdrop-filter: blur(20px) saturate(1.2);
+  background: rgb(242 241 238 / var(--topbar-alpha, 0.82));
+  -webkit-backdrop-filter: blur(1.25rem) saturate(1.2);
+  backdrop-filter: blur(1.25rem) saturate(1.2);
 }
 
 /* ---------- Figures ---------- */
@@ -350,13 +393,13 @@ html[data-daypart="night"] .backdrop::after {
   line-height: 0.9;
 }
 .figure-hero {
-  font-size: clamp(56px, 6.2vw, 96px);
+  font-size: clamp(3.5rem, 6.2vw, 6rem);
 }
 .figure-hero-long {
-  font-size: clamp(48px, 5.2vw, 80px);
+  font-size: clamp(3rem, 5.2vw, 5rem);
 }
 .figure-hero-longer {
-  font-size: clamp(40px, 4.4vw, 68px);
+  font-size: clamp(2.5rem, 4.4vw, 4.25rem);
 }
 .figure-tile,
 .figure-tile-long,
@@ -366,13 +409,13 @@ html[data-daypart="night"] .backdrop::after {
   line-height: 1;
 }
 .figure-tile {
-  font-size: 40px;
+  font-size: 2.5rem;
 }
 .figure-tile-long {
-  font-size: 34px;
+  font-size: 2.125rem;
 }
 .figure-tile-longer {
-  font-size: 28px;
+  font-size: 1.75rem;
 }
 .figure-stat,
 .figure-stat-long,
@@ -382,13 +425,13 @@ html[data-daypart="night"] .backdrop::after {
   line-height: 1.05;
 }
 .figure-stat {
-  font-size: 32px;
+  font-size: 2rem;
 }
 .figure-stat-long {
-  font-size: 27px;
+  font-size: 1.6875rem;
 }
 .figure-stat-longer {
-  font-size: 23px;
+  font-size: 1.4375rem;
 }
 /* Symbol and cents: half size, raised so their tops meet the digits' cap height. */
 .figure-symbol,
@@ -435,8 +478,8 @@ html[data-daypart="night"] .greeting[data-greeting="evening"] {
 
 .glass-button {
   background: rgba(255, 255, 255, 0.22);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(0.75rem);
+  backdrop-filter: blur(0.75rem);
   border: 1px solid rgba(255, 255, 255, 0.35);
   transition: background-color var(--dur-base) var(--ease-out);
 }
@@ -449,12 +492,7 @@ html[data-daypart="night"] .greeting[data-greeting="evening"] {
 }
 .photo-tile:hover .glass-button svg,
 .glass-button:hover svg {
-  transform: translate(2px, -2px);
-}
-.glass-capsule {
-  background: rgba(255, 255, 255, 0.28);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  transform: translate(0.125rem, -0.125rem);
 }
 
 /* ---------- Table rows ---------- */
@@ -467,12 +505,12 @@ html[data-daypart="night"] .greeting[data-greeting="evening"] {
   border-bottom-color: transparent;
 }
 .table-row-x > td:first-child {
-  border-top-left-radius: 14px;
-  border-bottom-left-radius: 14px;
+  border-top-left-radius: 0.875rem;
+  border-bottom-left-radius: 0.875rem;
 }
 .table-row-x > td:last-child {
-  border-top-right-radius: 14px;
-  border-bottom-right-radius: 14px;
+  border-top-right-radius: 0.875rem;
+  border-bottom-right-radius: 0.875rem;
 }
 .table-row-x:hover > td,
 .table-row-x:focus-visible > td,
@@ -493,7 +531,7 @@ html[data-daypart="night"] .greeting[data-greeting="evening"] {
 }
 .table-row-x:hover .row-chevron,
 .table-row-x:focus-visible .row-chevron {
-  transform: translateX(2px);
+  transform: translateX(0.125rem);
   opacity: 0;
 }
 .table-row-x:hover .row-button,
@@ -525,41 +563,14 @@ html:not(.js) .photo-tile-img {
   transition: transform 1200ms var(--ease-out);
 }
 
-/* Segment bars grow left to right on mount. */
-@keyframes seg-grow {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-.js .seg-grow {
-  transform-origin: left center;
-  animation: seg-grow 600ms var(--ease-out) backwards;
-  animation-delay: calc(var(--i, 0) * 60ms);
-}
 
 /* ---------- Charts: entrances run once per mount; changes tween ---------- */
 
-.capsule-fill {
-  transform: translateY(var(--y, 100%));
-  transition: transform 500ms var(--ease-out);
-}
-@keyframes capsule-rise {
-  from {
-    transform: translateY(100%);
-  }
-}
-.js .capsule-fill {
-  animation: capsule-rise 700ms var(--ease-out) backwards;
-  animation-delay: calc(var(--i, 0) * 35ms);
-}
 
 @keyframes chart-tip {
   from {
     opacity: 0;
-    transform: translate(var(--tx, -50%), 4px);
+    transform: translate(var(--tx, -50%), 0.25rem);
   }
 }
 .chart-tooltip {
@@ -664,7 +675,7 @@ html:not(.js) .photo-tile-img {
 @keyframes route-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(0.5rem);
   }
   to {
     opacity: 1;
@@ -674,7 +685,7 @@ html:not(.js) .photo-tile-img {
 @keyframes card-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(0.5rem);
   }
   to {
     opacity: 1;
@@ -740,7 +751,7 @@ html:not(.js) .photo-tile-img {
     box-shadow var(--dur-base) var(--ease-out);
 }
 .card-lift:hover {
-  transform: translateY(-2px);
+  transform: translateY(-0.125rem);
   box-shadow: var(--shadow-card-hover);
 }
 
@@ -762,10 +773,10 @@ html:not(.js) .photo-tile-img {
   transition: transform var(--dur-base) var(--ease-out);
 }
 .avatar-stack:hover > span:nth-child(2) {
-  transform: translateX(4px);
+  transform: translateX(0.25rem);
 }
 .avatar-stack:hover > span:nth-child(3) {
-  transform: translateX(8px);
+  transform: translateX(0.5rem);
 }
 
 @media (max-width: 639px) {
@@ -790,11 +801,9 @@ html:not(.js) .photo-tile-img {
     clip-path: none;
     animation: none;
   }
-  .js .capsule-fill,
   .js .dot-in,
   .js .stem-in,
   .js .head-in,
-  .js .seg-grow,
   .chart-tooltip,
   [data-countup="running"] {
     animation-name: fade-only !important;
@@ -833,18 +842,198 @@ html:not(.js) .photo-tile-img {
 }
 
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 0.625rem;
+  height: 0.625rem;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: var(--color-border-strong);
-  border-radius: 8px;
-  border: 2px solid transparent;
+  border-radius: 0.5rem;
+  border: 0.125rem solid transparent;
   background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover {
   background-color: var(--color-text-tertiary);
 }
+
+/* ---------- Pay button: the paper plane ----------
+   Hover loops: the plane flies up-right (18px, -14px, -8°) and fades by 45%
+   of the cycle while a new one glides in from the lower left. Click flies
+   it away once. Reduced motion: a 2px nudge. */
+.pay-plane-b { transform: translate(-1.125rem, 0.875rem); opacity: 0; }
+.pay-button:hover .pay-plane-a, .pay-button:focus-visible .pay-plane-a { animation: pay-plane-out 1.1s var(--ease-out) infinite; }
+.pay-button:hover .pay-plane-b, .pay-button:focus-visible .pay-plane-b { animation: pay-plane-in 1.1s var(--ease-out) infinite; }
+.pay-button.pay-flying .pay-plane-a { animation: pay-plane-fly 420ms var(--ease-out) forwards; }
+.pay-button.pay-flying .pay-plane-b { animation: none; opacity: 0; }
+@keyframes pay-plane-out {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  45%, 100% { transform: translate(1.125rem, -0.875rem) rotate(-8deg); opacity: 0; }
+}
+@keyframes pay-plane-in {
+  0%, 45% { transform: translate(-1.125rem, 0.875rem); opacity: 0; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+@keyframes pay-plane-fly {
+  to { transform: translate(1.125rem, -0.875rem) rotate(-8deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pay-button:hover .pay-plane-a, .pay-button:focus-visible .pay-plane-a, .pay-button.pay-flying .pay-plane-a { animation: none; transform: translate(0.125rem, -0.125rem); transition: transform 150ms; }
+  .pay-button:hover .pay-plane-b, .pay-button:focus-visible .pay-plane-b { animation: none; }
+}
+
+html[data-window="frosted"] {
+  --topbar-alpha: 0.5;
+}
+
+/* ---------- Update 3: the first screen fits the window ----------
+   Shared layout heights (rem, so they follow the root scale). The Overview's
+   first row is the window height minus these, minus a 1.5rem peek of the
+   next row, clamped to 20–34rem. */
+:root {
+  --frame-inset: 1rem;
+  --topbar-h: 4rem;
+  --main-pt: 1.5rem;
+  --page-header-h: 6.75rem; /* eyebrow 1.25 + 0.5 + title 3 + 0.75 + subtitle 1.25 */
+  --header-gap: 2rem; /* page header to the first row */
+  --row-gap: 1rem;
+  --peek: 1.5rem;
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  :root {
+    --frame-inset: 0.75rem;
+  }
+}
+
+/* Page header: eyebrow, title, subtitle on the left; pickers bottom-right. */
+.page-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "eyebrow ." "title right" "subtitle right";
+  column-gap: 1.5rem;
+  row-gap: 0;
+  align-items: end;
+}
+.page-header-title { grid-area: title; }
+.page-header-meta { display: contents; }
+.page-eyebrow { grid-area: eyebrow; margin-bottom: 0.5rem; }
+.page-subtitle { grid-area: subtitle; margin-top: 0.75rem; }
+.page-header-right { grid-area: right; justify-self: end; }
+.page-title { font-size: 2.125rem; line-height: 2.5rem; }
+@media (min-width: 640px) {
+  .page-title { font-size: 2.75rem; line-height: 3rem; }
+}
+@media (max-width: 639px) {
+  .page-header { grid-template-columns: minmax(0, 1fr); grid-template-areas: "eyebrow" "title" "subtitle" "right"; row-gap: 0; }
+  .page-header-right { justify-self: start; margin-top: 1rem; }
+}
+
+/* Short windows (under 46rem tall): a smaller title, and the eyebrow and
+   subtitle join the pickers on one row. */
+@media (min-width: 640px) and (max-height: 736px) {
+  :root {
+    --page-header-h: 4.75rem; /* title 2.5 + 0.25 + row 2 */
+  }
+  .page-title { font-size: 2.125rem; line-height: 2.5rem; }
+  .page-header {
+    grid-template-areas: "title title" "meta right";
+    row-gap: 0.25rem;
+    align-items: center;
+  }
+  .page-header-meta {
+    grid-area: meta;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.75rem;
+    white-space: nowrap;
+  }
+  .page-header-meta .page-eyebrow,
+  .page-header-meta .page-subtitle { margin: 0; overflow: hidden; text-overflow: ellipsis; }
+  .page-header-meta .page-eyebrow::after { content: "·"; margin-left: 0.75rem; color: var(--color-text-tertiary); }
+  .page-header-meta .page-eyebrow:last-child::after { content: none; }
+}
+
+@media (min-width: 1024px) {
+  .overview-first-row {
+    height: clamp(20rem, calc(100dvh - 2 * var(--frame-inset) - var(--topbar-h) - var(--main-pt) - var(--page-header-h) - var(--header-gap) - var(--row-gap) - var(--peek)), 34rem);
+  }
+  .overview-first-row > * {
+    height: 100%;
+    min-height: 0;
+  }
+  /* The hero tile sizes its number from its own height and width. */
+  .overview-first-row .photo-tile {
+    container-type: size;
+  }
+}
+
+/* ---------- Update 3: numbers sized by their container ----------
+   Tiles and cards are containers; figures size from cqh/cqw within a clamp,
+   and the character-count classes still step long values down. */
+.photo-tile,
+[data-card] {
+  container-type: inline-size;
+}
+.figure-hero { font-size: clamp(3rem, min(22cqh, 14cqw), 6rem); }
+.figure-hero-long { font-size: clamp(2.6rem, min(19cqh, 11.5cqw), 5rem); }
+.figure-hero-longer { font-size: clamp(2.2rem, min(16cqh, 9.5cqw), 4.25rem); }
+.figure-tile { font-size: clamp(1.75rem, 10cqw, 2.5rem); }
+.figure-tile-long { font-size: clamp(1.5rem, 8.5cqw, 2.125rem); }
+.figure-tile-longer { font-size: clamp(1.25rem, 7cqw, 1.75rem); }
+.figure-stat { font-size: clamp(1.4rem, 12cqw, 2rem); }
+.figure-stat-long { font-size: clamp(1.25rem, 10cqw, 1.6875rem); }
+.figure-stat-longer { font-size: clamp(1.1rem, 8.5cqw, 1.4375rem); }
+.figure { max-width: 100%; }
+
+/* ---------- Update 3: the spend container ----------
+   Two pages slide horizontally (320ms); with reduced motion they crossfade.
+   Vendor rows slide (240ms) on a page change. */
+.spend-track {
+  transform: translateX(calc(var(--page, 0) * -100%));
+  transition: transform 320ms var(--ease-out);
+}
+.spend-page {
+  transition: opacity 320ms var(--ease-out);
+}
+.spend-page:not([data-active]) {
+  opacity: 0;
+}
+@keyframes vendor-rows-in {
+  from { transform: translateX(1.5rem); opacity: 0; }
+}
+.vendor-rows { animation: vendor-rows-in 240ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .spend-track { transition: none; }
+  .spend-page { transition: opacity 200ms linear; }
+  .spend-page:not([data-active]) { opacity: 0; }
+  .vendor-rows { animation: none; }
+}
+
+/* ---------- Update 4: bars are one shape ----------
+   Each bar is a clipPath of one rounded rect; the clip grows from the
+   baseline (700ms, 25ms stagger) so the bar rises as one shape and the
+   join between segments stays flat. Hover dims the other bars over 150ms. */
+.bar-dim { transition: opacity 150ms var(--ease-out); }
+@keyframes bar-grow-v { from { y: var(--base); height: 0px; } }
+@keyframes bar-grow-h { from { width: 0px; } }
+.js .bar-grow-v {
+  animation: bar-grow-v 700ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 25ms);
+}
+.js .bar-grow-h {
+  animation: bar-grow-h 600ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+.chart-grid { stroke: #ECEAE6; stroke-width: 1; shape-rendering: crispEdges; }
+.chart-baseline { stroke: var(--color-border-strong); stroke-width: 1; shape-rendering: crispEdges; }
+html[data-window="frosted"] .chart-grid { stroke: rgba(255, 255, 255, 0.5); }
+@keyframes chart-fade-in { from { opacity: 0; } }
+.chart-fade-in { animation: chart-fade-in 250ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .js .bar-grow-v, .js .bar-grow-h, .chart-fade-in { animation: none; }
+}
+/* Both container pages are one height (rem, so they follow the root scale):
+   the chart + legend or five vendor rows + pager, whichever is taller. */
+.spend-body { height: 19.5rem; }

@@ -22,7 +22,7 @@ export function tintFor(name: string): (typeof AVATAR_TINTS)[number] {
   return AVATAR_TINTS[h % AVATAR_TINTS.length];
 }
 
-const SIZE = { xs: "h-6 w-6 text-[10px]", sm: "h-7 w-7 text-[11px]", md: "h-8 w-8 text-[12px]", lg: "h-10 w-10 text-[14px]", xl: "h-14 w-14 text-[18px]" } as const;
+const SIZE = { xs: "h-6 w-6 text-[max(11px,0.625rem)]", sm: "h-7 w-7 text-[max(11px,0.6875rem)]", md: "h-8 w-8 text-[max(11px,0.75rem)]", lg: "h-10 w-10 text-[0.875rem]", xl: "h-14 w-14 text-[1.125rem]" } as const;
 
 /** 32px circle with initials (or an icon), tinted by name. Used for vendors, merchants, cardholders and properties. */
 export function Avatar({
@@ -48,7 +48,7 @@ export function Avatar({
       className={cn("inline-flex shrink-0 items-center justify-center rounded-full font-medium", SIZE[size], className)}
       style={{ backgroundColor: tint.bg, color: tint.fg }}
     >
-      {Icon ? <Icon size={size === "xl" ? 20 : size === "lg" ? 16 : 14} strokeWidth={1.75} /> : (initials ?? initialsOf(name))}
+      {Icon ? <Icon size={size === "xl" ? "1.25rem" : size === "lg" ? "1rem" : "0.875rem"} strokeWidth={1.75} /> : (initials ?? initialsOf(name))}
     </span>
   );
 }

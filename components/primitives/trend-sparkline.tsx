@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { linearRegression } from "@/lib/chart-utils";
 import { gradientAt } from "@/lib/chart-colors";
-import { cn } from "@/lib/utils";
+import { cn, rem } from "@/lib/utils";
 
 // Copilot-style "actual vs. its own trend" sparkline: a dotted linear
 // regression line as the baseline, with the actual series colored per
@@ -107,7 +107,7 @@ export function TrendSparkline({
 
   return (
     <div className={cn("relative inline-block", className)} onMouseMove={handleMove} onMouseLeave={() => setHover(null)}>
-      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="overflow-visible">
+      <svg viewBox={`0 0 ${width} ${height}`} style={{ width: rem(width), height: rem(height) }} className="overflow-visible">
         <path
           d={trendPath}
           fill="none"
@@ -130,7 +130,7 @@ export function TrendSparkline({
 
       {hover && (
         <div
-          className="pointer-events-none fixed z-40 -translate-x-1/2 -translate-y-full animate-fade-in whitespace-nowrap rounded-[14px] bg-surface-elevated px-3 py-2.5 text-[12px] shadow-pop"
+          className="pointer-events-none fixed z-40 -translate-x-1/2 -translate-y-full animate-fade-in whitespace-nowrap rounded-[0.875rem] bg-surface-elevated px-3 py-2.5 text-[max(11px,0.75rem)] shadow-pop"
           style={{ left: hover.x, top: hover.y - 8 }}
         >
           {label && <p className="mb-1 font-medium text-text-primary">{label}</p>}

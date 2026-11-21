@@ -27,7 +27,7 @@ describe("Expenses › Recurring", () => {
     render(<RecurringView />);
     expect(screen.getByRole("heading", { level: 1, name: "Recurring" })).toBeInTheDocument();
     expect(screen.getByText("Subscriptions, recurring card charges and stipends.", { exact: false })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "BillPay › Recurring Bills" })).toHaveAttribute("href", "/billpay/recurring");
+    expect(screen.getByRole("link", { name: "BillPay › Recurring Invoices" })).toHaveAttribute("href", "/billpay/recurring");
     for (const label of ["Recurring spend this month", "Annual run rate", "Price changes, 90 days", "Missed charges"]) expect(screen.getByText(label)).toBeInTheDocument();
     expect(screen.getByText("+$2,880 a year")).toBeInTheDocument();
   });
@@ -55,7 +55,7 @@ describe("Expenses › Recurring", () => {
     render(<RecurringView />);
     expect(screen.getByText("Missed · expected Oct 8")).toBeInTheDocument();
     const opera = bodyRows().find((r) => r.textContent?.includes("•••• ") && r.textContent.includes("Price changed"))!;
-    expect(opera).toHaveTextContent("Oracle Opera Cloud");
+    expect(opera).toHaveTextContent("Oracle Hospitality");
   });
 
   it("\"Not recurring\" removes a detected item and stops detecting it", () => {

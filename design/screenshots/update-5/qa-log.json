@@ -1,0 +1,438 @@
+{
+  "checks": 68,
+  "failed": 0,
+  "log": [
+    {
+      "name": "solid-1288x648 overview: statement due Nov 21",
+      "ok": true,
+      "detail": "Statement dueAutopay on33 days33 days$785,241.50Oct 2026 statement · due Nov 21TodayNov 21"
+    },
+    {
+      "name": "solid-1288x648 overview: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "solid-1288x648 payments out: totals equal the tiles",
+      "ok": true,
+      "detail": {
+        "tiles": {
+          "cash": "Cash on hand$5.81M$5.81MOperating accounts · Payroll $3.22M · Reserve $3.04M held apart",
+          "out": "Cash out next 4 weeks$3.33M$3.33MACH $3.06M · FlexPay $274.4K · card $0"
+        },
+        "totals": {
+          "op": "$5.81M",
+          "out": "$3.33M"
+        }
+      }
+    },
+    {
+      "name": "solid-1288x648 payments out: every row covered ≥1.2×",
+      "ok": true,
+      "detail": [
+        1.73,
+        1.72,
+        2.41,
+        1.49,
+        1.38,
+        1.48,
+        1.64,
+        1.64,
+        1.43,
+        1.4,
+        1.48,
+        1.71,
+        4.22
+      ]
+    },
+    {
+      "name": "solid-1288x648 payments out: table stays in its card",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "solid-1288x648 payments out: a row expands to 4 weeks and next payments",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "solid-1288x648 payments out: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "solid-1288x648 make a payment: courtesy note under the date",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "solid-1288x648 make a payment: September paid by autopay Oct 18",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "solid-1288x648 make a payment: FlexPay shows fee, repayment date and amount",
+      "ok": true,
+      "detail": "30 days60 daysΛTMOS pays the statementNov 21Fee (1.57%)$12,328.29You repay$797,569.79 on Dec 21"
+    },
+    {
+      "name": "solid-1288x648 make a payment: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "solid-1288x648 agents: receipt follow-ups only",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "solid-1288x648 agents: bounds table stays in its card",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "solid-1288x648 agents: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "solid-1288x648 statements: Sep due Oct 21, Oct due Nov 21",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "solid-1288x648 statements: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "solid-1288x648 rewards: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "solid-1920x1080 overview: statement due Nov 21",
+      "ok": true,
+      "detail": "Statement dueAutopay on33 days33 days$785,241.50Oct 2026 statement · due Nov 21TodayNov 21"
+    },
+    {
+      "name": "solid-1920x1080 overview: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "solid-1920x1080 payments out: totals equal the tiles",
+      "ok": true,
+      "detail": {
+        "tiles": {
+          "cash": "Cash on hand$5.81M$5.81MOperating accounts · Payroll $3.22M · Reserve $3.04M held apart",
+          "out": "Cash out next 4 weeks$3.33M$3.33MACH $3.06M · FlexPay $274.4K · card $0"
+        },
+        "totals": {
+          "op": "$5.81M",
+          "out": "$3.33M"
+        }
+      }
+    },
+    {
+      "name": "solid-1920x1080 payments out: every row covered ≥1.2×",
+      "ok": true,
+      "detail": [
+        1.73,
+        1.72,
+        2.41,
+        1.49,
+        1.38,
+        1.48,
+        1.64,
+        1.64,
+        1.43,
+        1.4,
+        1.48,
+        1.71,
+        4.22
+      ]
+    },
+    {
+      "name": "solid-1920x1080 payments out: table stays in its card",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "solid-1920x1080 payments out: a row expands to 4 weeks and next payments",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "solid-1920x1080 payments out: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "solid-1920x1080 make a payment: courtesy note under the date",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "solid-1920x1080 make a payment: September paid by autopay Oct 18",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "solid-1920x1080 make a payment: FlexPay shows fee, repayment date and amount",
+      "ok": true,
+      "detail": "30 days60 daysΛTMOS pays the statementNov 21Fee (1.57%)$12,328.29You repay$797,569.79 on Dec 21"
+    },
+    {
+      "name": "solid-1920x1080 make a payment: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "solid-1920x1080 agents: receipt follow-ups only",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "solid-1920x1080 agents: bounds table stays in its card",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "solid-1920x1080 agents: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "solid-1920x1080 statements: Sep due Oct 21, Oct due Nov 21",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "solid-1920x1080 statements: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "solid-1920x1080 rewards: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "frosted-1288x648 overview: statement due Nov 21",
+      "ok": true,
+      "detail": "Statement dueAutopay on33 days33 days$785,241.50Oct 2026 statement · due Nov 21TodayNov 21"
+    },
+    {
+      "name": "frosted-1288x648 overview: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "frosted-1288x648 payments out: totals equal the tiles",
+      "ok": true,
+      "detail": {
+        "tiles": {
+          "cash": "Cash on hand$5.81M$5.81MOperating accounts · Payroll $3.22M · Reserve $3.04M held apart",
+          "out": "Cash out next 4 weeks$3.33M$3.33MACH $3.06M · FlexPay $274.4K · card $0"
+        },
+        "totals": {
+          "op": "$5.81M",
+          "out": "$3.33M"
+        }
+      }
+    },
+    {
+      "name": "frosted-1288x648 payments out: every row covered ≥1.2×",
+      "ok": true,
+      "detail": [
+        1.73,
+        1.72,
+        2.41,
+        1.49,
+        1.38,
+        1.48,
+        1.64,
+        1.64,
+        1.43,
+        1.4,
+        1.48,
+        1.71,
+        4.22
+      ]
+    },
+    {
+      "name": "frosted-1288x648 payments out: table stays in its card",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "frosted-1288x648 payments out: a row expands to 4 weeks and next payments",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "frosted-1288x648 payments out: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "frosted-1288x648 make a payment: courtesy note under the date",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "frosted-1288x648 make a payment: September paid by autopay Oct 18",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "frosted-1288x648 make a payment: FlexPay shows fee, repayment date and amount",
+      "ok": true,
+      "detail": "30 days60 daysΛTMOS pays the statementNov 21Fee (1.57%)$12,328.29You repay$797,569.79 on Dec 21"
+    },
+    {
+      "name": "frosted-1288x648 make a payment: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "frosted-1288x648 agents: receipt follow-ups only",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "frosted-1288x648 agents: bounds table stays in its card",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "frosted-1288x648 agents: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "frosted-1288x648 statements: Sep due Oct 21, Oct due Nov 21",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "frosted-1288x648 statements: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "frosted-1288x648 rewards: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "frosted-1920x1080 overview: statement due Nov 21",
+      "ok": true,
+      "detail": "Statement dueAutopay on33 days33 days$785,241.50Oct 2026 statement · due Nov 21TodayNov 21"
+    },
+    {
+      "name": "frosted-1920x1080 overview: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "frosted-1920x1080 payments out: totals equal the tiles",
+      "ok": true,
+      "detail": {
+        "tiles": {
+          "cash": "Cash on hand$5.81M$5.81MOperating accounts · Payroll $3.22M · Reserve $3.04M held apart",
+          "out": "Cash out next 4 weeks$3.33M$3.33MACH $3.06M · FlexPay $274.4K · card $0"
+        },
+        "totals": {
+          "op": "$5.81M",
+          "out": "$3.33M"
+        }
+      }
+    },
+    {
+      "name": "frosted-1920x1080 payments out: every row covered ≥1.2×",
+      "ok": true,
+      "detail": [
+        1.73,
+        1.72,
+        2.41,
+        1.49,
+        1.38,
+        1.48,
+        1.64,
+        1.64,
+        1.43,
+        1.4,
+        1.48,
+        1.71,
+        4.22
+      ]
+    },
+    {
+      "name": "frosted-1920x1080 payments out: table stays in its card",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "frosted-1920x1080 payments out: a row expands to 4 weeks and next payments",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "frosted-1920x1080 payments out: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "frosted-1920x1080 make a payment: courtesy note under the date",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "frosted-1920x1080 make a payment: September paid by autopay Oct 18",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "frosted-1920x1080 make a payment: FlexPay shows fee, repayment date and amount",
+      "ok": true,
+      "detail": "30 days60 daysΛTMOS pays the statementNov 21Fee (1.57%)$12,328.29You repay$797,569.79 on Dec 21"
+    },
+    {
+      "name": "frosted-1920x1080 make a payment: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "frosted-1920x1080 agents: receipt follow-ups only",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "frosted-1920x1080 agents: bounds table stays in its card",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "frosted-1920x1080 agents: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "frosted-1920x1080 statements: Sep due Oct 21, Oct due Nov 21",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "frosted-1920x1080 statements: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "frosted-1920x1080 rewards: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ]
+}

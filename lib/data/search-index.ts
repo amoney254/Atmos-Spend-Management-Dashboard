@@ -29,11 +29,11 @@ export function buildSearchIndex(data: { bills: Bill[]; vendors: Vendor[]; cards
       sublabel: `${amount} · ${billPropertyLabel(b).replace("Hotelify ", "")}`,
       href: `/billpay/bills/${b.id}`,
       keywords: `${vendorName(b.vendorId)} ${b.invoiceNumber} ${b.id} ${b.poNumber ?? ""} ${amount} ${amount.replace(/[$,]/g, "")} ${b.total}`,
-      group: "Bills",
+      group: "Invoices",
     };
   });
   const vendors: SearchResult[] = data.vendors.map((v) => ({ id: `vendor-${v.id}`, label: v.name, sublabel: `${v.city}, ${v.state}`, href: `/billpay/vendors/${v.id}`, keywords: `${v.name} ${v.city} ${v.state}`, group: "Vendors" }));
-  const settings: SearchResult[] = SETTINGS_TABS.map(([id, label]) => ({ id: `settings-${id}`, label: `Settings · ${label}`, sublabel: "Settings", href: `/settings?tab=${id}`, keywords: `settings ${label} ${id === "connections" ? "pms opera mews micros adp sage bank microsoft 365" : ""}`, group: "Pages" }));
+  const settings: SearchResult[] = SETTINGS_TABS.map(([id, label]) => ({ id: `settings-${id}`, label: `Settings · ${label}`, sublabel: "Settings", href: `/settings?tab=${id}`, keywords: `settings ${label} ${id === "connections" ? "sage intacct bank email sms slack microsoft teams" : ""}`, group: "Pages" }));
   const cards: SearchResult[] = data.cards.map((c) =>
     c.merchantLock
       ? { id: `card-${c.id}`, label: `${c.merchantLock.merchantName} · •••• ${c.last4}`, sublabel: `Virtual card · ${c.nickname.split(" · ")[1] ?? ""}`, href: `/card/cards/${c.id}`, keywords: `${c.merchantLock.merchantName} ${c.last4} ${c.nickname} virtual card`, group: "Virtual cards" }

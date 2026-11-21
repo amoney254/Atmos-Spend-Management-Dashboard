@@ -77,3 +77,22 @@ function renderedStrings(line: string): string[] {
   if (lead && !/^\s*(const|let|return|export|function|if|else|for|type|case|default|import|\/\/|\*|\/\*)\b/.test(code)) out.push(lead[1]);
   return out;
 }
+
+describe("ΛTMOS is connected to Sage Intacct, banks and messaging only", () => {
+  const ROOT = path.resolve(__dirname, "..");
+  const SCOPE = [...["app", "components"].flatMap((r) => files(path.join(ROOT, r))), ...["lib/seed/connections.ts", "lib/seed/notifications.ts", "lib/seed/policies.ts", "lib/config/notification-events.ts", "lib/data/search-index.ts"].map((f) => path.join(ROOT, f)).filter((f) => { try { return statSync(f).isFile(); } catch { return false; } })];
+  const SOURCES = [/\bPMS\b/, /Opera Cloud/, /\bMicros\b/, /\bADP\b/, /Microsoft 365 calendar/i, /on the books/i, /\bBEOs?\b/, /costed against/i, /\bpayroll provider\b/i, /\bPOS\b/];
+
+  it("never names a PMS, POS, payroll provider or calendar as a data source", () => {
+    const hits: string[] = [];
+    for (const f of SCOPE) {
+      readFileSync(f, "utf8")
+        .split("\n")
+        .forEach((line, i) => {
+          if (/^\s*(\/\/|\*|\/\*)/.test(line)) return; // comments aren't UI copy
+          for (const re of SOURCES) if (re.test(line)) hits.push(`${path.relative(ROOT, f)}:${i + 1}: ${line.trim()}`);
+        });
+    }
+    expect(hits).toEqual([]);
+  });
+});

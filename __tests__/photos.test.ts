@@ -1,11 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { PHOTOS } from "@/lib/photos";
+import { BACKDROPS, PHOTOS } from "@/lib/photos";
+import { WALLPAPERS } from "@/lib/appearance";
 
 const ROOT = path.resolve(__dirname, "..");
 const SOURCE_DIRS = ["app", "components", "lib", "hooks"];
-const USED = ["reeds-amber", "dune-grass", "horizon", "ember", "sunset-clouds", "reeds-dusk", "olive-light"];
+const BACKDROP_IDS = ["reeds-amber", "dune-grass", "horizon", "ember"];
+const SERVED = [...BACKDROP_IDS, "sunset-clouds", "reeds-dusk", "olive-light", "flare", "sorbet", "meadow"];
+
+/** Every number-tile photo and the one page it belongs to (the last three wait for their files). */
+const PLACEMENTS: Record<string, string> = {
+  "sunset-clouds": "components/overview/overview-view.tsx",
+  "reeds-dusk": "components/payments/upcoming-view.tsx",
+  flare: "components/card/transactions-view.tsx",
+  sorbet: "components/agents/agents-view.tsx",
+  meadow: "components/card/rewards-view.tsx",
+  "fur-umber": "components/expenses/expenses-view.tsx",
+  "avocado-glow": "components/credit/credit-overview-view.tsx",
+};
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -15,26 +28,44 @@ function files(dir: string): string[] {
 }
 
 describe("photos", () => {
-  const manifest = JSON.parse(readFileSync(path.join(ROOT, "design/photos.json"), "utf8")) as { photos: { id: string; src: string; job: string }[] };
+  const manifest = JSON.parse(readFileSync(path.join(ROOT, "design/photos.json"), "utf8")) as { photos: { id: string; job: string }[] };
+  const all = SOURCE_DIRS.flatMap((d) => files(path.join(ROOT, d)));
 
-  it("serves exactly the 7 used photos, each with one job", () => {
-    expect(readdirSync(path.join(ROOT, "public/photos")).sort()).toEqual(USED.map((id) => `${id}.jpg`).sort());
-    expect(Object.keys(PHOTOS).sort()).toEqual([...USED].sort());
-    expect(manifest.photos.map((p) => p.id).sort()).toEqual([...USED].sort());
+  it("serves the 10 photos, each with one job", () => {
+    expect(readdirSync(path.join(ROOT, "public/photos")).sort()).toEqual(SERVED.map((id) => `${id}.jpg`).sort());
+    expect(Object.keys(PHOTOS).sort()).toEqual([...SERVED].sort());
     const jobs = manifest.photos.reduce<Record<string, number>>((acc, p) => ({ ...acc, [p.job]: (acc[p.job] ?? 0) + 1 }), {});
-    expect(jobs).toEqual({ backdrop: 4, "number-tile": 2, atmosphere: 1 });
+    expect(jobs).toEqual({ backdrop: 4, "number-tile": 5, atmosphere: 1 });
   });
 
-  it("references only those photos from the app, and never design/photos-held", () => {
-    const all = SOURCE_DIRS.flatMap((d) => files(path.join(ROOT, d)));
-    const refs = new Set<string>();
+  it("uses each number-tile photo at most once, on its own page", () => {
+    const uses: Record<string, string[]> = {};
+    for (const f of all) {
+      const text = readFileSync(f, "utf8");
+      for (const m of text.matchAll(/photo="([a-z-]+)"/g)) (uses[m[1]] ??= []).push(path.relative(ROOT, f));
+    }
+    for (const [id, where] of Object.entries(uses)) {
+      expect(PLACEMENTS[id], `${id} is not a number-tile photo`).toBeDefined();
+      expect(where, id).toEqual([PLACEMENTS[id]]);
+    }
+    expect(Object.keys(uses).sort()).toEqual(Object.keys(PLACEMENTS).sort());
+  });
+
+  it("backdrops are only wallpapers, and only backdrops are wallpapers", () => {
+    for (const f of all.filter((x) => !x.endsWith("lib/photos.ts"))) {
+      const text = readFileSync(f, "utf8");
+      for (const id of BACKDROP_IDS) expect(text, f).not.toMatch(new RegExp(`photo="${id}"|PHOTOS\\["${id}"\\]`));
+    }
+    expect(Object.values(BACKDROPS).map((p) => p.id).sort()).toEqual([...BACKDROP_IDS].sort());
+    expect(WALLPAPERS.filter((w) => w.kind === "photo").map((w) => BACKDROPS[w.id as keyof typeof BACKDROPS].id).sort()).toEqual([...BACKDROP_IDS].sort());
+  });
+
+  it("references only served photos by path", () => {
     for (const f of all) {
       const text = readFileSync(f, "utf8");
       expect(text, f).not.toMatch(/photos-held/);
-      expect(text, f).not.toMatch(/\bflare\b/);
-      for (const m of text.matchAll(/\/photos\/([a-z-]+)\.(?:jpg|jpeg|png|webp)/g)) refs.add(m[1]);
+      for (const m of text.matchAll(/\/photos\/([a-z-]+)\.(?:jpg|jpeg|png|webp)/g)) expect(SERVED).toContain(m[1]);
     }
-    for (const id of refs) expect(USED).toContain(id);
   });
 
   it("never adds a CSS blur to a photo", () => {

@@ -1,8 +1,9 @@
 import type { Department, Property, PropertyOwner } from "@/lib/types";
 import { mulberry32, range } from "./rng";
-import { PROPERTIES } from "./properties";
+import { PROPERTIES, SEASON_CURVE } from "./properties";
 import { BILLS, VENDORS } from "./bills";
-import { CARD_TRANSACTIONS } from "./card";
+import { CARD_MONTHLY, CARD_TRANSACTIONS } from "./card";
+import { plannedRange } from "./budget-plan";
 import { EXPENSES } from "./expenses";
 import { spendRecords, type SpendSource } from "@/lib/logic/spend";
 import { fromCents, toCents } from "@/lib/logic/money";
@@ -18,13 +19,16 @@ const RECORD_MONTHS = ["2026-08", "2026-09"];
 
 export type MonthSpend = { month: string; bills: number; card: number; expenses: number; byDepartment: Partial<Record<Department, number>> };
 
-/** Occupancy from the PMS for a month: 2026 from the PMS history, late 2025 from last year's figures. */
+/**
+ * Occupancy for a closed month, from Sage Intacct statistical accounts: 2026
+ * from the monthly statistics, late 2025 from last year's. Atmos isn't
+ * connected to a PMS, so the open month has none.
+ */
 export function occupancyForMonth(p: Property, month: string): number {
   if (p.occupancyByMonth[month] !== undefined) return p.occupancyByMonth[month];
-  if (month === "2026-10") return p.occupancyMtd;
   if (month === "2025-10") return p.occupancySameMonthLastYear;
-  if (month === "2025-11") return Math.round((p.typicalOccupancyOctober - 5) * 10) / 10;
-  if (month === "2025-12") return Math.round((p.typicalOccupancyOctober - 8) * 10) / 10;
+  if (month === "2025-11") return Math.round((p.typicalOccupancyOctober + SEASON_CURVE[p.code][10]) * 10) / 10;
+  if (month === "2025-12") return Math.round((p.typicalOccupancyOctober + SEASON_CURVE[p.code][11]) * 10) / 10;
   return p.typicalOccupancyOctober;
 }
 
@@ -52,26 +56,35 @@ function build(owner: PropertyOwner, index: number): MonthSpend[] {
   const p = owner === "GROUP" ? null : PROPERTIES.find((x) => x.code === owner)!;
   const baseOcc = p ? (occupancyForMonth(p, "2026-08") + occupancyForMonth(p, "2026-09")) / 2 : 1;
   const avg = (f: (m: MonthSpend) => number) => (f(actual[0]) + f(actual[1])) / 2;
-  const depts = [...new Set(actual.flatMap((a) => Object.keys(a.byDepartment)))] as Department[];
   const r = mulberry32(14_400 + index * 19);
   return HISTORY_MONTHS.map((month) => {
     const done = actual.find((a) => a.month === month);
     if (done) return done;
-    const factor = (p ? occupancyForMonth(p, month) / baseOcc : 1) * range(r, 0.93, 1.07);
-    const scale = (v: number) => Math.round(v * factor * 100) / 100;
-    // Departments carry the bills + card + expenses total in the same proportions as Aug–Sep.
-    const bills = scale(avg((m) => m.bills));
-    const card = scale(avg((m) => m.card));
-    const expenses = scale(avg((m) => m.expenses));
-    const total = bills + card + expenses;
-    const deptBase = depts.map((d) => avg((m) => m.byDepartment[d] ?? 0));
-    const deptSum = deptBase.reduce((a, b) => a + b, 0) || 1;
-    let left = toCents(total);
+    const factor = (p ? occupancyForMonth(p, month) / baseOcc : 1) * range(r, 0.97, 1.03);
+    // Card: the same monthly table the statements use. Invoices: the property's
+    // plan for the month (what the invoice generator follows). Expenses and
+    // Group invoices scale with occupancy from Aug–Sep.
+    const cardMonth = CARD_MONTHLY[owner][month];
+    const card = cardMonth?.card ?? 0;
+    const bills = p ? fromCents(Math.round(plannedRange(p, `${month}-01`, lastDay(month)).invoices * 100)) : Math.round(avg((m) => m.bills) * factor * 100) / 100;
+    const expenses = Math.round(avg((m) => m.expenses) * factor * 100) / 100;
+    // Departments: card by its own departments, invoices and expenses in the Aug–Sep proportions.
+    const nonCard = actual.map((a) => {
+      const d: Partial<Record<Department, number>> = { ...a.byDepartment };
+      const c = CARD_MONTHLY[owner][a.month]?.byDepartment ?? {};
+      for (const [k, v] of Object.entries(c)) d[k as Department] = (d[k as Department] ?? 0) - (v ?? 0);
+      return d;
+    });
+    const depts = [...new Set([...nonCard.flatMap((d) => Object.keys(d)), ...Object.keys(cardMonth?.byDepartment ?? {})])] as Department[];
+    const base = depts.map((d) => Math.max(0, ((nonCard[0][d] ?? 0) + (nonCard[1][d] ?? 0)) / 2));
+    const baseSum = base.reduce((a, b) => a + b, 0) || 1;
+    const rest = toCents(bills) + toCents(expenses);
+    let left = rest;
     const byDepartment: Partial<Record<Department, number>> = {};
     depts.forEach((d, i) => {
-      const c = i === depts.length - 1 ? left : Math.round((toCents(total) * deptBase[i]) / deptSum);
+      const c = i === depts.length - 1 ? left : Math.round((rest * base[i]) / baseSum);
       left -= c;
-      byDepartment[d] = fromCents(c);
+      byDepartment[d] = fromCents(c + toCents(cardMonth?.byDepartment[d] ?? 0));
     });
     return { month, bills, card, expenses, byDepartment };
   });

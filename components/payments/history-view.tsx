@@ -20,11 +20,11 @@ export function HistoryView() {
   const columns: Column<LedgerEntry>[] = [
     { key: "date", header: "Date", render: (e) => <span className="whitespace-nowrap">{formatDateLong(e.date)}</span>, sortValue: (e) => e.date },
     { key: "type", header: "Type", render: (e) => LEDGER_TYPE_LABEL[e.type] },
-    { key: "ref", header: "Reference", render: (e) => <span className="block min-w-[200px]">{e.reference}</span> },
+    { key: "ref", header: "Reference", render: (e) => <span className="block min-w-[12.5rem]">{e.reference}</span> },
     { key: "from", header: "From", render: (e) => <span className="whitespace-nowrap">{accountLabel(e.accountId, accounts, true)}</span> },
     { key: "amount", header: "Amount", align: "right", render: (e) => money(e.amount), sortValue: (e) => e.amount },
-    { key: "status", header: "Status", render: (e) => <span className="block"><LedgerStatusPill status={e.status} />{e.returnCode && <span className="mt-0.5 block text-[12px] text-negative">{e.returnCode} · {RETURN_CODES[e.returnCode]}</span>}</span> },
-    { key: "trace", header: "Trace number", render: (e) => <span className="text-[12px] tabular-nums text-text-secondary">{e.traceNumber ?? "—"}</span> },
+    { key: "status", header: "Status", render: (e) => <span className="block"><LedgerStatusPill status={e.status} />{e.returnCode && <span className="mt-0.5 block text-[max(11px,0.75rem)] text-negative">{e.returnCode} · {RETURN_CODES[e.returnCode]}</span>}</span> },
+    { key: "trace", header: "Trace number", render: (e) => <span className="text-[max(11px,0.75rem)] tabular-nums text-text-secondary">{e.traceNumber ?? "—"}</span> },
   ];
   return (
     <PageBody>
