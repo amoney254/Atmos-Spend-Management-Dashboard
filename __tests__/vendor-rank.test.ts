@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allSpendRecords, inScope, normalizeVendor, rankVendors, type AllSpendRecord } from "@/lib/data/all-spend";
+import { allSpendRecords, axisLabel, inScope, normalizeVendor, pageStart, pagerLabel, rankVendors, searchVendors, vendorPage, vendorRows, type AllSpendRecord } from "@/lib/data/all-spend";
 import { BILLS, VENDORS } from "@/lib/seed/bills";
 import { CARD_TRANSACTIONS } from "@/lib/seed/card";
 
@@ -40,5 +40,57 @@ describe("top vendors", () => {
     expect(new Set(ranked.map((v) => v.key)).size).toBe(ranked.length);
     expect(ranked.reduce((s, v) => s + v.total, 0)).toBeCloseTo(records.reduce((s, r) => s + r.amount, 0), 0);
     expect(ranked.some((v) => v.card > 0 && v.invoices > 0)).toBe(true);
+  });
+});
+
+describe("vendor list on a fixed scale (Update 4)", () => {
+  const recs = Array.from({ length: 12 }, (_, i) => rec({ vendor: `Vendor ${String.fromCharCode(65 + i)}`, amount: 1200 - i * 90, date: "2026-10-10" }));
+
+  it("scales every bar to the #1 vendor's total on every page", () => {
+    const rows = vendorRows(rankVendors(recs));
+    expect(rows[0].fraction).toBe(1);
+    for (const offset of [0, 5, 10]) {
+      for (const r of vendorPage(rows, offset)) expect(r.fraction).toBeCloseTo(r.total / rows[0].total, 12);
+    }
+    const p2 = vendorPage(rows, 5);
+    expect(Math.max(...p2.map((r) => r.fraction))).toBeLessThanOrEqual(rows[4].fraction);
+    expect(vendorPage(rows, 10).map((r) => r.rank)).toEqual([11, 12]);
+  });
+
+  it("recomputes ranks and the scale when the period changes", () => {
+    const older = rec({ vendor: "Vendor L", amount: 5000, date: "2026-09-01" });
+    const all = vendorRows(rankVendors([...recs, older]));
+    expect(all[0].name).toBe("Vendor L");
+    const recent = vendorRows(rankVendors([...recs, older].filter((r) => r.date >= "2026-10-01")));
+    expect(recent[0].name).toBe("Vendor A");
+    expect(recent[0].fraction).toBe(1);
+    expect(recent.find((r) => r.name === "Vendor B")!.fraction).not.toBe(all.find((r) => r.name === "Vendor B")!.fraction);
+  });
+
+  it("labels pages, including the last partial page", () => {
+    expect(pagerLabel(0, 92)).toBe("1–5 of 92");
+    expect(pagerLabel(45, 92)).toBe("46–50 of 92");
+    expect(pagerLabel(90, 92)).toBe("91–92 of 92");
+    expect(pagerLabel(0, 0)).toBe("0 of 0");
+    expect(pageStart(0)).toBe(0);
+    expect(pageStart(7)).toBe(5);
+    expect(pageStart(-1)).toBe(0);
+  });
+
+  it("searches without renumbering", () => {
+    const rows = vendorRows(rankVendors(recs));
+    const hits = searchVendors(rows, "vendor g");
+    expect(hits.map((r) => [r.name, r.rank])).toEqual([["Vendor G", 7]]);
+    expect(searchVendors(rows, "  ")).toHaveLength(12);
+  });
+
+  it("labels the axis: every 3rd day back from today, week starts, months with the year on January", () => {
+    const days = Array.from({ length: 30 }, (_, i) => ({ key: `d${i}`, start: "2026-10-01", label: `L${i}` }));
+    const shown = days.map((d, i) => axisLabel("day", d, i, 30)).map((l, i) => (l ? i : -1)).filter((i) => i >= 0);
+    expect(shown.at(-1)).toBe(29);
+    expect(shown).toEqual([2, 5, 8, 11, 14, 17, 20, 23, 26, 29]);
+    expect(axisLabel("week", { key: "2026-10-12", start: "2026-10-12", label: "" }, 0, 13)).toBe("Oct 12");
+    expect(axisLabel("month", { key: "2026-01", start: "2026-01-01", label: "Jan" }, 3, 13)).toBe("Jan 2026");
+    expect(axisLabel("month", { key: "2026-10", start: "2026-10-01", label: "Oct" }, 12, 13)).toBe("Oct");
   });
 });

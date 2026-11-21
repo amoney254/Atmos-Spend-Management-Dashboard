@@ -217,18 +217,54 @@ export function rankVendors(records: AllSpendRecord[]): RankedVendor[] {
   return rows.sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
 }
 
-export type VendorBucket = { key: string; label: string; current: boolean; start: ISODate; end: ISODate; vendors: { key: string; total: number; card: number; invoices: number }[] };
+export const VENDORS_PER_PAGE = 5;
 
-/** Each period's spend for the given vendors, on the same time axis as the All spend page. */
-export function vendorSeries(records: AllSpendRecord[], buckets: Pick<SpendBucket, "key" | "label" | "current" | "start" | "end">[], vendorKeys: string[]): VendorBucket[] {
-  return buckets.map((b) => ({
-    key: b.key,
-    label: b.label,
-    current: b.current,
-    start: b.start,
-    end: b.end,
-    vendors: vendorKeys.map((k) => ({ key: k, ...splitTotals(records.filter((r) => r.vendorKey === k && r.date >= b.start && r.date <= b.end)) })),
-  }));
+/** A ranked vendor with its true rank and its bar length on the fixed scale. */
+export type VendorRow = RankedVendor & { rank: number; fraction: number };
+
+/**
+ * Rank numbers and bar lengths on one fixed scale: each bar is the vendor's
+ * total over the #1 vendor's total for the period, on every page. Paging
+ * never rescales; only a new period or scope (a new ranking) does.
+ */
+export function vendorRows(ranked: RankedVendor[]): VendorRow[] {
+  const top = ranked[0]?.total ?? 0;
+  return ranked.map((v, i) => ({ ...v, rank: i + 1, fraction: top > 0 ? v.total / top : 0 }));
+}
+
+/** One page of rows, starting at `offset`. */
+export function vendorPage<T>(rows: T[], offset: number, size = VENDORS_PER_PAGE): T[] {
+  return rows.slice(offset, offset + size);
+}
+
+/** "1–5 of 92"; the last page shows the remainder ("91–92 of 92"). */
+export function pagerLabel(offset: number, total: number, size = VENDORS_PER_PAGE): string {
+  if (total === 0) return "0 of 0";
+  return `${offset + 1}–${Math.min(offset + size, total)} of ${total}`;
+}
+
+/** The first row of the page that holds rank index `at`. */
+export function pageStart(at: number, size = VENDORS_PER_PAGE): number {
+  return at > 0 ? at - (at % size) : 0;
+}
+
+/** Search by name; each row keeps its true rank. */
+export function searchVendors(rows: VendorRow[], query: string): VendorRow[] {
+  const q = normalizeVendor(query);
+  const raw = query.trim().toLowerCase();
+  if (!raw) return rows;
+  return rows.filter((r) => r.name.toLowerCase().includes(raw) || (q && r.key.includes(q)));
+}
+
+/**
+ * X-axis labels. Day: every 3rd day counting back from today, so today is
+ * labeled. Week: the week's start date ("Oct 12"). Month: "Oct", with the
+ * year on January ("Jan 2026").
+ */
+export function axisLabel(view: "day" | "week" | "month", b: Pick<SpendBucket, "key" | "start" | "label">, index: number, count: number): string {
+  if (view === "day") return (count - 1 - index) % 3 === 0 ? b.label : "";
+  if (view === "week") return SHORT(b.start);
+  return b.key.endsWith("-01") ? `${MONTH_LABEL(b.key)} ${b.key.slice(0, 4)}` : MONTH_LABEL(b.key);
 }
 
 /** The date range a Day / Week / Month view covers. */
