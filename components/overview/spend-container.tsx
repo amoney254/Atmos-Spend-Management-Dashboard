@@ -178,7 +178,8 @@ export function SpendContainer({ className }: { className?: string }) {
   const inRange = useMemo(() => scoped.filter((r) => r.date >= vendorFrom && r.date <= TODAY), [scoped, vendorFrom]);
   const rows = useMemo(() => vendorRows(rankVendors(inRange)), [inRange]);
   const allInRange = useMemo(() => splitTotals(inRange).total, [inRange]);
-  const share = (v: VendorRow) => pct(v.total, allInRange);
+  // A non-zero share under 0.5% reads "<1%", never "0%".
+  const share = (v: VendorRow) => (v.total > 0 && allInRange > 0 && v.total / allInRange < 0.005 ? "<1%" : pct(v.total, allInRange));
 
   // Period or scope changes re-rank and reset to 1–5; the Top vendor link jumps to its vendor's page.
   const vendorParam = get("vendor");

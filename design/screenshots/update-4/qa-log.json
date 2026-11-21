@@ -1,0 +1,578 @@
+{
+  "checks": 64,
+  "failed": 0,
+  "log": [
+    {
+      "name": "solid-1288x648 all spend day: bar rules",
+      "ok": true,
+      "detail": {
+        "bars": 30,
+        "issues": [],
+        "tracks": 0
+      }
+    },
+    {
+      "name": "solid-1288x648 all spend day: three gridlines",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "solid-1288x648 all spend day: hover legend and tooltip",
+      "ok": true,
+      "detail": {
+        "legend": "Oct 16Invoices $418Card $12k",
+        "tip": true,
+        "tipInside": true
+      }
+    },
+    {
+      "name": "solid-1288x648 all spend week: bar rules",
+      "ok": true,
+      "detail": {
+        "bars": 13,
+        "issues": [],
+        "tracks": 0
+      }
+    },
+    {
+      "name": "solid-1288x648 all spend week: three gridlines",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "solid-1288x648 all spend week: hover legend and tooltip",
+      "ok": true,
+      "detail": {
+        "legend": "Sep 28 – Oct 4Invoices $356.7kCard $63.8k",
+        "tip": true,
+        "tipInside": true
+      }
+    },
+    {
+      "name": "solid-1288x648 all spend month: bar rules",
+      "ok": true,
+      "detail": {
+        "bars": 13,
+        "issues": [],
+        "tracks": 0
+      }
+    },
+    {
+      "name": "solid-1288x648 all spend month: three gridlines",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "solid-1288x648 all spend month: hover legend and tooltip",
+      "ok": true,
+      "detail": {
+        "legend": "Jul 2026Invoices $1.13MCard $265.4k",
+        "tip": true,
+        "tipInside": true
+      }
+    },
+    {
+      "name": "solid-1288x648 both pages one height, content fits",
+      "ok": true,
+      "detail": [
+        {
+          "h": 265.1875,
+          "content": 265
+        },
+        {
+          "h": 265.1875,
+          "content": 265
+        }
+      ]
+    },
+    {
+      "name": "solid-1288x648 container keeps its height across pages",
+      "ok": true,
+      "detail": {
+        "before": 400.171875,
+        "after": 400.171875
+      }
+    },
+    {
+      "name": "solid-1288x648 top vendors: bar rules",
+      "ok": true,
+      "detail": {
+        "bars": 5,
+        "issues": [],
+        "tracks": 0
+      }
+    },
+    {
+      "name": "solid-1288x648 top vendors: fixed scale across pages",
+      "ok": true,
+      "detail": {
+        "f1": [
+          1,
+          0.9461427161707625,
+          0.885059186966104,
+          0.7689960426001152,
+          0.3277530541324237
+        ],
+        "f2": [
+          0.2881338914716382,
+          0.27716609541958254,
+          0.25294966027969784,
+          0.2345859551038579,
+          0.21591226834125538
+        ]
+      }
+    },
+    {
+      "name": "solid-1288x648 top vendors: last page shows the remainder",
+      "ok": true,
+      "detail": "131–135 of 135"
+    },
+    {
+      "name": "solid-1288x648 overview: bar rules everywhere",
+      "ok": true,
+      "detail": {
+        "bars": 29,
+        "issues": [],
+        "tracks": 13
+      }
+    },
+    {
+      "name": "solid-1288x648 analytics: bar rules",
+      "ok": true,
+      "detail": {
+        "bars": 18,
+        "issues": [],
+        "tracks": 0
+      }
+    },
+    {
+      "name": "solid-1920x1080 all spend day: bar rules",
+      "ok": true,
+      "detail": {
+        "bars": 30,
+        "issues": [],
+        "tracks": 0
+      }
+    },
+    {
+      "name": "solid-1920x1080 all spend day: three gridlines",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "solid-1920x1080 all spend day: hover legend and tooltip",
+      "ok": true,
+      "detail": {
+        "legend": "Oct 16Invoices $418Card $12k",
+        "tip": true,
+        "tipInside": true
+      }
+    },
+    {
+      "name": "solid-1920x1080 all spend week: bar rules",
+      "ok": true,
+      "detail": {
+        "bars": 13,
+        "issues": [],
+        "tracks": 0
+      }
+    },
+    {
+      "name": "solid-1920x1080 all spend week: three gridlines",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "solid-1920x1080 all spend week: hover legend and tooltip",
+      "ok": true,
+      "detail": {
+        "legend": "Sep 28 – Oct 4Invoices $356.7kCard $63.8k",
+        "tip": true,
+        "tipInside": true
+      }
+    },
+    {
+      "name": "solid-1920x1080 all spend month: bar rules",
+      "ok": true,
+      "detail": {
+        "bars": 13,
+        "issues": [],
+        "tracks": 0
+      }
+    },
+    {
+      "name": "solid-1920x1080 all spend month: three gridlines",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "solid-1920x1080 all spend month: hover legend and tooltip",
+      "ok": true,
+      "detail": {
+        "legend": "Jul 2026Invoices $1.13MCard $265.4k",
+        "tip": true,
+        "tipInside": true
+      }
+    },
+    {
+      "name": "solid-1920x1080 both pages one height, content fits",
+      "ok": true,
+      "detail": [
+        {
+          "h": 374.390625,
+          "content": 374
+        },
+        {
+          "h": 374.390625,
+          "content": 374
+        }
+      ]
+    },
+    {
+      "name": "solid-1920x1080 container keeps its height across pages",
+      "ok": true,
+      "detail": {
+        "before": 565,
+        "after": 565
+      }
+    },
+    {
+      "name": "solid-1920x1080 top vendors: bar rules",
+      "ok": true,
+      "detail": {
+        "bars": 5,
+        "issues": [],
+        "tracks": 0
+      }
+    },
+    {
+      "name": "solid-1920x1080 top vendors: fixed scale across pages",
+      "ok": true,
+      "detail": {
+        "f1": [
+          1,
+          0.9461427161707625,
+          0.885059186966104,
+          0.7689960426001152,
+          0.3277530541324237
+        ],
+        "f2": [
+          0.2881338914716382,
+          0.27716609541958254,
+          0.25294966027969784,
+          0.2345859551038579,
+          0.21591226834125538
+        ]
+      }
+    },
+    {
+      "name": "solid-1920x1080 top vendors: last page shows the remainder",
+      "ok": true,
+      "detail": "131–135 of 135"
+    },
+    {
+      "name": "solid-1920x1080 overview: bar rules everywhere",
+      "ok": true,
+      "detail": {
+        "bars": 29,
+        "issues": [],
+        "tracks": 13
+      }
+    },
+    {
+      "name": "solid-1920x1080 analytics: bar rules",
+      "ok": true,
+      "detail": {
+        "bars": 18,
+        "issues": [],
+        "tracks": 0
+      }
+    },
+    {
+      "name": "frosted-1288x648 all spend day: bar rules",
+      "ok": true,
+      "detail": {
+        "bars": 30,
+        "issues": [],
+        "tracks": 0
+      }
+    },
+    {
+      "name": "frosted-1288x648 all spend day: three gridlines",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "frosted-1288x648 all spend day: hover legend and tooltip",
+      "ok": true,
+      "detail": {
+        "legend": "Oct 16Invoices $418Card $12k",
+        "tip": true,
+        "tipInside": true
+      }
+    },
+    {
+      "name": "frosted-1288x648 all spend week: bar rules",
+      "ok": true,
+      "detail": {
+        "bars": 13,
+        "issues": [],
+        "tracks": 0
+      }
+    },
+    {
+      "name": "frosted-1288x648 all spend week: three gridlines",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "frosted-1288x648 all spend week: hover legend and tooltip",
+      "ok": true,
+      "detail": {
+        "legend": "Sep 28 – Oct 4Invoices $356.7kCard $63.8k",
+        "tip": true,
+        "tipInside": true
+      }
+    },
+    {
+      "name": "frosted-1288x648 all spend month: bar rules",
+      "ok": true,
+      "detail": {
+        "bars": 13,
+        "issues": [],
+        "tracks": 0
+      }
+    },
+    {
+      "name": "frosted-1288x648 all spend month: three gridlines",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "frosted-1288x648 all spend month: hover legend and tooltip",
+      "ok": true,
+      "detail": {
+        "legend": "Jul 2026Invoices $1.13MCard $265.4k",
+        "tip": true,
+        "tipInside": true
+      }
+    },
+    {
+      "name": "frosted-1288x648 both pages one height, content fits",
+      "ok": true,
+      "detail": [
+        {
+          "h": 265.1875,
+          "content": 265
+        },
+        {
+          "h": 265.1875,
+          "content": 265
+        }
+      ]
+    },
+    {
+      "name": "frosted-1288x648 container keeps its height across pages",
+      "ok": true,
+      "detail": {
+        "before": 400.171875,
+        "after": 400.171875
+      }
+    },
+    {
+      "name": "frosted-1288x648 top vendors: bar rules",
+      "ok": true,
+      "detail": {
+        "bars": 5,
+        "issues": [],
+        "tracks": 0
+      }
+    },
+    {
+      "name": "frosted-1288x648 top vendors: fixed scale across pages",
+      "ok": true,
+      "detail": {
+        "f1": [
+          1,
+          0.9461427161707625,
+          0.885059186966104,
+          0.7689960426001152,
+          0.3277530541324237
+        ],
+        "f2": [
+          0.2881338914716382,
+          0.27716609541958254,
+          0.25294966027969784,
+          0.2345859551038579,
+          0.21591226834125538
+        ]
+      }
+    },
+    {
+      "name": "frosted-1288x648 top vendors: last page shows the remainder",
+      "ok": true,
+      "detail": "131–135 of 135"
+    },
+    {
+      "name": "frosted-1288x648 overview: bar rules everywhere",
+      "ok": true,
+      "detail": {
+        "bars": 29,
+        "issues": [],
+        "tracks": 13
+      }
+    },
+    {
+      "name": "frosted-1288x648 analytics: bar rules",
+      "ok": true,
+      "detail": {
+        "bars": 18,
+        "issues": [],
+        "tracks": 0
+      }
+    },
+    {
+      "name": "frosted-1920x1080 all spend day: bar rules",
+      "ok": true,
+      "detail": {
+        "bars": 30,
+        "issues": [],
+        "tracks": 0
+      }
+    },
+    {
+      "name": "frosted-1920x1080 all spend day: three gridlines",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "frosted-1920x1080 all spend day: hover legend and tooltip",
+      "ok": true,
+      "detail": {
+        "legend": "Oct 16Invoices $418Card $12k",
+        "tip": true,
+        "tipInside": true
+      }
+    },
+    {
+      "name": "frosted-1920x1080 all spend week: bar rules",
+      "ok": true,
+      "detail": {
+        "bars": 13,
+        "issues": [],
+        "tracks": 0
+      }
+    },
+    {
+      "name": "frosted-1920x1080 all spend week: three gridlines",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "frosted-1920x1080 all spend week: hover legend and tooltip",
+      "ok": true,
+      "detail": {
+        "legend": "Sep 28 – Oct 4Invoices $356.7kCard $63.8k",
+        "tip": true,
+        "tipInside": true
+      }
+    },
+    {
+      "name": "frosted-1920x1080 all spend month: bar rules",
+      "ok": true,
+      "detail": {
+        "bars": 13,
+        "issues": [],
+        "tracks": 0
+      }
+    },
+    {
+      "name": "frosted-1920x1080 all spend month: three gridlines",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "frosted-1920x1080 all spend month: hover legend and tooltip",
+      "ok": true,
+      "detail": {
+        "legend": "Jul 2026Invoices $1.13MCard $265.4k",
+        "tip": true,
+        "tipInside": true
+      }
+    },
+    {
+      "name": "frosted-1920x1080 both pages one height, content fits",
+      "ok": true,
+      "detail": [
+        {
+          "h": 374.390625,
+          "content": 374
+        },
+        {
+          "h": 374.390625,
+          "content": 374
+        }
+      ]
+    },
+    {
+      "name": "frosted-1920x1080 container keeps its height across pages",
+      "ok": true,
+      "detail": {
+        "before": 565,
+        "after": 565
+      }
+    },
+    {
+      "name": "frosted-1920x1080 top vendors: bar rules",
+      "ok": true,
+      "detail": {
+        "bars": 5,
+        "issues": [],
+        "tracks": 0
+      }
+    },
+    {
+      "name": "frosted-1920x1080 top vendors: fixed scale across pages",
+      "ok": true,
+      "detail": {
+        "f1": [
+          1,
+          0.9461427161707625,
+          0.885059186966104,
+          0.7689960426001152,
+          0.3277530541324237
+        ],
+        "f2": [
+          0.2881338914716382,
+          0.27716609541958254,
+          0.25294966027969784,
+          0.2345859551038579,
+          0.21591226834125538
+        ]
+      }
+    },
+    {
+      "name": "frosted-1920x1080 top vendors: last page shows the remainder",
+      "ok": true,
+      "detail": "131–135 of 135"
+    },
+    {
+      "name": "frosted-1920x1080 overview: bar rules everywhere",
+      "ok": true,
+      "detail": {
+        "bars": 29,
+        "issues": [],
+        "tracks": 13
+      }
+    },
+    {
+      "name": "frosted-1920x1080 analytics: bar rules",
+      "ok": true,
+      "detail": {
+        "bars": 18,
+        "issues": [],
+        "tracks": 0
+      }
+    }
+  ]
+}

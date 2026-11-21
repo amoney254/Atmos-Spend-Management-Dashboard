@@ -138,7 +138,16 @@ Colored by spend, like Apple Card (`components/card/card-face.tsx`, `lib/card-ar
 
 ### Chart grammar
 
-`components/charts/grammar.tsx`: capsule columns (past ink, current orange with a Today pill, future lavender; glass capsules on photo tiles), dot grids (one dot is a stated amount), dot-column histograms (actual ink, projected lavender), lollipops with a dashed terms line, segment bars with labeled rows, and dot legends. Every chart carries visible labels or labeled rows and a screen-reader summary. Recharts remains only for the cumulative line and property detail charts.
+`components/charts/grammar.tsx` and `components/charts/bars.tsx`: columns (past ink, current orange, future lavender; white on photo tiles), dot grids (one dot is a stated amount), dot-column histograms (actual ink, projected lavender), lollipops with a dashed terms line, segment bars with labeled rows, ranked bar lists and dot legends. Every chart carries visible labels or labeled rows and a screen-reader summary. Recharts remains only for the cumulative line and property detail charts.
+
+Bar rules (Update 4), for every stacked or segmented bar:
+- **One shape per bar.** `StackedBar` draws a clipPath of one rounded rect with the segments as plain rects inside, meeting on a flat line with no gap. Only the bar's outer ends are rounded.
+- **Radius** `r = min(0.375rem, thickness / 2, length / 2)` (`barRadius` in `lib/logic/bar-geometry.ts`), so short bars never turn into pills or circles.
+- **Small values.** Non-zero segments are at least 2px; zero segments and zero bars draw nothing (`stackSpans`).
+- **No tracks** on time-series or ranking charts. Tracks remain only on progress bars with a real maximum (UsageBar).
+- **Partial periods** are the real bar at 55% opacity with a grey pill ("Today", "This week", "Month to date"); there are no dashed outlines.
+- **Scale.** `ColumnChart` can show three hairline gridlines at nice values (`gridlines`, steps of 1, 2, 2.5, 3, 4 or 5 × 10ⁿ) with compact labels at the left and a solid baseline.
+- **Interaction and motion.** Columns have full-height hit areas: hover keeps one column at full opacity and dims the rest to 40%, and the tooltip sits beside the column. ←/→ move between columns when the chart is focused. Bars grow by animating the clip, so joins stay flat while growing; there is no growth under reduced motion.
 
 ### Motion
 
@@ -166,7 +175,15 @@ On every desktop size the page header and first row sit inside the window frame 
 
 ### The spend container
 
-The Overview's spend card has two pages under one Day / Week / Month control (`components/overview/spend-container.tsx`): All spend (stacked invoices and card per period, the partial period dashed, season bands by month) and Top vendors (`rankVendors` in `lib/data/all-spend.ts`: card and invoices together by normalized vendor name, two at a time with a pager, paired capsules in ink and #5E52A8). Dots, an arrow, ←/→ and a horizontal swipe switch pages; the page is remembered for the session.
+The Overview's spend card has two pages of one height under one Day / Week / Month control (`components/overview/spend-container.tsx`). Ink means invoices and orange means card on both pages.
+
+- **All spend** shows stacked columns per period on a quiet scale. Season bands appear in Month view. X labels are every 3rd day, the week start, or the month (with the year on January). The legend switches to the hovered period. The view opens on Week and is remembered for the session.
+- **Top vendors** is a ranked list from `rankVendors` and `vendorRows` in `lib/data/all-spend.ts`: card and invoices together by normalized vendor name, five rows a page. Each row shows the rank, avatar, name over an invoices + card bar, compact amount and share.
+  - Every bar is scaled to the #1 vendor's total, so paging never rescales.
+  - The pager reads "1–5 of N".
+  - "See all vendors" opens a drawer whose search keeps the true ranks.
+
+Dots, an arrow, ←/→ and a horizontal swipe switch pages, and the page is remembered for the session.
 
 ### Agents
 
@@ -189,3 +206,8 @@ Agents are autonomous by default, with fixed rules as the option. The receipt ag
 ## Update 3
 
 See the Design notes above (Scaling, The first screen, The spend container, Agents). Screenshots at every size, the 1288×648 vs 1920×1080 side-by-side and a video are in `design/screenshots/update-3/`.
+
+## Update 4
+
+The spend charts are rebuilt on one bar grammar (see Chart grammar and The spend container above). Screenshots at 1288×648 and 1920×1080 in Solid and Frosted, and before/after images of both container pages, are in `design/screenshots/update-4/`. Run `node scripts/update4-qa.mjs http://localhost:3200` against a production build to repeat the checks.
+

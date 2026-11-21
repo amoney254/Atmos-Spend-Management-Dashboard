@@ -97,8 +97,8 @@ Color meaning, everywhere (charts, pills, dots):
 - Approval progress: 4–5 short dashes (14×4, r2): ink done, orange current, track pending (the "Agent progress" pattern in settle-02).
 
 ## Charts (one grammar; keep Recharts only where it helps)
-- Capsule columns (settle-01 "Cash expected"): each column is a full-height track capsule with a filled capsule rising from the bottom. Past = ink, current = orange with a white dot marker and a "Today" pill above, future = lavender. Value labels above in 11px grey. No gridlines or axis lines. Tooltip = white card radius 14 with shadow: line 1 date range + tag, line 2 amount, line 3 a grey fact.
-- Glass capsules on photo tiles (settle-02 "Due this week"): translucent white rgba(255,255,255,.28) + blur, filled = solid white, day labels in white/70.
+- **[Superseded by Update 4: one shape per bar, no tracks.]** Capsule columns (settle-01 "Cash expected"): each column is a full-height track capsule with a filled capsule rising from the bottom. Past = ink, current = orange with a white dot marker and a "Today" pill above, future = lavender. Value labels above in 11px grey. No gridlines or axis lines. Tooltip = white card radius 14 with shadow: line 1 date range + tag, line 2 amount, line 3 a grey fact.
+- **[Superseded by Update 4: no tracks; white bars on photos.]** Glass capsules on photo tiles (settle-02 "Due this week"): translucent white rgba(255,255,255,.28) + blur, filled = solid white, day labels in white/70.
 - Dot grids (settle-02 "Aging"): one dot = a stated amount ("Each dot is about $4k"), dots 7px with 4px gaps, colored by state, amount + grey label under each group.
 - Dot-column histogram (settle-01 "Settled this month"): small stacked dots per day, ink actual, lavender projected.
 - Lollipop (settle-08): 1.5px stems with 8px heads, ink on time, orange late, dashed reference line with label, selected point shows an ink pill label.
@@ -342,8 +342,8 @@ Design size 1440×900. One root font size scales the whole interface: `html { fo
 ### 2. The Overview spend container gets two pages
 Replaces "Spend over time". The All spend tile and the insight row stay.
 - Shared frame: the title follows the page ("All spend" / "Top vendors"), a grey fact line ("Card and invoices · Oct 1–19"), and a Day / Week / Month control shared by both pages. Centered at the bottom: two page dots (active ink 0.5rem, inactive ink 20% 0.375rem) and one 1.75rem circular arrow (right on page 1, left on page 2); dots are clickable. Trackpad swipe and ←/→ when focused switch pages. Pages slide 320ms with --ease-out; reduced motion crossfades. aria-roledescription="carousel", pages "1 of 2" / "2 of 2", labelled buttons. The open page is remembered for the session; the Top vendor insight links to page 2 at that vendor.
-- Page 1, All spend: stacked capsules per period, invoices (ink) below and card (orange) above with a 2px gap; the current partial period dashed with a "Month to date" / "This week" / "Today" pill; Month view keeps season bands; legend under the chart, "● Invoices $X · Y%" and "● Card $X · Y%"; tooltip with period, total, invoices, card and season.
-- Page 2, Top vendors: total per vendor across card and invoices for the range and scope, using the unified normalized vendor list (Inc/LLC/Corp/Corporation/Co and punctuation stripped), ties by name. Two vendors at a time where page 1's legend sits: rank badge, avatar, name, total, share, and "card $x · invoices $y" (or "invoices only" / "card only"). Pager "‹ 1–2 of 24 ›", disabled at the ends; rows slide 240ms and series crossfade 300ms; range or scope changes re-rank and reset. Chart: paired thin capsules per period, the higher-ranked vendor ink, the other #5E52A8, matching legend dots; tooltip per vendor with its card vs invoice split. Clicking a vendor opens its BillPay vendor page if it has invoices, otherwise Card › Transactions filtered to that merchant.
+- **[Superseded by Update 4 §2: one shape per column, flat join, no gap, no dashed outline.]** Page 1, All spend: stacked capsules per period, invoices (ink) below and card (orange) above with a 2px gap; the current partial period dashed with a "Month to date" / "This week" / "Today" pill; Month view keeps season bands; legend under the chart, "● Invoices $X · Y%" and "● Card $X · Y%"; tooltip with period, total, invoices, card and season.
+- **[Superseded by Update 4 §3: a ranked list of five per page on a fixed scale; no per-vendor time chart.]** Page 2, Top vendors: total per vendor across card and invoices for the range and scope, using the unified normalized vendor list (Inc/LLC/Corp/Corporation/Co and punctuation stripped), ties by name. Two vendors at a time where page 1's legend sits: rank badge, avatar, name, total, share, and "card $x · invoices $y" (or "invoices only" / "card only"). Pager "‹ 1–2 of 24 ›", disabled at the ends; rows slide 240ms and series crossfade 300ms; range or scope changes re-rank and reset. Chart: paired thin capsules per period, the higher-ranked vendor ink, the other #5E52A8, matching legend dots; tooltip per vendor with its card vs invoice split. Clicking a vendor opens its BillPay vendor page if it has invoices, otherwise Card › Transactions filtered to that merchant.
 - Unit test for the ranking; component test for paging.
 
 ### 3. Agents are autonomous; a fixed schedule is only an option
@@ -354,3 +354,53 @@ Replaces "Spend over time". The All spend tile and the insight row stay.
 
 ### 4. Tests and QA
 Unit tests for the root scale bounds, send time, channel, batching, urgency and stop rules (autonomous vs fixed), vendor ranking and fitted-list row counting. Playwright for the size matrix, spend container paging (dots, arrow, pager, keyboard, swipe) and agent mode switching, plus a short video (resize 2560×1440 → 1288×648, page the spend container and vendor ranks, open an agent timeline). Lint, test and build green; README Design section updated.
+
+## Update 4
+
+Rebuild the spend charts. Apply on top of the brief and Updates 1–3. This update replaces the chart parts of those documents: the original brief's capsule columns with full-height grey tracks, Update 3's 2px gap between card and invoice segments, and Update 3's two-vendors-per-page time chart are retired (marked superseded above).
+
+### 0. Ship it as a preview
+If the previous update's PR is still open, keep working on that branch. If it was merged, create `update-4` from main. Commit in steps, push, and let Vercel build the preview. Don't merge to main. Report the preview URL.
+
+### Why
+- All spend drew each day as two separately rounded pills with a gap, so the total read as two objects; small card amounts became orange balls and small invoice amounts half-moons.
+- 30 full-height grey tracks were busier than the data, with no scale to read amounts against.
+- Top vendors answered the wrong question (two vendors' daily spend over time instead of "who do we spend the most with?"), and its colors changed meaning between pages.
+
+The fix: one shape per bar, a quiet scale, and a ranked list with a fixed scale.
+
+### 1. Bar rules, everywhere in the app
+1. One shape per stacked bar: a single rounded rectangle, rounded only at its outer ends; segments meet along a flat line with no gap and no divider. Build each bar as an SVG clipPath (a rounded rect for the bar's full size) with the segments as plain rects inside; don't round the segments.
+2. Corner radius r = min(0.375rem, bar thickness / 2, bar length / 2).
+3. Any non-zero segment is at least 2px long (a flat band); a zero segment draws nothing; a bar whose total is zero draws nothing.
+4. No grey background tracks on time-series or ranking charts. Tracks stay only where a real maximum exists (UsageBar and other progress bars).
+5. No dashed outlines for partial periods: the real bar at 55% opacity with a small grey pill above ("Today", "This week", "Month to date").
+6. Apply to every stacked or segmented bar: the invoices/card split bar in "All spend this month", the "Where spend goes" segment bar (no 4px gaps), "Cash out, by week" (no tracks; keeps paid ink, this week orange, scheduled lavender), and any other capsule column chart. Approval progress dashes are discrete steps and stay separate.
+
+### 2. All spend (container page 1)
+- Stacked bars per period: invoices (ink) at the bottom, card (orange) on top, flat join, rounded only at the top and bottom. Column width = available width / count with gaps of about 40% of a column. Day = last 30 days, Week = last 13 weeks, Month = last 13 months.
+- Scale: three hairline gridlines (#ECEAE6; white at 50% in Frosted) at round values from a nice-number function (e.g. $0 · $50k · $100k), small compact labels (11px, tertiary) at the left inside the chart, a solid baseline hairline.
+- Month view keeps the Peak / Shoulder / Low bands behind the gridlines.
+- X labels: Day every 3rd day plus today; Week the week's start date ("Oct 12"); Month "Oct", with the year on January.
+- Legend under the chart: "● Invoices $1.08M · 82%" and "● Card $244k · 18%" in compact currency for the range; while hovering a column it shows that period ("Oct 11 · Invoices $182.4k · Card $3.1k") and returns on leave.
+- Hover and focus: full-height hit areas; the hovered column stays full and the others dim to 40% (150ms); a white tooltip card with date range, total, invoices and card; ←/→ move between columns when the chart has focus.
+- Default view Week, remembered for the session.
+- Motion: columns grow up from the baseline as one shape (animate the clip so the join stays flat), 700ms with a 25ms stagger; switching Day/Week/Month crossfades and regrows; no growth under reduced motion.
+
+### 3. Top vendors (container page 2): a ranked list, not a time chart
+- Ranks total spend per vendor across card and invoices for the period set by Day/Week/Month and the property scope, with the unified, name-normalized vendor list; ties by name. Subtitle states the period ("Card and invoices · Sep 20 – Oct 19").
+- Five rows per page: rank (tabular, grey, 2rem column), 1.5rem avatar, vendor name with a 0.5rem horizontal stacked bar under it, compact amount right-aligned ("$158.3k"), share of all spend ("12%"). Columns line up across rows; no per-vendor colors.
+- Bars follow section 1: invoices (ink) left, card (orange) right. A legend line above the list ("● Invoices ● Card").
+- Fixed scale: bar length = vendor total / the #1 vendor's total for the period, across all pages. Paging never rescales; only the period or property scope does.
+- Row hover tints and shows "Invoices $116,973.70 · Card $37,581.25". Clicking opens the vendor's BillPay page if it has bills, otherwise Card › Transactions filtered to that merchant.
+- Pager at the bottom right: "1–5 of 92" with ‹ › buttons disabled at the ends; the last page shows the remainder ("91–92 of 92"). Rows slide on page change (240ms; crossfade under reduced motion). A new period or scope re-ranks and resets to 1–5.
+- "See all vendors" at the bottom left opens a drawer: every vendor in the same row design and fixed scale, with a search box that filters but keeps true rank numbers.
+
+### 4. The container
+- Both pages keep the same frame (header, body, page dots and arrow) and the same height, sized in rem to fit the taller of chart + legend or five rows + pager.
+- Ink = invoices and orange = card on both pages.
+- The Day/Week/Month control is shared: granularity on page 1, period on page 2.
+
+### 5. Tests and QA
+Unit tests: bar geometry (outer corners only, flat join, radius clamp, 2px minimum, nothing for zero); gridlines from the nice-number function; vendor ranking (unification, ties, scale max = #1's total on every page, a page-2 bar never longer than #5's, a new period recomputes ranks and scale); pager bounds; drawer search keeping true ranks. Playwright: All spend in Day, Week and Month at rest and hovering; Top vendors pages 1, 2 and last, plus the drawer; "Cash out, by week" and "Where spend goes" after the bar rules; at 1288×648 and 1920×1080 in Solid and Frosted, into design/screenshots/update-4/; before/after images of both container pages in the PR. Lint, test and build green; README chart grammar updated.
+
