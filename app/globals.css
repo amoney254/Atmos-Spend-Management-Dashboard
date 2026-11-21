@@ -327,35 +327,38 @@ html:is([data-wallpaper="stone"], [data-wallpaper="sand"], [data-wallpaper="sage
   }
 }
 
-/* Frosted: a see-through canvas (no blur; only the top bar blurs). On dark
-   wallpapers the canvas carries more white so text keeps 4.5:1. */
+/* Frosted: a see-through canvas (no blur; only the top bar blurs). Update 5
+   made it more see-through (canvas 0.30 / 0.62 / 0.72, info surfaces 0.46,
+   tables and forms 0.90, top bar 0.5); on dark wallpapers the canvas carries
+   more white and the greys are darker so text keeps 4.5:1. */
 html[data-window="frosted"] {
-  --canvas: rgb(242 241 238 / 0.4);
+  --canvas: rgb(242 241 238 / 0.3);
 }
 html[data-window="frosted"] {
-  --color-text-tertiary: #5c5c61;
+  --color-text-secondary: #55555a;
+  --color-text-tertiary: #58585d;
 }
 /* Photo wallpapers are busier: more white in the canvas, darker grays for text on it. */
 html[data-window="frosted"]:is([data-wallpaper="dynamic"], [data-wallpaper="morning"], [data-wallpaper="day"]) {
-  --canvas: rgb(242 241 238 / 0.78);
+  --canvas: rgb(242 241 238 / 0.62);
   --color-text-secondary: #4f4f54;
   --color-text-tertiary: #56565b;
 }
 /* Dusk, Night and Graphite: more white still. */
 html[data-window="frosted"]:is([data-wallpaper="dynamic"][data-daypart="dusk"], [data-wallpaper="dusk"], [data-wallpaper="dynamic"][data-daypart="night"], [data-wallpaper="night"], [data-wallpaper="graphite"]) {
-  --canvas: rgb(242 241 238 / 0.86);
-  --color-text-secondary: #48484c;
-  --color-text-tertiary: #525257;
+  --canvas: rgb(242 241 238 / 0.72);
+  --color-text-secondary: #3a3a3e;
+  --color-text-tertiary: #404044;
 }
 
 /* Informational containers turn translucent white with a hairline and an
    inner highlight; anything holding a table or a form stays solid at 94%. */
 html[data-window="frosted"] .info-surface {
-  background-color: rgb(255 255 255 / 0.58) !important;
+  background-color: rgb(255 255 255 / 0.46) !important;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.85), 0 1px 0.125rem rgb(0 0 0 / 0.04), 0 0.75rem 2rem -1.125rem rgb(0 0 0 / 0.18) !important;
 }
 html[data-window="frosted"] .info-surface:has(table, form, input, select, textarea) {
-  background-color: rgb(255 255 255 / 0.94) !important;
+  background-color: rgb(255 255 255 / 0.9) !important;
 }
 
 .app-topbar {
@@ -881,7 +884,7 @@ html:not(.js) .photo-tile-img {
 }
 
 html[data-window="frosted"] {
-  --topbar-alpha: 0.6;
+  --topbar-alpha: 0.5;
 }
 
 /* ---------- Update 3: the first screen fits the window ----------

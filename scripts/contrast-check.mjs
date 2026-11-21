@@ -19,7 +19,8 @@ const ROUTES = (process.argv[3] ?? "/overview,/settings?tab=appearance,/billpay/
 const ALL_WALLPAPERS = ["dynamic", "morning", "day", "dusk", "night", "stone", "sand", "sage", "mist", "lilac", "graphite", "dawn", "tide"];
 const WALLPAPERS = process.argv[4] ? process.argv[4].split(",") : ALL_WALLPAPERS;
 const HOURS = { dynamic: [8, 13, 18, 22] };
-const OUT = path.resolve("design/screenshots/update-2");
+const OUT = path.resolve(process.env.CONTRAST_OUT ?? "design/screenshots/update-2");
+const WINDOWS = (process.env.CONTRAST_WINDOWS ?? "solid,frosted").split(",");
 mkdirSync(OUT, { recursive: true });
 
 const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -30,7 +31,7 @@ const browser = await chromium.launch();
 const results = [];
 for (const wallpaper of WALLPAPERS) {
   for (const hour of HOURS[wallpaper] ?? [13]) {
-    for (const windowStyle of ["solid", "frosted"]) {
+    for (const windowStyle of WINDOWS) {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
       await ctx.addInitScript(([w, s]) => localStorage.setItem("atmos.appearance", JSON.stringify({ wallpaper: w, window: s })), [wallpaper, windowStyle]);
       const page = await ctx.newPage();
