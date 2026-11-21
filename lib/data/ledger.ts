@@ -87,7 +87,7 @@ export function buildLedger(bills: Bill[], vendors: Vendor[], loans: FlexPayLoan
       status,
       accountId: l.repaymentAccountId,
       counterparty: "ΛTMOS",
-      reference: `${l.id} · ${vendorName(l.vendorId)} · ${l.billId}`,
+      reference: l.billId.startsWith("S-") ? `${l.id} · ${l.invoiceNumber}` : `${l.id} · ${vendorName(l.vendorId)} · ${l.billId}`,
       loanId: l.id,
       billId: l.billId,
       propertyLabel: l.propertyLabel,

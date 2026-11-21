@@ -9,7 +9,7 @@ import { toast } from "@/lib/stores/toast-store";
 export function AutopayView() {
   const autopay = useAutopay();
   const rows = [
-    { key: "card", title: "Card statements", detail: "Pay the statement balance in full on the due date.", on: autopay.cardStatements, from: "Each property's share from its Operating virtual account. Shared virtual-card charges from Operating · Group.", setOn: (v: boolean) => setAutopay({ cardStatements: v }) },
+    { key: "card", title: "Card statements", detail: "Pays the statement balance in full 3 days before the due date. A statement closes on the last day of the month and is due 21 days later.", on: autopay.cardStatements, from: "Each property's share from its Operating virtual account. Shared virtual-card charges from Operating · Group.", setOn: (v: boolean) => setAutopay({ cardStatements: v }) },
     { key: "flex", title: "FlexPay repayments", detail: "Pay each FlexPay repayment on its repayment date.", on: autopay.flexpay, from: "The virtual account that would have paid the invoice: the property's Operating account, its Reserve account for capex, or Operating · Group for allocated invoices.", setOn: (v: boolean) => setAutopay({ flexpay: v }) },
   ];
   return (

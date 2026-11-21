@@ -82,8 +82,8 @@ export function FlexPayDetailView({ id }: { id: string }) {
             <p className="text-[max(11px,0.75rem)] text-text-tertiary">Repayment account</p>
             <p className="text-text-primary">{accountLabel(loan.repaymentAccountId, accounts)}</p>
           </div>
-          <Link href={`/billpay/bills/${loan.billId}`} className="mt-4 inline-block text-[0.8125rem] underline underline-offset-2">
-            View invoice {loan.billId}
+          <Link href={loan.billId.startsWith("S-") ? "/card/statements" : `/billpay/bills/${loan.billId}`} className="mt-4 inline-block text-[0.8125rem] underline underline-offset-2">
+            {loan.billId.startsWith("S-") ? "View card statements" : `View invoice ${loan.billId}`}
           </Link>
         </Card>
       </div>

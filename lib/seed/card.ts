@@ -13,9 +13,9 @@ import { autopayDate, statementClose, statementDue, statementStart } from "@/lib
 import { TODAY } from "./now";
 import { USERS } from "./users";
 
-// Atmos Corporate Card: a charge card, statement per calendar month, paid in
-// full ~45 days after the statement period starts. 45 cards, ~900
-// transactions over the last 90 days.
+// ΛTMOS Corporate Card: a charge card. A statement covers the calendar month,
+// closes on its last day and is due 21 days later; autopay pays 3 days
+// before (lib/logic/statement-dates.ts). ~3,100 charges a month on 45 cards.
 
 const rng = mulberry32(31_337);
 

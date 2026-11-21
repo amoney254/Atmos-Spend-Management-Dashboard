@@ -2,6 +2,7 @@ import type { Bill, FlexPayLoan, PropertyCode } from "@/lib/types";
 import { addDays, startOfWeek, type ISODate } from "@/lib/dates";
 import { TODAY } from "@/lib/seed/now";
 import { billAmountInScope, billInScope, sum } from "./bills";
+import { isStatementLoan, statementLoanOwner } from "./flexpay";
 
 export type CashWeek = {
   weekStart: ISODate;
@@ -25,6 +26,10 @@ function flexOutflows(bills: Bill[], loans: FlexPayLoan[], scope: string | null)
   const byBill = new Map(bills.map((b) => [b.id, b]));
   for (const l of loans) {
     if (l.status === "repaid") continue;
+    if (isStatementLoan(l)) {
+      if (!scope || statementLoanOwner(l) === scope) out.push({ date: l.repayDate, amount: l.totalRepay });
+      continue;
+    }
     const b = byBill.get(l.billId);
     if (!b || !billInScope(b, scope)) continue;
     const share = scope ? billAmountInScope(b, scope) / b.total : 1;

@@ -173,7 +173,7 @@ function CashOutByWeek({ loading, className }: { loading: boolean; className?: s
   const { scope } = usePropertyScope();
   const series = useMemo(() => {
     const past = weeklyPaidOut(ledger, bills, scope, card.shareByProperty);
-    const ahead = weeklyCashOut(bills, loans, { amount: card.balance, dueDate: card.dueDate, shareByProperty: card.shareByProperty }, scope);
+    const ahead = weeklyCashOut(bills, loans, { amount: card.balance, dueDate: card.paysOn, shareByProperty: card.shareByProperty }, scope);
     return cashOutSeries(past, ahead);
   }, [ledger, bills, loans, card, scope]);
   const fact = (b: (typeof series)[number]) => {

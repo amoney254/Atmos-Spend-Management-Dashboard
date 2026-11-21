@@ -56,7 +56,7 @@ export function StatementsView() {
   ];
   return (
     <PageBody>
-      <PageHeader title="Statements" subtitle="Monthly statements, paid in full about 45 days after each period starts." />
+      <PageHeader title="Statements" subtitle="Each statement covers a calendar month and closes on its last day. Payment is due 21 days later; autopay pays 3 days before." />
       {loading ? (
         <SkeletonTiles count={3} />
       ) : (

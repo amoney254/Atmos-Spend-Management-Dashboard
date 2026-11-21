@@ -28,7 +28,7 @@ export function PropertyCash({ p }: { p: Property }) {
   const { loans } = useFlexPaySummary();
   const card = useCardBalance();
   const ledger = useLedger();
-  const weeks = useMemo(() => weeklyCashOut(bills, loans, { amount: card.balance, dueDate: card.dueDate, shareByProperty: card.shareByProperty }, p.code, 6), [bills, loans, card, p.code]);
+  const weeks = useMemo(() => weeklyCashOut(bills, loans, { amount: card.balance, dueDate: card.paysOn, shareByProperty: card.shareByProperty }, p.code, 6), [bills, loans, card, p.code]);
   const end4 = addDays(TODAY, 27);
   const byBill = new Map(bills.map((b) => [b.id, b]));
   const scheduled = ledger.filter((e) => e.status === "scheduled" && e.billId && (e.type === "ach-bill-payment" || e.type === "flexpay-disbursement" || e.type === "flexpay-repayment") && billInScope(byBill.get(e.billId)!, p.code)).sort((a, b) => a.date.localeCompare(b.date));

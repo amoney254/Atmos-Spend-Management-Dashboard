@@ -2,7 +2,9 @@ import { CHANNELS, NOTIFICATION_EVENTS, NOTIFICATION_ROLES, REQUIRED_CHANNELS, e
 import type { PropertyCode, Role, User } from "@/lib/types";
 import { USERS } from "./users";
 import { PROPERTIES, REGIONS } from "./properties";
-import { CARDS, CARD_TRANSACTIONS } from "./card";
+import { CARDS, CARD_STATEMENTS, CARD_TRANSACTIONS } from "./card";
+import { loanForBill } from "./flexpay-loans";
+import { FLEXPAY_SUB_LIMITS } from "@/lib/config/credit";
 import { BILLS } from "./bills";
 import { formatAgentDay } from "@/lib/data/agents";
 import { planFollowUps } from "@/lib/data/agent-plan";
@@ -164,6 +166,19 @@ const SENT_BACK = BILLS.find((b) => b.status === "sent-back")!;
 const SENT_BACK_NOTE = SENT_BACK.history.find((h) => h.action === "Sent back")?.detail ?? "";
 const SETTLED = BILLS.filter((b) => b.status === "paid" && b.payment.payDate === "2026-10-14").slice(0, 2);
 
+// Figures that come from the data, so notifications match the screens.
+const SEP = CARD_STATEMENTS.find((x) => x.id === "S-2026-09")!;
+const dayOf = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const OPEN_LOANS = BILLS.filter((b) => b.payment.flexpay && b.propertyCode).map((b) => ({ b, l: loanForBill(b, "", []) })).filter((x) => x.l && x.l.status !== "repaid");
+const DUE_SOON = OPEN_LOANS.filter((x) => x.l!.repayDate >= "2026-10-20" && x.l!.repayDate <= "2026-10-30").sort((a, b) => a.l!.repayDate.localeCompare(b.l!.repayDate))[0] ?? OPEN_LOANS[0];
+const FLEX_USE = PROPERTIES.map((p) => {
+  const used = OPEN_LOANS.filter((x) => x.b.propertyCode === p.code).reduce((s, x) => s + x.l!.totalRepay, 0);
+  return { p, used, limit: FLEXPAY_SUB_LIMITS[p.brand] };
+}).sort((a, b) => b.used / b.limit - a.used / a.limit)[0];
+const GADS = CARD_TRANSACTIONS.filter((t) => t.cardId === "VC-GOOGLE-ADS" && t.status !== "declined").sort((a, b) => b.date.localeCompare(a.date))[0];
+const WAYFAIR = CARD_TRANSACTIONS.find((t) => t.id === "T-5007")!;
+const MIDTOWN_WAITING = BILLS.filter((b) => b.status === "needs-approval" && b.propertyCode === "NYC-MID" && !["B-1001", "B-1004"].includes(b.id)).sort((a, b) => b.total - a.total)[0];
+
 // The receipt agent's latest results: one receipt collected, one still being asked for.
 const AGENT = planFollowUps(CARD_TRANSACTIONS, []);
 const lastAt = (f: (typeof AGENT)[number]) => f.events.at(-1)?.at ?? "";
@@ -173,25 +188,25 @@ const CHASING = AGENT.filter((f) => f.status === "waiting" && f.events.some((e) 
 export const IN_APP_NOTIFICATIONS: InAppNotification[] = [
   n("N-01", "bill-approval", "2026-10-19T09:12:00-04:00", "Sysco INV-88213 · $16,780.40 · Hotelify Midtown", "Sysco INV-88213 for $16,780.40 at Hotelify Midtown is waiting for your approval. Due Oct 28.", "/billpay/bills/B-1001", "NYC-MID"),
   n("N-02", "card-large", `${OVER_LIMIT.at}`, `${OVER_LIMIT.txn.merchant} · ${usd(OVER_LIMIT.txn.amount)} · ${propName(OVER_LIMIT.txn.propertyCode as PropertyCode)}`, `${OVER_LIMIT.txn.merchant}, ${usd(OVER_LIMIT.txn.amount)} on ${OVER_LIMIT.day} is above the card's per-charge limit and is waiting on GM approval.`, `/card/transactions?txn=${OVER_LIMIT.txn.id}`, OVER_LIMIT.txn.propertyCode === "GROUP" ? null : OVER_LIMIT.txn.propertyCode),
-  n("N-03", "card-posted", "2026-10-19T03:12:00-04:00", "Google Ads · $2,264.44 · Portfolio · 12 properties", "Google Ads, $2,264.44 posted to the Google Ads virtual card. Receipt from vendor email.", "/card/cards/VC-GOOGLE-ADS", null),
+  n("N-03", "card-posted", `${GADS.date}T03:12:00-04:00`, `Google Ads · ${usd(GADS.amount)} · Portfolio · 12 properties`, `Google Ads, ${usd(GADS.amount)} posted to the Google Ads virtual card. Receipt from vendor email.`, "/card/cards/VC-GOOGLE-ADS", null),
   n("N-04", "bill-approval", "2026-10-18T09:10:00-04:00", "Otis Elevator OT-55102 · $214,000.00 · Hotelify Midtown", "Otis Elevator OT-55102 for $214,000.00 at Hotelify Midtown is waiting for your approval. Due Nov 16.", "/billpay/bills/B-1004", "NYC-MID"),
   n("N-05", "policy-outside", "2026-10-18T07:40:00-04:00", "Marlowe's Steakhouse · $412.00 · Hotelify Union Square", "Marlowe's Steakhouse, $412.00 on Oct 9 is $103.00 per person including tip. Card policy, sentence 5.", "/card/transactions?txn=T-5004", "SFO-UNS", true),
   n("N-06", "bill-sent-back", "2026-10-17T16:05:00-04:00", `${vendorName(SENT_BACK.vendorId)} ${SENT_BACK.invoiceNumber} · ${usd(SENT_BACK.total)}`, `${vendorName(SENT_BACK.vendorId)} ${SENT_BACK.invoiceNumber} was sent back: ${SENT_BACK_NOTE}`, `/billpay/bills/${SENT_BACK.id}`, SENT_BACK.propertyCode ?? null),
   n("N-07", "bill-approval", "2026-10-16T10:22:00-04:00", "US Foods UF-552190 · $11,244.18 · Hotelify Resort Bay", "US Foods UF-552190 for $11,244.18 at Hotelify Resort Bay is waiting for your approval. FlexPay 30, due Oct 29.", "/billpay/bills/B-1009", "MIA-RBY"),
-  n("N-08", "flexpay-due", "2026-10-16T08:00:00-04:00", "Sysco SY-69053 · $13,490.45 · Hotelify Congress Avenue", "FlexPay repayment for Sysco SY-69053, $13,490.45, is due Oct 26 from Operating · AUS-CON.", "/credit/flexpay", "AUS-CON", true),
-  n("N-09", "autopay", "2026-10-16T06:30:00-04:00", "Card statement Sep 2026 · $186,185.32", "Autopay sent $186,185.32 for the Sep 2026 card statement, split across each property's Operating account.", "/card/statements", null, true),
-  n("N-10", "statement-due", "2026-10-13T08:00:00-04:00", "Card statement Sep 2026 · due Oct 16", "The Sep 2026 card statement, $186,185.32, is due Oct 16.", "/card/statements", null, true),
+  n("N-08", "flexpay-due", "2026-10-16T08:00:00-04:00", `${vendorName(DUE_SOON.b.vendorId)} ${DUE_SOON.b.invoiceNumber} · ${usd(DUE_SOON.l!.totalRepay)} · ${propName(DUE_SOON.b.propertyCode!)}`, `FlexPay repayment for ${vendorName(DUE_SOON.b.vendorId)} ${DUE_SOON.b.invoiceNumber}, ${usd(DUE_SOON.l!.totalRepay)}, is due ${dayOf(DUE_SOON.l!.repayDate)} from Operating · ${DUE_SOON.b.propertyCode}.`, "/credit/flexpay", DUE_SOON.b.propertyCode!, true),
+  n("N-09", "autopay", `${SEP.paidDate}T06:30:00-04:00`, `Card statement Sep 2026 · ${usd(SEP.balance)}`, `Autopay sent ${usd(SEP.balance)} for the Sep 2026 card statement on ${dayOf(SEP.paidDate!)}, 3 days before it is due, split across each property's Operating account.`, "/card/statements", null, true),
+  n("N-10", "statement-due", "2026-10-14T08:00:00-04:00", `Card statement Sep 2026 · due ${dayOf(SEP.dueDate)}`, `The Sep 2026 card statement, ${usd(SEP.balance)}, is due ${dayOf(SEP.dueDate)}. Autopay pays it on ${dayOf(SEP.paidDate ?? SEP.dueDate)}.`, "/card/statements", null, true),
   n("N-11", "vendor-bank-change", "2026-10-12T14:08:00-04:00", "Lather and Co. Amenities · bank details changed", "Lather and Co. Amenities changed its bank details. The change is waiting for approval.", "/billpay/vendors/approvals", null),
   n("N-12", "payment-sent", "2026-10-15T10:02:00-04:00", `${vendorName(SETTLED[0].vendorId)} ${SETTLED[0].invoiceNumber} · ${usd(SETTLED[0].total)}`, `ACH to ${vendorName(SETTLED[0].vendorId)} for ${usd(SETTLED[0].total)} settled.`, "/billpay/payments-out?tab=settled", SETTLED[0].propertyCode ?? null),
   n("N-13", "payment-sent", "2026-10-15T10:02:00-04:00", `${vendorName(SETTLED[1].vendorId)} ${SETTLED[1].invoiceNumber} · ${usd(SETTLED[1].total)}`, `ACH to ${vendorName(SETTLED[1].vendorId)} for ${usd(SETTLED[1].total)} settled.`, "/billpay/payments-out?tab=settled", SETTLED[1].propertyCode ?? null, true),
   n("N-14", "bill-reminder", "2026-10-15T09:00:00-04:00", "Ecolab 7741-0098 · $22,316.75 · 12 properties", "Ecolab 7741-0098 for $22,316.75 has waited 2 days at your approval step.", "/billpay/bills/B-1003", null, true),
   n("N-15", "vcc-declined", "2026-10-13T08:40:00-04:00", "Oracle Hospitality · $2,640.00 · Hotelify Midtown", "Oracle Hospitality, $2,640.00 on Oct 1 was declined: over the card's per-charge cap of $2,400.00.", "/card/cards/VC-OP-NYC-MID", "NYC-MID", true),
-  n("N-16", "card-large", "2026-10-15T11:24:00-04:00", "Wayfair Professional · $21,480.00 · Hotelify Airport", "Wayfair Professional, $21,480.00 at Hotelify Airport was declined: over Hotelify Airport card sub-limit.", "/card/transactions?txn=T-5007", "ORD-APT", true),
-  n("N-17", "sub-limit", "2026-10-14T09:15:00-04:00", "Hotelify Downtown LA · FlexPay 91% of sub-limit", "Hotelify Downtown LA FlexPay balance is $109,680.86, 91% of its $120,000 sub-limit.", "/credit", "LAX-DTN", true),
+  n("N-16", "card-large", "2026-10-15T11:24:00-04:00", `Wayfair Professional · ${usd(WAYFAIR.amount)} · Hotelify Airport`, `Wayfair Professional, ${usd(WAYFAIR.amount)} at Hotelify Airport was declined: over Hotelify Airport card sub-limit.`, "/card/transactions?txn=T-5007", "ORD-APT", true),
+  n("N-17", "sub-limit", "2026-10-14T09:15:00-04:00", `${FLEX_USE.p.name} · FlexPay ${Math.round((FLEX_USE.used / FLEX_USE.limit) * 100)}% of sub-limit`, `${FLEX_USE.p.name} FlexPay balance is ${usd(FLEX_USE.used)}, ${Math.round((FLEX_USE.used / FLEX_USE.limit) * 100)}% of its ${usd(FLEX_USE.limit).replace(".00", "")} sub-limit.`, "/credit", FLEX_USE.p.code, true),
   n("N-18", "bill-due-unapproved", "2026-10-17T08:00:00-04:00", "Coastal Linen Co. CL-20931 · $9,412.00 · Hotelify Harbourside", "Coastal Linen Co. CL-20931 for $9,412.00 at Hotelify Harbourside is due in 3 days and not approved. Flagged as a possible duplicate.", "/billpay/bills/B-1002", "BOS-HBR"),
   n("N-19", "expense-approval", "2026-10-14T17:30:00-04:00", "Expense report ER-1031 · Theo Grant · $92.00", "Expense report ER-1031 from Theo Grant, $92.00, is waiting for your approval.", "/expenses/E-7001", "BOS-HBR", true),
   n("N-20", "policy-updated", "2026-10-12T15:20:00-04:00", "Card policy v3", "Card policy v3 was saved by Amanda Yeung. Sentence 5 now reads $75 per person.", "/card/policies", null, true),
-  n("N-21", "bill-approval", "2026-10-11T10:05:00-04:00", "Brightway Housekeeping BH-84385 · $21,214.83 · Hotelify Midtown", "Brightway Housekeeping BH-84385 for $21,214.83 at Hotelify Midtown is waiting for your approval.", "/billpay/approvals?property=NYC-MID", "NYC-MID", true),
+  ...(MIDTOWN_WAITING ? [n("N-21", "bill-approval", `${MIDTOWN_WAITING.receivedAt.slice(0, 10)}T10:05:00-04:00`, `${vendorName(MIDTOWN_WAITING.vendorId)} ${MIDTOWN_WAITING.invoiceNumber} · ${usd(MIDTOWN_WAITING.total)} · Hotelify Midtown`, `${vendorName(MIDTOWN_WAITING.vendorId)} ${MIDTOWN_WAITING.invoiceNumber} for ${usd(MIDTOWN_WAITING.total)} at Hotelify Midtown is waiting for your approval.`, `/billpay/bills/${MIDTOWN_WAITING.id}`, "NYC-MID", true)] : []),
   n("N-22", "sage-pending", "2026-10-14T13:30:00-04:00", "5 journal lines pending · 1 hour 12 minutes", "5 journal lines have waited 1 hour 12 minutes to post to Sage Intacct.", "/accounting", null, true),
   n("N-23", "card-posted", "2026-10-13T03:05:00-04:00", "Lighthouse · $4,850.00 · Portfolio · 12 properties", "Lighthouse, $4,850.00 posted to the Lighthouse virtual card. Receipt from vendor email.", "/card/cards/VC-LIGHTHOUSE", null, true),
   n("N-24", "security", "2026-10-13T07:58:00-04:00", "New sign-in · Chrome on macOS · New York, NY", "New sign-in to ΛTMOS from Chrome on macOS in New York, NY.", "/settings?tab=security", null, true),

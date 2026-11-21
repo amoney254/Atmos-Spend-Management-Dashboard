@@ -1,5 +1,5 @@
 import { addDays, type ISODate } from "@/lib/dates";
-import { easternParts, isBusinessDay, nextBusinessDay, previousBusinessDay } from "./business-days";
+import { addBusinessDays, easternParts, isBusinessDay, nextBusinessDay, previousBusinessDay } from "./business-days";
 
 // ΛTMOS card statement timing, in one place (Update 5 §2). Statements,
 // Overview "Statement due", Autopay, Make a Payment and the cash-out
@@ -48,7 +48,7 @@ export function statementMonthOf(date: ISODate): StatementMonth {
 /** The business day a payment made on `date` at `hourET` processes: the same day before 11:00 AM ET, otherwise the next business day. */
 export function processingDate(date: ISODate, hourET: number): ISODate {
   if (!isBusinessDay(date)) return nextBusinessDay(date);
-  return hourET < PAYMENT_CUTOFF_HOUR_ET ? date : nextBusinessDay(date);
+  return hourET < PAYMENT_CUTOFF_HOUR_ET ? date : addBusinessDays(date, 1);
 }
 
 /** processingDate for an instant. */
@@ -68,7 +68,7 @@ export function isOnTime(paymentDate: ISODate, due: ISODate): boolean {
 
 /** The latest processing date that still counts as on time: the business day after the due date (or the due date's own next business day when it falls on a weekend). */
 export function lastOnTimeProcessingDate(due: ISODate): ISODate {
-  return nextBusinessDay(due);
+  return isBusinessDay(due) ? addBusinessDays(due, 1) : nextBusinessDay(due);
 }
 
 /** Business days a payment can be scheduled for: from the earliest processing date through the due date (or the last business day before it). */
@@ -76,7 +76,7 @@ export function payableDates(now: Date, due: ISODate): ISODate[] {
   const first = processingDateAt(now);
   const last = isBusinessDay(due) ? due : previousBusinessDay(due);
   const out: ISODate[] = [];
-  for (let d = first; d <= last; d = nextBusinessDay(d)) out.push(d);
+  for (let d = first; d <= last; d = addBusinessDays(d, 1)) out.push(d);
   return out;
 }
 

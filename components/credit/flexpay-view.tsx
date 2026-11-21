@@ -17,7 +17,7 @@ import { useQueryState } from "@/hooks/use-query-state";
 import { useSimulatedLoading } from "@/hooks/use-simulated-loading";
 import { formatCurrency, formatDate, formatPercent, money } from "@/lib/format";
 import { FLEXPAY_LIMIT } from "@/lib/config/credit";
-import { LOAN_STATUS_LABEL, flexPayLabel } from "@/lib/data/flexpay";
+import { LOAN_STATUS_LABEL, flexPayLabel, isStatementLoan, statementLoanOwner } from "@/lib/data/flexpay";
 import { billInScope, sum } from "@/lib/data/bills";
 import { useBills, useVendors } from "@/lib/stores/billpay-store";
 import { useFlexPaySummary } from "@/lib/stores/derived";
@@ -45,12 +45,12 @@ export function FlexPayView({ lockedPropertyCode }: { lockedPropertyCode?: Prope
   const locked = !!lockedPropertyCode;
   const scope = lockedPropertyCode ?? urlScope;
   const [tab, setTab] = useQueryState<FlexPayLoanStatus>(locked ? "view" : "tab", "active", TABS);
-  const scoped = useMemo(() => loans.filter((l) => { const b = bills.find((x) => x.id === l.billId); return !scope || (b ? billInScope(b, scope) : false); }), [loans, bills, scope]);
+  const scoped = useMemo(() => loans.filter((l) => { if (isStatementLoan(l)) return !scope || statementLoanOwner(l) === scope; const b = bills.find((x) => x.id === l.billId); return !scope || (b ? billInScope(b, scope) : false); }), [loans, bills, scope]);
   const rows = scoped.filter((l) => l.status === tab);
   const vendorName = (id: string) => vendors.find((v) => v.id === id)?.name ?? "—";
   const columns: Column<FlexPayLoan>[] = [
     { key: "name", header: "FlexPay", render: (l) => <span className="block min-w-[13.75rem]">{flexPayLabel(l, vendorName(l.vendorId))}</span>, sortValue: (l) => vendorName(l.vendorId) },
-    { key: "bill", header: "Invoice", render: (l) => <Link href={`/billpay/bills/${l.billId}`} onClick={(e) => e.stopPropagation()} className="whitespace-nowrap underline underline-offset-2">{l.billId}</Link> },
+    { key: "bill", header: "Invoice", render: (l) => <Link href={isStatementLoan(l) ? "/card/statements" : `/billpay/bills/${l.billId}`} onClick={(e) => e.stopPropagation()} className="whitespace-nowrap underline underline-offset-2">{isStatementLoan(l) ? "Card statement" : l.billId}</Link> },
     { key: "prop", header: "Property", render: (l) => <span className="whitespace-nowrap">{l.propertyLabel.replace("Hotelify ", "")}</span> },
     { key: "amount", header: "Amount", align: "right", render: (l) => money(l.amount), sortValue: (l) => l.amount },
     { key: "term", header: "Term", render: (l) => <span className="whitespace-nowrap">{l.term} days</span> },

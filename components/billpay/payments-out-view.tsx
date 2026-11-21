@@ -60,7 +60,7 @@ export function PaymentsOutView() {
   const [retry, setRetry] = useState<Bill | null>(null);
 
   const billById = useMemo(() => new Map(bills.map((b) => [b.id, b])), [bills]);
-  const weeks = useMemo(() => weeklyCashOut(bills, loans, { amount: card.balance, dueDate: card.dueDate, shareByProperty: card.shareByProperty }, scope, 6), [bills, loans, card, scope]);
+  const weeks = useMemo(() => weeklyCashOut(bills, loans, { amount: card.balance, dueDate: card.paysOn, shareByProperty: card.shareByProperty }, scope, 6), [bills, loans, card, scope]);
   const four = weeks.slice(0, 4);
 
   const rows = useMemo(
