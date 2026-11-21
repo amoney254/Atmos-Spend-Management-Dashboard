@@ -81,19 +81,22 @@ describe("/agents", () => {
     expect(ALL_PAGES.some((p) => p.href === "/agents")).toBe(true);
   });
 
-  it("shows the three agents with status toggles and the follow-up settings", () => {
+  it("is about receipt follow-ups only: the hero, then the follow-ups container", () => {
     render(<AgentsView />);
     expect(screen.getByText("Receipts collected by ΛTMOS this month")).toBeInTheDocument();
-    for (const id of ["receipts", "coding", "capture"]) expect(screen.getByTestId(`agent-${id}`)).toBeInTheDocument();
+    expect(screen.getByTestId("agent-receipts")).toBeInTheDocument();
+    expect(screen.queryByTestId("agent-coding")).toBeNull();
+    expect(screen.queryByTestId("agent-capture")).toBeNull();
+    expect(screen.queryByText(/USALI coding/)).toBeNull();
+    expect(screen.queryByText(/Invoice capture/)).toBeNull();
     const receipts = screen.getByTestId("agent-receipts");
-    fireEvent.click(within(receipts).getByRole("switch"));
+    fireEvent.click(within(receipts).getAllByRole("switch")[0]);
     expect(agentsStore.getState().enabled.receipts).toBe(false);
     expect(within(receipts).getAllByText("Paused").length).toBeGreaterThan(0);
     const settings = screen.getByTestId("followup-settings");
-    // Autonomous by default: guardrails, a live tone sample and the policy threshold.
+    // Autonomous by default: guardrails and a live tone sample.
     expect(within(settings).getByTestId("guardrails")).toBeInTheDocument();
     expect(within(settings).queryByTestId("fixed-cadence")).toBeNull();
-    expect(within(settings).getByTestId("receipt-threshold")).toHaveTextContent("Receipts over $75.00");
     expect(within(settings).getByLabelText("Most messages per person per week")).toHaveValue("3");
     const sample = within(settings).getByTestId("tone-sample");
     expect(sample).toHaveTextContent(/^Hi Maria! Could you send the receipt/);
@@ -108,17 +111,37 @@ describe("/agents", () => {
     expect(within(settings).getByLabelText("Let their manager know after (days)")).toHaveValue("5");
   });
 
-  it("every agent offers Autonomous or fixed rules, with why lines in its decision feed", () => {
+  it("sets each hotel's leniency and urgency: a group default and a row per property", () => {
     render(<AgentsView />);
-    const coding = screen.getByTestId("agent-coding");
-    expect(within(coding).getByRole("tab", { name: "Autonomous" })).toHaveAttribute("aria-selected", "true");
-    fireEvent.click(within(coding).getByRole("tab", { name: "Fixed rules" }));
-    expect(agentsStore.getState().modes.coding).toBe("fixed");
-    expect(within(coding).getAllByText("Fixed rules: merchant mapping").length).toBeGreaterThan(0);
+    const bounds = screen.getByTestId("hotel-bounds");
+    expect(within(bounds).getByTestId("receipt-threshold")).toHaveTextContent("Over $75.00 · from the card policy");
+    expect(within(bounds).getByLabelText("Speed up days before statement close")).toHaveValue("5");
+    expect(within(bounds).getByLabelText("Chase sooner above")).toHaveValue("1000");
+    // Demo variety: Midtown Strict, King Street Relaxed, the rest Balanced.
+    expect(within(bounds).getByLabelText("Leniency at Hotelify Midtown")).toHaveValue("strict");
+    expect(within(bounds).getByLabelText("Leniency at Hotelify King Street")).toHaveValue("relaxed");
+    expect(within(bounds).getByLabelText("Leniency at Hotelify Pike Place")).toHaveValue("balanced");
+    expect(within(bounds).getByLabelText("Escalation contact at Hotelify Midtown")).toHaveDisplayValue(/\(GM\)$/);
+    // Editing a row gives it its own settings; reset returns it to the group default.
+    fireEvent.change(within(bounds).getByLabelText("Leniency at Hotelify Pike Place"), { target: { value: "strict" } });
+    expect(agentsStore.getState().bounds.byProperty["SEA-PKE"]).toEqual({ leniency: "strict" });
+    const row = within(bounds).getByLabelText("Leniency at Hotelify Pike Place").closest("tr")!;
+    fireEvent.click(within(row).getByRole("button", { name: /Reset to group default/ }));
+    expect(agentsStore.getState().bounds.byProperty["SEA-PKE"]).toBeUndefined();
+    // The group default changes every hotel without its own settings.
+    fireEvent.click(within(within(bounds).getByTestId("group-default")).getByRole("tab", { name: "Relaxed" }));
+    expect(within(bounds).getByLabelText("Leniency at Hotelify Pike Place")).toHaveValue("relaxed");
+    expect(within(bounds).getByLabelText("Leniency at Hotelify Midtown")).toHaveValue("strict");
+  });
+
+  it("has metrics and a decision feed with why lines that cite the bounds", () => {
+    render(<AgentsView />);
     const receipts = screen.getByTestId("agent-receipts");
     expect(within(receipts).getByText("Messages per receipt")).toBeInTheDocument();
     expect(within(receipts).getByText("Matched from forwarded email")).toBeInTheDocument();
-    expect(receipts.querySelectorAll("[data-why]").length).toBeGreaterThan(0);
+    const whys = [...receipts.querySelectorAll("[data-why]")].map((el) => el.textContent ?? "");
+    expect(whys.length).toBeGreaterThan(0);
+    expect(whys.some((w) => /^(Strict at Midtown|Relaxed at King Street)/.test(w))).toBe(true);
   });
 
   it("messaging channels are connected in Settings › Connections", () => {

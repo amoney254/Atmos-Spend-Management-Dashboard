@@ -3,7 +3,9 @@ import { planPerson, type AgentItem } from "@/lib/logic/receipt-agent";
 import { assignScenarios, replyProfile } from "@/lib/seed/reply-history";
 import { CARD_POLICY_TEXT } from "@/lib/seed/policies";
 import { SEED_NOW, TODAY } from "@/lib/seed/now";
-import type { CardTransaction, Expense } from "@/lib/types";
+import type { CardTransaction, Expense, PropertyOwner } from "@/lib/types";
+import { DEMO_BOUNDS, boundsFor, type BoundsState } from "@/lib/logic/receipt-bounds";
+import { PROPERTIES } from "@/lib/seed/properties";
 
 /** The receipt threshold, read from the card policy ("Every purchase over $75 needs an itemized receipt"). */
 export const RECEIPT_THRESHOLD: number = (() => {
@@ -15,7 +17,7 @@ export const RECEIPT_POLICY_SENTENCE = CARD_POLICY_TEXT.split("\n").find((l) => 
 /** Out-of-pocket expenses the agent chases: submitted in the last two weeks (older ones go through expense approval). */
 const RECENT_FROM = new Date(Date.parse(`${TODAY}T00:00:00Z`) - 14 * 86_400_000).toISOString().slice(0, 10);
 
-export type PlanOptions = { settings?: FollowUpSettings; paused?: string[]; nudges?: Record<string, string[]>; enabled?: boolean; now?: number };
+export type PlanOptions = { settings?: FollowUpSettings; paused?: string[]; nudges?: Record<string, string[]>; enabled?: boolean; now?: number; bounds?: BoundsState };
 
 /**
  * Every receipt follow-up for the card charges and out-of-pocket expenses the
@@ -40,7 +42,10 @@ export function planFollowUps(txns: CardTransaction[], expenses: Expense[], opts
   for (const { s, received } of subjects) byPerson.set(s.personId, [...(byPerson.get(s.personId) ?? []), { ...s, received, scenario: scenarios.get(s.id) ?? "waiting" }]);
   const out: FollowUp[] = [];
   for (const [personId, items] of byPerson) {
-    for (const f of planPerson(items, { now, settings, profile: replyProfile(personId), receiptThreshold: RECEIPT_THRESHOLD })) {
+    const code = items[0].propertyCode;
+    const bounds = boundsFor(opts.bounds ?? DEMO_BOUNDS, code as PropertyOwner);
+    const propertyLabel = PROPERTIES.find((p) => p.code === code)?.shortName ?? "Group";
+    for (const f of planPerson(items, { now, settings, profile: replyProfile(personId), receiptThreshold: RECEIPT_THRESHOLD, bounds, propertyLabel })) {
       const id = f.subject.id;
       if (f.status === "waiting" && (paused.has(id) || opts.enabled === false)) {
         out.push({ ...f, status: "paused", next: undefined });

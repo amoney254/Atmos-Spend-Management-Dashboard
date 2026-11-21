@@ -1,5 +1,6 @@
 import { CHANNEL_LABEL, DEFAULT_FOLLOWUP_SETTINGS, formatAgentDay, formatAgentTime, localHour, managerFor, outsideQuietHours, type AgentChannel, type AgentTone, type Ask, type FollowUp, type FollowUpEvent, type FollowUpSettings, type FollowUpSubject, type NextStep } from "@/lib/data/agents";
 import type { ReplyProfile, Scenario } from "@/lib/seed/reply-history";
+import { DEFAULT_BOUNDS, LENIENCY_LABEL, leniencyRules, type HotelBounds } from "./receipt-bounds";
 
 // The receipt agent in autonomous mode. Pure and deterministic: given a
 // person's open items, their reply history, the guardrails and "now", it
@@ -17,6 +18,9 @@ import type { ReplyProfile, Scenario } from "@/lib/seed/reply-history";
 //  - Urgency: the wait before switching shortens near statement close and for
 //    larger amounts. Escalation only near close after several unanswered
 //    messages, telling the cardholder first.
+//  - Bounds: each hotel's leniency and urgency (lib/logic/receipt-bounds.ts)
+//    set how soon it asks, how often, when it speeds up and when it escalates;
+//    the why lines cite them ("Strict at Midtown · statement closes in 3 days").
 //  - Stop: as soon as the item arrives, or if policy doesn't need it.
 
 const MIN = 60_000;
@@ -24,7 +28,7 @@ const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
 
 export type AgentItem = FollowUpSubject & { received: boolean; scenario: Scenario };
-export type AgentContext = { now: number; settings?: FollowUpSettings; profile: ReplyProfile; receiptThreshold: number; firstName?: string };
+export type AgentContext = { now: number; settings?: FollowUpSettings; profile: ReplyProfile; receiptThreshold: number; firstName?: string; bounds?: HotelBounds; propertyLabel?: string };
 
 const usd = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const firstName = (name: string) => name.replace(/^Chef\s+/, "").split(" ")[0];
@@ -68,17 +72,31 @@ export function sendTime(from: number, profile: ReplyProfile, settings: FollowUp
   return outsideQuietHours(from, settings.quietHours);
 }
 
-/** How long to wait for a reply before switching channel: shorter near close and for larger amounts. */
-export function switchAfter(amount: number, postedMs: number, sentMs: number): { wait: number; why?: string } {
+const daysWord = (n: number) => (n <= 1 ? "1 day" : `${Math.ceil(n)} days`);
+
+/**
+ * How long to wait for a reply before switching channel: shorter within the
+ * hotel's speed-up days before close, and above its chase-sooner amount.
+ */
+export function switchAfter(amount: number, postedMs: number, sentMs: number, bounds: HotelBounds = DEFAULT_BOUNDS, tag?: string): { wait: number; why?: string } {
   const daysToClose = (statementClose(postedMs) - sentMs) / DAY;
-  if (daysToClose <= 4) return { wait: 6 * HOUR, why: `Statement closes ${formatAgentDay(iso(statementClose(postedMs)))}` };
-  if (amount >= 1000) return { wait: 8 * HOUR, why: `Larger amount, ${usd(amount)}` };
+  const lead = tag ? `${tag} · ` : "";
+  if (daysToClose <= bounds.speedUpDays) return { wait: 6 * HOUR, why: `${lead}statement closes in ${daysWord(daysToClose)}` };
+  if (amount >= bounds.chaseAbove) return { wait: 8 * HOUR, why: `${lead}over ${usd(bounds.chaseAbove)}, ${usd(amount)}` };
   return { wait: 24 * HOUR };
 }
 
-/** Whether to escalate: only near close, after several unanswered messages. */
-export function shouldEscalate(unanswered: number, msToClose: number, settings: FollowUpSettings): boolean {
-  return settings.escalateTo !== undefined && unanswered >= 3 && msToClose <= 2.5 * DAY;
+/** Whether to escalate: only within the hotel's escalation window before close, after enough unanswered messages. */
+export function shouldEscalate(unanswered: number, msToClose: number, settings: FollowUpSettings, bounds: HotelBounds = DEFAULT_BOUNDS): boolean {
+  const rules = leniencyRules(bounds.leniency);
+  return settings.escalate !== false && unanswered >= rules.minUnanswered && msToClose <= rules.escalateWithinDays * DAY;
+}
+
+/** The first time to ask: Strict asks the same day (outside quiet hours); Relaxed waits past the next reply window. */
+export function firstAskTime(postedMs: number, profile: ReplyProfile, settings: FollowUpSettings, bounds: HotelBounds = DEFAULT_BOUNDS): number {
+  const rules = leniencyRules(bounds.leniency);
+  if (rules.sameDay) return outsideQuietHours(postedMs + 10 * MIN, settings.quietHours);
+  return sendTime(postedMs + 10 * MIN + rules.delayHours * HOUR, profile, settings);
 }
 
 /** Whether policy needs anything from this charge at all. */
@@ -110,14 +128,14 @@ export function composeMessage(name: string, items: FollowUpSubject[], tone: Age
 type Group = { items: AgentItem[]; sendAt: number };
 
 /** Items still open at a send time travel together in one message. */
-export function batch(items: AgentItem[], profile: ReplyProfile, settings: FollowUpSettings): Group[] {
+export function batch(items: AgentItem[], profile: ReplyProfile, settings: FollowUpSettings, bounds: HotelBounds = DEFAULT_BOUNDS): Group[] {
   const sorted = [...items].sort((a, b) => a.postedAt.localeCompare(b.postedAt));
   const groups: Group[] = [];
   for (const it of sorted) {
     const posted = Date.parse(it.postedAt);
     const open = groups.at(-1);
     if (open && posted <= open.sendAt) open.items.push(it);
-    else groups.push({ items: [it], sendAt: sendTime(posted + 10 * MIN, profile, settings) });
+    else groups.push({ items: [it], sendAt: firstAskTime(posted, profile, settings, bounds) });
   }
   return groups;
 }
@@ -127,12 +145,18 @@ export function batch(items: AgentItem[], profile: ReplyProfile, settings: Follo
  * at `now`, with the next step when something is still open.
  */
 export function planPerson(items: AgentItem[], ctx: AgentContext): FollowUp[] {
-  const settings = ctx.settings ?? DEFAULT_FOLLOWUP_SETTINGS;
+  const base = ctx.settings ?? DEFAULT_FOLLOWUP_SETTINGS;
   const { now, profile } = ctx;
   if (!items.length) return [];
+  const bounds = ctx.bounds ?? DEFAULT_BOUNDS;
+  const rules = leniencyRules(bounds.leniency);
+  const tag = `${LENIENCY_LABEL[bounds.leniency]} at ${ctx.propertyLabel ?? "this hotel"}`;
+  // Leniency caps the weekly messages (Relaxed 2, Strict daily); Balanced keeps the guardrail.
+  const settings: FollowUpSettings = { ...base, maxPerWeek: bounds.leniency === "relaxed" ? Math.min(2, base.maxPerWeek) : rules.maxPerWeek ?? base.maxPerWeek };
+  // The escalation contact is the hotel's: its GM, or Finance.
+  const manager = bounds.escalateTo === "finance" ? "Amanda Yeung" : managerFor(items[0].personId, items[0].propertyCode);
   const name = items[0].personName;
   const first = firstName(name);
-  const manager = managerFor(items[0].personId, items[0].propertyCode);
   const order = channelOrder(profile, settings);
   const out: FollowUp[] = [];
   const habit = `${first} usually replies ${ON[order[0]]} ${timeWord(profile.replyHours)}`;
@@ -146,7 +170,7 @@ export function planPerson(items: AgentItem[], ctx: AgentContext): FollowUp[] {
 
   // Forwarded receipts are matched with no message at all (including any that
   // arrived before the first message was due).
-  const forwarded = (x: AgentItem) => x.scenario === "forwarded" || (x.received && sendTime(Date.parse(x.postedAt) + 10 * MIN, profile, settings) > now);
+  const forwarded = (x: AgentItem) => x.scenario === "forwarded" || (x.received && firstAskTime(Date.parse(x.postedAt), profile, settings, bounds) > now);
   for (const i of needed.filter(forwarded)) {
     const at = Date.parse(i.postedAt) + (40 + (i.amount % 50)) * MIN;
     const matched = Math.min(at, now - 5 * MIN);
@@ -158,9 +182,9 @@ export function planPerson(items: AgentItem[], ctx: AgentContext): FollowUp[] {
   // "Tonight" and escalation stories always travel alone.
   const solo = (x: AgentItem) => x.scenario === "tonight" || x.scenario === "escalate";
   const groups = [
-    ...rest.filter(solo).map((x) => ({ items: [x], sendAt: sendTime(Date.parse(x.postedAt) + 10 * MIN, profile, settings) })),
-    ...batch(rest.filter((x) => x.received && !solo(x)), profile, settings),
-    ...batch(rest.filter((x) => !x.received), profile, settings),
+    ...rest.filter(solo).map((x) => ({ items: [x], sendAt: firstAskTime(Date.parse(x.postedAt), profile, settings, bounds) })),
+    ...batch(rest.filter((x) => x.received && !solo(x)), profile, settings, bounds),
+    ...batch(rest.filter((x) => !x.received), profile, settings, bounds),
   ];
   for (const g of groups) {
     // One story per message: escalation and "tonight" take precedence over a switch.
@@ -177,16 +201,25 @@ export function planPerson(items: AgentItem[], ctx: AgentContext): FollowUp[] {
     let receivedAt: number | null = null;
     let messages = 0;
     const waited = g.sendAt - postedMs > 2 * HOUR;
-    const sendWhy = g.items.length > 1 ? `One message for ${g.items.length} receipts` : waited ? `Waited until ${formatAgentTime(iso(g.sendAt))} — ${habit}` : `${CHANNEL_LABEL[order[0]]} is where ${first} replies fastest`;
+    const sendWhy =
+      bounds.leniency === "strict"
+        ? `${tag} · asks the same day`
+        : bounds.leniency === "relaxed"
+          ? `${tag} · waited past ${first}'s usual reply window`
+          : g.items.length > 1
+            ? `One message for ${g.items.length} receipts`
+            : waited
+              ? `Waited until ${formatAgentTime(iso(g.sendAt))} — ${habit}`
+              : `${CHANNEL_LABEL[order[0]]} is where ${first} replies fastest`;
     const message = composeMessage(name, g.items, settings.tone);
 
     if (g.sendAt > now) {
-      next = { at: iso(g.sendAt), channel: order[0], label: `${CHANNEL_LABEL[order[0]]} · ${SHORT_WEEKDAY(g.sendAt)} ${formatAgentTime(iso(g.sendAt))}`, why: `Waiting until ${formatAgentTime(iso(g.sendAt))} — ${habit}` };
+      next = { at: iso(g.sendAt), channel: order[0], label: `${CHANNEL_LABEL[order[0]]} · ${SHORT_WEEKDAY(g.sendAt)} ${formatAgentTime(iso(g.sendAt))}`, why: bounds.leniency === "relaxed" ? `${tag} · waiting past ${first}'s usual reply window` : `Waiting until ${formatAgentTime(iso(g.sendAt))} — ${habit}` };
     } else {
       add({ kind: "request", at: iso(g.sendAt), channel: order[0], label: VERB[order[0]](name), message, why: sendWhy });
       messages++;
       const reply = g.sendAt + profile.replyMinutes * MIN;
-      const sw = switchAfter(total, postedMs, g.sendAt);
+      const sw = switchAfter(total, postedMs, g.sendAt, bounds, tag);
       const second = order[1] ?? order[0];
       const switchAt = sendTime(g.sendAt + sw.wait, profile, settings);
 
@@ -209,7 +242,7 @@ export function planPerson(items: AgentItem[], ctx: AgentContext): FollowUp[] {
         const third = sendTime(switchAt + 2 * DAY, profile, settings);
         add({ kind: "reminder", at: iso(third), channel: order[0], label: `Reminder ${ON[order[0]]}`, message: `Hi ${first}, one more note on ${askLine(lead)}.`, why: `Statement closes ${formatAgentDay(iso(close))}` });
         messages += 2;
-        const tell = sendTime(close - 2.5 * DAY, profile, settings);
+        const tell = sendTime(close - rules.escalateWithinDays * DAY, profile, settings);
         if (settings.tellBeforeEscalating) add({ kind: "told", at: iso(tell), channel: order[0], label: `Told ${first} before letting ${manager} know`, message: `Hi ${first}, the statement closes ${formatAgentDay(iso(close))}. If the ${lead.merchant} receipt isn't in by tomorrow morning, I'll let ${manager} know.`, why: `Statement closes ${formatAgentDay(iso(close))} · no reply after 3 messages` });
         const esc = tell + 20 * HOUR;
         add({ kind: "escalated", at: iso(esc), channel: "email", label: `Let ${manager} know`, message: `${name}'s receipt for ${askLine(lead)} is still open before the statement closes.`, why: `Statement closes ${formatAgentDay(iso(close))} · ${first} was told first` });
@@ -229,21 +262,23 @@ export function planPerson(items: AgentItem[], ctx: AgentContext): FollowUp[] {
             t = sendTime(week[0] + 7 * DAY, profile, settings);
             continue;
           }
-          add({ kind: "reminder", at: iso(t), channel: ch, label: firstSwitch ? SWITCH[ch] : `Reminder ${ON[ch]}`, message: `Hi ${first}, following up on ${askLine(lead)}.`, why: firstSwitch ? `No reply ${ON[order[0]]} since ${WEEKDAY(g.sendAt)}${sw.why ? ` · ${sw.why}` : ""}` : `No reply since ${WEEKDAY(sent.at(-1)!)} · Statement closes ${formatAgentDay(iso(close))}` });
+          const left = (close - t) / DAY;
+          add({ kind: "reminder", at: iso(t), channel: ch, label: firstSwitch ? SWITCH[ch] : `Reminder ${ON[ch]}`, message: `Hi ${first}, following up on ${askLine(lead)}.`, why: firstSwitch ? `No reply ${ON[order[0]]} since ${WEEKDAY(g.sendAt)}${sw.why ? ` · ${sw.why}` : ""}` : bounds.leniency === "strict" || left <= bounds.speedUpDays ? `${tag} · statement closes in ${daysWord(left)}` : `No reply since ${WEEKDAY(sent.at(-1)!)} · Statement closes ${formatAgentDay(iso(close))}` });
           messages++;
           sent.push(t);
           firstSwitch = false;
           ch = ch === order[0] ? second : order[0];
-          // Back off: 2, then 3, then 4 days between messages; daily only in the last four days before close.
-          const gap = (close - t) / DAY <= 4 ? DAY : Math.min(4, 1 + sent.length) * DAY;
+          // Back off: 2, then 3, then 4 days between messages; daily within the speed-up days before close (Strict: always daily).
+          const gap = rules.reminderGapDays ? rules.reminderGapDays * DAY : (close - t) / DAY <= bounds.speedUpDays ? DAY : Math.min(4, 1 + sent.length) * DAY;
           t = sendTime(t + gap, profile, settings);
         }
         const week = sent.filter((x) => x > t - 7 * DAY);
         if (week.length >= settings.maxPerWeek) {
           const resume = sendTime(week[0] + 7 * DAY, profile, settings);
-          next = { at: iso(resume), channel: ch, label: `${CHANNEL_LABEL[ch]} · ${SHORT_WEEKDAY(resume)} ${formatAgentTime(iso(resume))}`, why: `${settings.maxPerWeek} messages this week, the limit` };
+          next = { at: iso(resume), channel: ch, label: `${CHANNEL_LABEL[ch]} · ${SHORT_WEEKDAY(resume)} ${formatAgentTime(iso(resume))}`, why: bounds.leniency === "relaxed" ? `${tag} · ${settings.maxPerWeek} messages this week, the limit` : `${settings.maxPerWeek} messages this week, the limit` };
         } else {
-          next = { at: iso(t), channel: ch, label: `${CHANNEL_LABEL[ch]} · ${SHORT_WEEKDAY(t)} ${formatAgentTime(iso(t))}`, why: firstSwitch ? (sw.why ? `Sooner than usual · ${sw.why}` : `If no reply ${ON[order[0]]} by then`) : `Statement closes ${formatAgentDay(iso(close))}` };
+          const leftNext = (close - t) / DAY;
+          next = { at: iso(t), channel: ch, label: `${CHANNEL_LABEL[ch]} · ${SHORT_WEEKDAY(t)} ${formatAgentTime(iso(t))}`, why: firstSwitch ? (sw.why ? `Sooner than usual · ${sw.why}` : `If no reply ${ON[order[0]]} by then`) : bounds.leniency === "strict" || leftNext <= bounds.speedUpDays ? `${tag} · statement closes in ${daysWord(leftNext)}` : `Statement closes ${formatAgentDay(iso(close))}` };
         }
       }
     }

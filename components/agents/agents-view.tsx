@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { FileInput, Receipt, Tags, type LucideIcon } from "lucide-react";
+import { Receipt, RotateCcw } from "lucide-react";
 import { Card, CardTitle } from "@/components/primitives/card";
 import { Toggle } from "@/components/primitives/toggle";
 import { Checkbox } from "@/components/primitives/checkbox";
@@ -15,15 +15,19 @@ import { CHANNEL_ICON } from "./agent-timeline";
 import { CHANNEL_LABEL, formatAgentDay, formatAgentTime, formatHours, receiptAgentStats, type AgentChannel, type AgentMode, type AgentTone } from "@/lib/data/agents";
 import { RECEIPT_POLICY_SENTENCE, RECEIPT_THRESHOLD } from "@/lib/data/agent-plan";
 import { composeMessage } from "@/lib/logic/receipt-agent";
-import { CAPITALIZATION_THRESHOLD, captureDecisions, codingDecisions, type Decision } from "@/lib/logic/other-agents";
+import { LENIENCY_LABEL, boundsFor, hasOwnBounds, type HotelBounds, type Leniency } from "@/lib/logic/receipt-bounds";
 import { money, plural } from "@/lib/format";
 import { TODAY } from "@/lib/seed/now";
-import { agentActions, useAgents, useFollowUps, type AgentId } from "@/lib/stores/agents-store";
-import { useCardTxns } from "@/lib/stores/card-store";
-import { useBills, useVendors } from "@/lib/stores/billpay-store";
-import { useTeams } from "@/lib/stores/teams-store";
+import { agentActions, useAgents, useFollowUps } from "@/lib/stores/agents-store";
 import { toast } from "@/lib/stores/toast-store";
-import { RECURRING_BILLS } from "@/lib/seed/recurring";
+import { PROPERTIES } from "@/lib/data/properties";
+import { USERS } from "@/lib/seed/users";
+import { Button } from "@/components/primitives/button";
+import { DataTable, EntityCell, type Column } from "@/components/primitives/table";
+import type { PropertyOwner } from "@/lib/types";
+
+/** One line in the decision feed: what the agent did and why. */
+type Decision = { id: string; at: string; title: string; why: string; needsPerson: boolean; href: string };
 
 const MONTH = TODAY.slice(0, 7);
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
@@ -57,54 +61,6 @@ function ModeSwitch({ label, value, fixedLabel, onChange }: { label: string; val
   return <SegmentedControl size="sm" role="tablist" ariaLabel={label} className="self-start" active={value} onChange={(k) => onChange(k as AgentMode)} segments={[{ key: "autonomous", label: "Autonomous" }, { key: "fixed", label: fixedLabel }]} />;
 }
 
-function AgentCard({ id, icon: Icon, name, description, mode, onMode, fixedLabel, stats, feed, feedSummary, children }: { id: AgentId; icon: LucideIcon; name: string; description: string; mode: AgentMode; onMode: (m: AgentMode) => void; fixedLabel: string; stats: { label: string; value: string }[]; feed: Decision[]; feedSummary: string; children?: React.ReactNode }) {
-  const { enabled } = useAgents();
-  const on = enabled[id];
-  return (
-    <div className="flex flex-col gap-3" data-testid={`agent-${id}`}>
-      <Card className="flex flex-col gap-5">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-text-primary">
-              <Icon size="1.125rem" strokeWidth={1.75} />
-            </span>
-            <div>
-              <CardTitle>{name}</CardTitle>
-              <p className="mt-0.5 text-[0.8125rem] text-text-secondary">{description}</p>
-            </div>
-          </div>
-          <Toggle
-            checked={on}
-            label={`${name} ${on ? "on" : "paused"}`}
-            onChange={(v) => {
-              agentActions.toggle(id, v);
-              toast(`${name} ${v ? "turned on" : "paused"}.`);
-            }}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[max(11px,0.75rem)] text-text-tertiary">Mode</span>
-          <ModeSwitch label={`${name} mode`} value={mode} fixedLabel={fixedLabel} onChange={onMode} />
-        </div>
-        <dl className="grid grid-cols-2 gap-4">
-          <div>
-            <dt className="text-[max(11px,0.75rem)] text-text-tertiary">Status</dt>
-            <dd className="mt-1 text-[0.9375rem] font-medium text-text-primary">{on ? (mode === "autonomous" ? "On · autonomous" : `On · ${fixedLabel.toLowerCase()}`) : "Paused"}</dd>
-          </div>
-          {stats.map((s) => (
-            <div key={s.label}>
-              <dt className="text-[max(11px,0.75rem)] text-text-tertiary">{s.label}</dt>
-              <dd className="mt-1 text-[0.9375rem] font-medium tabular-nums text-text-primary">{s.value}</dd>
-            </div>
-          ))}
-        </dl>
-        {children}
-      </Card>
-      <DecisionFeed id={id} items={feed} summary={feedSummary} />
-    </div>
-  );
-}
-
 const SAMPLE = { kind: "txn" as const, id: "sample", personId: "sample", personName: "Maria Lopez", merchant: "Home Depot Pro", amount: 412.18, postedAt: `${TODAY}T10:12:00-04:00`, propertyCode: "NYC-MID", asks: ["receipt" as const] };
 
 /** Receipt follow-ups: Autonomous (guardrails) or Fixed schedule (the cadence). */
@@ -112,11 +68,8 @@ function FollowUpSettings() {
   const { settings } = useAgents();
   const set = agentActions.settings;
   return (
-    <Card className="flex flex-col gap-5" data-testid="followup-settings">
-      <div>
-        <CardTitle>Receipt follow-ups</CardTitle>
-        <p className="mt-1 text-[0.8125rem] text-text-secondary">How the receipt agent reaches people.</p>
-      </div>
+    <section className="flex flex-col gap-5" data-testid="followup-settings" aria-label="Settings">
+      <h3 className="text-[0.9375rem] font-semibold text-text-primary">Settings</h3>
       <div className="flex flex-col gap-1.5">
         <span className="text-[max(11px,0.75rem)] text-text-secondary">Follow-up style</span>
         <ModeSwitch label="Follow-up style" value={settings.mode} fixedLabel="Fixed schedule" onChange={(mode) => set({ mode })} />
@@ -173,11 +126,7 @@ function FollowUpSettings() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Toggle checked={settings.escalate} label="May escalate" onChange={(v) => set({ escalate: v })} />
-            <span className="text-[0.8125rem] text-text-primary">May let someone know when a receipt stays open near statement close:</span>
-            <Select aria-label="Escalate to" className="h-8" value={settings.escalateTo} disabled={!settings.escalate} onChange={(e) => set({ escalateTo: e.target.value as "manager" | "finance" })}>
-              <option value="manager">Their manager</option>
-              <option value="finance">Finance (Amanda Yeung)</option>
-            </Select>
+            <span className="text-[0.8125rem] text-text-primary">May let the hotel&apos;s escalation contact know when a receipt stays open near statement close</span>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Toggle checked={settings.tellBeforeEscalating} label="Tell the cardholder before escalating" disabled={!settings.escalate} onChange={(v) => set({ tellBeforeEscalating: v })} />
@@ -200,19 +149,128 @@ function FollowUpSettings() {
           <p className="text-[max(11px,0.75rem)] text-text-tertiary">The first request goes out when the charge posts.</p>
         </div>
       )}
-    </Card>
+    </section>
   );
 }
 
-/** /agents: what ΛTMOS does on its own, each agent's mode, its month in numbers, and its decisions with reasons. */
+const LENIENCY_HELP: Record<Leniency, string> = {
+  relaxed: "Waits past each person's usual reply window; at most 2 messages a week; escalates only in the last 2 days before statement close.",
+  balanced: "Asks in each person's next reply window; the weekly limit above; escalates in the last 2.5 days before close.",
+  strict: "Asks the same day; daily reminders within quiet hours; escalates in the last 5 days before close.",
+};
+
+function NumberField({ id, label, value, onChange, prefix }: { id: string; label: string; value: number; onChange: (n: number) => void; prefix?: string }) {
+  return (
+    <Field label={label} htmlFor={id}>
+      <span className="flex items-center gap-1.5">
+        {prefix && <span className="text-[0.8125rem] text-text-tertiary">{prefix}</span>}
+        <Input id={id} inputMode="numeric" className="w-24" value={String(value)} onChange={(e) => onChange(Math.max(0, Number(e.target.value.replace(/[^\d]/g, "")) || 0))} />
+      </span>
+    </Field>
+  );
+}
+
+const gmName = (code: PropertyOwner) => {
+  const p = PROPERTIES.find((x) => x.code === code);
+  return USERS.find((u) => u.id === p?.gmUserId)?.name ?? "Amanda Yeung";
+};
+
+/** Each hotel's leniency and urgency: a group default, then a row per property. */
+function HotelBoundsSection({ openByProperty }: { openByProperty: Map<string, number> }) {
+  const { bounds, settings } = useAgents();
+  const g = bounds.group;
+  type Row = { code: PropertyOwner; name: string; b: HotelBounds; own: boolean };
+  const rows: Row[] = PROPERTIES.map((p) => ({ code: p.code, name: p.name, b: boundsFor(bounds, p.code), own: hasOwnBounds(bounds, p.code) }));
+  const setRow = (code: PropertyOwner, patch: Partial<HotelBounds>) => agentActions.propertyBounds(code, patch);
+  const columns: Column<Row>[] = [
+    { key: "property", header: "Property", render: (r) => <EntityCell name={r.name.replace("Hotelify ", "")} sub={r.own ? "Own settings" : "Group default"} avatarName={r.name} />, sortValue: (r) => r.name },
+    {
+      key: "leniency",
+      header: "Leniency",
+      render: (r) => (
+        <Select aria-label={`Leniency at ${r.name}`} className="h-8 w-[7.5rem]" value={r.b.leniency} onChange={(e) => setRow(r.code, { leniency: e.target.value as Leniency })}>
+          {(Object.keys(LENIENCY_LABEL) as Leniency[]).map((l) => (
+            <option key={l} value={l}>
+              {LENIENCY_LABEL[l]}
+            </option>
+          ))}
+        </Select>
+      ),
+      sortValue: (r) => r.b.leniency,
+    },
+    { key: "speed", header: "Speed up", render: (r) => <span className="flex items-center gap-1.5"><Input aria-label={`Speed-up days at ${r.name}`} inputMode="numeric" className="h-8 w-16" value={String(r.b.speedUpDays)} onChange={(e) => setRow(r.code, { speedUpDays: Math.max(0, Number(e.target.value.replace(/\D/g, "")) || 0) })} /><span className="text-[max(11px,0.75rem)] text-text-tertiary">days</span></span>, sortValue: (r) => r.b.speedUpDays },
+    { key: "amount", header: "Chase above", render: (r) => <span className="flex items-center gap-1.5"><span className="text-[max(11px,0.75rem)] text-text-tertiary">$</span><Input aria-label={`Chase sooner above at ${r.name}`} inputMode="numeric" className="h-8 w-24" value={String(r.b.chaseAbove)} onChange={(e) => setRow(r.code, { chaseAbove: Math.max(0, Number(e.target.value.replace(/\D/g, "")) || 0) })} /></span>, sortValue: (r) => r.b.chaseAbove },
+    {
+      key: "contact",
+      header: "Escalation contact",
+      render: (r) => (
+        <Select aria-label={`Escalation contact at ${r.name}`} className="h-8 w-[13rem]" value={r.b.escalateTo} disabled={!settings.escalate} onChange={(e) => setRow(r.code, { escalateTo: e.target.value as "gm" | "finance" })}>
+          <option value="gm">{gmName(r.code)} (GM)</option>
+          <option value="finance">Amanda Yeung (Finance)</option>
+        </Select>
+      ),
+    },
+    { key: "open", header: "Open", align: "right", render: (r) => <span className="tabular-nums">{openByProperty.get(r.code) ?? 0}</span>, sortValue: (r) => openByProperty.get(r.code) ?? 0 },
+    {
+      key: "reset",
+      header: "",
+      render: (r) =>
+        r.own ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              agentActions.resetProperty(r.code);
+              toast(`${r.name} reset to the group default.`);
+            }}
+          >
+            <RotateCcw size="0.8125rem" />
+            Reset to group default
+          </Button>
+        ) : null,
+    },
+  ];
+  return (
+    <section className="flex flex-col gap-5" aria-label="Each hotel's bounds" data-testid="hotel-bounds">
+      <div>
+        <h3 className="text-[0.9375rem] font-semibold text-text-primary">Each hotel&apos;s bounds</h3>
+        <p className="mt-1 text-[0.8125rem] text-text-secondary">{settings.mode === "autonomous" ? "Autonomous follow-ups decide inside these bounds. The why lines cite them." : "The fixed schedule uses its cadence and ignores leniency; the urgency settings still apply when it switches to autonomous."}</p>
+      </div>
+      <div className="flex flex-col gap-4 rounded-[1rem] bg-surface-2 p-4" data-testid="group-default">
+        <span className="text-[max(11px,0.75rem)] font-medium text-text-secondary">Group default</span>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[max(11px,0.75rem)] text-text-secondary">Leniency</span>
+          <SegmentedControl size="sm" role="tablist" ariaLabel="Group leniency" className="self-start" active={g.leniency} onChange={(k) => agentActions.groupBounds({ leniency: k as Leniency })} segments={(Object.keys(LENIENCY_LABEL) as Leniency[]).map((l) => ({ key: l, label: LENIENCY_LABEL[l] }))} />
+          <span className="max-w-[60ch] text-[max(11px,0.75rem)] text-text-tertiary" data-testid="leniency-help">{LENIENCY_HELP[g.leniency]}</span>
+        </div>
+        <div className="flex flex-wrap items-end gap-5">
+          <NumberField id="speed-up" label="Speed up days before statement close" value={g.speedUpDays} onChange={(n) => agentActions.groupBounds({ speedUpDays: n })} />
+          <NumberField id="chase-above" label="Chase sooner above" prefix="$" value={g.chaseAbove} onChange={(n) => agentActions.groupBounds({ chaseAbove: n })} />
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[max(11px,0.75rem)] text-text-secondary">Receipt threshold</span>
+            <span className="h-9 text-[0.8125rem] leading-9 text-text-primary" data-testid="receipt-threshold">
+              Over {money(RECEIPT_THRESHOLD)} · from the card policy
+            </span>
+          </div>
+        </div>
+        <p className="text-[max(11px,0.75rem)] text-text-tertiary">Card policy: “{RECEIPT_POLICY_SENTENCE}”</p>
+      </div>
+      <DataTable ariaLabel="Each hotel's bounds" columns={columns} data={rows} rowKey={(r) => r.code} density="compact" />
+    </section>
+  );
+}
+
+/**
+ * /agents: the receipt agent. The sorbet hero, then Receipt follow-ups as the
+ * page's main content: its month in numbers, settings, each hotel's bounds,
+ * and its decisions with reasons. Coding and captured drafts are plain facts
+ * on transactions and invoices, not agents.
+ */
 export function AgentsView() {
   const followUps = useFollowUps();
-  const txns = useCardTxns();
-  const bills = useBills();
-  const vendors = useVendors();
-  const teams = useTeams();
-  const { settings, modes } = useAgents();
+  const { settings, enabled } = useAgents();
   const stats = receiptAgentStats(followUps, MONTH);
+  const on = enabled.receipts;
 
   const receiptFeed: Decision[] = useMemo(
     () =>
@@ -221,72 +279,63 @@ export function AgentsView() {
         .sort((a, b) => b.at.localeCompare(a.at)),
     [followUps]
   );
-
-  const teamName = (personId: string) => teams.teams.find((t) => t.id === teams.membership[personId])?.name;
-  const monthTxns = txns.filter((t) => t.date.startsWith(MONTH));
-  const coding = useMemo(() => codingDecisions(monthTxns, { mode: modes.coding, teamOf: teamName, approver: "Amanda Yeung" }), [monthTxns, modes.coding, teams]); // eslint-disable-line react-hooks/exhaustive-deps
-  const codingAsked = coding.filter((d) => d.needsPerson).length;
-
-  const vendorName = (id: string | null) => vendors.find((v) => v.id === id)?.name ?? "New vendor";
-  const capture = useMemo(() => captureDecisions(bills, { mode: modes.capture, vendorName, monthPrefix: MONTH, schedules: RECURRING_BILLS }), [bills, modes.capture, vendors]); // eslint-disable-line react-hooks/exhaustive-deps
+  const openByProperty = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const f of followUps) if (f.status === "waiting") m.set(f.subject.propertyCode, (m.get(f.subject.propertyCode) ?? 0) + 1);
+    return m;
+  }, [followUps]);
+  const metrics = [
+    { label: "Receipts collected", value: String(stats.collected) },
+    { label: "Being collected", value: String(stats.waiting) },
+    { label: "Median time to receipt", value: formatHours(stats.medianHours) },
+    { label: "Messages per receipt", value: stats.messagesPerReceipt === null ? "—" : stats.messagesPerReceipt.toFixed(1) },
+    { label: "No one else involved", value: pct(stats.noHumanShare) },
+    { label: "Matched from forwarded email", value: String(stats.forwarded) },
+  ];
 
   return (
     <PageBody>
-      <PageHeader title="Agents" subtitle="What ΛTMOS handles on its own, and how it is going this month." />
+      <PageHeader title="Agents" subtitle="ΛTMOS collects missing receipts on its own, inside each hotel's bounds." />
       <NumberTile photo="sorbet" label="Receipts collected by ΛTMOS this month" value={String(stats.collected)} caption={`Median time to receipt ${formatHours(stats.medianHours).toLowerCase()} · ${pct(stats.noHumanShare)} with no one else involved`} />
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <AgentCard
-          id="receipts"
-          icon={Receipt}
-          name="Receipt follow-ups"
-          description="Asks for what's missing at the moment each person usually replies, on the channel they answer fastest, and stops the moment it arrives."
-          mode={settings.mode}
-          onMode={(mode) => agentActions.settings({ mode })}
-          fixedLabel="Fixed schedule"
-          stats={[
-            { label: "Receipts collected", value: String(stats.collected) },
-            { label: "Median time to receipt", value: formatHours(stats.medianHours) },
-            { label: "Messages per receipt", value: stats.messagesPerReceipt === null ? "—" : stats.messagesPerReceipt.toFixed(1) },
-            { label: "No one else involved", value: pct(stats.noHumanShare) },
-            { label: "Matched from forwarded email", value: String(stats.forwarded) },
-          ]}
-          feed={receiptFeed}
-          feedSummary={`${plural(stats.waiting, "receipt")} being collected · last: ${receiptFeed[0] ? `${receiptFeed[0].why}, ${formatAgentDay(receiptFeed[0].at)} ${formatAgentTime(receiptFeed[0].at)}` : "—"}`}
-        />
-        <AgentCard
-          id="coding"
-          icon={Tags}
-          name="USALI coding"
-          description={`Codes each card charge from the merchant, receipt line items, past coding and the cardholder's team; asks a person only for real judgment calls, like repairs above the ${money(CAPITALIZATION_THRESHOLD)} capitalization threshold.`}
-          mode={modes.coding}
-          onMode={(m) => agentActions.mode("coding", m)}
-          fixedLabel="Fixed rules"
-          stats={[
-            { label: "Coded this month", value: String(coding.length - codingAsked) },
-            { label: "Asked a person", value: String(codingAsked) },
-            { label: "No one else involved", value: coding.length ? pct((coding.length - codingAsked) / coding.length) : "—" },
-          ]}
-          feed={coding}
-          feedSummary={`${plural(codingAsked, "judgment call")} with Amanda Yeung · ${coding.length - codingAsked} coded on its own`}
-        />
-        <AgentCard
-          id="capture"
-          icon={FileInput}
-          name="Invoice capture"
-          description="Reads invoices sent to the AP inbox into drafts: matches the vendor, holds duplicates and attaches recurring schedules."
-          mode={modes.capture}
-          onMode={(m) => agentActions.mode("capture", m)}
-          fixedLabel="Fixed rules"
-          stats={[
-            { label: "Drafts this month", value: String(capture.length) },
-            { label: "Held for a person", value: String(capture.filter((d) => d.needsPerson).length) },
-            { label: "On a recurring schedule", value: String(capture.filter((d) => d.why.startsWith("Attached")).length) },
-          ]}
-          feed={capture}
-          feedSummary={`${plural(capture.length, "invoice")} read from email · ${capture.filter((d) => d.needsPerson).length} held`}
-        />
-      </div>
-      <FollowUpSettings />
+      <Card className="flex flex-col gap-6" data-testid="agent-receipts">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-text-primary">
+              <Receipt size="1.125rem" strokeWidth={1.75} />
+            </span>
+            <div>
+              <CardTitle>Receipt follow-ups</CardTitle>
+              <p className="mt-0.5 max-w-[70ch] text-[0.8125rem] text-text-secondary">Asks for what&apos;s missing at the moment each person usually replies, on the channel they answer fastest, and stops the moment it arrives.</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-[0.8125rem] text-text-secondary">{on ? (settings.mode === "autonomous" ? "On · autonomous" : "On · fixed schedule") : "Paused"}</span>
+            <Toggle
+              checked={on}
+              label={`Receipt follow-ups ${on ? "on" : "paused"}`}
+              onChange={(v) => {
+                agentActions.toggle("receipts", v);
+                toast(`Receipt follow-ups ${v ? "turned on" : "paused"}.`);
+              }}
+            />
+          </div>
+        </div>
+        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6" data-testid="agent-metrics">
+          {metrics.map((m) => (
+            <div key={m.label}>
+              <dt className="text-[max(11px,0.75rem)] text-text-tertiary">{m.label}</dt>
+              <dd className="mt-1 text-[0.9375rem] font-medium tabular-nums text-text-primary">{m.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="border-t border-border pt-6">
+          <FollowUpSettings />
+        </div>
+        <div className="border-t border-border pt-6">
+          <HotelBoundsSection openByProperty={openByProperty} />
+        </div>
+        <DecisionFeed id="receipts" items={receiptFeed} summary={`${plural(stats.waiting, "receipt")} being collected · last: ${receiptFeed[0] ? `${receiptFeed[0].why}, ${formatAgentDay(receiptFeed[0].at)} ${formatAgentTime(receiptFeed[0].at)}` : "—"}`} />
+      </Card>
     </PageBody>
   );
 }

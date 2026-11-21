@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_FOLLOWUP_SETTINGS, localHour, type FollowUpSettings } from "@/lib/data/agents";
 import { batch, channelOrder, composeMessage, planPerson, policyNeedsReceipt, sendTime, shouldEscalate, statementClose, switchAfter, type AgentItem } from "@/lib/logic/receipt-agent";
 import { planFollowUps } from "@/lib/data/agent-plan";
+import { DEFAULT_BOUNDS, DEMO_BOUNDS, boundsFor, type HotelBounds } from "@/lib/logic/receipt-bounds";
 import type { ReplyProfile } from "@/lib/seed/reply-history";
 import { CARD_TRANSACTIONS } from "@/lib/seed/card";
 import { EXPENSES } from "@/lib/seed/expenses";
@@ -92,9 +93,10 @@ describe("urgency, escalation and stopping", () => {
   it("waits less before switching near statement close and for larger amounts", () => {
     const posted = Date.parse("2026-10-13T09:00:00-04:00");
     expect(switchAfter(400, posted, posted).wait).toBe(DAY);
-    expect(switchAfter(1500, posted, posted)).toMatchObject({ wait: 8 * HOUR, why: "Larger amount, $1,500.00" });
+    expect(switchAfter(1500, posted, posted)).toMatchObject({ wait: 8 * HOUR, why: "over $1,000.00, $1,500.00" });
     const late = Date.parse("2026-10-28T09:00:00-04:00");
-    expect(switchAfter(400, late, late)).toMatchObject({ wait: 6 * HOUR, why: "Statement closes Oct 31" });
+    expect(switchAfter(400, late, late)).toMatchObject({ wait: 6 * HOUR, why: "statement closes in 4 days" });
+    expect(switchAfter(400, late, late, DEFAULT_BOUNDS, "Strict at Midtown").why).toBe("Strict at Midtown · statement closes in 4 days");
   });
   it("escalates only near close after several unanswered messages", () => {
     expect(shouldEscalate(3, 2 * DAY, S)).toBe(true);
@@ -145,5 +147,78 @@ describe("autonomous vs fixed schedule", () => {
     expect(f.filter((x) => x.via === "forwarded").length).toBeGreaterThan(0);
     expect(f.some((x) => x.events.some((e) => e.why?.startsWith("One message for")))).toBe(true);
     for (const x of f) for (const e of x.events) expect(e.why ?? "").not.toMatch(/suggest|recommend|you should/i);
+  });
+});
+
+describe("each hotel's bounds (Update 5 §3)", () => {
+  const withBounds = (now: string, b: Partial<HotelBounds>, label = "Midtown") => ({ ...ctx(now), bounds: { ...DEFAULT_BOUNDS, ...b }, propertyLabel: label });
+  const posted = "2026-10-05T02:00:00-04:00"; // a 2am charge, well before close
+  const open = item({ postedAt: posted, amount: 412.18 });
+
+  it("Strict asks the same day, outside quiet hours, and says why", () => {
+    const [f] = planPerson([open], withBounds("2026-10-05T23:00:00-04:00", { leniency: "strict" }));
+    const first = f.events.find((e) => e.kind === "request")!;
+    expect(localHour(Date.parse(first.at))).toBe(7); // quiet hours end at 7am; Maria usually replies from 9
+    expect(first.why).toBe("Strict at Midtown · asks the same day");
+  });
+
+  it("Relaxed waits past the person's usual reply window", () => {
+    const [f] = planPerson([open], withBounds("2026-10-07T23:00:00-04:00", { leniency: "relaxed" }, "King Street"));
+    const first = f.events.find((e) => e.kind === "request")!;
+    expect(Date.parse(first.at)).toBeGreaterThan(Date.parse("2026-10-05T23:59:00-04:00"));
+    expect(first.why).toBe("Relaxed at King Street · waited past Maria's usual reply window");
+  });
+
+  it("keeps messages inside each leniency's weekly limit", () => {
+    const count = (b: Partial<HotelBounds>) => {
+      const [f] = planPerson([open], withBounds("2026-10-12T08:00:00-04:00", b));
+      const week = f.events.filter((e) => (e.kind === "request" || e.kind === "reminder") && Date.parse(e.at) > Date.parse("2026-10-12T08:00:00-04:00") - 7 * DAY);
+      return week.length;
+    };
+    expect(count({ leniency: "relaxed" })).toBeLessThanOrEqual(2);
+    expect(count({ leniency: "balanced" })).toBeLessThanOrEqual(S.maxPerWeek);
+    expect(count({ leniency: "strict" })).toBeGreaterThan(count({ leniency: "relaxed" }));
+    expect(count({ leniency: "strict" })).toBeLessThanOrEqual(7);
+  });
+
+  it("Strict reminds daily and cites the bound with the days to close", () => {
+    const [f] = planPerson([item({ postedAt: "2026-10-25T10:00:00-04:00" })], withBounds("2026-10-29T20:00:00-04:00", { leniency: "strict" }));
+    const reminders = f.events.filter((e) => e.kind === "reminder");
+    expect(reminders.length).toBeGreaterThanOrEqual(3);
+    for (let i = 1; i < reminders.length; i++) expect(Date.parse(reminders[i].at) - Date.parse(reminders[i - 1].at)).toBeLessThanOrEqual(DAY + HOUR);
+    expect(reminders.at(-1)!.why).toMatch(/^Strict at Midtown · statement closes in \d+ days?$/);
+  });
+
+  it("speeds up within the hotel's speed-up days and above its amount", () => {
+    const sent = Date.parse("2026-10-24T09:00:00-04:00"); // 7 days before close
+    expect(switchAfter(400, sent, sent, { ...DEFAULT_BOUNDS, speedUpDays: 5 }).wait).toBe(DAY);
+    expect(switchAfter(400, sent, sent, { ...DEFAULT_BOUNDS, speedUpDays: 8 }).wait).toBe(6 * HOUR);
+    expect(switchAfter(600, sent, sent, { ...DEFAULT_BOUNDS, chaseAbove: 500 }).wait).toBe(8 * HOUR);
+    expect(switchAfter(600, sent, sent, { ...DEFAULT_BOUNDS, chaseAbove: 1_000 }).wait).toBe(DAY);
+  });
+
+  it("escalates only inside each leniency's window", () => {
+    expect(shouldEscalate(3, 2 * DAY, S, { ...DEFAULT_BOUNDS, leniency: "relaxed" })).toBe(true);
+    expect(shouldEscalate(3, 2.4 * DAY, S, { ...DEFAULT_BOUNDS, leniency: "relaxed" })).toBe(false);
+    expect(shouldEscalate(2, 4 * DAY, S, { ...DEFAULT_BOUNDS, leniency: "strict" })).toBe(true);
+    expect(shouldEscalate(2, 4 * DAY, S, DEFAULT_BOUNDS)).toBe(false);
+  });
+
+  it("uses the hotel's escalation contact", () => {
+    const [f] = planPerson([item({ postedAt: "2026-09-20T10:00:00-04:00", received: true, scenario: "escalate" })], withBounds("2026-10-02T12:00:00-04:00", { escalateTo: "finance" }));
+    expect(f.events.find((e) => e.kind === "escalated")!.label).toBe("Let Amanda Yeung know");
+  });
+
+  it("the fixed schedule ignores leniency", () => {
+    const fixed = { ...S, mode: "fixed" as const };
+    const strict = planFollowUps(CARD_TRANSACTIONS, EXPENSES, { settings: fixed, bounds: { group: { ...DEFAULT_BOUNDS, leniency: "strict" }, byProperty: {} } });
+    const relaxed = planFollowUps(CARD_TRANSACTIONS, EXPENSES, { settings: fixed, bounds: { group: { ...DEFAULT_BOUNDS, leniency: "relaxed" }, byProperty: {} } });
+    expect(strict.map((f) => f.events.map((e) => e.at).join())).toEqual(relaxed.map((f) => f.events.map((e) => e.at).join()));
+  });
+
+  it("the demo has Midtown Strict and King Street Relaxed", () => {
+    expect(boundsFor(DEMO_BOUNDS, "NYC-MID").leniency).toBe("strict");
+    expect(boundsFor(DEMO_BOUNDS, "CHS-KNG").leniency).toBe("relaxed");
+    expect(boundsFor(DEMO_BOUNDS, "SEA-PKE").leniency).toBe("balanced");
   });
 });

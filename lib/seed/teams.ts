@@ -1,7 +1,7 @@
 import type { Department } from "@/lib/types";
 
 // The hotel's own teams (Settings › Departments), separate from USALI.
-// Each has a default USALI department, which the coding agent uses for its
+// Each has a default USALI department, which the coding rules use for its
 // members' card charges. Seeded from cardholder and user titles.
 
 export type Team = { id: string; name: string; defaultDept: Department; custom?: boolean };
