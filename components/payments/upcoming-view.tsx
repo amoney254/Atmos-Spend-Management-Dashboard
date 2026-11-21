@@ -10,14 +10,16 @@ import { addDays } from "@/lib/dates";
 import { TODAY } from "@/lib/seed/now";
 import { formatCurrency, formatDate, money } from "@/lib/format";
 import { sum } from "@/lib/data/bills";
-import { useRepayments, useScheduledFlows } from "@/lib/stores/derived";
+import { useMemo } from "react";
+import { useCardBalance, useFlexPaySummary, useRepayments } from "@/lib/stores/derived";
+import { useBills } from "@/lib/stores/billpay-store";
+import { cashOutFlows } from "@/lib/data/cash";
 import { startOfWeek } from "@/lib/dates";
 import { formatWeekday } from "@/lib/format";
 import { CardTitle } from "@/components/primitives/card";
 import { PhotoLegend, PhotoTile } from "@/components/primitives/photo-tile";
 import { CapsuleColumns, INK, LAVENDER, SegmentBar } from "@/components/charts/grammar";
 
-const CASH_OUT_KINDS = ["bill", "flexpay-repayment", "card-autopay"];
 const compactK = (v: number) => formatCurrency(v, { compact: true }).replace(/K$/, "k");
 import { useAutopay } from "@/lib/stores/payments-store";
 import { RepaymentsTable } from "./repayments-table";
@@ -31,13 +33,17 @@ export function UpcomingView() {
   const card = cardLines.length ? { amount: sum(cardLines.map((r) => r.amount)), dueDate: cardLines[0].dueDate, reference: cardLines[0].reference } : undefined;
   const flexRows = rows.filter((r) => r.kind === "flexpay");
   const flex30 = in30.filter((r) => r.kind === "flexpay");
-  // Mon–Fri of this week: ACH bills, FlexPay repayments and card autopay leaving the virtual accounts.
-  const flows = useScheduledFlows();
+  // Mon–Fri of this week: ACH invoices, FlexPay repayments and the card statement leaving the
+  // virtual accounts, from the same flows as Payments Out and the Overview (lib/data/cash.ts).
+  const bills = useBills();
+  const { loans } = useFlexPaySummary();
+  const balance = useCardBalance();
+  const flows = useMemo(() => cashOutFlows(bills, loans, { amount: balance.balance, dueDate: balance.paysOn, shareByProperty: balance.shareByProperty }), [bills, loans, balance]);
   const monday = startOfWeek(TODAY);
   const week = Array.from({ length: 5 }, (_, i) => {
     const date = addDays(monday, i);
-    const out = flows.filter((f) => f.direction === "out" && CASH_OUT_KINDS.includes(f.kind) && f.date === date);
-    return { date, amount: sum(out.map((f) => f.amount)), count: out.length, ach: sum(out.filter((f) => f.kind === "bill").map((f) => f.amount)) };
+    const out = flows.filter((f) => f.date === date);
+    return { date, amount: sum(out.map((f) => f.amount)), count: out.length, ach: sum(out.filter((f) => f.kind === "ach").map((f) => f.amount)) };
   });
   const weekTotal = sum(week.map((d) => d.amount));
   const weekCount = week.reduce((n, d) => n + d.count, 0);

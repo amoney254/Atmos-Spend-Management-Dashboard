@@ -18,20 +18,19 @@ import { useQueryState } from "@/hooks/use-query-state";
 import { useSimulatedLoading } from "@/hooks/use-simulated-loading";
 import { formatCurrency, formatDate, money } from "@/lib/format";
 import { FLEXPAY_LIMIT } from "@/lib/config/credit";
-import { weeklyCashOut } from "@/lib/data/cash";
+import { cashOutByOwner, cashOutFlows, type CashWeek, type Owner } from "@/lib/data/cash";
+import { ByPropertyCash, type PropertyCashRow } from "./by-property-cash";
 import { CapsuleColumns, LAVENDER, Legend, ORANGE } from "@/components/charts/grammar";
 import { Card, CardTitle } from "@/components/primitives/card";
 import { LEDGER_STATUS_LABEL, RETURN_CODES } from "@/lib/data/ledger";
 import { METHOD_LABEL, billInScope, sum } from "@/lib/data/bills";
 import { PROPERTIES } from "@/lib/data/properties";
-import { useBills } from "@/lib/stores/billpay-store";
-import { useCardBalance, useFlexPaySummary, useLedger, useScheduledFlows } from "@/lib/stores/derived";
-import { addDays } from "@/lib/dates";
-import { TODAY } from "@/lib/seed/now";
+import { useBills, useVendors } from "@/lib/stores/billpay-store";
+import { useCardBalance, useFlexPaySummary, useLedger } from "@/lib/stores/derived";
 import { useVirtualAccounts } from "@/lib/stores/payments-store";
 import { accountLabel } from "@/lib/data/banking";
 import { virtualAccountId } from "@/lib/logic/routing";
-import type { Bill, LedgerEntry, LedgerStatus } from "@/lib/types";
+import type { Bill, LedgerEntry, LedgerStatus, PropertyCode } from "@/lib/types";
 import { RetryModal } from "./detail/bill-detail-view";
 
 const TABS: LedgerStatus[] = ["scheduled", "processing", "sent", "settled", "failed", "returned"];
@@ -53,15 +52,26 @@ export function PaymentsOutView() {
   const ledger = useLedger();
   const card = useCardBalance();
   const accounts = useVirtualAccounts();
-  const flows = useScheduledFlows();
   const { loans, available } = useFlexPaySummary();
-  const { scope } = usePropertyScope();
+  const { scope, setScope } = usePropertyScope();
   const [tab, setTab] = useQueryState<LedgerStatus>("tab", "scheduled", TABS);
   const [retry, setRetry] = useState<Bill | null>(null);
 
   const billById = useMemo(() => new Map(bills.map((b) => [b.id, b])), [bills]);
-  const weeks = useMemo(() => weeklyCashOut(bills, loans, { amount: card.balance, dueDate: card.paysOn, shareByProperty: card.shareByProperty }, scope, 6), [bills, loans, card, scope]);
+  // Everything on this page is by the Operating account that pays it (lib/data/cash.ts).
+  const vendors = useVendors();
+  const flows = useMemo(() => cashOutFlows(bills, loans, { amount: card.balance, dueDate: card.paysOn, shareByProperty: card.shareByProperty }, vendors), [bills, loans, card, vendors]);
+  const owners = useMemo<Owner[]>(() => (scope ? [scope as PropertyCode] : [...PROPERTIES.map((p) => p.code), "GROUP"]), [scope]);
+  const six = useMemo(() => cashOutByOwner(flows, owners, 6), [flows, owners]);
+  const weeks: CashWeek[] = six[0].weeks.map((w, i) => {
+    const part = (k: "ach" | "flexpayRepayments" | "cardStatement") => Math.round(six.reduce((s, o) => s + o.weeks[i][k] * 100, 0)) / 100;
+    const ach = part("ach");
+    const flexpayRepayments = part("flexpayRepayments");
+    const cardStatement = part("cardStatement");
+    return { weekStart: w.weekStart, weekEnd: w.weekEnd, ach, flexpayRepayments, cardStatement, cashOut: Math.round((ach + flexpayRepayments + cardStatement) * 100) / 100 };
+  });
   const four = weeks.slice(0, 4);
+  const byOwner = useMemo(() => cashOutByOwner(flows, owners, 4), [flows, owners]);
 
   const rows = useMemo(
     () =>
@@ -134,18 +144,12 @@ export function PaymentsOutView() {
     },
   ];
 
-  // Cash out by the account that pays it: bills, FlexPay repayments and card autopay over the next 4 weeks.
-  const end4 = addDays(TODAY, 27);
-  const outFrom = (ids: string[]) => sum(flows.filter((f) => ids.includes(f.virtualAccountId) && f.direction === "out" && f.kind !== "transfer" && f.kind !== "payroll-run" && f.date >= TODAY && f.date <= end4).map((f) => f.amount));
-  const byProperty = PROPERTIES.filter((p) => !scope || p.code === scope).map((p) => {
-    const balance = (purpose: "operating" | "payroll" | "reserve") => accounts.find((a) => a.id === virtualAccountId(purpose, p.code))?.balance ?? 0;
-    const opOut = outFrom([virtualAccountId("operating", p.code)]);
-    const out = opOut + outFrom([virtualAccountId("reserve", p.code)]);
-    void opOut;
-    return { p, operating: balance("operating"), payroll: balance("payroll"), reserve: balance("reserve"), out };
-  });
   const inScope = accounts.filter((a) => !scope || a.propertyCode === scope);
   const cashBy = (purpose: "operating" | "payroll" | "reserve") => sum(inScope.filter((a) => a.purpose === purpose).map((a) => a.balance));
+  const byPropertyRows: PropertyCashRow[] = byOwner.map((o) => {
+    const balance = (purpose: "operating" | "payroll" | "reserve") => accounts.find((a) => a.id === virtualAccountId(purpose, o.owner))?.balance ?? 0;
+    return { ...o, operating: balance("operating"), payroll: balance("payroll"), reserve: balance("reserve") };
+  });
 
   const cashOut4 = sum(four.map((w) => w.cashOut));
 
@@ -156,7 +160,7 @@ export function PaymentsOutView() {
         <SkeletonTiles />
       ) : (
         <StatRow>
-          <StatTile label="Cash on hand" value={formatCurrency(sum(inScope.map((a) => a.balance)), { compact: true })} caption={`Operating ${formatCurrency(cashBy("operating"), { compact: true })} · Payroll ${formatCurrency(cashBy("payroll"), { compact: true })} · Reserve ${formatCurrency(cashBy("reserve"), { compact: true })}`} />
+          <StatTile label="Cash on hand" value={formatCurrency(cashBy("operating"), { compact: true })} caption={`Operating accounts · Payroll ${formatCurrency(cashBy("payroll"), { compact: true })} · Reserve ${formatCurrency(cashBy("reserve"), { compact: true })} held apart`} />
           <StatTile label="Cash out next 4 weeks" value={formatCurrency(cashOut4, { compact: true })} caption={`ACH ${formatCurrency(sum(four.map((w) => w.ach)), { compact: true })} · FlexPay ${formatCurrency(sum(four.map((w) => w.flexpayRepayments)), { compact: true })} · card ${formatCurrency(sum(four.map((w) => w.cardStatement)), { compact: true })}`} />
           <StatTile label="FlexPay available" value={formatCurrency(available, { compact: true })} caption={`of ${formatCurrency(FLEXPAY_LIMIT)}`}>
             <UsageBar used={FLEXPAY_LIMIT - available} limit={FLEXPAY_LIMIT} size="sm" ariaLabel="FlexPay outstanding against the FlexPay limit" />
@@ -164,6 +168,7 @@ export function PaymentsOutView() {
         </StatRow>
       )}
 
+      <div id="payments-ledger" className="scroll-mt-24" />
       <PageTabs tabs={TABS.filter((t) => (t !== "failed" && t !== "returned") || counts[t] > 0 || tab === t).map((t) => ({ id: t, label: LEDGER_STATUS_LABEL[t], count: counts[t], countTone: t === "failed" ? "negative" : "neutral" }))} active={tab} onChange={setTab} />
 
       {counts[tab] === 0 && !loading ? (
@@ -210,33 +215,11 @@ export function PaymentsOutView() {
         <p className="mt-4 text-[max(11px,0.75rem)] text-text-tertiary">FlexPay invoices count when you repay them, not when the vendor is paid.</p>
       </Card>
 
-      <Card className="p-0">
-        <SectionHeader title="By property, next 4 weeks" description="Virtual account balances from the bank feed, and cash out by the account that pays it." />
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-[0.8125rem]">
-            <thead>
-              <tr className="border-b border-border text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
-                <th scope="col" className="px-4 py-2.5 font-medium">Property</th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">Operating</th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">Payroll</th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">Reserve</th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">Cash out next 4 weeks</th>
-              </tr>
-            </thead>
-            <tbody>
-              {byProperty.map((r) => (
-                <tr key={r.p.code} className="border-b border-border" style={{ height: "2.75rem" }}>
-                  <td className="px-4 text-text-primary">{r.p.name}</td>
-                  <td className="px-4 text-right tabular-nums">{money(r.operating)}</td>
-                  <td className="px-4 text-right tabular-nums">{money(r.payroll)}</td>
-                  <td className="px-4 text-right tabular-nums">{money(r.reserve)}</td>
-                  <td className="px-4 text-right tabular-nums">{money(r.out)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+      <ByPropertyCash rows={byPropertyRows} onOpen={(code: PropertyCode) => {
+        setScope(code);
+        const el = document.getElementById("payments-ledger");
+        if (el && typeof el.scrollIntoView === "function") el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }} />
 
       {retry && <RetryModal bill={retry} open onClose={() => setRetry(null)} />}
     </PageBody>

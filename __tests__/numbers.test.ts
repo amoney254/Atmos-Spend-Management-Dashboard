@@ -19,6 +19,7 @@ import { CURRENT_USER_ID } from "@/lib/data/users";
 import { receiptAgentStats, median } from "@/lib/data/agents";
 import { planFollowUps } from "@/lib/data/agent-plan";
 import { useCardBalance } from "@/lib/stores/derived";
+import { cashOutByOwner, cashOutFlows, weeklyCashOut } from "@/lib/data/cash";
 import { autopayDate, statementDue } from "@/lib/logic/statement-dates";
 import { addDays } from "@/lib/dates";
 import { TODAY } from "@/lib/seed/now";
@@ -150,6 +151,24 @@ describe("4. FlexPay and bank balances", () => {
       expect(a.balance / run).toBeGreaterThanOrEqual(0.9);
       expect(a.balance / run).toBeLessThanOrEqual(1.2);
     }
+  });
+});
+
+describe("4b. cash out agrees everywhere", () => {
+  it("Overview weekly chart, Payments Out tiles and chart, and the by-property totals are one figure", () => {
+    const { result } = renderHook(() => useCardBalance());
+    const loans = loansFromBills(BILLS);
+    const due = { amount: result.current.balance, dueDate: result.current.paysOn, shareByProperty: result.current.shareByProperty };
+    const owners = [...PROPERTIES.map((p) => p.code), "GROUP" as const];
+    const byOwner = cashOutByOwner(cashOutFlows(BILLS, loans, due), owners, 4);
+    const weeks = weeklyCashOut(BILLS, loans, due, null, 6).slice(0, 4);
+    expect(cents(byOwner.map((o) => o.total))).toBe(cents(weeks.map((w) => w.cashOut)));
+    for (const w of weeks) expect(toCents(w.cashOut)).toBe(toCents(w.ach) + toCents(w.flexpayRepayments) + toCents(w.cardStatement));
+    // With a property scope, each property's share sums back to the group (allocated invoices split by share).
+    const scoped = PROPERTIES.map((p) => weeklyCashOut(BILLS, loans, due, p.code, 4));
+    const groupOnly = byOwner.find((o) => o.owner === "GROUP")!;
+    void groupOnly;
+    for (let i = 0; i < 4; i++) expect(Math.abs(cents(scoped.map((s) => s[i].cashOut)) - toCents(weeks[i].cashOut))).toBeLessThanOrEqual(PROPERTIES.length);
   });
 });
 

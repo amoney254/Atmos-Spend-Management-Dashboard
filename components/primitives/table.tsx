@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { ArrowDown, ArrowRight, ArrowUp, ChevronRight, ChevronsUpDown, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatNumber } from "@/lib/format";
@@ -61,6 +61,8 @@ export function DataTable<T>({
   loading = false,
   ariaLabel,
   footer,
+  expandedKeys,
+  renderExpanded,
 }: {
   columns: Column<T>[];
   data: T[];
@@ -76,6 +78,9 @@ export function DataTable<T>({
   rowKey: (row: T) => string;
   /** A sticky total row, one cell per column (keyed like the columns). */
   footer?: Record<string, React.ReactNode>;
+  /** Rows shown expanded: `renderExpanded` draws a full-width row under each. */
+  expandedKeys?: Set<string>;
+  renderExpanded?: (row: T) => React.ReactNode;
   /** Optional per-row className hook (e.g. tint a failed row). */
   rowClassName?: (row: T) => string | undefined;
   emptyMessage?: string;
@@ -255,9 +260,12 @@ export function DataTable<T>({
                 const key = rowKey(row);
                 const canSelect = isRowSelectable ? isRowSelectable(row) : true;
                 const selected = selection.has(key);
+                const expanded = !!renderExpanded && !!expandedKeys?.has(key);
                 return (
+                  <Fragment key={key}>
                   <tr
-                    key={key}
+                    data-row-key={key}
+                    aria-expanded={renderExpanded ? expanded : undefined}
                     onClick={() => onRowClick?.(row)}
                     onKeyDown={(e) => {
                       if (onRowClick && (e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) {
@@ -298,6 +306,14 @@ export function DataTable<T>({
                       </td>
                     )}
                   </tr>
+                  {expanded && (
+                    <tr data-expanded-row={key}>
+                      <td colSpan={colCount} className="border-b border-border bg-bg/60 px-4 py-4">
+                        {renderExpanded!(row)}
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
                 );
               })}
           </tbody>
