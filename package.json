@@ -7,17 +7,25 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:seed:generate": "tsx scripts/db/generate-seed.ts",
+    "db:start": "npm run db:seed:generate && supabase start",
+    "db:reset": "npm run db:seed:generate && supabase db reset",
+    "db:types": "supabase gen types typescript --local --schema spend > lib/db/types.generated.ts"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.119.2",
     "clsx": "^2.1.1",
     "lucide-react": "^1.24.0",
     "next": "16.2.10",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "recharts": "^3.9.2"
+    "recharts": "^3.9.2",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
@@ -30,7 +38,9 @@
     "eslint-config-next": "16.2.10",
     "jsdom": "^30.0.1",
     "pngjs": "^7.0.0",
+    "supabase": "^3.4.0",
     "tailwindcss": "^4",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^4.1.11"
   }
