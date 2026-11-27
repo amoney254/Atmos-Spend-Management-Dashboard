@@ -35,6 +35,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", handleKey);
   }, []);
 
+  // Sign-in screens sit on the wallpaper without the app window and nav.
+  if (pathname === "/login" || pathname?.startsWith("/login/")) {
+    return (
+      <>
+        {children}
+        <ToastStack toasts={toasts} />
+      </>
+    );
+  }
+
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-surface-elevated focus:px-4 focus:py-2 focus:text-[0.8125rem] focus:shadow-pop">

@@ -21,7 +21,8 @@ import { DRAFT_FIELD_LABEL, draftCompleteness, missingRequiredFields } from "@/l
 import { canApprove, cannotApproveReason } from "@/lib/logic/approvals";
 import { canCancelBefore, earliestPayDate } from "@/lib/logic/business-days";
 import { customSplitsValid } from "@/lib/logic/allocation";
-import { approveBill, cancelBillPayment, resubmitBill, retryBillPayment, setBillPayment, submitDraft, updateDraft, useBill, useBills, useVendors } from "@/lib/stores/billpay-store";
+import { approveInvoice } from "@/lib/stores/invoice-decisions";
+import { cancelBillPayment, resubmitBill, retryBillPayment, setBillPayment, submitDraft, updateDraft, useBill, useBills, useVendors } from "@/lib/stores/billpay-store";
 import { useFlexPaySummary, usePayCheck } from "@/lib/stores/derived";
 import { flexPayRoomsForBill } from "@/lib/data/flexpay";
 import { problemsFor, usePostingProblems, useSage } from "@/lib/stores/sage-store";
@@ -93,7 +94,7 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
       setModal(null);
       return;
     }
-    const outcome = approveBill(bill.id, CURRENT_USER_ID);
+    const outcome = approveInvoice(bill.id, CURRENT_USER_ID);
     toast(approvalToast(outcome, vendor?.name ?? "the vendor"));
     setModal(null);
   }

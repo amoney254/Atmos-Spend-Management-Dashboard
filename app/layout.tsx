@@ -3,6 +3,7 @@ import "./globals.css";
 import { AppShell } from "@/components/layout/app-shell";
 import { Backdrop } from "@/components/layout/backdrop";
 import { HEAD_SCRIPT } from "@/lib/appearance";
+import { DataBoundary } from "@/components/data/data-boundary";
 
 const TITLE = "ΛTMOS Dashboard";
 const DESCRIPTION = "Invoices, payments, card and credit for Hotelify Group.";
@@ -33,7 +34,9 @@ export default function RootLayout({
       </head>
       <body className="text-text-primary">
         <Backdrop />
-        <AppShell>{children}</AppShell>
+        <DataBoundary>
+          <AppShell>{children}</AppShell>
+        </DataBoundary>
       </body>
     </html>
   );
