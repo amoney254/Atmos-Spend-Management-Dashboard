@@ -12,6 +12,9 @@ import { toast } from "@/lib/stores/toast-store";
 import { Avatar } from "@/components/primitives/avatar";
 import { cn } from "@/lib/utils";
 import { ACCOUNT_NAV, HOME_HREF } from "./nav-config";
+import { useViewer } from "@/components/data/viewer-context";
+import { AUTH_REQUIRED } from "@/lib/env";
+import { signOutAction } from "@/lib/auth/actions";
 
 export { HOME_HREF };
 
@@ -24,6 +27,8 @@ const STACK = [CURRENT_USER, ...USERS.filter((u) => u.id !== CURRENT_USER_ID && 
 
 export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const router = useRouter();
+  const viewer = useViewer();
+  const me = { name: viewer?.name ?? CURRENT_USER.name, subtitle: viewer ? `${viewer.title || viewer.role} · ${viewer.companyName}` : "Regional Controller · Hotelify Group" };
   const notifications = useBellNotifications(CURRENT_USER_ID);
   const total = notifications.filter((n) => !n.read).length;
   const [avatarOpen, setAvatarOpen] = useState(false);
@@ -64,7 +69,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
           onClick={() => setAvatarOpen((o) => !o)}
           aria-expanded={avatarOpen}
           aria-haspopup="menu"
-          aria-label={`Account menu for ${CURRENT_USER.name}`}
+          aria-label={`Account menu for ${me.name}`}
           className={cn("avatar-stack flex h-9 items-center rounded-full px-0.5", FOCUS)}
         >
           {STACK.map((u, i) => (
@@ -79,10 +84,10 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
             <div className="fixed inset-0 z-30" onClick={() => setAvatarOpen(false)} />
             <div className={cn(MENU, "w-64 p-1.5")} role="menu">
               <div className="flex items-center gap-3 px-3 pb-3 pt-2.5">
-                <Avatar name={CURRENT_USER.name} size="lg" />
+                <Avatar name={me.name} size="lg" />
                 <div className="min-w-0">
-                  <p className="truncate text-[0.875rem] font-medium text-text-primary">{CURRENT_USER.name}</p>
-                  <p className="truncate text-[max(11px,0.75rem)] text-text-tertiary">Regional Controller · Hotelify Group</p>
+                  <p className="truncate text-[0.875rem] font-medium text-text-primary">{me.name}</p>
+                  <p className="truncate text-[max(11px,0.75rem)] text-text-tertiary">{me.subtitle}</p>
                 </div>
               </div>
               <div className="mx-1.5 mb-1.5 h-px bg-border" />
@@ -98,6 +103,10 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
                 role="menuitem"
                 onClick={() => {
                   setAvatarOpen(false);
+                  if (AUTH_REQUIRED) {
+                    void signOutAction();
+                    return;
+                  }
                   toast("Signed out. This demo keeps you signed in.");
                   router.push(HOME_HREF);
                 }}
