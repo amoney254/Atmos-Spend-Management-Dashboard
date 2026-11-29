@@ -128,8 +128,8 @@ describe("writes", () => {
 
   it("an AP clerk can draft an invoice but not insert one as already approved", async () => {
     const c = "(select id from spend.companies where slug = 'hotelify-group')";
-    await asUser(db, jordan, (tx) => tx.query(`insert into spend.invoices (company_id, department, subtotal_cents, total_cents, invoice_date, due_date, period) values (${c}, 'fnb', 1000, 1000, '2026-11-01', '2026-11-30', '2026-11')`));
-    await expect(asUser(db, jordan, (tx) => tx.query(`insert into spend.invoices (company_id, department, subtotal_cents, total_cents, invoice_date, due_date, period, status) values (${c}, 'fnb', 1000, 1000, '2026-11-01', '2026-11-30', '2026-11', 'scheduled')`))).rejects.toThrow(/row-level security/);
+    await asUser(db, jordan, (tx) => tx.query(`insert into spend.invoices (company_id, department, subtotal_cents, total_cents, invoice_date, due_date, period, created_by) values (${c}, 'fnb', 1000, 1000, '2026-11-01', '2026-11-30', '2026-11', $1)`, [memberId("u-jordan")]));
+    await expect(asUser(db, jordan, (tx) => tx.query(`insert into spend.invoices (company_id, department, subtotal_cents, total_cents, invoice_date, due_date, period, status, created_by) values (${c}, 'fnb', 1000, 1000, '2026-11-01', '2026-11-30', '2026-11', 'scheduled', $1)`, [memberId("u-jordan")]))).rejects.toThrow(/row-level security/);
     await expect(asUser(db, nina, (tx) => tx.query(`insert into spend.invoices (company_id, department, subtotal_cents, total_cents, invoice_date, due_date, period) values (${c}, 'fnb', 1000, 1000, '2026-11-01', '2026-11-30', '2026-11')`))).rejects.toThrow(/row-level security/);
   });
 });
@@ -143,7 +143,9 @@ describe("spend.decide_invoice", () => {
   });
 
   it("only the member whose turn it is can decide", async () => {
-    await expect(decide({ ...dana, aal: "aal2" }, "B-1001", "approved")).rejects.toThrow(/not waiting on you/);
+    // Dana approved step 0 of B-1001 already; step 1 is Amanda's.
+    await expect(decide({ ...dana, aal: "aal2" }, "B-1001", "approved")).rejects.toThrow(/already approved/);
+    await expect(decide({ ...amanda, aal: "aal2" }, "B-4931", "approved")).rejects.toThrow(/not waiting on you/);
     await expect(decide({ ...nina, aal: "aal2" }, "B-1001", "approved")).rejects.toThrow(/cannot approve/);
   });
 
@@ -178,16 +180,24 @@ describe("spend.decide_invoice", () => {
   });
 
   it("sending back needs a note and records it", async () => {
-    await expect(decide({ ...dana, aal: "aal2" }, "B-4657", "sent_back", "  ")).rejects.toThrow(/note is required/);
-    expect(await decide({ ...dana, aal: "aal2" }, "B-4657", "sent_back", "Wrong outlet")).toMatchObject({ status: "sent_back" });
-    const r = await db.query<{ note: string; decision: string }>("select note, decision from spend.approvals where invoice_id = $1", [invoiceId("B-4657")]);
+    // A fresh Midtown invoice drafted by Jordan and submitted: Dana (the GM) is step 0.
+    const id = (await asUser(db, jordan, (tx) => tx.query<{ id: string }>(
+      `insert into spend.invoices (company_id, vendor_id, property_id, department, subtotal_cents, total_cents, invoice_date, due_date, period, created_by)
+       select p.company_id, (select v.id from spend.vendors v where v.company_id = p.company_id order by v.seed_key limit 1), p.id, 'fnb', 5000, 5000, '2026-11-01', '2026-11-30', '2026-11', $1
+         from spend.properties p where p.code = 'NYC-MID' returning id`, [memberId("u-jordan")]))).rows[0].id;
+    const submitted = await asUser(db, jordan, async (tx) => (await tx.query<{ r: { approval_chain: string[] } }>("select spend.submit_invoice($1) as r", [id])).rows[0].r);
+    expect(submitted.approval_chain[0]).toBe(memberId("u-dana"));
+    const sendBack = (note: string) => asUser(db, { ...dana, aal: "aal2" }, async (tx) => (await tx.query<{ r: { status: string } }>("select spend.decide_invoice($1, 'sent_back', $2, null) as r", [id, note])).rows[0].r);
+    await expect(sendBack("  ")).rejects.toThrow(/note is required/);
+    expect(await sendBack("Wrong outlet")).toMatchObject({ status: "sent_back" });
+    const r = await db.query<{ note: string; decision: string }>("select note, decision from spend.approvals where invoice_id = $1", [id]);
     expect(r.rows).toEqual([{ note: "Wrong outlet", decision: "sent_back" }]);
   });
 
   it("claim_invites links an invited member to the user with that email", async () => {
     const c = "(select id from spend.companies where slug = 'hotelify-group')";
     await db.query(`insert into spend.members (company_id, name, email, role, status) values (${c}, 'New Clerk', 'new.clerk@hotelify.com', 'ap_clerk', 'invited')`);
-    await db.query("insert into auth.users (id, email) values ('00000000-0000-4000-8000-000000000003', 'new.clerk@hotelify.com')");
+    await db.query("insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-4000-8000-000000000003', 'new.clerk@hotelify.com', now())");
     const claimed = await asUser(db, { sub: "00000000-0000-4000-8000-000000000003", email: "new.clerk@hotelify.com" }, async (tx) => (await tx.query<{ n: number }>("select spend.claim_invites() as n")).rows[0].n);
     expect(claimed).toBe(1);
     // Now a member: sees teammates, but no invoices until given properties.

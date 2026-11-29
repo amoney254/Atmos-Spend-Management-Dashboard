@@ -164,14 +164,48 @@ App-facing functions (`20261127000800_spend_api.sql`):
 - `spend.my_memberships()`: role, property codes, approval limit and
   `requires_mfa` for the signed-in user.
 - `spend.claim_invites()`: links invited `members` rows to the user with that
-  verified email. Called after every sign-in.
+  email. Called after every sign-in. Since `20261129000100` it reads the
+  email from `auth.users` and only when `email_confirmed_at` is set (the JWT
+  claim alone is not trusted).
 - `spend.decide_invoice(invoice, 'approved'|'sent_back', note, via)`: the only
   way to approve. Writes one `approvals` row and one audit entry, moves the
   invoice to `scheduled` after the last step or to `sent_back`.
 
 Roles (`spend.roles`, seeded per company): Admin, CFO, Regional Controller and
 AP Manager approve and pay; General Manager approves; AP Clerk and Department
-Head draft; Viewer reads. `requires_mfa = can_approve or can_pay`.
+Head draft; Viewer reads. `requires_mfa = can_approve or can_pay`, and
+`my_memberships()` also reports `requires_mfa` for any role that manages
+settings.
+
+### Security fixes from the PR #2 review (`20261129000100_spend_security_fixes.sql`)
+
+- **Settings need MFA and checked functions.** `members`, `member_properties`,
+  `roles` and `approval_rules` have no direct INSERT/UPDATE for
+  `authenticated`. Changes go through `spend.invite_member`,
+  `update_member_access`, `set_member_status`, `update_role` and
+  `save_approval_rule`, which all require a settings manager on an **aal2**
+  session (`mfa_required` otherwise), block edits to your own access or your
+  own role, keep admin grants (and `can_manage_settings`) admin-only, and
+  write a semantic audit entry. `companies`, `properties`, `policies` and
+  `usali_mappings` keep direct writes, now with `and spend.mfa_verified()` in
+  the policy.
+- **Invites need a confirmed email** (see `claim_invites()` above), and
+  sign-up is off (see [Auth settings for the hosted
+  project](#auth-settings-for-the-hosted-project)).
+- **No self-approval.** `invoices_insert` requires `created_by =` the caller's
+  member id, an empty `approval_chain` and round 1. `spend.submit_invoice()`
+  computes the chain on the server from `approval_rules`
+  (`spend.resolve_approval_chain`, a port of `resolveApprovalChain` in
+  `lib/logic/approvals.ts`) and never includes the creator: a GM step falls
+  back to the AP Manager when the GM created the invoice; other steps skip
+  the creator. `decide_invoice` refuses the creator and anyone who already
+  approved in the current round.
+- **Resubmitting starts a new round** (`submit_invoice` on a `sent_back`
+  invoice bumps `approval_round`), so earlier approvals don't skip steps. The
+  round is bumped on resubmit rather than on send-back so the UI still shows
+  the send-back note in the round it happened.
+- Only roles with `can_create_invoices` add line items; indexes on every
+  single-column foreign key in `spend`; `sync_log` can't be truncated.
 
 ## Auth
 
@@ -189,6 +223,23 @@ Head draft; Viewer reads. `requires_mfa = can_approve or can_pay`.
   person signs in with that email and is linked by `claim_invites()`. See
   [Decisions](#decisions-phase-2-confirmed-by-samarth-2026-11-28): invite-only
   is confirmed, companies have many members, one company per user for now.
+- Settings managers (`can_manage_settings`) must use MFA too: every settings
+  write needs an aal2 session.
+
+### Auth settings for the hosted project
+
+`supabase/config.jsonc` only configures the local stack. Set these by hand
+in the hosted project (Dashboard → Authentication) before real users sign in:
+
+1. **Sign In / Providers → Allow new users to sign up: off**
+   (`enable_signup: false` locally). Invites still work: the server uses the
+   admin invite API (`lib/server/invite-email.ts`), which isn't affected.
+2. **Email provider → Confirm email: on** (`enable_confirmations: true`
+   locally). `claim_invites()` ignores users whose `email_confirmed_at` is
+   null; accepting the invite link confirms the address.
+3. If Google sign-in is enabled, keep sign-up off there too (the same switch
+   covers OAuth): a Google account can only sign in once an invite created
+   its user.
 
 ### Google OAuth setup (needs a human)
 
@@ -281,12 +332,14 @@ Not done in phase 1. When ready:
    against `lib/db/types.ts`, replace.
 7. Set `NEXT_PUBLIC_DATA_SOURCE=supabase` in the deployment, and
    `SUPABASE_SECRET_KEY` (server env only) if invite emails should go out.
-8. **Invite email template** (Authentication → Emails → *Invite user*):
+8. **Auth settings**: sign-up off, email confirmations on (see [Auth settings
+   for the hosted project](#auth-settings-for-the-hosted-project)).
+9. **Invite email template** (Authentication → Emails → *Invite user*):
    Supabase can't use PKCE for admin invites, so point the link at the app's
    callback with a token hash instead of `{{ .ConfirmationURL }}`:
    `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=invite&next=/overview`
    (the callback verifies it, sets the session and claims the invite).
-9. Check Storage → `receipts` exists and is **private** (the migration
+10. Check Storage → `receipts` exists and is **private** (the migration
    creates it; skip if your project manages buckets elsewhere).
 
 ## What's real vs still seeded
@@ -350,10 +403,12 @@ Built so each is easy to change; 3 and 4 still need an answer:
 2. **One company per user, no switcher** — confirmed for now (see
    Decisions). To change: drop the company pick in `claim_invites()` and
    choose among `my_memberships()`.
-3. **The app decides the approval chain on submit** (`chainForBill` in
-   `lib/stores/billpay-store.ts`); `spend.decide_invoice` enforces the chain
-   it's given. Later: a `spend.submit_invoice()` that computes the chain from
-   `approval_rules` in SQL, so a client can't pick its own approvers.
+3. **The server decides the approval chain** (`spend.submit_invoice()`,
+   since `20261129000100`). The UI still previews and, in seed mode, applies
+   the chain with `chainForBill` in `lib/stores/billpay-store.ts`; submitting
+   in supabase mode isn't wired to `submit_invoice` yet (submission is still
+   store-only). The SQL and TS resolvers differ in two ways on purpose: SQL
+   leaves out the creator and people whose role can't approve.
 4. **Cash back shows 2% in the UI.** Rates are stored per transaction
    (`card_transactions.cashback_rate_bps`) and the UI reads them from data;
    the rule lives in `lib/config/rewards.ts`. AK's rule (2.2% hotel operating
@@ -389,6 +444,6 @@ Built so each is easy to change; 3 and 4 still need an answer:
 5. Move the remaining stores to repositories area by area (payments,
    accounting, credit, vendors, workflows); drop `lib/seed` from the client
    bundle.
-6. Submit/resubmit invoices through SQL functions that compute the approval
-   chain server-side from `approval_rules`.
+6. Wire the UI's submit/resubmit to `spend.submit_invoice()` and the
+   Workflows editor to `spend.save_approval_rule()` (the SQL is done).
 7. SSO (SAML) for larger customers.

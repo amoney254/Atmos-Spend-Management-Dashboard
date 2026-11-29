@@ -40,7 +40,7 @@ describe("member admin", () => {
     one<{ id: string }>(claims, "select spend.invite_member($1, $2, 'New Person', $3::spend.member_role, 'Title', $4, $5::text[], $6) as id", [C, email, role, all, codes, limit]);
 
   it("an admin-level member invites: pending row, scope and a member.invited audit entry", async () => {
-    const { id } = await invite(amanda, "  New.Clerk2@Hotelify.com ", "ap_clerk", false, ["NYC-MID", "BOS-HBR"]);
+    const { id } = await invite(amanda2, "  New.Clerk2@Hotelify.com ", "ap_clerk", false, ["NYC-MID", "BOS-HBR"]);
     const row = (await db.query<{ email: string; status: string; user_id: string | null; app_access: boolean }>("select email, status, user_id, app_access from spend.members where id = $1", [id])).rows[0];
     expect(row).toEqual({ email: "new.clerk2@hotelify.com", status: "invited", user_id: null, app_access: true });
     const codes = (await db.query<{ code: string }>("select p.code from spend.member_properties mp join spend.properties p on p.id = mp.property_id where mp.member_id = $1 order by 1", [id])).rows.map((r) => r.code);
@@ -53,11 +53,11 @@ describe("member admin", () => {
   it("refuses non-admins, admin grants by non-admins, duplicates, bad input and unknown properties", async () => {
     await expect(invite(dana, "x1@hotelify.com")).rejects.toThrow(/only admins/);
     await expect(invite(jordan, "x2@hotelify.com")).rejects.toThrow(/only admins/);
-    await expect(invite(amanda, "x3@hotelify.com", "admin", true, [])).rejects.toThrow(/only an admin/);
-    await expect(invite(amanda, "dana.whitfield@hotelify.com")).rejects.toThrow(/already a member/);
-    await expect(invite(amanda, "not-an-email")).rejects.toThrow(/valid email/);
-    await expect(invite(amanda, "x4@hotelify.com", "ap_clerk", false, [])).rejects.toThrow(/at least one property/);
-    await expect(invite(amanda, "x5@hotelify.com", "ap_clerk", false, ["XXX-YYY"])).rejects.toThrow(/unknown property/);
+    await expect(invite(amanda2, "x3@hotelify.com", "admin", true, [])).rejects.toThrow(/only an admin/);
+    await expect(invite(amanda2, "dana.whitfield@hotelify.com")).rejects.toThrow(/already a member/);
+    await expect(invite(amanda2, "not-an-email")).rejects.toThrow(/valid email/);
+    await expect(invite(amanda2, "x4@hotelify.com", "ap_clerk", false, [])).rejects.toThrow(/at least one property/);
+    await expect(invite(amanda2, "x5@hotelify.com", "ap_clerk", false, ["XXX-YYY"])).rejects.toThrow(/unknown property/);
     await expect(invite({ sub: "00000000-0000-4000-8000-0000000000ff" }, "x6@hotelify.com")).rejects.toThrow(/not a member/);
   });
 
@@ -68,36 +68,36 @@ describe("member admin", () => {
 
   it("inviting an on-file cardholder turns their row into an invite", async () => {
     const holder = (await db.query<{ id: string; email: string }>("select id, email from spend.members where app_access = false order by email limit 1")).rows[0];
-    const { id } = await invite(amanda, holder.email, "department_head");
+    const { id } = await invite(amanda2, holder.email, "department_head");
     expect(id).toBe(holder.id);
     expect((await db.query("select 1 from spend.members where id = $1 and status = 'invited' and app_access", [id])).rows).toHaveLength(1);
   });
 
   it("the invited person's first sign-in links them", async () => {
-    await invite(amanda, "first.signin@hotelify.com");
+    await invite(amanda2, "first.signin@hotelify.com");
     const sub = "00000000-0000-4000-8000-0000000000f1";
-    await db.query("insert into auth.users (id, email) values ($1, 'first.signin@hotelify.com')", [sub]);
+    await db.query("insert into auth.users (id, email, email_confirmed_at) values ($1, 'first.signin@hotelify.com', now())", [sub]);
     expect((await one<{ n: number }>({ sub, email: "first.signin@hotelify.com" }, "select spend.claim_invites() as n")).n).toBe(1);
     const [m] = (await asUser(db, { sub }, (tx) => tx.query<{ role: string; property_codes: string[] }>("select role, property_codes from spend.my_memberships()"))).rows;
     expect(m).toMatchObject({ role: "ap_clerk", property_codes: ["NYC-MID"] });
   });
 
   it("access changes are audited; nobody changes their own; only admins touch admins", async () => {
-    await one(amanda, "select spend.update_member_access($1, 'ap_manager', 'AP Manager', true, '{}', 5000000)", [memberId("u-jordan")]);
+    await one(amanda2, "select spend.update_member_access($1, 'ap_manager', 'AP Manager', true, '{}', 5000000)", [memberId("u-jordan")]);
     const audit = await lastAudit("member.access_changed", memberId("u-jordan"));
     expect(audit.detail).toMatchObject({ role: { from: "ap_clerk", to: "ap_manager" }, approval_limit_cents: { from: 0, to: 5000000 } });
-    await expect(one(amanda, "select spend.update_member_access($1, 'cfo', '', true, '{}', null)", [memberId("u-amanda")])).rejects.toThrow(/your own access/);
-    await expect(one(amanda, "select spend.update_member_access($1, 'admin', '', true, '{}', null)", [memberId("u-jordan")])).rejects.toThrow(/only an admin/);
+    await expect(one(amanda2, "select spend.update_member_access($1, 'cfo', '', true, '{}', null)", [memberId("u-amanda")])).rejects.toThrow(/your own access/);
+    await expect(one(amanda2, "select spend.update_member_access($1, 'admin', '', true, '{}', null)", [memberId("u-jordan")])).rejects.toThrow(/only an admin/);
     await expect(one(dana, "select spend.update_member_access($1, 'viewer', '', true, '{}', null)", [memberId("u-jordan")])).rejects.toThrow(/only admins/);
-    await one(amanda, "select spend.update_member_access($1, 'ap_clerk', 'AP Clerk', true, '{}', 0)", [memberId("u-jordan")]);
+    await one(amanda2, "select spend.update_member_access($1, 'ap_clerk', 'AP Clerk', true, '{}', 0)", [memberId("u-jordan")]);
   });
 
   it("deactivation cuts access at once and is audited; reactivation restores it", async () => {
-    await expect(one(amanda, "select spend.set_member_status($1, 'deactivated')", [memberId("u-amanda")])).rejects.toThrow(/deactivate yourself/);
-    expect((await one<{ s: string }>(amanda, "select spend.set_member_status($1, 'deactivated') as s", [memberId("u-nina")])).s).toBe("deactivated");
+    await expect(one(amanda2, "select spend.set_member_status($1, 'deactivated')", [memberId("u-amanda")])).rejects.toThrow(/deactivate yourself/);
+    expect((await one<{ s: string }>(amanda2, "select spend.set_member_status($1, 'deactivated') as s", [memberId("u-nina")])).s).toBe("deactivated");
     expect(await asUser(db, nina, (tx) => count(tx, "select * from spend.invoices"))).toBe(0);
     expect((await lastAudit("member.deactivated", memberId("u-nina"))).actor_member_id).toBe(memberId("u-amanda"));
-    expect((await one<{ s: string }>(amanda, "select spend.set_member_status($1, 'active') as s", [memberId("u-nina")])).s).toBe("active");
+    expect((await one<{ s: string }>(amanda2, "select spend.set_member_status($1, 'active') as s", [memberId("u-nina")])).s).toBe("active");
     expect(await asUser(db, nina, (tx) => count(tx, "select * from spend.invoices"))).toBeGreaterThan(0);
     expect(await lastAudit("member.reactivated", memberId("u-nina"))).toBeDefined();
   });

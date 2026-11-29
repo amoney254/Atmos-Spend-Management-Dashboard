@@ -16,7 +16,7 @@ const uid = (n: number) => `00000000-0000-4000-8000-0000000ac${String(n).padStar
 
 // Who gets invited, and what each should see.
 const PEOPLE = {
-  admin: { sub: uid(1), email: "owner@harbor.example" },
+  admin: { sub: uid(1), email: "owner@harbor.example", aal: "aal2" as const },
   midGm: { sub: uid(2), email: "gm.midtown@harbor.example" },
   bknGm: { sub: uid(3), email: "gm.brooklyn@harbor.example" },
   controller: { sub: uid(4), email: "controller@harbor.example" },
@@ -32,7 +32,7 @@ const invite = (claims: object, a: InviteArgs) =>
   );
 
 const signIn = async (who: { sub: string; email: string }) => {
-  await db.query("insert into auth.users (id, email) values ($1, $2) on conflict do nothing", [who.sub, who.email]);
+  await db.query("insert into auth.users (id, email, email_confirmed_at) values ($1, $2, now()) on conflict do nothing", [who.sub, who.email]);
   return asUser(db, who, async (tx) => (await tx.query<{ n: number }>("select spend.claim_invites() as n")).rows[0].n);
 };
 
