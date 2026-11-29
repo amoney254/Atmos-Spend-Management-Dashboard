@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { TopNav } from "./top-nav";
 import { SubNav } from "./sub-nav";
@@ -10,13 +10,15 @@ import { RouteMotion } from "./route-motion";
 import { ToastStack } from "@/components/shared/toast-stack";
 import { useToasts } from "@/lib/stores/toast-store";
 import { ScopeUrlSync } from "@/lib/stores/scope-store";
-import { PROPERTY_CODES } from "@/lib/data/properties";
+import { useVisibleProperties } from "@/components/data/viewer-context";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const toasts = useToasts();
+  const visibleProperties = useVisibleProperties();
+  const validCodes = useMemo(() => visibleProperties.map((p) => p.code as string), [visibleProperties]);
   const windowRef = useRef<HTMLDivElement>(null);
 
   // The window scrolls, not the page: start each route at the top.
@@ -56,7 +58,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main id="main" className="px-4 pb-24 pt-[var(--main-pt)] sm:px-6 lg:px-8">
           <RouteMotion key={pathname} className="route-enter mx-auto min-w-0 max-w-[90rem]">
             <Suspense fallback={null}>
-              <ScopeUrlSync validCodes={PROPERTY_CODES} />
+              <ScopeUrlSync validCodes={validCodes} />
               {children}
             </Suspense>
           </RouteMotion>

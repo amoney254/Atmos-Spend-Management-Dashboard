@@ -1,5 +1,6 @@
 "use client";
 
+import { useCurrentUser } from "@/components/data/viewer-context";
 import { useMemo, useState } from "react";
 import { UserCheck } from "lucide-react";
 import { Card } from "@/components/primitives/card";
@@ -17,7 +18,7 @@ import { useSimulatedLoading } from "@/hooks/use-simulated-loading";
 import { cn } from "@/lib/utils";
 import { formatTimestamp, money } from "@/lib/format";
 import { UNPAID_STATUSES, sum } from "@/lib/data/bills";
-import { actorName, CURRENT_USER_ID } from "@/lib/data/users";
+import { actorName } from "@/lib/data/users";
 import { approveVendorRequest, rejectVendorRequest, setRequestChecks, useBills, useVendorRequests, useVendors } from "@/lib/stores/billpay-store";
 import { toast } from "@/lib/stores/toast-store";
 import type { VendorRequest, VendorRequestType } from "@/lib/types";
@@ -82,6 +83,7 @@ export function VendorApprovalsView() {
 }
 
 function RequestReview({ request, affectedCount, onClose }: { request: VendorRequest; affectedCount: number; onClose: () => void }) {
+  const me = useCurrentUser();
   const [rejecting, setRejecting] = useState(false);
   const [note, setNote] = useState("");
   const pending = request.status === "pending";
@@ -135,7 +137,7 @@ function RequestReview({ request, affectedCount, onClose }: { request: VendorReq
                 variant="primary"
                 disabled={!note.trim()}
                 onClick={() => {
-                  rejectVendorRequest(request.id, CURRENT_USER_ID, note.trim());
+                  rejectVendorRequest(request.id, me.id, note.trim());
                   toast("Request rejected.");
                   onClose();
                 }}
@@ -150,7 +152,7 @@ function RequestReview({ request, affectedCount, onClose }: { request: VendorReq
             <Button
               variant="primary"
               onClick={() => {
-                approveVendorRequest(request.id, CURRENT_USER_ID);
+                approveVendorRequest(request.id, me.id);
                 toast(request.type === "new-vendor" ? "Vendor approved." : "Bank details approved. Flags cleared on open invoices.");
                 onClose();
               }}

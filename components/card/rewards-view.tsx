@@ -1,5 +1,6 @@
 "use client";
 
+import { useCurrentUser } from "@/components/data/viewer-context";
 import { useMemo, useState } from "react";
 import { Paperclip } from "lucide-react";
 import { Card, CardTitle } from "@/components/primitives/card";
@@ -50,6 +51,7 @@ function RequestStatus({ r }: { r: TierRequest }) {
 
 /** The request form. Without a receipt the button stays disabled until one is attached. */
 function TierRequestDrawer({ txn, requests, onClose }: { txn: CardTransaction | null; requests: TierRequest[]; onClose: () => void }) {
+  const me = useCurrentUser();
   const [category, setCategory] = useState("");
   const [note, setNote] = useState("");
   if (!txn) return null;
@@ -93,7 +95,7 @@ function TierRequestDrawer({ txn, requests, onClose }: { txn: CardTransaction | 
             variant="primary"
             disabled={!gate.ok || !category}
             onClick={() => {
-              const r = requestHotelOpsTier(txn, category, note);
+              const r = requestHotelOpsTier(txn, category, note, me.name);
               if (!r.ok) return toast(r.message);
               toast(`${txn.merchant} is with ΛTMOS for review.`);
               setCategory("");

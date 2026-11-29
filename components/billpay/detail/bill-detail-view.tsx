@@ -1,5 +1,6 @@
 "use client";
 
+import { useCurrentUser } from "@/components/data/viewer-context";
 import { useState } from "react";
 import Link from "next/link";
 import { FileQuestion, Lock } from "lucide-react";
@@ -16,7 +17,7 @@ import { addDays } from "@/lib/dates";
 import { SEED_NOW, TODAY } from "@/lib/seed/now";
 import { billPropertyLabel, outletName, vendorOf } from "@/lib/data/bills";
 import { RETURN_CODES } from "@/lib/data/ledger";
-import { CURRENT_USER, CURRENT_USER_ID, actorName } from "@/lib/data/users";
+import { actorName } from "@/lib/data/users";
 import { DRAFT_FIELD_LABEL, draftCompleteness, missingRequiredFields } from "@/lib/data/drafts";
 import { canApprove, cannotApproveReason } from "@/lib/logic/approvals";
 import { canCancelBefore, earliestPayDate } from "@/lib/logic/business-days";
@@ -65,6 +66,7 @@ export function BillDetailView({ billId }: { billId: string }) {
 }
 
 function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bill[]; vendors: ReturnType<typeof useVendors>; backHref: string }) {
+  const me = useCurrentUser();
   const vendor = vendorOf(bill, vendors);
   const { available, loans, byProperty } = useFlexPaySummary();
   const pay = usePayCheck(bill);
@@ -76,14 +78,14 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
   const outlet = outletName(bill);
   const meta = [bill.invoiceNumber || "No invoice number", billPropertyLabel(bill), outlet, `${RECEIVED[bill.receivedVia]} ${formatDate(bill.receivedAt)}`].filter(Boolean).join(" · ");
   const allocationValid = bill.allocation?.rule !== "custom" || customSplitsValid(bill.allocation.splits);
-  const userCanApprove = canApprove(CURRENT_USER, bill);
-  const isFinal = bill.approvals.findIndex((s) => s.userId === CURRENT_USER_ID) === bill.approvals.length - 1;
-  const reason = cannotApproveReason(CURRENT_USER, bill, (id) => actorName(id));
+  const userCanApprove = canApprove(me, bill);
+  const isFinal = bill.approvals.findIndex((s) => s.userId === me.id) === bill.approvals.length - 1;
+  const reason = cannotApproveReason(me, bill, (id) => actorName(id));
   const postingProblems = usePostingProblems(bill);
   const blockers = [...postingProblems.map((p) => p.message), ...(allocationValid ? [] : ["Custom splits must total 100.00%."]), ...(pay?.check.problems ?? [])];
 
   function changePayment(method: PaymentMethod, payDate: ISODate, rail?: PaymentRail) {
-    setBillPayment(bill.id, method, payDate, CURRENT_USER_ID, rail);
+    setBillPayment(bill.id, method, payDate, me.id, rail);
   }
 
   function confirmApprove() {
@@ -94,7 +96,7 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
       setModal(null);
       return;
     }
-    const outcome = approveInvoice(bill.id, CURRENT_USER_ID);
+    const outcome = approveInvoice(bill.id, me.id);
     toast(approvalToast(outcome, vendor?.name ?? "the vendor"));
     setModal(null);
   }
@@ -159,7 +161,7 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
                 <Button
                   variant="primary"
                   onClick={() => {
-                    resubmitBill(bill.id, CURRENT_USER_ID);
+                    resubmitBill(bill.id, me.id);
                     toast("Resubmitted for approval.");
                   }}
                 >
@@ -192,7 +194,7 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
           </>
         }
       >
-        {!isFinal && <p className="mb-3">After you approve, the invoice goes to {actorName(bill.approvals[bill.approvals.findIndex((s) => s.userId === CURRENT_USER_ID) + 1]?.userId ?? "")}.</p>}
+        {!isFinal && <p className="mb-3">After you approve, the invoice goes to {actorName(bill.approvals[bill.approvals.findIndex((s) => s.userId === me.id) + 1]?.userId ?? "")}.</p>}
         <PaymentLines bills={[bill]} />
       </Modal>
       <SendBackModal open={modal === "send-back"} onClose={() => setModal(null)} bills={[bill]} />
@@ -206,7 +208,7 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
             <Button
               variant="primary"
               onClick={() => {
-                cancelBillPayment(bill.id, CURRENT_USER_ID);
+                cancelBillPayment(bill.id, me.id);
                 toast("Payment cancelled. The invoice is waiting for approval again.");
                 setModal(null);
               }}
@@ -256,6 +258,7 @@ function Row({ label, value, negative }: { label: string; value: string; negativ
 }
 
 export function RetryModal({ bill, open, onClose }: { bill: Bill; open: boolean; onClose: () => void }) {
+  const me = useCurrentUser();
   const accounts = useVirtualAccounts();
   const [date, setDate] = useState(earliestPayDate(SEED_NOW));
   const paying = payingAccountFor(bill, accounts);
@@ -270,7 +273,7 @@ export function RetryModal({ bill, open, onClose }: { bill: Bill; open: boolean;
           <Button
             variant="primary"
             onClick={() => {
-              retryBillPayment(bill.id, CURRENT_USER_ID, date, paying ? virtualAccountShortLabel(paying) : "the routed account");
+              retryBillPayment(bill.id, me.id, date, paying ? virtualAccountShortLabel(paying) : "the routed account");
               toast(`Payment rescheduled for ${formatDate(date)}.`);
               onClose();
             }}
@@ -350,6 +353,7 @@ function DraftFieldsCard({ bill }: { bill: Bill }) {
 }
 
 function SubmitDraftCard({ bill }: { bill: Bill }) {
+  const me = useCurrentUser();
   const missing = missingRequiredFields(bill);
   const { complete, total } = draftCompleteness(bill);
   return (
@@ -371,7 +375,7 @@ function SubmitDraftCard({ bill }: { bill: Bill }) {
           variant="primary"
           disabled={missing.length > 0}
           onClick={() => {
-            submitDraft(bill.id, CURRENT_USER_ID);
+            submitDraft(bill.id, me.id);
             toast("Submitted for approval.");
           }}
         >

@@ -29,7 +29,8 @@ import { addDays, diffDays } from "@/lib/dates";
 import { TODAY } from "@/lib/seed/now";
 import { dateRangeFor, isDateRangeKey, type DateRangeKey } from "@/lib/date-range";
 import { DEPARTMENTS, DEPARTMENT_LABEL } from "@/lib/config/usali";
-import { CURRENT_USER, CURRENT_USER_ID, actorName } from "@/lib/data/users";
+import { actorName } from "@/lib/data/users";
+import { useCurrentUser } from "@/components/data/viewer-context";
 import { PROPERTIES, propertyName } from "@/lib/data/properties";
 import { METHOD_LABEL, UNPAID_STATUSES, billAmountInScope, billInScope, billPropertyCodes, costPerOccupiedRoomForRange, dueBucket, sum, vendorOf, type DueBucket } from "@/lib/data/bills";
 import { cannotApproveReason, canApprove, currentApproverId } from "@/lib/logic/approvals";
@@ -56,10 +57,10 @@ const EMPTY: Record<TabId, string> = {
 const DUE_LABEL: Record<DueBucket, string> = { overdue: "Overdue", next7: "Next 7 days", next30: "Next 30 days", later: "Later" };
 const OPEN_FOR_TABS = ["needs-approval", "scheduled", "processing", "sent-back", "failed"];
 
-function inTab(b: Bill, tab: TabId): boolean {
+function inTab(b: Bill, tab: TabId, userId: string): boolean {
   switch (tab) {
     case "mine":
-      return currentApproverId(b) === CURRENT_USER_ID;
+      return currentApproverId(b) === userId;
     case "open":
       return OPEN_FOR_TABS.includes(b.status);
     case "missing":
@@ -85,6 +86,7 @@ const AGING_BUCKETS: { key: string; label: string; urgency: Urgency; test: (d: n
 const RANGE_SHORT: Record<DateRangeKey, string> = { mtd: "MTD", "last-month": "last month", "90d": "last 90 days", qtd: "QTD", ytd: "YTD" };
 
 export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCode?: PropertyCode } = {}) {
+  const me = useCurrentUser();
   const router = useRouter();
   const loading = useSimulatedLoading();
   const bills = useBills();
@@ -115,7 +117,7 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
   const kpis = useMemo(() => {
     const unpaid = scoped.filter((b) => UNPAID_STATUSES.includes(b.status));
     const due7 = unpaid.filter((b) => b.dueDate >= TODAY && b.dueDate <= addDays(TODAY, 7));
-    const mine = scoped.filter((b) => currentApproverId(b) === CURRENT_USER_ID);
+    const mine = scoped.filter((b) => currentApproverId(b) === me.id);
     const oldest = mine.reduce((m, b) => Math.max(m, diffDays(b.receivedAt.slice(0, 10), TODAY)), 0);
     const range = dateRangeFor(rangeKey, TODAY);
     const cpor = costPerOccupiedRoomForRange(bills, scope, range.start, range.end);
@@ -134,7 +136,7 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
       flexFees: sum(flexInMonth.map((b) => b.payment.flexpay!.fee)),
       flexCount: flexInMonth.length,
     };
-  }, [scoped, bills, scope, rangeKey]);
+  }, [scoped, bills, scope, rangeKey, me.id]);
 
   // Aging: unpaid bills in scope by how close or far past due they are, one dot for a round amount.
   const aging = useMemo(() => {
@@ -148,12 +150,12 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
     return { buckets, total, unit, count: unpaid.length };
   }, [scoped, scope]);
 
-  const counts = useMemo(() => Object.fromEntries(TABS.map((t) => [t, scoped.filter((b) => inTab(b, t)).length])) as Record<TabId, number>, [scoped]);
+  const counts = useMemo(() => Object.fromEntries(TABS.map((t) => [t, scoped.filter((b) => inTab(b, t, me.id)).length])) as Record<TabId, number>, [scoped, me.id]);
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return scoped.filter((b) => {
-      if (!inTab(b, tab)) return false;
+      if (!inTab(b, tab, me.id)) return false;
       if (dept && b.department !== dept) return false;
       if (method && b.payment.method !== method) return false;
       if (due && dueBucket(b.dueDate) !== due) return false;
@@ -165,12 +167,12 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
       }
       return true;
     });
-  }, [scoped, tab, dept, method, due, q, vendors]);
+  }, [scoped, tab, dept, method, due, q, vendors, me.id]);
 
   const columns = useMemo(() => billColumns(vendors).filter((c) => !locked || c.key !== "property"), [vendors, locked]);
 
   const selectedBills = filtered.filter((b) => selected.has(b.id));
-  const blocked = selectedBills.map((b) => ({ b, reason: cannotApproveReason(CURRENT_USER, b, (id) => actorName(id)) })).filter((x) => x.reason);
+  const blocked = selectedBills.map((b) => ({ b, reason: cannotApproveReason(me, b, (id) => actorName(id)) })).filter((x) => x.reason);
   const postingBlocked = selectedBills.map((b) => ({ b, problems: validateBillForPosting(b, sage) })).filter((x) => x.problems.length > 0);
   const customInvalid = selectedBills.filter((b) => b.allocation?.rule === "custom" && Math.round(b.allocation.splits.reduce((s, x) => s + x.percent * 100, 0)) !== 10_000);
 
@@ -396,7 +398,7 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
           />
         </Card>
       )}
-      <ApproveModal open={modal === "approve"} onClose={() => setModal(null)} bills={selectedBills.filter((b) => canApprove(CURRENT_USER, b))} onDone={() => setSelected(new Set())} />
+      <ApproveModal open={modal === "approve"} onClose={() => setModal(null)} bills={selectedBills.filter((b) => canApprove(me, b))} onDone={() => setSelected(new Set())} />
       <SendBackModal open={modal === "send-back"} onClose={() => setModal(null)} bills={selectedBills} onDone={() => setSelected(new Set())} />
       <ChangeMethodModal open={modal === "method"} onClose={() => setModal(null)} bills={selectedBills} onDone={() => setSelected(new Set())} />
       <UploadBillModal open={modal === "upload"} onClose={() => setModal(null)} />

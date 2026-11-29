@@ -1,5 +1,6 @@
 "use client";
 
+import { useCurrentUser } from "@/components/data/viewer-context";
 import { paymentLabel } from "@/lib/logic/rails";
 import { useState } from "react";
 import Link from "next/link";
@@ -11,7 +12,7 @@ import { SendBackModal, approvalToast } from "@/components/billpay/bill-modals";
 import { formatDate, money } from "@/lib/format";
 import { billPropertyLabel, vendorOf } from "@/lib/data/bills";
 import { virtualAccountShortLabel } from "@/lib/data/banking";
-import { CURRENT_USER } from "@/lib/data/users";
+
 import { canApprove, cannotApproveReason, currentApproverId } from "@/lib/logic/approvals";
 import { actorName } from "@/lib/data/users";
 import { useBills, useVendors } from "@/lib/stores/billpay-store";
@@ -26,13 +27,14 @@ const VIA_NAME: Record<Via, string> = { teams: "Microsoft Teams", slack: "Slack"
 
 /** A bill approval request as it appears in Teams or Slack, with working Approve and Send back. */
 export function ApprovalMessage({ bill, via }: { bill: Bill; via: Via }) {
+  const me = useCurrentUser();
   const vendors = useVendors();
   const vendor = vendorOf(bill, vendors);
   const pay = usePayCheck(bill);
   const posting = usePostingProblems(bill);
   const [modal, setModal] = useState<null | "approve" | "send-back">(null);
-  const pending = bill.status === "needs-approval" && currentApproverId(bill) === CURRENT_USER.id;
-  const blockers = [cannotApproveReason(CURRENT_USER, bill, (id) => actorName(id)), ...posting.map((p) => p.message), ...(pay?.check.problems ?? [])].filter(Boolean) as string[];
+  const pending = bill.status === "needs-approval" && currentApproverId(bill) === me.id;
+  const blockers = [cannotApproveReason(me, bill, (id) => actorName(id)), ...posting.map((p) => p.message), ...(pay?.check.problems ?? [])].filter(Boolean) as string[];
   const facts: [string, string][] = [
     ["Vendor", vendor?.name ?? "Unknown vendor"],
     ["Invoice", bill.invoiceNumber],
@@ -46,12 +48,12 @@ export function ApprovalMessage({ bill, via }: { bill: Bill; via: Via }) {
   function confirm() {
     // Same checks as the bill page, run again on confirm.
     const latest = problemsFor(bill);
-    if (latest.length || !canApprove(CURRENT_USER, bill)) {
-      toast(`Not approved. ${latest[0]?.message ?? cannotApproveReason(CURRENT_USER, bill, (id) => actorName(id))}`);
+    if (latest.length || !canApprove(me, bill)) {
+      toast(`Not approved. ${latest[0]?.message ?? cannotApproveReason(me, bill, (id) => actorName(id))}`);
       setModal(null);
       return;
     }
-    const outcome = approveInvoice(bill.id, CURRENT_USER.id, VIA_NAME[via]);
+    const outcome = approveInvoice(bill.id, me.id, VIA_NAME[via]);
     toast(approvalToast(outcome, vendor?.name ?? "the vendor"));
     setModal(null);
   }

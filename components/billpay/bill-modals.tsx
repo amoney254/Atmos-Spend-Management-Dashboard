@@ -1,5 +1,6 @@
 "use client";
 
+import { useCurrentUser } from "@/components/data/viewer-context";
 import { paymentLabel } from "@/lib/logic/rails";
 import { useState } from "react";
 import { Modal } from "@/components/primitives/modal";
@@ -9,7 +10,7 @@ import { RadioCard } from "@/components/primitives/radio";
 import { formatDate, formatDateLong, money } from "@/lib/format";
 import { METHOD_LABEL, vendorOf } from "@/lib/data/bills";
 import { cashOutByDate, totalFlexPayFees } from "@/lib/data/payment-summary";
-import { actorName, CURRENT_USER_ID } from "@/lib/data/users";
+import { actorName } from "@/lib/data/users";
 import { setBillPayment, useVendors, type ApproveOutcome } from "@/lib/stores/billpay-store";
 import { approveInvoice, sendBackInvoice } from "@/lib/stores/invoice-decisions";
 import { flexPayRoomsForBill } from "@/lib/data/flexpay";
@@ -83,9 +84,10 @@ export function PaymentLines({ bills }: { bills: Bill[] }) {
 }
 
 export function ApproveModal({ open, onClose, bills, onDone }: { open: boolean; onClose: () => void; bills: Bill[]; onDone?: () => void }) {
+  const me = useCurrentUser();
   const vendors = useVendors();
   function confirm() {
-    const outcomes = bills.map((b) => ({ b, o: approveInvoice(b.id, CURRENT_USER_ID) }));
+    const outcomes = bills.map((b) => ({ b, o: approveInvoice(b.id, me.id) }));
     if (outcomes.length === 1) {
       const { b, o } = outcomes[0];
       toast(approvalToast(o, vendorOf(b, vendors)?.name ?? "the vendor"));
@@ -117,10 +119,11 @@ export function ApproveModal({ open, onClose, bills, onDone }: { open: boolean; 
 }
 
 export function SendBackModal({ open, onClose, bills, onDone }: { open: boolean; onClose: () => void; bills: Bill[]; onDone?: () => void }) {
+  const me = useCurrentUser();
   const [note, setNote] = useState("");
   const creators = [...new Set(bills.map((b) => actorName(b.createdBy)))];
   function confirm() {
-    for (const b of bills) sendBackInvoice(b.id, CURRENT_USER_ID, note.trim());
+    for (const b of bills) sendBackInvoice(b.id, me.id, note.trim());
     const sentBy = bills.length === 1 ? sentByText(bills[0].createdBy, "bill-sent-back") : "";
     toast(bills.length === 1 ? `Sent back to ${creators[0]}.${sentBy ? ` ${sentBy}` : ""}` : `${bills.length} invoices sent back.`);
     setNote("");

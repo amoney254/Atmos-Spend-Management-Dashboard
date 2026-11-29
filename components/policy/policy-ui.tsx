@@ -1,5 +1,6 @@
 "use client";
 
+import { useCurrentUser } from "@/components/data/viewer-context";
 import { useState } from "react";
 import { Pill, type PillTone } from "@/components/primitives/pill";
 import { Button } from "@/components/primitives/button";
@@ -7,7 +8,7 @@ import { Modal } from "@/components/primitives/modal";
 import { Field, Input, Textarea } from "@/components/primitives/input";
 import { Timeline } from "@/components/billpay/detail/activity-card";
 import { formatDate, formatTimestamp, money } from "@/lib/format";
-import { actorName, CURRENT_USER_ID } from "@/lib/data/users";
+import { actorName } from "@/lib/data/users";
 import type { PolicyClause, PolicyDocument, PolicyItem, PolicyResult, PolicyStatus } from "@/lib/policy/types";
 import { detailsStore, markReviewed, recordRequest, setAttendees, usePolicyHistory } from "@/lib/stores/policy-store";
 import { toast } from "@/lib/stores/toast-store";
@@ -43,6 +44,7 @@ export function requestMessage(item: PolicyItem, result: PolicyResult, clause: P
 }
 
 export function PolicySection({ item, result, doc, clauses }: { item: PolicyItem; result: PolicyResult | undefined; doc: PolicyDocument; clauses: PolicyClause[] }) {
+  const me = useCurrentUser();
   const history = usePolicyHistory()[item.id] ?? [];
   const details = detailsStore.useStore()[item.id];
   const [modal, setModal] = useState<null | "request" | "review">(null);
@@ -145,7 +147,7 @@ export function PolicySection({ item, result, doc, clauses }: { item: PolicyItem
               variant="primary"
               disabled={!message.trim()}
               onClick={() => {
-                recordRequest(item.id, CURRENT_USER_ID, item.personName, message.trim());
+                recordRequest(item.id, me.id, item.personName, message.trim());
                 const sentBy = sentByText(item.personId, "policy-info-needed");
                 toast(`Request sent to ${item.personName}.${sentBy ? ` ${sentBy}` : ""}`);
                 setModal(null);
@@ -171,7 +173,7 @@ export function PolicySection({ item, result, doc, clauses }: { item: PolicyItem
               variant="primary"
               disabled={!note.trim()}
               onClick={() => {
-                markReviewed(item.id, CURRENT_USER_ID, note.trim());
+                markReviewed(item.id, me.id, note.trim());
                 toast("Marked as reviewed.");
                 setModal(null);
                 setNote("");

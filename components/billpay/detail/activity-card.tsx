@@ -1,12 +1,13 @@
 "use client";
 
+import { useCurrentUser } from "@/components/data/viewer-context";
 import { useState } from "react";
 import { Accordion } from "@/components/primitives/accordion";
 import { Avatar } from "@/components/primitives/avatar";
 import { Button } from "@/components/primitives/button";
 import { Input } from "@/components/primitives/input";
 import { formatTimestamp, plural } from "@/lib/format";
-import { actorName, CURRENT_USER_ID } from "@/lib/data/users";
+import { actorName } from "@/lib/data/users";
 import { addBillNote } from "@/lib/stores/billpay-store";
 import { toast } from "@/lib/stores/toast-store";
 import type { HistoryEntry } from "@/lib/types";
@@ -32,6 +33,7 @@ export function Timeline({ entries }: { entries: HistoryEntry[] }) {
 }
 
 export function ActivityCard({ billId, history }: { billId: string; history: HistoryEntry[] }) {
+  const me = useCurrentUser();
   const [note, setNote] = useState("");
   const sorted = [...history].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
   return (
@@ -41,7 +43,7 @@ export function ActivityCard({ billId, history }: { billId: string; history: His
         onSubmit={(e) => {
           e.preventDefault();
           if (!note.trim()) return;
-          addBillNote(billId, CURRENT_USER_ID, note.trim());
+          addBillNote(billId, me.id, note.trim());
           setNote("");
           toast("Note added.");
         }}

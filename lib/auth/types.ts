@@ -27,4 +27,4 @@ export type Viewer = {
 };
 
 /** What client components get about the viewer (no tokens). */
-export type ViewerSummary = Pick<Membership, "uiUserId" | "name" | "email" | "role" | "title" | "companyName" | "requiresMfa">;
+export type ViewerSummary = Pick<Membership, "uiUserId" | "name" | "email" | "role" | "title" | "companyName" | "requiresMfa" | "scope" | "approvalLimit">;
