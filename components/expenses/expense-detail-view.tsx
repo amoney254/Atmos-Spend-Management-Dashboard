@@ -12,7 +12,8 @@ import { EmptyState } from "@/components/primitives/empty-state";
 import { PageBody, PageHeader } from "@/components/shared/page-header";
 import { formatDateLong, money } from "@/lib/format";
 import { propertyName } from "@/lib/data/properties";
-import { attachExpenseReceipt, setExpenseApproval, useExpenses } from "@/lib/stores/expenses-store";
+import { useExpenses } from "@/lib/stores/expenses-store";
+import { attachReceiptFile, decideExpense } from "@/lib/stores/expense-actions";
 import { toast } from "@/lib/stores/toast-store";
 import { reimbursementLabel } from "./expense-bits";
 import { PolicyPill, PolicySection } from "@/components/policy/policy-ui";
@@ -60,7 +61,7 @@ export function ExpenseDetailView({ expenseId }: { expenseId: string }) {
             <label className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed border-border-strong px-4 py-12 text-center text-[0.8125rem] text-text-secondary hover:border-text-tertiary">
               <UploadCloud size="1.25rem" className="text-text-tertiary" />
               No receipt yet · choose a file
-              <input type="file" className="sr-only" accept="image/*,.pdf" onChange={() => { attachExpenseReceipt(e.id); recheck(e.id, "expense"); toast("Receipt attached."); }} />
+              <input type="file" className="sr-only" accept="image/*,.pdf" onChange={(ev) => { attachReceiptFile(e.id, ev.target.files?.[0]); recheck(e.id, "expense"); toast("Receipt attached."); }} />
             </label>
           )}
           {followUp && (
@@ -86,8 +87,8 @@ export function ExpenseDetailView({ expenseId }: { expenseId: string }) {
           <div className="mt-5 flex items-center justify-end gap-2 border-t border-border pt-4">
             {e.approvalStatus === "submitted" ? (
               <>
-                <Button onClick={() => { setExpenseApproval(e.id, "rejected"); toast("Expense rejected."); }}>Reject</Button>
-                <Button variant="primary" onClick={() => { setExpenseApproval(e.id, "approved"); toast(e.source === "out-of-pocket" ? "Expense approved. Reimbursed in the next Friday batch." : "Expense approved."); }}>Approve</Button>
+                <Button onClick={() => { decideExpense(e.id, "rejected"); toast("Expense rejected."); }}>Reject</Button>
+                <Button variant="primary" onClick={() => { decideExpense(e.id, "approved"); toast(e.source === "out-of-pocket" ? "Expense approved. Reimbursed in the next Friday batch." : "Expense approved."); }}>Approve</Button>
               </>
             ) : (
               <p className="text-[max(11px,0.75rem)] text-text-secondary">{e.approvalStatus === "approved" ? "Approved" : "Rejected"}</p>

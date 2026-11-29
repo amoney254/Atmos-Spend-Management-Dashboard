@@ -12,7 +12,8 @@ import { PageTabs } from "@/components/shared/page-tabs";
 import { useQueryState } from "@/hooks/use-query-state";
 import { formatDate, formatTimestamp, money } from "@/lib/format";
 import { diffDays } from "@/lib/dates";
-import { matchReceipt, useReceipts } from "@/lib/stores/expenses-store";
+import { useReceipts } from "@/lib/stores/expenses-store";
+import { matchInboxReceipt } from "@/lib/stores/expense-actions";
 import { useCardTxns } from "@/lib/stores/card-store";
 import { toast } from "@/lib/stores/toast-store";
 import type { ReceiptInboxItem } from "@/lib/types";
@@ -55,7 +56,7 @@ export function ReceiptsView() {
         footer={
           <>
             <Button onClick={() => setMatching(null)}>Cancel</Button>
-            <Button variant="primary" disabled={!pick} onClick={() => { if (matching) matchReceipt(matching.id, pick); toast("Receipt matched."); setMatching(null); }}>
+            <Button variant="primary" disabled={!pick} onClick={() => { if (matching) matchInboxReceipt(matching.id, pick); toast("Receipt matched."); setMatching(null); }}>
               Match
             </Button>
           </>
