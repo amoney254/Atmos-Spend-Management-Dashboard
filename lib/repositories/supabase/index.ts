@@ -2,77 +2,19 @@
 // RLS decides what comes back (a Midtown GM gets Midtown's invoices only).
 // Rows are converted to the UI's types by lib/db/mappers.
 
-import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Bill, PropertyCode, Role } from "@/lib/types";
-import type { ApprovalRow, Database, InvoiceLineItemRow, InvoiceRow, MemberRow } from "@/lib/db/types";
-import { memberToUser, propertyFromDb, ROLE_FROM_DB, rowsToBill, type UiIdLookup } from "@/lib/db/mappers";
-import type { DecisionErrorCode, DecisionInput, DecisionResult, Repositories } from "../types";
+import type { Bill } from "@/lib/types";
+import type { ApprovalRow, InvoiceLineItemRow, InvoiceRow, MemberRow } from "@/lib/db/types";
+import { memberToUser, propertyFromDb, rowsToBill } from "@/lib/db/mappers";
+import type { DecisionInput, DecisionResult, Repositories } from "../types";
+import { chunk, createLookups, decisionErrorCode, fetchAll, groupBy, UUID, type SpendSupabaseClient } from "./shared";
+import { createSupabaseMemberAdmin } from "./members";
+import { createSupabaseCards } from "./cards";
+import { createSupabaseExpenses } from "./expenses";
 
-export type SpendSupabaseClient = SupabaseClient<Database, "spend">;
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const PAGE = 1000; // PostgREST max_rows
-
-type PageResult<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null }>;
-
-/** Reads every row of a query in pages (PostgREST caps each response). */
-export async function fetchAll<T>(page: (from: number, to: number) => PageResult<T>): Promise<T[]> {
-  const out: T[] = [];
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await page(from, from + PAGE - 1);
-    if (error) throw new Error(error.message);
-    out.push(...(data ?? []));
-    if (!data || data.length < PAGE) return out;
-  }
-}
-
-function groupBy<T>(xs: T[], key: (x: T) => string): Map<string, T[]> {
-  const m = new Map<string, T[]>();
-  for (const x of xs) {
-    const k = key(x);
-    const list = m.get(k);
-    if (list) list.push(x);
-    else m.set(k, [x]);
-  }
-  return m;
-}
-
-function chunk<T>(xs: T[], n: number): T[][] {
-  const out: T[][] = [];
-  for (let i = 0; i < xs.length; i += n) out.push(xs.slice(i, i + n));
-  return out;
-}
-
-export function decisionErrorCode(error: { code?: string; message?: string }): DecisionErrorCode {
-  if (error.message === "mfa_required") return "mfa_required";
-  if (error.code === "P0002") return "not_found";
-  if (error.code === "42501") return "forbidden";
-  if (error.code === "22023" || error.code === "55000") return "invalid";
-  return "error";
-}
+export { fetchAll, decisionErrorCode, type SpendSupabaseClient } from "./shared";
 
 export function createSupabaseRepositories(supabase: SpendSupabaseClient, companyId: string): Repositories {
-  let lookupPromise: Promise<UiIdLookup> | null = null;
-
-  function lookups(): Promise<UiIdLookup> {
-    lookupPromise ??= (async () => {
-      const [members, vendors, properties] = await Promise.all([
-        fetchAll<Pick<MemberRow, "id" | "seed_key" | "role">>((f, t) => supabase.from("members").select("id, seed_key, role").eq("company_id", companyId).order("id").range(f, t)),
-        fetchAll<{ id: string; seed_key: string | null }>((f, t) => supabase.from("vendors").select("id, seed_key").eq("company_id", companyId).order("id").range(f, t)),
-        fetchAll<{ id: string; code: string }>((f, t) => supabase.from("properties").select("id, code").eq("company_id", companyId).order("id").range(f, t)),
-      ]);
-      const m = new Map(members.map((x) => [x.id, x]));
-      const v = new Map(vendors.map((x) => [x.id, x.seed_key ?? x.id]));
-      const p = new Map(properties.map((x) => [x.id, x.code as PropertyCode]));
-      return {
-        member: (id) => m.get(id)?.seed_key ?? id,
-        memberRole: (id): Role | undefined => (m.has(id) ? ROLE_FROM_DB[m.get(id)!.role] : undefined),
-        vendor: (id) => v.get(id) ?? id,
-        property: (id) => p.get(id),
-      };
-    })();
-    return lookupPromise;
-  }
+  const lookups = createLookups(supabase, companyId);
 
   async function toBills(rows: InvoiceRow[]): Promise<Bill[]> {
     if (!rows.length) return [];
@@ -97,6 +39,10 @@ export function createSupabaseRepositories(supabase: SpendSupabaseClient, compan
 
   return {
     source: "supabase",
+    companyId,
+    members: createSupabaseMemberAdmin(supabase, companyId, lookups),
+    cards: createSupabaseCards(supabase, companyId, lookups),
+    expenses: createSupabaseExpenses(supabase, companyId, lookups),
     org: {
       async getCompany() {
         const { data, error } = await supabase.from("companies").select("id, name").eq("id", companyId).single();
@@ -112,7 +58,7 @@ export function createSupabaseRepositories(supabase: SpendSupabaseClient, compan
       },
       async listMembers() {
         const [members, scopes, properties] = await Promise.all([
-          fetchAll<MemberRow>((f, t) => supabase.from("members").select("*").eq("company_id", companyId).order("created_at").order("id").range(f, t)),
+          fetchAll<MemberRow>((f, t) => supabase.from("members").select("*").eq("company_id", companyId).eq("app_access", true).order("created_at").order("id").range(f, t)),
           fetchAll<{ member_id: string; property_id: string }>((f, t) => supabase.from("member_properties").select("member_id, property_id").eq("company_id", companyId).order("member_id").range(f, t)),
           fetchAll<{ id: string; code: string }>((f, t) => supabase.from("properties").select("id, code").eq("company_id", companyId).range(f, t)),
         ]);
