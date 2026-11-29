@@ -50,6 +50,11 @@ export function createSupabaseAuthProvider(supabase: Client): AuthProvider {
       return fail(error);
     },
 
+    async verifyEmailToken(tokenHash, type) {
+      const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+      return fail(error);
+    },
+
     async signOut() {
       await supabase.auth.signOut();
     },

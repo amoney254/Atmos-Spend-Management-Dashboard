@@ -8,7 +8,12 @@ import { USERS, CURRENT_USER_ID } from "@/lib/seed/users";
 import { PROPERTIES } from "@/lib/seed/properties";
 import { DEMO_COMPANY } from "@/lib/db/seed-company";
 import { roleRequiresMfa } from "@/lib/auth/policy";
+import { CARDS, CARD_STATEMENTS, CARD_TRANSACTIONS } from "@/lib/seed/card";
+import { EXPENSES, EXPENSE_POLICIES, RECEIPTS, REIMBURSEMENT_BATCHES } from "@/lib/seed/expenses";
 import type { DecisionInput, DecisionResult, Repositories } from "../types";
+import { createSeedMemberAdmin } from "./members";
+import { createSeedCards, type SeedCardData } from "./cards";
+import { createSeedExpenses, type SeedExpenseData } from "./expenses";
 
 export type SeedRepositoryOptions = {
   /** UI user id acting on decisions. Defaults to the demo's signed-in user. */
@@ -17,6 +22,8 @@ export type SeedRepositoryOptions = {
   mfaVerified?: boolean;
   bills?: Bill[];
   users?: User[];
+  card?: Partial<SeedCardData>;
+  expense?: Partial<SeedExpenseData>;
 };
 
 const APPROVING_ROLES = new Set<User["role"]>(["Admin", "CFO", "Regional Controller", "AP Manager", "General Manager"]);
@@ -65,8 +72,47 @@ export function createSeedRepositories(opts: SeedRepositoryOptions = {}): Reposi
     return { ok: true, bill: next };
   }
 
+  const actor = () => users.find((u) => u.id === actorId && u.status === "active");
+  // The big arrays are copied lazily, so callers that only need invoices don't pay for 9k card charges.
+  let cardData: SeedCardData | null = null;
+  let expenseData: SeedExpenseData | null = null;
+  const card = () =>
+    (cardData ??= { cards: structuredClone(opts.card?.cards ?? CARDS), transactions: structuredClone(opts.card?.transactions ?? CARD_TRANSACTIONS), statements: structuredClone(opts.card?.statements ?? CARD_STATEMENTS) });
+  const expense = () =>
+    (expenseData ??= {
+      expenses: structuredClone(opts.expense?.expenses ?? EXPENSES),
+      receipts: structuredClone(opts.expense?.receipts ?? RECEIPTS),
+      policies: structuredClone(opts.expense?.policies ?? EXPENSE_POLICIES),
+      batches: structuredClone(opts.expense?.batches ?? REIMBURSEMENT_BATCHES),
+    });
+  let cards: ReturnType<typeof createSeedCards> | null = null;
+  let expenses: ReturnType<typeof createSeedExpenses> | null = null;
+  const lazyCards = () => (cards ??= createSeedCards(card(), actor, mfaVerified));
+  const lazyExpenses = () => (expenses ??= createSeedExpenses(expense(), actor, mfaVerified));
+
   return {
     source: "seed",
+    companyId: DEMO_COMPANY.slug,
+    members: createSeedMemberAdmin(users, actor),
+    cards: {
+      listCards: () => lazyCards().listCards(),
+      listTransactions: () => lazyCards().listTransactions(),
+      listStatements: () => lazyCards().listStatements(),
+      listCashback: () => lazyCards().listCashback(),
+      setStatus: (...a) => lazyCards().setStatus(...a),
+      setLimits: (...a) => lazyCards().setLimits(...a),
+      requestCard: (...a) => lazyCards().requestCard(...a),
+    },
+    expenses: {
+      listExpenses: () => lazyExpenses().listExpenses(),
+      listReceipts: () => lazyExpenses().listReceipts(),
+      listPolicies: () => lazyExpenses().listPolicies(),
+      listReimbursementBatches: () => lazyExpenses().listReimbursementBatches(),
+      decide: (...a) => lazyExpenses().decide(...a),
+      attachReceipt: (...a) => lazyExpenses().attachReceipt(...a),
+      matchReceipt: (...a) => lazyExpenses().matchReceipt(...a),
+      savePolicy: (...a) => lazyExpenses().savePolicy(...a),
+    },
     org: {
       getCompany: async () => ({ id: DEMO_COMPANY.slug, name: DEMO_COMPANY.name }),
       listProperties: async () => structuredClone(PROPERTIES),

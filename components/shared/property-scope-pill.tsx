@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { PROPERTIES, propertiesByRegion, propertyByCode } from "@/lib/data/properties";
+import { propertiesByRegion, propertyByCode } from "@/lib/data/properties";
+import { useVisibleProperties } from "@/components/data/viewer-context";
 import { setPropertyScope, usePropertyScopeValue } from "@/lib/stores/scope-store";
 
 export function usePropertyScope(): { scope: string | null; setScope: (code: string | null) => void } {
@@ -13,8 +14,10 @@ export function usePropertyScope(): { scope: string | null; setScope: (code: str
 export function PropertyScopePill() {
   const { scope, setScope } = usePropertyScope();
   const [open, setOpen] = useState(false);
+  const visible = useVisibleProperties();
+  const visibleCodes = new Set(visible.map((p) => p.code));
   const current = scope ? propertyByCode(scope) : null;
-  const label = current ? current.name : `All properties (${PROPERTIES.length})`;
+  const label = current ? current.name : `All properties (${visible.length})`;
 
   function choose(code: string | null) {
     setScope(code);
@@ -38,8 +41,11 @@ export function PropertyScopePill() {
         <>
           <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
           <div role="listbox" aria-label="Properties" className="absolute right-0 top-[calc(100%+0.375rem)] z-40 max-h-[26.25rem] w-72 overflow-y-auto animate-drop-in rounded-[1.125rem] bg-surface-elevated p-1.5 shadow-pop">
-            <Option label={`All properties (${PROPERTIES.length})`} selected={!scope} onClick={() => choose(null)} />
-            {propertiesByRegion().map((g) => (
+            <Option label={`All properties (${visible.length})`} selected={!scope} onClick={() => choose(null)} />
+            {propertiesByRegion()
+              .map((g) => ({ ...g, properties: g.properties.filter((p) => visibleCodes.has(p.code)) }))
+              .filter((g) => g.properties.length > 0)
+              .map((g) => (
               <div key={g.region} className="mt-1 border-t border-border pt-1">
                 <p className="px-3 pb-1 pt-2 text-[max(11px,0.75rem)] text-text-tertiary">{g.region}</p>
                 {g.properties.map((p) => (

@@ -1,14 +1,16 @@
 "use client";
 
+import { useCurrentUser } from "@/components/data/viewer-context";
 import { Button } from "@/components/primitives/button";
 import { Modal } from "@/components/primitives/modal";
 import { companyStore } from "@/lib/notifications-store";
-import { CURRENT_USER_ID } from "@/lib/data/users";
+
 import { actionTimestamp } from "@/lib/seed/clock";
 import { toast } from "@/lib/stores/toast-store";
 
 /** Connecting Microsoft Teams: an admin signs in to Microsoft. In this demo, confirming marks it connected. */
 export function TeamsConnectModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const me = useCurrentUser();
   return (
     <Modal
       open={open}
@@ -20,7 +22,7 @@ export function TeamsConnectModal({ open, onClose }: { open: boolean; onClose: (
           <Button
             variant="primary"
             onClick={() => {
-              companyStore.setState((c) => ({ ...c, teams: { connected: true, workspace: "Hotelify Group", tenant: "hotelify.onmicrosoft.com", connectedBy: CURRENT_USER_ID, connectedAt: actionTimestamp() } }));
+              companyStore.setState((c) => ({ ...c, teams: { connected: true, workspace: "Hotelify Group", tenant: "hotelify.onmicrosoft.com", connectedBy: me.id, connectedAt: actionTimestamp() } }));
               toast("Microsoft Teams connected.");
               onClose();
             }}

@@ -47,12 +47,8 @@ import {
   isVirtual,
 } from "@/lib/data/card";
 import { PROPERTIES, propertyName } from "@/lib/data/properties";
-import {
-  issueCard,
-  useCards,
-  useCardTxns,
-  useStatements,
-} from "@/lib/stores/card-store";
+import { useCards, useCardTxns, useStatements } from "@/lib/stores/card-store";
+import { issueOrRequestCard } from "@/lib/stores/card-actions";
 import { useUsers } from "@/lib/stores/billpay-store";
 import { toast } from "@/lib/stores/toast-store";
 import type {
@@ -201,7 +197,7 @@ function PhysicalCardForm({ onClose }: { onClose: () => void }) {
           variant="primary"
           disabled={!Number(limit) || cats.length === 0}
           onClick={() => {
-            const c = issueCard({
+            const c = issueOrRequestCard({
               cardholderId: holder,
               cardholderName: holderName,
               type: "physical",
@@ -210,7 +206,7 @@ function PhysicalCardForm({ onClose }: { onClose: () => void }) {
               propertyCode: property,
               nickname: `${holderName} · ${shortProperty(property)}`,
             });
-            toast(`Physical card •••• ${c.last4} issued to ${holderName}.`);
+            if (c) toast(`Physical card •••• ${c.last4} issued to ${holderName}.`);
             onClose();
           }}
         >
@@ -299,7 +295,7 @@ export function VirtualCardForm({ onClose }: { onClose: () => void }) {
           <Button
             variant="primary"
             onClick={() => {
-              issueCard({
+              const created = issueOrRequestCard({
                 cardholderId: owner,
                 cardholderName: ownerName,
                 type,
@@ -319,7 +315,7 @@ export function VirtualCardForm({ onClose }: { onClose: () => void }) {
                 glAccount: gl,
                 expectedNextCharge: null,
               });
-              toast(`Virtual card created for ${name}`);
+              if (created) toast(`Virtual card created for ${name}`);
               onClose();
             }}
           >

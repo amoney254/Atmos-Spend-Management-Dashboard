@@ -26,6 +26,6 @@ describe("command palette index", () => {
   });
 
   it("lists every Settings tab", () => {
-    expect(index.filter((r) => r.id.startsWith("settings-")).map((r) => r.href)).toEqual(["/settings?tab=company", "/settings?tab=properties", "/settings?tab=connections", "/settings?tab=notifications", "/settings?tab=security"]);
+    expect(index.filter((r) => r.id.startsWith("settings-")).map((r) => r.href)).toEqual(["/settings?tab=company", "/settings?tab=members", "/settings?tab=properties", "/settings?tab=connections", "/settings?tab=notifications", "/settings?tab=security"]);
   });
 });

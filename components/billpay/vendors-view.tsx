@@ -1,5 +1,6 @@
 "use client";
 
+import { useCurrentUser } from "@/components/data/viewer-context";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileCheck2, Plus, SearchX, ShieldCheck } from "lucide-react";
@@ -24,7 +25,7 @@ import { DEPARTMENTS, DEPARTMENT_LABEL } from "@/lib/config/usali";
 import { METHOD_LABEL } from "@/lib/data/bills";
 import { propertyName } from "@/lib/data/properties";
 import { VENDOR_STATUS_LABEL } from "@/lib/data/vendors";
-import { CURRENT_USER_ID } from "@/lib/data/users";
+
 import { addVendor, useVendors, type NewVendorInput } from "@/lib/stores/billpay-store";
 import { useBillPaySettings } from "@/lib/stores/settings-store";
 import { toast } from "@/lib/stores/toast-store";
@@ -48,6 +49,7 @@ export function VendorStatusPill({ status }: { status: Vendor["status"] }) {
 }
 
 export function AddVendorForm({ onClose }: { onClose: () => void }) {
+  const me = useCurrentUser();
   const settings = useBillPaySettings();
   const [f, setF] = useState<NewVendorInput & { confirmAccount: string }>({
     name: "",
@@ -135,7 +137,7 @@ export function AddVendorForm({ onClose }: { onClose: () => void }) {
           variant="primary"
           disabled={!valid}
           onClick={() => {
-            addVendor(f, CURRENT_USER_ID);
+            addVendor(f, me.id);
             toast(`${f.name} sent to Vendors for Approval.`);
             onClose();
           }}

@@ -13,7 +13,12 @@ function assertSafeCents(c: number, what: string): Cents {
 export function dollarsToCents(usd: number): Cents {
   if (!Number.isFinite(usd)) throw new RangeError(`dollarsToCents: ${usd} is not a finite amount`);
   const sign = usd < 0 ? -1 : 1;
-  const cents = Math.round(Number(`${Math.abs(usd)}e2`));
+  const abs = String(Math.abs(usd));
+  // Very small or very large numbers print in exponent notation ("1e-7",
+  // "1e+21"), where appending "e2" would parse as NaN. Those are far from any
+  // half-cent boundary, so plain multiplication is exact enough: tiny values
+  // round to 0 and huge ones fail the safe-integer check below.
+  const cents = abs.includes("e") ? Math.round(Math.abs(usd) * 100) : Math.round(Number(`${abs}e2`));
   return assertSafeCents(sign * cents || 0, "dollarsToCents");
 }
 

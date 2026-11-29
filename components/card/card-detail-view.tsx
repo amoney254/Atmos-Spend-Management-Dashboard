@@ -16,7 +16,8 @@ import { useQueryState } from "@/hooks/use-query-state";
 import { formatCurrency, money } from "@/lib/format";
 import { CARD_TYPE_LABEL, FREQUENCY_LABEL, OPEN_STATEMENT_ID, cardCycleCashBack, cardCycleSpend, cardDepartmentSpend, cardOwnerLabel, isVirtual } from "@/lib/data/card";
 import { propertyName } from "@/lib/data/properties";
-import { replaceCard, updateCard, useCards, useCardTxns, useStatements } from "@/lib/stores/card-store";
+import { updateCard, useCards, useCardTxns, useStatements } from "@/lib/stores/card-store";
+import { replaceOrRequestCard, setCardLimits, setCardStatus } from "@/lib/stores/card-actions";
 import { toast } from "@/lib/stores/toast-store";
 import { useCardPolicyResults } from "@/lib/stores/policy-store";
 import type { AtmosCard } from "@/lib/types";
@@ -92,7 +93,7 @@ export function CardDetailView({ cardId }: { cardId: string }) {
                 disabled={closed}
                 label="Freeze card"
                 onChange={(on) => {
-                  updateCard(card.id, { status: on ? "frozen" : "active" });
+                  setCardStatus(card.id, on ? "frozen" : "active");
                   toast(on ? `Card •••• ${card.last4} frozen.` : `Card •••• ${card.last4} unfrozen.`);
                 }}
               />
@@ -132,7 +133,7 @@ export function CardDetailView({ cardId }: { cardId: string }) {
       </Card>
       <TxnDrawer txn={txns.find((t) => t.id === openTxn) ?? null} onClose={() => setOpenTxn("")} />
 
-      <Modal open={modal === "limit"} onClose={() => setModal(null)} title="Change monthly limit" footer={<><Button onClick={() => setModal(null)}>Cancel</Button><Button variant="primary" disabled={!Number(limit)} onClick={() => { updateCard(card.id, { monthlyLimit: Number(limit) }); toast(`Limit set to ${money(Number(limit))}.`); setModal(null); }}>Save</Button></>}>
+      <Modal open={modal === "limit"} onClose={() => setModal(null)} title="Change monthly limit" footer={<><Button onClick={() => setModal(null)}>Cancel</Button><Button variant="primary" disabled={!Number(limit)} onClick={() => { setCardLimits(card.id, { monthlyLimit: Number(limit) }); toast(`Limit set to ${money(Number(limit))}.`); setModal(null); }}>Save</Button></>}>
         <Field label="Monthly limit" htmlFor="card-limit">
           <Input id="card-limit" data-autofocus inputMode="numeric" value={limit} onChange={(e) => setLimit(e.target.value.replace(/\D/g, ""))} />
         </Field>
@@ -140,10 +141,10 @@ export function CardDetailView({ cardId }: { cardId: string }) {
       <Modal open={modal === "categories"} onClose={() => setModal(null)} title="Allowed categories" footer={<><Button onClick={() => setModal(null)}>Cancel</Button><Button variant="primary" disabled={cats.length === 0} onClick={() => { updateCard(card.id, { allowedCategories: cats }); toast("Allowed categories updated."); setModal(null); }}>Save</Button></>}>
         <CategoryPicker value={cats} onChange={setCats} />
       </Modal>
-      <Modal open={modal === "replace"} onClose={() => setModal(null)} title="Replace card" footer={<><Button onClick={() => setModal(null)}>Cancel</Button><Button variant="primary" onClick={() => { const n = replaceCard(card.id); toast(`Card •••• ${card.last4} closed. Replacement •••• ${n?.last4} issued.`); setModal(null); }}>Replace</Button></>}>
+      <Modal open={modal === "replace"} onClose={() => setModal(null)} title="Replace card" footer={<><Button onClick={() => setModal(null)}>Cancel</Button><Button variant="primary" onClick={() => { const n = replaceOrRequestCard(card.id); if (n) toast(`Card •••• ${card.last4} closed. Replacement •••• ${n.last4} issued.`); setModal(null); }}>Replace</Button></>}>
         This card closes now and a new card with the same limit and categories is issued to {card.cardholderName}.
       </Modal>
-      <Modal open={modal === "close"} onClose={() => setModal(null)} title="Close card" footer={<><Button onClick={() => setModal(null)}>Keep card</Button><Button variant="primary" onClick={() => { updateCard(card.id, { status: "closed" }); toast(`Card •••• ${card.last4} closed.`); setModal(null); }}>Close card</Button></>}>
+      <Modal open={modal === "close"} onClose={() => setModal(null)} title="Close card" footer={<><Button onClick={() => setModal(null)}>Keep card</Button><Button variant="primary" onClick={() => { setCardStatus(card.id, "closed"); toast(`Card •••• ${card.last4} closed.`); setModal(null); }}>Close card</Button></>}>
         Closing •••• {card.last4} declines any new charges. Pending charges still post. This can&apos;t be undone.
       </Modal>
     </PageBody>
@@ -185,7 +186,7 @@ function VirtualCardDetail({ card }: { card: AtmosCard }) {
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-4">
               <span className="text-[0.8125rem]">Freeze card</span>
-              <Toggle checked={card.status === "frozen"} disabled={ended} label="Freeze card" onChange={(on) => { updateCard(card.id, { status: on ? "frozen" : "active" }); toast(on ? `Card •••• ${card.last4} frozen.` : `Card •••• ${card.last4} unfrozen.`); }} />
+              <Toggle checked={card.status === "frozen"} disabled={ended} label="Freeze card" onChange={(on) => { setCardStatus(card.id, on ? "frozen" : "active"); toast(on ? `Card •••• ${card.last4} frozen.` : `Card •••• ${card.last4} unfrozen.`); }} />
             </div>
             <div className="flex flex-wrap gap-2 border-t border-border pt-3">
               <Button size="sm" disabled={ended} onClick={() => setModal("cap")}>Change cap</Button>
@@ -230,12 +231,12 @@ function VirtualCardDetail({ card }: { card: AtmosCard }) {
         </ul>
       </Card>
       <TxnDrawer txn={txns.find((t) => t.id === openTxn) ?? null} onClose={() => setOpenTxn("")} />
-      <Modal open={modal === "cap"} onClose={() => setModal(null)} title="Change per-charge cap" footer={<><Button onClick={() => setModal(null)}>Cancel</Button><Button variant="primary" disabled={!Number(cap)} onClick={() => { updateCard(card.id, { perChargeCap: Number(cap) }); toast(`Per-charge cap set to ${money(Number(cap))}.`); setModal(null); }}>Save</Button></>}>
+      <Modal open={modal === "cap"} onClose={() => setModal(null)} title="Change per-charge cap" footer={<><Button onClick={() => setModal(null)}>Cancel</Button><Button variant="primary" disabled={!Number(cap)} onClick={() => { setCardLimits(card.id, { perChargeCap: Number(cap) }); toast(`Per-charge cap set to ${money(Number(cap))}.`); setModal(null); }}>Save</Button></>}>
         <Field label="Per-charge cap" htmlFor="vc-cap-edit">
           <Input id="vc-cap-edit" data-autofocus inputMode="numeric" value={cap} onChange={(e) => setCap(e.target.value.replace(/\D/g, ""))} />
         </Field>
       </Modal>
-      <Modal open={modal === "close"} onClose={() => setModal(null)} title="Close card" footer={<><Button onClick={() => setModal(null)}>Keep card</Button><Button variant="primary" onClick={() => { updateCard(card.id, { status: "closed", expectedNextCharge: null }); toast(`Card •••• ${card.last4} closed.`); setModal(null); }}>Close card</Button></>}>
+      <Modal open={modal === "close"} onClose={() => setModal(null)} title="Close card" footer={<><Button onClick={() => setModal(null)}>Keep card</Button><Button variant="primary" onClick={() => { setCardStatus(card.id, "closed", { expectedNextCharge: null }); toast(`Card •••• ${card.last4} closed.`); setModal(null); }}>Close card</Button></>}>
         Closing •••• {card.last4} declines new charges from {card.merchantLock?.merchantName ?? "the merchant"}. This can&apos;t be undone.
       </Modal>
       <Drawer open={modal === "settings"} onClose={() => setModal(null)} title="Card settings">

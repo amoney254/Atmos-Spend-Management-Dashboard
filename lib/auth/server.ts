@@ -7,6 +7,7 @@ import type { AuthProvider } from "./provider";
 import { createSupabaseAuthProvider } from "./supabase-provider";
 import { LOGIN_PATH, MFA_PATH, mfaStep } from "./policy";
 import type { Viewer, ViewerSummary } from "./types";
+import { viewerFromMembership } from "./viewer-context";
 
 /** The auth provider for this request. The only place that picks Supabase. */
 export async function getAuthProvider(): Promise<AuthProvider> {
@@ -37,6 +38,5 @@ export async function requireViewer(): Promise<Viewer & { membership: NonNullabl
 
 export function viewerSummary(viewer: Viewer | null): ViewerSummary | null {
   const m = viewer?.membership;
-  if (!m) return null;
-  return { uiUserId: m.uiUserId, name: m.name, email: m.email, role: m.role, title: m.title, companyName: m.companyName, requiresMfa: m.requiresMfa };
+  return m ? viewerFromMembership(m) : null;
 }

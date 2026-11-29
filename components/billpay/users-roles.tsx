@@ -16,7 +16,9 @@ import { useSimulatedLoading } from "@/hooks/use-simulated-loading";
 import { formatCurrency, formatRelativeDate } from "@/lib/format";
 import { PROPERTIES, propertyName } from "@/lib/data/properties";
 import { APPROVAL_LIMITS, PERMISSIONS, ROLES, ROLE_PERMISSIONS } from "@/lib/seed/policies";
-import { inviteUser, setUserStatus, useUsers } from "@/lib/stores/billpay-store";
+import { useUsers } from "@/lib/stores/billpay-store";
+import { inviteMember, setMemberStatus } from "@/lib/stores/member-actions";
+import { useCurrentUser } from "@/components/data/viewer-context";
 import { createStore } from "@/lib/stores/create-store";
 import { toast } from "@/lib/stores/toast-store";
 import type { Permission, PropertyCode, Role, User } from "@/lib/types";
@@ -31,8 +33,9 @@ function InviteForm({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("AP Clerk");
-  const [scope, setScope] = useState<string>("all");
-  const valid = name.trim() && /.+@.+\..+/.test(email);
+  const [allProperties, setAllProperties] = useState(true);
+  const [codes, setCodes] = useState<PropertyCode[]>([]);
+  const valid = name.trim() && /.+@.+\..+/.test(email) && (allProperties || codes.length > 0);
   return (
     <div className="flex flex-col gap-4">
       <Field label="Full name" htmlFor="inv-name">
@@ -48,24 +51,24 @@ function InviteForm({ onClose }: { onClose: () => void }) {
           ))}
         </Select>
       </Field>
-      <Field label="Property scope" htmlFor="inv-scope">
-        <Select id="inv-scope" value={scope} onChange={(e) => setScope(e.target.value)}>
-          <option value="all">All properties</option>
-          {PROPERTIES.map((p) => (
-            <option key={p.code} value={p.code}>
-              {p.name}
-            </option>
-          ))}
-        </Select>
-      </Field>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-[0.8125rem] font-medium text-text-primary">Property scope</legend>
+        <Checkbox label="All properties" checked={allProperties} onChange={setAllProperties} />
+        {!allProperties && (
+          <div role="group" aria-label="Properties" className="grid grid-cols-1 gap-2 pl-6 sm:grid-cols-2">
+            {PROPERTIES.map((p) => (
+              <Checkbox key={p.code} label={p.name} checked={codes.includes(p.code)} onChange={(on) => setCodes((cs) => (on ? [...cs, p.code] : cs.filter((c) => c !== p.code)))} />
+            ))}
+          </div>
+        )}
+      </fieldset>
       <div className="flex justify-end gap-2 border-t border-border pt-4">
         <Button onClick={onClose}>Cancel</Button>
         <Button
           variant="primary"
           disabled={!valid}
           onClick={() => {
-            inviteUser({ name: name.trim(), email: email.trim(), role, title: role, scope: scope === "all" ? "all" : [scope as PropertyCode], approvalLimit: APPROVAL_LIMITS[role] === undefined ? 0 : APPROVAL_LIMITS[role]! });
-            toast(`Invitation sent to ${email.trim()}.`);
+            inviteMember({ name: name.trim(), email: email.trim(), role, title: role, scope: allProperties ? "all" : codes, approvalLimit: APPROVAL_LIMITS[role] === undefined ? 0 : APPROVAL_LIMITS[role]! });
             onClose();
           }}
         >
@@ -76,7 +79,8 @@ function InviteForm({ onClose }: { onClose: () => void }) {
   );
 }
 
-export function UsersPanel({ allowDeactivate = false }: { allowDeactivate?: boolean }) {
+export function UsersPanel({ allowDeactivate = false, title = "Users" }: { allowDeactivate?: boolean; title?: string }) {
+  const me = useCurrentUser();
   const loading = useSimulatedLoading();
   const users = useUsers();
   const [inviting, setInviting] = useState(false);
@@ -107,8 +111,8 @@ export function UsersPanel({ allowDeactivate = false }: { allowDeactivate?: bool
             key: "actions",
             header: "",
             render: (u: User) =>
-              u.id === "u-amanda" ? null : u.status === "deactivated" ? (
-                <Button size="sm" onClick={() => setUserStatus(u.id, "active")}>
+              u.id === me.id ? null : u.status === "deactivated" ? (
+                <Button size="sm" onClick={() => setMemberStatus(u.id, "active")}>
                   Reactivate
                 </Button>
               ) : (
@@ -124,7 +128,7 @@ export function UsersPanel({ allowDeactivate = false }: { allowDeactivate?: bool
     <>
       <Card className="p-0">
         <SectionHeader
-          title="Users"
+          title={title}
           description={`${users.filter((u) => u.status === "active").length} active · ${users.filter((u) => u.status === "invited").length} invited`}
           right={
             <Button size="sm" variant="primary" onClick={() => setInviting(true)}>
@@ -134,7 +138,7 @@ export function UsersPanel({ allowDeactivate = false }: { allowDeactivate?: bool
           }
         />
         <div className="mt-4">
-          <DataTable ariaLabel="Users" columns={columns} data={users} rowKey={(u) => u.id} loading={loading} initialSortKey="name" initialSortDir="asc" />
+          <DataTable ariaLabel={title} columns={columns} data={users} rowKey={(u) => u.id} loading={loading} initialSortKey="name" initialSortDir="asc" />
         </div>
       </Card>
       <Drawer open={inviting} onClose={() => setInviting(false)} title="Invite user">
@@ -150,7 +154,7 @@ export function UsersPanel({ allowDeactivate = false }: { allowDeactivate?: bool
             <Button
               variant="primary"
               onClick={() => {
-                if (confirm) setUserStatus(confirm.id, "deactivated");
+                if (confirm) setMemberStatus(confirm.id, "deactivated");
                 toast(`${confirm?.name} deactivated.`);
                 setConfirm(null);
               }}

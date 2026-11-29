@@ -23,6 +23,7 @@ import { useQueryParams } from "@/hooks/use-query-state";
 import { cn } from "@/lib/utils";
 import { formatCurrency, formatSignedPercent, money } from "@/lib/format";
 import { PROPERTIES } from "@/lib/data/properties";
+import { useVisibleProperties } from "@/components/data/viewer-context";
 import { attentionBreakdown, attentionTab, type AttentionItem, type PaceSeries, type SpendSeries } from "@/lib/data/property-spend";
 import { totalOf, usePropertyRows, type PropertyRow } from "./use-property-data";
 
@@ -198,15 +199,17 @@ export function PropertiesView() {
   const view: SpendView = get("spend") === "12mo" ? "12mo" : "mtd";
   const setView = (v: SpendView) => set({ spend: v === "mtd" ? null : v });
   const toggleView = () => setView(view === "mtd" ? "12mo" : "mtd");
+  const visible = useVisibleProperties();
   const filtered = useMemo(
     () =>
       rows.filter((r) => {
+        if (!visible.some((p) => p.code === r.p.code)) return false;
         if (state && r.p.state !== state) return false;
         if (brand && r.p.brand !== brand) return false;
         if (q && !`${r.p.name} ${r.p.code} ${r.p.city}`.toLowerCase().includes(q.trim().toLowerCase())) return false;
         return true;
       }),
-    [rows, q, state, brand]
+    [rows, q, state, brand, visible]
   );
   const filtersActive = !!(q || state || brand);
   const total = totalOf(filtered, group);
@@ -258,7 +261,7 @@ export function PropertiesView() {
 
   return (
     <PageBody>
-      <PageHeader title="Properties" subtitle={`${filtered.length} of ${PROPERTIES.length} properties · Spend across invoices, card and expenses.`} />
+      <PageHeader title="Properties" subtitle={`${filtered.length} of ${visible.length} properties · Spend across invoices, card and expenses.`} />
       <div className="flex flex-wrap items-center gap-3">
         <Input aria-label="Search properties" value={q} onChange={(e) => set({ q: e.target.value || null })} placeholder="Search property, code or city…" className="w-64" />
         <Select aria-label="State" value={state} onChange={(e) => set({ state: e.target.value || null })}>

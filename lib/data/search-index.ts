@@ -10,6 +10,7 @@ export type SearchResult = { id: string; label: string; sublabel: string; href: 
 
 const SETTINGS_TABS: [string, string][] = [
   ["company", "Company"],
+  ["members", "Members"],
   ["properties", "Properties"],
   ["connections", "Connections"],
   ["notifications", "Notifications"],
@@ -33,7 +34,7 @@ export function buildSearchIndex(data: { bills: Bill[]; vendors: Vendor[]; cards
     };
   });
   const vendors: SearchResult[] = data.vendors.map((v) => ({ id: `vendor-${v.id}`, label: v.name, sublabel: `${v.city}, ${v.state}`, href: `/billpay/vendors/${v.id}`, keywords: `${v.name} ${v.city} ${v.state}`, group: "Vendors" }));
-  const settings: SearchResult[] = SETTINGS_TABS.map(([id, label]) => ({ id: `settings-${id}`, label: `Settings · ${label}`, sublabel: "Settings", href: `/settings?tab=${id}`, keywords: `settings ${label} ${id === "connections" ? "sage intacct bank email sms slack microsoft teams" : ""}`, group: "Pages" }));
+  const settings: SearchResult[] = SETTINGS_TABS.map(([id, label]) => ({ id: `settings-${id}`, label: `Settings · ${label}`, sublabel: "Settings", href: `/settings?tab=${id}`, keywords: `settings ${label} ${id === "connections" ? "sage intacct bank email sms slack microsoft teams" : id === "members" ? "users team invite people roles" : ""}`, group: "Pages" }));
   const cards: SearchResult[] = data.cards.map((c) =>
     c.merchantLock
       ? { id: `card-${c.id}`, label: `${c.merchantLock.merchantName} · •••• ${c.last4}`, sublabel: `Virtual card · ${c.nickname.split(" · ")[1] ?? ""}`, href: `/card/cards/${c.id}`, keywords: `${c.merchantLock.merchantName} ${c.last4} ${c.nickname} virtual card`, group: "Virtual cards" }

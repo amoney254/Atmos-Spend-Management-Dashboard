@@ -31,6 +31,11 @@ export function mfaStep(input: { requiresMfa: boolean; currentLevel: AssuranceLe
   return input.requiresMfa ? "enroll" : "ok";
 }
 
+/** ?type= values the auth callback accepts with ?token_hash= (anything else is refused). */
+export function emailTokenType(raw: string | null): "invite" | "magiclink" | "email" | null {
+  return raw === "invite" || raw === "magiclink" || raw === "email" ? raw : null;
+}
+
 export const LOGIN_PATH = "/login";
 export const MFA_PATH = "/login/mfa";
 export const AUTH_CALLBACK_PATH = "/auth/callback";

@@ -1,5 +1,6 @@
 "use client";
 
+import { useCurrentUser } from "@/components/data/viewer-context";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { History } from "lucide-react";
 import { Card } from "@/components/primitives/card";
@@ -11,7 +12,7 @@ import { PageBody, PageHeader, SectionHeader } from "@/components/shared/page-he
 import { StatRow, StatTile } from "@/components/shared/stat-tile";
 import { cn } from "@/lib/utils";
 import { formatDate, formatNumber, formatTimestamp, money } from "@/lib/format";
-import { actorName, CURRENT_USER_ID } from "@/lib/data/users";
+import { actorName } from "@/lib/data/users";
 import type { PolicyCheck, PolicyClause, PolicyResult, PolicyScope } from "@/lib/policy/types";
 import { cardItemsInWindow, detailsStore, evaluateExpenses, evaluateTxns, policyInterpreter, savePolicyVersion, useCurrentPolicy, usePolicyVersions } from "@/lib/stores/policy-store";
 import { useCardTxns } from "@/lib/stores/card-store";
@@ -108,6 +109,7 @@ function useInterpreted(text: string, ms = 400): PolicyClause[] {
 }
 
 export function PolicyEditor({ scope, title, controls }: { scope: Exclude<PolicyScope, "approvals">; title: string; controls?: React.ReactNode }) {
+  const me = useCurrentUser();
   const { doc, clauses: currentClauses } = useCurrentPolicy(scope);
   const versions = usePolicyVersions().filter((d) => d.scope === scope).sort((a, b) => b.version - a.version);
   const [text, setText] = useState(doc.text);
@@ -210,7 +212,7 @@ export function PolicyEditor({ scope, title, controls }: { scope: Exclude<Policy
               variant="primary"
               disabled={!dirty}
               onClick={() => {
-                const v = savePolicyVersion(scope, text, CURRENT_USER_ID);
+                const v = savePolicyVersion(scope, text, me.id);
                 toast(`Policy v${v.version} saved. ${formatNumber(test.total)} ${scope === "card" ? "transactions" : "expenses"} re-checked.`);
               }}
             >
@@ -262,7 +264,7 @@ export function PolicyEditor({ scope, title, controls }: { scope: Exclude<Policy
                     <Button
                       size="sm"
                       onClick={() => {
-                        const n = savePolicyVersion(scope, v.text, CURRENT_USER_ID);
+                        const n = savePolicyVersion(scope, v.text, me.id);
                         toast(`Restored v${v.version} as v${n.version}.`);
                         setHistoryOpen(false);
                       }}

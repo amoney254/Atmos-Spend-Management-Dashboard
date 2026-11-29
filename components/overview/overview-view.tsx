@@ -18,7 +18,7 @@ import { addDays, diffDays, parseISODate } from "@/lib/dates";
 import { formatCurrency, formatDate, formatAgo, formatMonth, money, plural } from "@/lib/format";
 import { dateRangeFor, isDateRangeKey, type DateRangeKey } from "@/lib/date-range";
 import { PROPERTIES, propertyByCode } from "@/lib/data/properties";
-import { CURRENT_USER, CURRENT_USER_ID } from "@/lib/data/users";
+import { useCurrentUser } from "@/components/data/viewer-context";
 import { cashOutSeries, daysUntil, lastMonday, waitingOnYou, weeklyPaidOut } from "@/lib/data/overview";
 import { weeklyCashOut } from "@/lib/data/cash";
 import { MONTH_START, projectMonth, rangeSpend } from "@/lib/data/property-spend";
@@ -54,7 +54,7 @@ const GREETINGS = [
 
 /** All three greetings render; CSS shows the one for <html data-daypart> (evening covers dusk and night). */
 function Greeting() {
-  const first = CURRENT_USER.name.split(" ")[0];
+  const first = useCurrentUser().name.split(" ")[0];
   return (
     <>
       {GREETINGS.map((g) => (
@@ -278,7 +278,8 @@ export function useWaitingOnYou() {
   const requests = useVendorRequests();
   const txns = useCardTxns();
   const { scope } = usePropertyScope();
-  return useMemo(() => waitingOnYou({ bills, requests, txns, userId: CURRENT_USER_ID, scope, monthStart: MONTH_START }), [bills, requests, txns, scope]);
+  const userId = useCurrentUser().id;
+  return useMemo(() => waitingOnYou({ bills, requests, txns, userId, scope, monthStart: MONTH_START }), [bills, requests, txns, scope, userId]);
 }
 
 
@@ -301,7 +302,7 @@ const DOT_FOR_EVENT: Record<string, string> = {
 };
 
 export function useSinceLastMonday() {
-  const all = useBellNotifications(CURRENT_USER_ID);
+  const all = useBellNotifications(useCurrentUser().id);
   const { scope } = usePropertyScope();
   return useMemo(() => {
     const since = lastMonday();

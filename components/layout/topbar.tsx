@@ -6,13 +6,13 @@ import { useRouter } from "next/navigation";
 import { Bell, Search } from "lucide-react";
 import { markAllRead, markRead, useBellNotifications } from "@/lib/notifications-store";
 import { eventById } from "@/lib/config/notification-events";
-import { CURRENT_USER, CURRENT_USER_ID, USERS } from "@/lib/data/users";
 import { formatAgo } from "@/lib/format";
 import { toast } from "@/lib/stores/toast-store";
 import { Avatar } from "@/components/primitives/avatar";
 import { cn } from "@/lib/utils";
 import { ACCOUNT_NAV, HOME_HREF } from "./nav-config";
-import { useViewer } from "@/components/data/viewer-context";
+import { useCurrentUser, useViewer } from "@/components/data/viewer-context";
+import { useUsers } from "@/lib/stores/billpay-store";
 import { AUTH_REQUIRED } from "@/lib/env";
 import { signOutAction } from "@/lib/auth/actions";
 
@@ -22,14 +22,15 @@ const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:rin
 const MENU = "absolute right-0 top-[calc(100%+0.5rem)] z-40 animate-drop-in overflow-hidden rounded-[1.125rem] bg-surface-elevated shadow-pop";
 const MENU_ROW = "flex w-full items-center gap-2.5 rounded-[0.625rem] px-3 py-2 text-left text-[0.8125rem] text-text-secondary transition-colors hover:bg-surface-2 hover:text-text-primary";
 
-/** Three overlapping team avatars, with the signed-in user in front. */
-const STACK = [CURRENT_USER, ...USERS.filter((u) => u.id !== CURRENT_USER_ID && u.status === "active").slice(0, 2)];
-
 export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const router = useRouter();
   const viewer = useViewer();
-  const me = { name: viewer?.name ?? CURRENT_USER.name, subtitle: viewer ? `${viewer.title || viewer.role} · ${viewer.companyName}` : "Regional Controller · Hotelify Group" };
-  const notifications = useBellNotifications(CURRENT_USER_ID);
+  const current = useCurrentUser();
+  const users = useUsers();
+  const me = { name: viewer.name, subtitle: `${viewer.title || viewer.role} · ${viewer.companyName}` };
+  /** Three overlapping team avatars, with the signed-in user in front. */
+  const STACK = [current, ...users.filter((u) => u.id !== current.id && u.status === "active").slice(0, 2)];
+  const notifications = useBellNotifications(current.id);
   const total = notifications.filter((n) => !n.read).length;
   const [avatarOpen, setAvatarOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);

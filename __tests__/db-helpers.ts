@@ -24,7 +24,7 @@ export async function createTestDb(): Promise<PGlite> {
   await db.exec(buildDemoSeedSql());
   // A sign-in for every demo member, linked like claim_invites would.
   for (const u of USERS) {
-    await db.query("insert into auth.users (id, email) values ($1, $2)", [authUserId(u.id), u.email]);
+    await db.query("insert into auth.users (id, email, email_confirmed_at) values ($1, $2, now())", [authUserId(u.id), u.email]);
     await db.query("update spend.members set user_id = $1 where id = $2", [authUserId(u.id), memberId(u.id)]);
   }
   return db;

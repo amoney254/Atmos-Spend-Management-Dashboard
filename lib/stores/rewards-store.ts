@@ -10,8 +10,8 @@ export const tierRequestsStore = createStore<TierRequest[]>(TIER_REQUESTS);
 export const useTierRequests = tierRequestsStore.useStore;
 
 /** Send a charge to Atmos for Hotel operations review. It stays "With Atmos for review". */
-export function requestHotelOpsTier(txn: CardTransaction, category: string, note: string) {
-  const r = addTierRequest(tierRequestsStore.getState(), txn, { category, note, requestedBy: "Amanda Yeung", at: actionTimestamp() });
+export function requestHotelOpsTier(txn: CardTransaction, category: string, note: string, requestedBy: string) {
+  const r = addTierRequest(tierRequestsStore.getState(), txn, { category, note, requestedBy, at: actionTimestamp() });
   if (r.ok) tierRequestsStore.setState(r.requests);
   return r;
 }

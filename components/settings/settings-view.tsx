@@ -8,6 +8,7 @@ import { Select } from "@/components/primitives/input";
 import { PageBody, PageHeader, SectionHeader } from "@/components/shared/page-header";
 import { PageTabs } from "@/components/shared/page-tabs";
 import { SettingRow, SettingsSection, ToggleRow } from "@/components/billpay/billpay-settings-view";
+import { UsersPanel } from "@/components/billpay/users-roles";
 import { ConnectionsPanel } from "./connections-panel";
 import { DepartmentsPanel } from "./departments-panel";
 import { AppearancePanel } from "./appearance-panel";
@@ -23,9 +24,9 @@ import { appSettingsStore, useAppSettings, type AppSettings } from "@/lib/stores
 import { toast } from "@/lib/stores/toast-store";
 import type { Property } from "@/lib/types";
 
-export const SETTINGS_TABS = ["company", "properties", "departments", "connections", "notifications", "appearance", "security"] as const;
+export const SETTINGS_TABS = ["company", "members", "properties", "departments", "connections", "notifications", "appearance", "security"] as const;
 type Tab = (typeof SETTINGS_TABS)[number];
-export const SETTINGS_TAB_LABEL: Record<Tab, string> = { company: "Company", properties: "Properties", departments: "Departments", connections: "Connections", notifications: "Notifications", appearance: "Appearance", security: "Security" };
+export const SETTINGS_TAB_LABEL: Record<Tab, string> = { company: "Company", members: "Members", properties: "Properties", departments: "Departments", connections: "Connections", notifications: "Notifications", appearance: "Appearance", security: "Security" };
 
 function PropertiesPanel() {
   const accounts = useVirtualAccounts();
@@ -98,6 +99,7 @@ export function SettingsView() {
             ))}
         </SettingsSection>
       )}
+      {tab === "members" && <UsersPanel title="Members" allowDeactivate />}
       {tab === "properties" && <PropertiesPanel />}
       {tab === "departments" && <DepartmentsPanel />}
       {tab === "connections" && <ConnectionsPanel />}

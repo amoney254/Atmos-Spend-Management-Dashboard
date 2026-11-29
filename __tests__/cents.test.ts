@@ -18,6 +18,8 @@ describe("dollarsToCents", () => {
     expect(() => dollarsToCents(Number.NaN)).toThrow(RangeError);
     expect(() => dollarsToCents(Infinity)).toThrow(RangeError);
     expect(() => dollarsToCents(1e17)).toThrow(RangeError);
+    expect(() => dollarsToCents(1e21)).toThrow(RangeError);
+    expect(() => dollarsToCents(-1e21)).toThrow(RangeError);
   });
 });
 

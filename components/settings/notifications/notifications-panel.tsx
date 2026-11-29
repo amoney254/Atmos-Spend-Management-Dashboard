@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { useQueryState } from "@/hooks/use-query-state";
-import { CURRENT_USER } from "@/lib/data/users";
+import { useCurrentUser } from "@/components/data/viewer-context";
 import type { User } from "@/lib/types";
 import { MyNotifications } from "./my-notifications";
 import { CompanyDefaults } from "./company-defaults";
@@ -12,7 +12,9 @@ export function canEditCompanyDefaults(user: Pick<User, "role">): boolean {
 }
 
 /** Settings › Notifications: "My notifications", and "Company defaults" for Admin and CFO. */
-export function NotificationsPanel({ user = CURRENT_USER }: { user?: User }) {
+export function NotificationsPanel({ user: userProp }: { user?: User }) {
+  const me = useCurrentUser();
+  const user = userProp ?? me;
   const admin = canEditCompanyDefaults(user);
   const [view, setView] = useQueryState<"mine" | "company">("view", "mine", ["mine", "company"]);
   const shown = admin ? view : "mine";

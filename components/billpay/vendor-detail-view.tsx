@@ -1,5 +1,6 @@
 "use client";
 
+import { useCurrentUser } from "@/components/data/viewer-context";
 import { Accordion } from "@/components/primitives/accordion";
 
 import { useMemo, useState } from "react";
@@ -27,7 +28,7 @@ import { TODAY } from "@/lib/seed/now";
 import { dateRangeFor, DATE_RANGE_KEYS, type DateRangeKey } from "@/lib/date-range";
 import { METHOD_LABEL } from "@/lib/data/bills";
 import { propertyName } from "@/lib/data/properties";
-import { CURRENT_USER_ID } from "@/lib/data/users";
+
 import { vendorBills, vendorMonthlySpend, vendorSpendInRange, vendorStats, vendorDaysToPay, netTermsDays } from "@/lib/data/vendors";
 import { LEDGER_TYPE_LABEL } from "@/lib/data/ledger";
 import { requestBankChange, useBills, useVendorRequests, useVendors } from "@/lib/stores/billpay-store";
@@ -276,6 +277,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
 }
 
 function BankChangeForm({ vendor, onClose }: { vendor: Vendor; onClose: () => void }) {
+  const me = useCurrentUser();
   const [bankName, setBankName] = useState("");
   const [routing, setRouting] = useState("");
   const [account, setAccount] = useState("");
@@ -301,7 +303,7 @@ function BankChangeForm({ vendor, onClose }: { vendor: Vendor; onClose: () => vo
           variant="primary"
           disabled={!valid}
           onClick={() => {
-            requestBankChange(vendor.id, CURRENT_USER_ID, { bankName, routing, account });
+            requestBankChange(vendor.id, me.id, { bankName, routing, account });
             toast(`Bank change for ${vendor.name} sent to Vendors for Approval.`);
             onClose();
           }}

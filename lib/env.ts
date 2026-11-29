@@ -29,3 +29,8 @@ export function supabasePublicConfig(): { url: string; publishableKey: string } 
 export function siteUrl(fallbackOrigin?: string): string {
   return (process.env.NEXT_PUBLIC_SITE_URL || fallbackOrigin || "http://localhost:3000").replace(/\/+$/, "");
 }
+
+/** Supabase Storage bucket for receipt files (server-side; see supabase/migrations/*_spend_receipts_storage.sql). */
+export function receiptsBucket(): string {
+  return process.env.SUPABASE_RECEIPTS_BUCKET?.trim() || "receipts";
+}
