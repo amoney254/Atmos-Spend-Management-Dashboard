@@ -1,8 +1,81 @@
-# Atmos backend (phase 1)
+# Atmos backend (phases 1 and 2)
 
 Phase 1 adds sign-in, the database schema and a data layer behind the existing
 dashboard. The UI and design are unchanged. With no configuration the app
 still runs exactly as before on the in-memory demo data.
+
+## Decisions (phase 2, confirmed by Samarth 2026-11-28)
+
+1. **Sign-up is invite-only.** Kept as built: an admin invites people
+   (`spend.invite_member`), and the person's first sign-in with that email
+   links the auth user (`spend.claim_invites()`). There is no self-serve
+   sign-up page, and the email-link login never creates accounts
+   (`shouldCreateUser: false`).
+2. **A company has many members.** Nothing assumes one member per company. An
+   admin invites any number of people, each with their own role, property
+   scope (all properties, one, or several) and approval limit. **Settings ›
+   Members** (and Team) lists every member, invited ones included. RLS gives
+   each member their own slice: a group admin sees everything, a Midtown GM
+   sees only Midtown (plus invoices allocated to it), a member scoped to two
+   properties sees both. `__tests__/db-members.test.ts` covers this with six
+   members in one company; `__tests__/db-rls.test.ts` covers the 18 seeded
+   Hotelify members.
+   - **One company per user, for now.** There is no company switcher.
+     `claim_invites()` only claims invites in the company the user already
+     belongs to (or, for a new user, the company with the oldest pending
+     invite); invites from another company stay pending
+     (`20261128000900_spend_one_company_per_user.sql`). This may change: to
+     allow several companies, drop that company pick and add a switcher that
+     chooses among `my_memberships()` (the app currently uses the first one).
+
+## Phase 2 at a glance
+
+- **Signed-in user everywhere.** `CURRENT_USER_ID` is gone from screens.
+  `lib/auth/viewer-context.ts#resolveViewer` picks the viewer: the demo's
+  Amanda Yeung in seed mode (so the demo looks identical), the signed-in
+  member in supabase mode. Client code reads it with `useViewer()` /
+  `useCurrentUser()` / `useVisibleProperties()`
+  (`components/data/viewer-context.tsx`): greetings, avatar menu, "waiting on
+  you", nav badges, approve buttons, bell, notes and history entries follow
+  the real member, and a property-scoped GM's property picker, Properties
+  list and URL scope only offer their properties (the data itself is already
+  limited by RLS).
+- **Invite flow** (Settings › Members and Team): `spend.invite_member` writes
+  a pending member + `member.invited` audit entry;
+  `spend.update_member_access` / `spend.set_member_status` write
+  `member.access_changed` / `member.deactivated` / `member.reactivated`.
+  Direct INSERT/UPDATE on `members` / `member_properties` is revoked, so these
+  are the only way in. After the row is saved, `inviteMemberAction` sends the
+  invite email with Supabase Auth's admin API **from server code only**
+  (`lib/server/invite-email.ts`, `SUPABASE_SECRET_KEY`). With no key it still
+  saves the pending row and the toast says the email wasn't sent; the person
+  can sign in with Google or an email link and is linked on first sign-in.
+- **Card area through repositories** (`CardRepository`, seed + supabase):
+  cards, transactions (latest row of each `supersedes_id` chain), statements
+  (paid = a settled statement payment in `payment_events`), cash back ledger.
+  Freeze / unfreeze / close, monthly limit and per-charge cap, and Issue card
+  (saved as a **card request**) go through `spend.set_card_status`,
+  `spend.set_card_limit`, `spend.request_card`: each writes a
+  `spend.card_events` row (append-only) and an audit entry. Direct UPDATE on
+  `cards` is revoked. A cardholder may freeze (not unfreeze) their own card;
+  unfreeze/close/limits need a card manager with MFA; freezing never needs
+  MFA. Money rows are untouched; no card numbers are stored.
+- **Expenses through repositories** (`ExpenseRepository`, seed + supabase):
+  expenses, receipts inbox (+ `spend.receipt_matches`, append-only, newest
+  wins), reimbursement batches (rows in `reimbursements` grouped by
+  `batch_ref`), policies. Approve/reject via `spend.decide_expense`
+  (approvers in scope, MFA, never your own expense); receipt upload via
+  `uploadExpenseReceiptAction` → object storage → `spend.attach_expense_receipt`.
+- **Receipt files** sit behind `lib/storage` (`ObjectStorage`: put / signedUrl
+  / delete / exists): `createMemoryStorage()` for the demo and tests,
+  `createSupabaseStorage(client, bucket)` for a private `receipts` bucket whose
+  storage policies mirror the receipts RLS. `lib/server/storage.ts` is the only
+  place that picks one; an S3 adapter needs just those four methods.
+- **Migrations** (new files only; phase-1 files untouched):
+  `20261128000100_spend_member_admin.sql`, `…0200_spend_card_actions.sql`,
+  `…0300_spend_expense_actions.sql`, `…0400_spend_receipts_storage.sql`, plus
+  `…0900_spend_one_company_per_user.sql` (see Decisions). RLS is on for every
+  new table (`card_events`, `card_requests`, `receipt_matches`).
 
 ## Architecture
 
@@ -113,7 +186,9 @@ Head draft; Viewer reads. `requires_mfa = can_approve or can_pay`.
 - Sign-out is the existing **Sign out** item in the avatar menu (it signs out
   for real when auth is on; the demo toast remains in seed mode).
 - No self-sign-up: an admin adds a `members` row (status `invited`); the
-  person signs in with that email and is linked by `claim_invites()`.
+  person signs in with that email and is linked by `claim_invites()`. See
+  [Decisions](#decisions-phase-2-confirmed-by-samarth-2026-11-28): invite-only
+  is confirmed, companies have many members, one company per user for now.
 
 ### Google OAuth setup (needs a human)
 
@@ -150,7 +225,8 @@ TOTP (App Authenticator) is enabled (it's free; phone MFA is the paid one).
 | `NEXT_PUBLIC_SUPABASE_URL` | `.env.local` | project URL (browser-safe) |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `.env.local` | publishable key (browser-safe) |
 | `NEXT_PUBLIC_SITE_URL` | optional | origin for OAuth/email redirects (defaults to the request host) |
-| `SUPABASE_SECRET_KEY` | server only, optional | service-role key for future background jobs. Never `NEXT_PUBLIC_`, never commit |
+| `SUPABASE_SECRET_KEY` | server only, optional | secret (service-role) key. Used only by `lib/server/invite-email.ts` to send invite emails (and later by background jobs). Never `NEXT_PUBLIC_`, never commit. Without it invites are saved but not emailed |
+| `SUPABASE_RECEIPTS_BUCKET` | server only, optional | Supabase Storage bucket for receipt files (default `receipts`, created by `…0400_spend_receipts_storage.sql`) |
 
 `.env.example` has placeholders. `.env.local` (gitignored) currently points at
 project `acgqepvaxmjgecdflzlz` with `NEXT_PUBLIC_DATA_SOURCE=seed`, because the
@@ -192,8 +268,8 @@ Not done in phase 1. When ready:
 2. `npx supabase link --project-ref acgqepvaxmjgecdflzlz`
 3. `npx supabase migration list` — the older prototype applied its own
    migrations to this project, so its versions are probably in the remote
-   history but not in this repo. `db push` refuses that. Either apply these
-   eight files in order through the SQL editor / `psql`, or record the old
+   history but not in this repo. `db push` refuses that. Either apply the
+   files in `supabase/migrations` in order through the SQL editor / `psql`, or record the old
    versions locally with `supabase migration repair` (history only; it does
    not touch the `atmos_*` tables). Decide with whoever owns the prototype.
 4. `npx supabase db push --dry-run`, review, then `npx supabase db push`.
@@ -203,47 +279,86 @@ Not done in phase 1. When ready:
 6. Regenerate types: `npx supabase gen types typescript --project-id
    acgqepvaxmjgecdflzlz --schema spend > lib/db/types.generated.ts`, diff
    against `lib/db/types.ts`, replace.
-7. Set `NEXT_PUBLIC_DATA_SOURCE=supabase` in the deployment.
+7. Set `NEXT_PUBLIC_DATA_SOURCE=supabase` in the deployment, and
+   `SUPABASE_SECRET_KEY` (server env only) if invite emails should go out.
+8. **Invite email template** (Authentication → Emails → *Invite user*):
+   Supabase can't use PKCE for admin invites, so point the link at the app's
+   callback with a token hash instead of `{{ .ConfirmationURL }}`:
+   `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=invite&next=/overview`
+   (the callback verifies it, sets the session and claims the invite).
+9. Check Storage → `receipts` exists and is **private** (the migration
+   creates it; skip if your project manages buckets elsewhere).
 
 ## What's real vs still seeded
 
 Real when `NEXT_PUBLIC_DATA_SOURCE=supabase`:
 
-- Sign-in (email/password, email link, Google), session refresh, protected
-  routes, MFA enrollment/challenge, sign-out.
-- **Org**: company, properties and members through `OrgRepository`. Members
-  feed `useUsers()`; the top bar shows the signed-in member and company.
+- Sign-in (email/password, email link, Google, admin invite link), session
+  refresh, protected routes, MFA enrollment/challenge, sign-out.
+- **Viewer**: the signed-in member drives every "me" in the UI (phase 2).
+- **Org**: company, properties and members through `OrgRepository` (members
+  with app access only; cardholders on file are `app_access = false`).
+  Invite, deactivate and reactivate save through `MemberAdminRepository`.
 - **Invoices + Approvals**: all invoices the member can see (RLS) feed
-  `useBills()`, so Overview, Invoices for Approval, Payments Out, Properties
-  and invoice pages show database invoices. Approve and Send back (approval
-  modal, invoice page, Teams/Slack preview) save through
-  `decideInvoiceAction` → `spend.decide_invoice`; the UI updates right away
-  and rolls back with a toast if the database refuses (MFA, not your turn,
-  over limit).
+  `useBills()`. Approve and Send back save through `decideInvoiceAction` →
+  `spend.decide_invoice` and roll back with a toast if refused.
+- **Card** (phase 2): cards, card transactions, statements and cash back
+  load from the database into the card stores. Freeze/unfreeze, close,
+  monthly limit, per-charge cap, Replace (close + request) and Issue card
+  (request) save to the database.
+- **Expenses** (phase 2): expenses, receipts inbox, reimbursement batches and
+  policies load from the database. Approve/Reject, receipt upload (file to
+  storage + receipts row) and receipt matching save to the database.
 
-Still on the in-memory seed (lib/stores): cards, card transactions,
-statements, rewards, expenses, receipts, reimbursements, payments/ledger,
-banking, FlexPay loans, Sage sync and accounting, vendors (read from DB only
-for id mapping), vendor requests, workflow rules, recurring bills,
-notifications, agents, connections, settings. Drafts, coding changes, pay
-method changes, cancel/retry, vendor and user admin still change only the
-in-memory store.
+Still on the in-memory seed (lib/stores): payments/ledger, banking, FlexPay
+loans, Sage sync and accounting, vendors (read from DB only for id mapping),
+vendor requests, workflow rules, recurring bills and recurring expenses,
+notifications, agents, connections, settings, cash-back tier requests
+(rewards "Hotel operations" reviews), stipends set-up, per diems. Still
+store-only edits: card transaction coding (receipt/memo/GL/property on a
+charge), a card's allowed categories and virtual-card details (frequency,
+owner, GL), policy text edits (policy editor), invoice drafts, coding, pay
+method, cancel/retry, vendor admin, and **role changes** (the database
+function and Server Function exist, but the UI has no "change role"
+control yet).
 
-Known phase-1 limits:
+Known limits:
 
-- The UI's "me" (`CURRENT_USER_ID`) is still the demo's Amanda in most
-  screens. The database enforces the real viewer, so a GM sees and can decide
-  only their own invoices, but "waiting on you" filters and approve buttons
-  follow Amanda. Next: replace `CURRENT_USER_ID` with `useViewer()`.
 - `lib/seed` is still in the client bundle and shows for a moment before the
   database data replaces it. Fine for demo data; remove before real data.
-- Invoices load in one go (paged 1,000 rows at a time). Move to per-screen
+- Everything loads in one go per request (paged 1,000 rows at a time): ~9k
+  card charges and ~3k invoices for the demo company. Move to per-screen
   queries with pagination as volume grows.
-- `PROPERTIES` in screens is still the static seed list; the DB copy is the
-  same data. `listProperties()` is ready for when screens switch to it.
+- Statement "due / overdue" and batch "paid / scheduled" use the app's clock
+  (`lib/seed/now.ts#TODAY`), like every other screen.
+- An issued card only appears once the issuer integration creates the
+  `cards` row from the request (`card_requests.status = 'issued'`). Until then
+  the UI says the card was requested.
+- `PROPERTIES` in screens is still the static seed list (filtered to the
+  viewer's scope); `listProperties()` is ready for when screens switch to it.
 - The proxy calls `my_memberships()` on each request for `aal1` sessions
   without a factor. A Supabase custom access-token hook could put the role in
   the JWT instead.
+
+## Defaults (phase 2)
+
+Built so each is easy to change; 3 and 4 still need an answer:
+
+1. **Invite-only sign-up** — confirmed (see Decisions). To open it up later:
+   allow `shouldCreateUser` in `lib/auth/supabase-provider.ts` and add a
+   self-serve path in SQL.
+2. **One company per user, no switcher** — confirmed for now (see
+   Decisions). To change: drop the company pick in `claim_invites()` and
+   choose among `my_memberships()`.
+3. **The app decides the approval chain on submit** (`chainForBill` in
+   `lib/stores/billpay-store.ts`); `spend.decide_invoice` enforces the chain
+   it's given. Later: a `spend.submit_invoice()` that computes the chain from
+   `approval_rules` in SQL, so a client can't pick its own approvers.
+4. **Cash back shows 2% in the UI.** Rates are stored per transaction
+   (`card_transactions.cashback_rate_bps`) and the UI reads them from data;
+   the rule lives in `lib/config/rewards.ts`. AK's rule (2.2% hotel operating
+   spend / 1% other) is a one-line change there
+   (`SUPPLIES_FNB_CASH_BACK_RATE = 0.022`) plus the issuer writing 220 bps.
 
 ## Domain notes
 
@@ -268,10 +383,12 @@ Known phase-1 limits:
    (`payments_partner_recipient_id`).
 3. **Sage Intacct:** pull GL accounts/locations/vendors into `gl_accounts`,
    post `journal_lines`, record runs in `sync_log`.
-4. **Receipts storage:** S3-compatible interface (`storage_key` on
-   `receipts`); Supabase Storage or S3 behind it.
-5. Move the remaining stores to repositories area by area; replace
-   `CURRENT_USER_ID` with the viewer; drop `lib/seed` from the client bundle.
+4. **Receipts storage:** done behind `lib/storage` (Supabase Storage). For S3,
+   add an adapter with the same four methods and pick it in
+   `lib/server/storage.ts`.
+5. Move the remaining stores to repositories area by area (payments,
+   accounting, credit, vendors, workflows); drop `lib/seed` from the client
+   bundle.
 6. Submit/resubmit invoices through SQL functions that compute the approval
    chain server-side from `approval_rules`.
 7. SSO (SAML) for larger customers.
