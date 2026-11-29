@@ -56,6 +56,8 @@ export type MemberRow = {
   all_properties: boolean;
   approval_limit_cents: number | null;
   status: MemberStatus;
+  /** false = on file only (cardholder / employee), no sign-in until invited. */
+  app_access: boolean;
   last_active_at: Timestamp | null;
   created_at: Timestamp;
   updated_at: Timestamp;
@@ -111,6 +113,7 @@ export type CardRow = {
   status: CardStatus;
   issued_on: DateStr;
   expiry: string | null;
+  details: Json;
   created_at: Timestamp;
   updated_at: Timestamp;
 };
@@ -136,6 +139,7 @@ export type CardTransactionRow = {
   cashback_rate_bps: number;
   cashback_cents: number;
   memo: string | null;
+  details: Json;
   created_at: Timestamp;
 };
 
@@ -323,6 +327,7 @@ export type ExpenseRow = {
   policy_status: "within-policy" | "over-limit" | "missing-receipt" | "category-not-allowed";
   memo: string;
   approval_status: "submitted" | "approved" | "rejected";
+  details: Json;
   created_at: Timestamp;
   updated_at: Timestamp;
 };
@@ -330,6 +335,7 @@ export type ExpenseRow = {
 export type ReceiptRow = {
   id: Uuid;
   company_id: Uuid;
+  seed_key: string | null;
   property_id: Uuid | null;
   storage_key: string;
   file_name: string;
@@ -353,7 +359,47 @@ export type ReimbursementRow = {
   ach_date: DateStr;
   payment_id: Uuid | null;
   supersedes_id: Uuid | null;
+  details: Json;
   created_at: Timestamp;
+};
+
+export type CardEventRow = {
+  id: Uuid;
+  company_id: Uuid;
+  card_id: Uuid;
+  kind: "frozen" | "unfrozen" | "closed" | "limit_changed";
+  detail: Json;
+  actor_member_id: Uuid | null;
+  at: Timestamp;
+};
+
+export type CardRequestRow = {
+  id: Uuid;
+  company_id: Uuid;
+  requested_by: Uuid;
+  cardholder_member_id: Uuid;
+  property_id: Uuid | null;
+  type: CardType;
+  nickname: string;
+  monthly_limit_cents: number;
+  per_charge_cap_cents: number | null;
+  allowed_categories: string[];
+  default_gl_account_code: string | null;
+  expiry: string | null;
+  details: Json;
+  status: "requested" | "issued" | "declined" | "cancelled";
+  card_id: Uuid | null;
+  created_at: Timestamp;
+  updated_at: Timestamp;
+};
+
+export type ReceiptMatchRow = {
+  id: Uuid;
+  company_id: Uuid;
+  receipt_id: Uuid;
+  card_transaction_id: Uuid | null;
+  matched_by: Uuid | null;
+  at: Timestamp;
 };
 
 export type GlAccountRow = {
@@ -464,6 +510,9 @@ export type Database = {
       card_transactions: Table<CardTransactionRow, "company_id" | "card_id" | "merchant" | "mcc" | "department" | "amount_cents" | "occurred_at" | "status">;
       statements: Table<StatementRow, "company_id" | "period_start" | "period_end" | "due_date" | "balance_cents">;
       cashback: Table<CashbackRow, "company_id" | "kind" | "amount_cents" | "entry_date">;
+      card_events: Table<CardEventRow, "company_id" | "card_id" | "kind">;
+      card_requests: Table<CardRequestRow, "company_id" | "requested_by" | "cardholder_member_id" | "type" | "monthly_limit_cents">;
+      receipt_matches: Table<ReceiptMatchRow, "company_id" | "receipt_id">;
       vendors: Table<VendorRow, "company_id" | "name" | "category">;
       invoices: Table<InvoiceRow, "company_id" | "department" | "subtotal_cents" | "total_cents" | "invoice_date" | "due_date" | "period">;
       invoice_line_items: Table<InvoiceLineItemRow, "company_id" | "invoice_id" | "position" | "description" | "unit_price_cents" | "amount_cents">;
@@ -487,6 +536,36 @@ export type Database = {
       claim_invites: { Args: Record<string, never>; Returns: number };
       decide_invoice: { Args: { p_invoice_id: Uuid; p_decision: ApprovalDecision; p_note?: string | null; p_via?: string | null }; Returns: Json };
       mfa_verified: { Args: Record<string, never>; Returns: boolean };
+      invite_member: {
+        Args: { p_company: Uuid; p_email: string; p_name: string; p_role: MemberRole; p_title: string; p_all_properties: boolean; p_property_codes: string[]; p_approval_limit_cents: number | null };
+        Returns: Uuid;
+      };
+      update_member_access: {
+        Args: { p_member: Uuid; p_role: MemberRole; p_title: string; p_all_properties: boolean; p_property_codes: string[]; p_approval_limit_cents: number | null };
+        Returns: undefined;
+      };
+      set_member_status: { Args: { p_member: Uuid; p_status: MemberStatus }; Returns: MemberStatus };
+      set_card_status: { Args: { p_card: Uuid; p_status: CardStatus; p_reason?: string | null }; Returns: CardStatus };
+      set_card_limit: { Args: { p_card: Uuid; p_monthly_limit_cents: number | null; p_per_charge_cap_cents?: number | null }; Returns: undefined };
+      request_card: {
+        Args: {
+          p_company: Uuid;
+          p_cardholder: Uuid;
+          p_type: CardType;
+          p_property_code: string | null;
+          p_nickname: string;
+          p_monthly_limit_cents: number;
+          p_per_charge_cap_cents: number | null;
+          p_allowed_categories: string[];
+          p_default_gl_account_code: string | null;
+          p_expiry: string | null;
+          p_details: Json;
+        };
+        Returns: Uuid;
+      };
+      decide_expense: { Args: { p_expense: Uuid; p_decision: "approved" | "rejected" }; Returns: string };
+      attach_expense_receipt: { Args: { p_expense: Uuid; p_storage_key: string; p_file_name: string; p_content_type: string | null }; Returns: Uuid };
+      match_receipt: { Args: { p_receipt: Uuid; p_card_transaction: Uuid | null }; Returns: undefined };
     };
     Enums: {
       member_role: MemberRole;
