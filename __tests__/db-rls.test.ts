@@ -75,7 +75,7 @@ describe("property scope", () => {
       invoices: await count(tx, "select * from spend.invoices"),
       foreign: await count(tx, "select i.* from spend.invoices i join spend.properties p on p.id = i.property_id where p.code <> 'NYC-MID'"),
       lineItemsOfHidden: await count(tx, "select * from spend.invoice_line_items where invoice_id = $1", [invoiceId("B-1002")]),
-      members: await count(tx, "select * from spend.members"),
+      members: await count(tx, "select * from spend.members where app_access"),
       audit: await count(tx, "select * from spend.audit_log"),
     }));
     expect(n.properties).toEqual(["NYC-MID"]);
@@ -191,7 +191,7 @@ describe("spend.decide_invoice", () => {
     const claimed = await asUser(db, { sub: "00000000-0000-4000-8000-000000000003", email: "new.clerk@hotelify.com" }, async (tx) => (await tx.query<{ n: number }>("select spend.claim_invites() as n")).rows[0].n);
     expect(claimed).toBe(1);
     // Now a member: sees teammates, but no invoices until given properties.
-    const n = await asUser(db, { sub: "00000000-0000-4000-8000-000000000003" }, async (tx) => ({ members: await count(tx, "select * from spend.members"), invoices: await count(tx, "select * from spend.invoices") }));
+    const n = await asUser(db, { sub: "00000000-0000-4000-8000-000000000003" }, async (tx) => ({ members: await count(tx, "select * from spend.members where app_access"), invoices: await count(tx, "select * from spend.invoices") }));
     expect(n).toEqual({ members: 19, invoices: 0 });
   });
 });

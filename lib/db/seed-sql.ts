@@ -12,6 +12,10 @@ import { PROPERTIES } from "@/lib/seed/properties";
 import { CHART_OF_ACCOUNTS } from "@/lib/seed/chart-of-accounts";
 import { WORKFLOW_RULES } from "@/lib/seed/workflow-rules";
 import { billToRows, propertyDetailsToDb, ROLE_TO_DB, type IdResolver } from "./mappers";
+import { CARDHOLDERS, CARDS, CARD_STATEMENTS, CARD_TRANSACTIONS } from "@/lib/seed/card";
+import { EXPENSES, EXPENSE_POLICIES, RECEIPTS, REIMBURSEMENT_BATCHES } from "@/lib/seed/expenses";
+import { cardToRow, statementToRows, txnToRow } from "./card-mappers";
+import { batchesToRows, expenseToRow, policyToRow, receiptToRow } from "./expense-mappers";
 import { dollarsToCents, nullableDollarsToCents } from "./cents";
 
 import { DEMO_COMPANY } from "./seed-company";
@@ -56,6 +60,41 @@ export const memberId = (userKey: string) => seedUuid("member", userKey);
 export const vendorId = (key: string) => seedUuid("vendor", key);
 export const propertyId = (code: string) => seedUuid("property", code);
 export const invoiceId = (key: string) => seedUuid("invoice", key);
+export const cardId = (key: string) => seedUuid("card", key);
+export const cardTxnId = (key: string) => seedUuid("card-txn", key);
+export const statementId = (key: string) => seedUuid("statement", key);
+export const expenseId = (key: string) => seedUuid("expense", key);
+export const receiptId = (key: string) => seedUuid("receipt", key);
+
+/**
+ * People on file who hold a card, file expenses or get stipends but aren't
+ * app users in the demo (the seed's "emp-N" cardholders). They become
+ * members with app_access = false, so they don't show in Team or sign in.
+ */
+export const ON_FILE_PEOPLE = CARDHOLDERS.filter((h) => !USERS.some((u) => u.id === h.id)).map((h) => ({
+  id: h.id,
+  name: h.name,
+  email: `${h.name.toLowerCase().replace(/[^a-z]+/g, ".").replace(/^\.|\.$/g, "")}@hotelify.com`,
+  title: h.title,
+  property: h.property,
+}));
+
+/** SQL literal for a value of a known column type. */
+function lit(v: unknown, type?: "uuid[]" | "text[]" | "jsonb" | string): string {
+  if (type === "jsonb") return jsonb(v);
+  if (type === "uuid[]") return uuidArray(v as string[]);
+  if (type === "text[]") return textArray(v as string[]);
+  if (type && v !== null && v !== undefined) return `${sqlLiteral(v)}::${type}`;
+  return sqlLiteral(v);
+}
+
+/** Rows (objects keyed by column) → insert statements, with casts for typed columns. */
+function insertRows(table: string, rows: object[], types: Record<string, string> = {}): string {
+  return insert(
+    table,
+    rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, lit(v, types[k])])))
+  );
+}
 
 export function buildDemoSeedSql(): string {
   const c = sqlLiteral(DEMO_COMPANY_ID);
@@ -95,6 +134,25 @@ export function buildDemoSeedSql(): string {
 
   parts.push(
     insert(
+      "members",
+      ON_FILE_PEOPLE.map((p) => ({
+        id: sqlLiteral(memberId(p.id)),
+        company_id: c,
+        seed_key: sqlLiteral(p.id),
+        name: sqlLiteral(p.name),
+        email: sqlLiteral(p.email),
+        role: `'department_head'::spend.member_role`,
+        title: sqlLiteral(p.title),
+        all_properties: "false",
+        approval_limit_cents: "0",
+        status: `'active'::spend.member_status`,
+        app_access: "false",
+      }))
+    )
+  );
+
+  parts.push(
+    insert(
       "properties",
       PROPERTIES.map((p) => ({
         id: sqlLiteral(propertyId(p.code)),
@@ -117,7 +175,10 @@ export function buildDemoSeedSql(): string {
   parts.push(
     insert(
       "member_properties",
-      USERS.flatMap((u) => (u.scope === "all" ? [] : u.scope.map((code) => ({ company_id: c, member_id: sqlLiteral(memberId(u.id)), property_id: sqlLiteral(propertyId(code)) }))))
+      [
+        ...USERS.flatMap((u) => (u.scope === "all" ? [] : u.scope.map((code) => ({ company_id: c, member_id: sqlLiteral(memberId(u.id)), property_id: sqlLiteral(propertyId(code)) })))),
+        ...ON_FILE_PEOPLE.map((p) => ({ company_id: c, member_id: sqlLiteral(memberId(p.id)), property_id: sqlLiteral(propertyId(p.property)) })),
+      ]
     )
   );
 
@@ -253,6 +314,7 @@ export function buildDemoSeedSql(): string {
       });
   }
   parts.push(insert("invoices", invoices), insert("invoice_line_items", lines), insert("approvals", approvals));
+  parts.push(buildCardAndExpenseSeedSql());
   return parts.join("\n");
 }
 
@@ -281,4 +343,58 @@ values (gen_random_uuid(), ${r.id}, ${r.id}, jsonb_build_object('sub', ${r.id}::
     "update spend.members m set user_id = u.id from auth.users u where lower(u.email) = m.email and m.user_id is null;",
     "",
   ].join("\n");
+}
+
+/** Card and Expenses areas: cards, transactions, statements (+ payments, cash back), policies, expenses, receipts, reimbursements. */
+export function buildCardAndExpenseSeedSql(): string {
+  const company = DEMO_COMPANY_ID;
+  const people = new Set([...USERS.map((u) => u.id), ...ON_FILE_PEOPLE.map((p) => p.id)]);
+  const member = (k: string) => (people.has(k) ? memberId(k) : null);
+  const byName = new Map([...USERS.map((u) => [u.name, u.id] as const), ...ON_FILE_PEOPLE.map((p) => [p.name, p.id] as const)]);
+  const txnKeys = new Set(CARD_TRANSACTIONS.map((t) => t.id));
+  const ids = {
+    member,
+    property: (code: string) => propertyId(code),
+    card: (k: string) => cardId(k),
+    cardTransaction: (k: string) => (txnKeys.has(k) ? cardTxnId(k) : null),
+    expense: (k: string) => expenseId(k),
+    memberByName: (name: string) => {
+      const k = byName.get(name);
+      return k ? memberId(k) : null;
+    },
+  };
+  const out: string[] = ["-- Card and Expenses areas"];
+
+  out.push(insertRows("cards", CARDS.map((card) => cardToRow(card, cardId(card.id), company, ids)), { type: "spend.card_type", status: "spend.card_status", allowed_categories: "text[]", details: "jsonb" }));
+  out.push(
+    insertRows(
+      "card_transactions",
+      CARD_TRANSACTIONS.map((t) => txnToRow(t, cardTxnId(t.id), company, ids)),
+      { allocated_property_ids: "uuid[]", department: "spend.usali_department", status: "spend.card_txn_status", details: "jsonb" }
+    )
+  );
+
+  const statements = CARD_STATEMENTS.map((st) => statementToRows(st, statementId(st.id), seedUuid("payment", `pay-${st.id}`), company));
+  out.push(insertRows("statements", statements.map((x) => ({ ...x.statement, closed_at: `${x.statement.period_end}T23:59:59-04:00` }))));
+  out.push(insertRows("payments", statements.flatMap((x) => (x.payment ? [x.payment] : [])), { method: "spend.payment_method" }));
+  out.push(insertRows("payment_events", statements.flatMap((x) => (x.paymentEvent ? [x.paymentEvent] : [])), { status: "spend.payment_status" }));
+  out.push(insertRows("cashback", statements.flatMap((x) => (x.cashback ? [x.cashback] : []))));
+
+  out.push(insertRows("policies", EXPENSE_POLICIES.map((p) => policyToRow(p, company))));
+  out.push(insertRows("expenses", EXPENSES.map((e) => expenseToRow(e, expenseId(e.id), company, ids)), { details: "jsonb" }));
+
+  const txnById = new Map(CARD_TRANSACTIONS.map((t) => [t.id, t]));
+  out.push(
+    insertRows(
+      "receipts",
+      RECEIPTS.map((r) => {
+        // Inbox receipts belong to the property of the charge they came from.
+        const t = (r.matchedTransactionId && txnById.get(r.matchedTransactionId)) || CARD_TRANSACTIONS.find((x) => x.merchant === r.merchant && x.date === r.date && x.cardholderName === r.uploadedBy);
+        const code = t && t.propertyCode !== "GROUP" ? t.propertyCode : null;
+        return receiptToRow(r, receiptId(r.id), company, ids, code);
+      })
+    )
+  );
+  out.push(insertRows("reimbursements", batchesToRows(REIMBURSEMENT_BATCHES, EXPENSES, company, ids), { details: "jsonb" }));
+  return out.join("\n");
 }
