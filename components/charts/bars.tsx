@@ -226,7 +226,7 @@ export function ColumnChart({
             const barH = Math.max(2, (total / top) * plotH);
             const x = centerX(i) - colW / 2;
             const opacity = active === null ? (d.current ? 0.55 : 1) : active === i ? 1 : 0.4;
-            return <StackedBar key={d.key} x={x} y={base - barH} width={colW} height={barH} segments={glass ? d.segments.map((s) => ({ ...s, color: "#fff" })) : d.segments} index={i} opacity={opacity} className="bar-dim" />;
+            return <StackedBar key={d.key} x={x} y={base - barH} width={colW} height={barH} grow={false} segments={glass ? d.segments.map((s) => ({ ...s, color: "#fff" })) : d.segments} index={i} opacity={opacity} className="bar-dim" />;
           })}
         </svg>}
         {measured && ticks.map((t) => (

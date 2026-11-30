@@ -214,7 +214,7 @@ function StatementDue({ loading, className }: { loading: boolean; className?: st
         <OverviewSkeleton lines={[40, 18, 18]} chart={24} />
       ) : (
         <>
-          <Figure value={`${days} days`} size="tile" className="mt-3" />
+          <Figure value={`${days} days`} countUp={false} size="tile" className="mt-3" />
           <p className="mt-3 text-[0.875rem] tabular-nums text-text-primary">
             {money(amount)}
             {scope && <span className="text-text-tertiary"> · {propertyByCode(scope)?.name} share</span>}

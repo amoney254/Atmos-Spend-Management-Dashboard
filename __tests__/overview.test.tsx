@@ -46,6 +46,9 @@ describe("Overview", () => {
     expect(within(screen.getByTestId("all-spend-tile")).getByText(formatCurrency(all.total))).toHaveClass("sr-only");
     expect(all.total).toBeCloseTo(all.card + all.invoices, 2);
     expect(screen.getByText(`${daysUntil(s.card.dueDate)} days`)).toHaveClass("sr-only");
+    expect(daysUntil(s.card.dueDate)).toBe(33);
+    const countdown = screen.getByText(`${daysUntil(s.card.dueDate)} days`).closest("[data-figure]");
+    expect(countdown?.querySelector("[data-countup]")).toBeNull();
     expect(screen.getByText(money(s.card.balance))).toBeInTheDocument();
   });
 
@@ -75,6 +78,8 @@ describe("Overview", () => {
     expect(container.querySelector("[data-current-pill]")).toHaveTextContent("This week");
     expect(container.querySelectorAll("[data-bar]")).toHaveLength(series.filter((b) => b.amount > 0).length);
     expect(container.querySelector(".bg-track, .glass-capsule")).toBeNull();
+    // Values and geometry must agree on the first painted frame, including late columns.
+    expect(container.querySelector(".bar-grow-v")).toBeNull();
   });
 
   it("respects the property scope", () => {
