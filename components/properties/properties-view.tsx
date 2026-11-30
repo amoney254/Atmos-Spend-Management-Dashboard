@@ -3,15 +3,12 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Building2, SearchX } from "lucide-react";
-import { Avatar } from "@/components/primitives/avatar";
-import { Figure } from "@/components/primitives/figure";
-import { UsageBar } from "@/components/primitives/usage-bar";
+import { SearchX } from "lucide-react";
 import { useCardBalance } from "@/lib/stores/derived";
 import { Card } from "@/components/primitives/card";
 import { Button } from "@/components/primitives/button";
 import { DataTable, type Column } from "@/components/primitives/table";
-import { Input, Select } from "@/components/primitives/input";
+import { Select, SearchInput } from "@/components/primitives/input";
 import { FilterChip } from "@/components/primitives/filter-chip";
 import { Pill } from "@/components/primitives/pill";
 import { Tooltip } from "@/components/primitives/tooltip";
@@ -19,9 +16,10 @@ import { EmptyState } from "@/components/primitives/empty-state";
 import { DeltaLine, deltaToneForSign } from "@/components/primitives/delta";
 import { TrendSparkline } from "@/components/primitives/trend-sparkline";
 import { PageBody, PageHeader } from "@/components/shared/page-header";
+import { StatRow, StatTile } from "@/components/shared/stat-tile";
 import { useQueryParams } from "@/hooks/use-query-state";
 import { cn } from "@/lib/utils";
-import { formatCurrency, formatSignedPercent, money } from "@/lib/format";
+import { formatCurrency, formatSignedPercent } from "@/lib/format";
 import { PROPERTIES } from "@/lib/data/properties";
 import { useVisibleProperties } from "@/components/data/viewer-context";
 import { attentionBreakdown, attentionTab, type AttentionItem, type PaceSeries, type SpendSeries } from "@/lib/data/property-spend";
@@ -262,8 +260,8 @@ export function PropertiesView() {
   return (
     <PageBody>
       <PageHeader title="Properties" subtitle={`${filtered.length} of ${visible.length} properties · Spend across invoices, card and expenses.`} />
-      <div className="flex flex-wrap items-center gap-3">
-        <Input aria-label="Search properties" value={q} onChange={(e) => set({ q: e.target.value || null })} placeholder="Search property, code or city…" className="w-64" />
+      <div className="filter-bar">
+        <SearchInput aria-label="Search properties" value={q} onChange={(e) => set({ q: e.target.value || null })} placeholder="Search property, code or city…" />
         <Select aria-label="State" value={state} onChange={(e) => set({ state: e.target.value || null })}>
           <option value="">All states</option>
           {STATES.map((s) => (
@@ -284,7 +282,7 @@ export function PropertiesView() {
         {state && <FilterChip label={`State: ${state}`} onRemove={() => set({ state: null })} />}
         {brand && <FilterChip label={`Brand: ${brand}`} onRemove={() => set({ brand: null })} />}
       </div>
-      {filtered.length > 0 && <PropertyCards rows={filtered} />}
+      {filtered.length > 0 && <PropertySummary rows={filtered} total={total} label={filtersActive ? "Total" : "Portfolio"} />}
       <Card className="p-0">
         <DataTable
           ariaLabel="Properties"
@@ -313,45 +311,23 @@ export function PropertiesView() {
   );
 }
 
-/** One card per property: avatar, city, month-to-date spend, cost per occupied room and card sub-limit use. */
-function PropertyCards({ rows }: { rows: PropertyRow[] }) {
+/**
+ * One summary strip above the table, in place of a card per property (which
+ * repeated the table): spend so far, cost per occupied room, card sub-limit
+ * use across the properties shown, and what needs attention.
+ */
+function PropertySummary({ rows, total, label }: { rows: PropertyRow[]; total: ReturnType<typeof totalOf>; label: string }) {
   const card = useCardBalance();
+  const subs = rows.map((r) => card.byProperty.find((b) => b.owner === r.p.code)).filter((b): b is NonNullable<typeof b> => !!b);
+  const used = subs.reduce((n, b) => n + b.used, 0);
+  const limit = subs.reduce((n, b) => n + b.limit, 0);
+  const pct = limit > 0 ? (used / limit) * 100 : 0;
   return (
-    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" aria-label="Property cards">
-      {rows.map((r) => {
-        const sub = card.byProperty.find((b) => b.owner === r.p.code);
-        return (
-          <li key={r.p.code}>
-            <Link href={`/properties/${r.p.code}`} className="block h-full rounded-[var(--radius-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
-              <Card interactive className="flex h-full flex-col gap-4">
-                <span className="flex items-center gap-3">
-                  <Avatar name={r.p.name} icon={Building2} />
-                  <span className="min-w-0">
-                    <span className="block truncate text-[0.875rem] font-medium text-text-primary">{r.p.name}</span>
-                    <span className="block truncate text-[max(11px,0.75rem)] text-text-tertiary">
-                      {r.p.city}, {r.p.state} · {r.p.brand}
-                    </span>
-                  </span>
-                </span>
-                <span>
-                  <span className="block text-[max(11px,0.75rem)] text-text-tertiary">Spend, MTD</span>
-                  <Figure value={formatCurrency(r.spendMtd)} size="stat" className="mt-1" />
-                </span>
-                <span className="flex items-baseline justify-between gap-3 text-[0.8125rem]">
-                  <span className="text-text-secondary">Cost per occupied room</span>
-                  <span className="tabular-nums text-text-primary">{money(r.cpor)}</span>
-                </span>
-                {sub && (
-                  <span className="mt-auto block border-t border-border pt-3.5">
-                    <span className="text-[max(11px,0.75rem)] text-text-tertiary">Card sub-limit</span>
-                    <UsageBar size="sm" used={sub.used} limit={sub.limit} showLabel className="mt-2" ariaLabel={`${r.p.name} card sub-limit`} />
-                  </span>
-                )}
-              </Card>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+    <StatRow>
+      <StatTile primary label={`${label} spend, MTD`} value={formatCurrency(total.spendMtd)} caption={`${formatSignedPercent(total.vsPriorPct)} vs Sep at the same day`} />
+      <StatTile label="Cost per occupied room, Sep" value={formatCurrency(total.cpor, { cents: true })} caption={`${formatSignedPercent(total.vsBudgetPct)} vs ${formatCurrency(total.budget, { cents: true })} budget`} />
+      <StatTile label="Card sub-limits used" value={formatCurrency(used)} caption={`of ${formatCurrency(limit)} · ${Math.round(pct)}%`} />
+      <StatTile label="Needs attention" value={String(total.attention)} caption={total.attention ? `open items across ${rows.filter((r) => r.attention.length).length} properties` : "Nothing open"} />
+    </StatRow>
   );
 }

@@ -9,7 +9,7 @@ import { Card } from "@/components/primitives/card";
 import { Button } from "@/components/primitives/button";
 import { DataTable, type Column } from "@/components/primitives/table";
 import { Drawer } from "@/components/primitives/drawer";
-import { Field, Input, Select } from "@/components/primitives/input";
+import { Field, Input, Select, SearchInput } from "@/components/primitives/input";
 import { Checkbox } from "@/components/primitives/checkbox";
 import { Pill } from "@/components/primitives/pill";
 import { Avatar } from "@/components/primitives/avatar";
@@ -32,7 +32,7 @@ import {
 } from "@/components/shared/property-scope-pill";
 import { useQueryParams } from "@/hooks/use-query-state";
 import { useSimulatedLoading } from "@/hooks/use-simulated-loading";
-import { formatDate, money } from "@/lib/format";
+import { formatCurrency, formatDate, money } from "@/lib/format";
 import { RecurringLink } from "@/components/expenses/recurring-bits";
 import { useRecurringItems } from "@/lib/stores/recurring-store";
 import {
@@ -42,7 +42,6 @@ import {
   KNOWN_MERCHANTS,
   OPEN_STATEMENT_ID,
   cardCycleSpend,
-  cardDepartmentSpend,
   cardOwnerLabel,
   isVirtual,
 } from "@/lib/data/card";
@@ -68,22 +67,17 @@ const STATUS_LABEL: Record<AtmosCard["status"], string> = {
   locked: "Used · locked",
 };
 
+/** Active is routine and stays quiet text; frozen, locked and closed get a status. */
 export function CardStatusPill({ status }: { status: AtmosCard["status"] }) {
-  return (
-    <Pill
-      tone={
-        status === "active"
-          ? "positive"
-          : status === "frozen"
-            ? "warning"
-            : "neutral"
-      }
-    >
-      {STATUS_LABEL[status]}
-    </Pill>
-  );
+  if (status === "active") return <span className="whitespace-nowrap text-[0.8125rem] text-text-tertiary">{STATUS_LABEL[status]}</span>;
+  return <Pill tone={status === "frozen" ? "warning" : "neutral"}>{STATUS_LABEL[status]}</Pill>;
 }
 
+/**
+ * Spend against the cycle limit: the amount spent, and what is left on the
+ * right (orange when under 10% remains). The bar sits underneath, grey until
+ * it nears the limit.
+ */
 export function LimitBar({
   spent,
   limit,
@@ -93,15 +87,20 @@ export function LimitBar({
   limit: number;
   last4: string;
 }) {
+  const left = limit - spent;
+  const tight = left >= 0 && limit > 0 && left / limit < 0.1;
   return (
-    <UsageBar
-      used={spent}
-      limit={limit}
-      size="sm"
-      showLabel
-      className="min-w-[10.625rem]"
-      ariaLabel={`Card •••• ${last4} monthly limit`}
-    />
+    <span className="block min-w-[11.5rem]">
+      <span className="flex items-baseline justify-between gap-3 whitespace-nowrap text-[max(11px,0.75rem)] tabular-nums">
+        <span className="text-text-primary">
+          {formatCurrency(spent)} <span className="text-text-tertiary">of {formatCurrency(limit)}</span>
+        </span>
+        <span className={left < 0 ? "text-negative" : tight ? "font-medium text-accent-ink" : "text-text-tertiary"}>
+          {left < 0 ? `Over by ${formatCurrency(-left)}` : `${formatCurrency(left)} left`}
+        </span>
+      </span>
+      <UsageBar used={spent} limit={limit} size="sm" className="mt-1.5" ariaLabel={`Card •••• ${last4} monthly limit`} />
+    </span>
   );
 }
 
@@ -347,7 +346,7 @@ export function VirtualCardForm({ onClose }: { onClose: () => void }) {
         />
       </fieldset>
       <Field label="Merchant" htmlFor="vc-merchant">
-        <Input
+        <SearchInput
           id="vc-merchant"
           list="vc-merchants"
           placeholder="Search merchants or enter a name"
@@ -575,8 +574,7 @@ export function CardsView() {
     render: (c) => (
       <span className="flex items-center gap-3 whitespace-nowrap">
         <CardThumb
-          cardId={c.id}
-          spend={cardDepartmentSpend(c, txns, periodStart)}
+          virtual={isVirtual(c)}
           state={
             c.status === "frozen"
               ? "frozen"
@@ -632,7 +630,7 @@ export function CardsView() {
           last4={c.last4}
         />
       ),
-      sortValue: (c) => cardCycleSpend(c, txns, periodStart) / c.monthlyLimit,
+      sortValue: (c) => cardCycleSpend(c, txns, periodStart),
     },
     {
       key: "cats",
@@ -775,7 +773,7 @@ export function CardsView() {
           last4={c.last4}
         />
       ),
-      sortValue: (c) => cardCycleSpend(c, txns, periodStart) / c.monthlyLimit,
+      sortValue: (c) => cardCycleSpend(c, txns, periodStart),
     },
     {
       key: "status",
@@ -847,6 +845,14 @@ export function CardsView() {
         subtitle="Physical cards for people, virtual cards for merchants that charge a card directly."
         right={
           <>
+            <SegmentedControl
+              ariaLabel="Group cards by"
+              role="tablist"
+              size="sm"
+              segments={VIEWS.map((v) => ({ key: v, label: VIEW_LABEL[v] }))}
+              active={view}
+              onChange={(v) => set({ view: v === "people" ? null : v, page: null })}
+            />
             <PropertyScopePill />
             <Button variant="primary" onClick={() => setIssuing(true)}>
               <Plus size="0.875rem" />
@@ -854,15 +860,6 @@ export function CardsView() {
             </Button>
           </>
         }
-      />
-      <SegmentedControl
-        ariaLabel="Group cards by"
-        role="tablist"
-        size="sm"
-        className="self-start"
-        segments={VIEWS.map((v) => ({ key: v, label: VIEW_LABEL[v] }))}
-        active={view}
-        onChange={(v) => set({ view: v === "people" ? null : v, page: null })}
       />
       {view !== "people" ? (
         <CardGroupGrid
@@ -879,6 +876,7 @@ export function CardsView() {
         />
       ) : (
         <>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <PageTabs
             ariaLabel="Card type"
             tabs={TABS.map((t) => ({
@@ -889,13 +887,12 @@ export function CardsView() {
             active={tab}
             onChange={(t) => set({ tab: t === "all" ? null : t, page: null })}
           />
-          <div className="flex flex-wrap items-center gap-3">
-            <Input
+          <div className="filter-bar">
+            <SearchInput
               aria-label="Search cards"
               placeholder="Search card, nickname, cardholder or merchant…"
               value={q}
               onChange={(e) => set({ q: e.target.value || null })}
-              className="w-64"
             />
             <Select
               aria-label="Card type"
@@ -948,6 +945,7 @@ export function CardsView() {
             {chips.map((c) => (
               <FilterChip key={c.k} label={c.label} onRemove={c.clear} />
             ))}
+          </div>
           </div>
           <Card className="p-0">
             <SectionHeader

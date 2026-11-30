@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, Plus, SearchX, Upload } from "lucide-react";
 import { Card } from "@/components/primitives/card";
 import { Button } from "@/components/primitives/button";
-import { Input, Select } from "@/components/primitives/input";
+import { Select, SearchInput } from "@/components/primitives/input";
 import { FilterChip } from "@/components/primitives/filter-chip";
 import { DataTable, type SortState } from "@/components/primitives/table";
 import { DeltaLine, deltaToneForSign } from "@/components/primitives/delta";
@@ -225,13 +225,12 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
         <SkeletonTiles />
       ) : (
         <StatRow>
+          <StatTile primary label="Awaiting your approval" value={formatCurrency(kpis.mineTotal, { compact: true })} caption={`${plural(kpis.mineCount, "invoice")} · oldest ${plural(kpis.oldest, "day")}`} />
           <StatTile label="Due next 7 days" value={formatCurrency(kpis.due7Total, { compact: true })} caption={`${plural(kpis.due7Count, "invoice")} · ${plural(kpis.due7Props, "property", "properties")}`} definition="Unpaid invoices due Oct 19–26." />
-          <StatTile label="Awaiting your approval" value={formatCurrency(kpis.mineTotal, { compact: true })} caption={`${plural(kpis.mineCount, "invoice")} · oldest ${plural(kpis.oldest, "day")}`} />
           <StatTile
             label={`Cost per occupied room, ${kpis.cpor.start === "2026-09-01" && kpis.cpor.end === "2026-09-30" ? "Sep" : RANGE_SHORT[rangeKey]}`}
             value={formatCurrency(kpis.cpor.value, { cents: true })}
-            caption="From Sage Intacct"
-            definition="Non-capex invoice totals divided by occupied room nights from Sage Intacct statistical accounts, for the closed months in the period. Occupancy exists only for closed months, so month to date uses September."
+            definition="From Sage Intacct. Non-capex invoice totals divided by occupied room nights from Sage Intacct statistical accounts, for the closed months in the period. Occupancy exists only for closed months, so month to date uses September."
             delta={
               <DeltaLine value={cporDelta} tone={deltaToneForSign(cporDelta, true)} title="Lower than budget is better">
                 {formatSignedPercent(cporDelta)} vs budget {formatCurrency(kpis.cpor.budget, { cents: true })}
@@ -251,8 +250,8 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
         }}
       />
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Input aria-label="Search invoices" placeholder="Search vendor, invoice, PO or amount" className="w-64" value={q} onChange={(e) => set({ q: e.target.value, page: null })} />
+      <div className="filter-bar">
+        <SearchInput aria-label="Search invoices" placeholder="Search vendor, invoice, PO or amount" value={q} onChange={(e) => set({ q: e.target.value, page: null })} />
         {!locked && (
           <Select aria-label="Property" value={scope ?? ""} onChange={(e) => setScope(e.target.value || null)}>
             <option value="">All properties</option>

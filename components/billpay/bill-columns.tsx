@@ -13,7 +13,7 @@ import { TODAY } from "@/lib/seed/now";
 import type { Bill, Vendor } from "@/lib/types";
 import { routedAccountShortLabel } from "@/lib/logic/routing";
 import { ApprovalStack } from "./approval-stack";
-import { BillIssuePills, BillStatusPill } from "./bill-pills";
+import { BillIssueText, BillStatusPill } from "./bill-pills";
 
 export function VendorCell({ vendor, sub }: { vendor: Vendor | undefined; sub: string }) {
   return (
@@ -81,9 +81,9 @@ export function billColumns(vendors: Vendor[]): Column<Bill>[] {
       key: "status",
       header: "Status",
       render: (b) => (
-        <span className="flex min-w-[8.125rem] max-w-[16.25rem] flex-wrap items-center gap-1.5">
+        <span className="flex min-w-[8.125rem] max-w-[16.25rem] items-center gap-2 whitespace-nowrap">
           <BillStatusPill status={b.status} />
-          <BillIssuePills flags={b.flags} missing={b.missingItems} />
+          <BillIssueText flags={b.flags} missing={b.missingItems} />
         </span>
       ),
       sortValue: (b) => b.status,

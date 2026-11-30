@@ -42,3 +42,19 @@ export function BillIssuePills({ flags, missing }: { flags: BillFlag[]; missing:
     </>
   );
 }
+
+/**
+ * Table form of the issues: one line of text after the status pill, so rows
+ * keep one height. Red when anything is flagged, orange when only items are
+ * missing. The full list is in the tooltip.
+ */
+export function BillIssueText({ flags, missing }: { flags: BillFlag[]; missing: MissingItem[] }) {
+  const labels = [...flags.map((f) => FLAG_LABEL[f]), ...missing.map((m) => MISSING_LABEL[m])];
+  if (labels.length === 0) return null;
+  const text = labels.length > 2 ? `${labels[0]} +${labels.length - 1}` : labels.join(", ");
+  return (
+    <span title={labels.join(", ")} className={`truncate text-[max(11px,0.75rem)] font-medium ${flags.length ? "text-negative" : "text-accent-ink"}`}>
+      {text}
+    </span>
+  );
+}

@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { Receipt, SearchX } from "lucide-react";
 import { Card } from "@/components/primitives/card";
 import { Button } from "@/components/primitives/button";
-import { Input } from "@/components/primitives/input";
+import { SearchInput } from "@/components/primitives/input";
 import { DataTable, type Column } from "@/components/primitives/table";
 import { CompletionBar } from "@/components/primitives/usage-bar";
 import { Avatar } from "@/components/primitives/avatar";
@@ -119,22 +119,24 @@ export function ExpensesView({ lockedPropertyCode }: { lockedPropertyCode?: Prop
       {!locked && <PageHeader title="All Expenses" subtitle="Card and out-of-pocket expenses, coded and checked against policy." right={<PropertyScopePill />} />}
       {!locked && (
       <StatRow>
+        <StatTile primary label="Missing receipts" value={String(scoped.filter((e) => e.receipt === "missing").length)} caption={`${money(sum(scoped.filter((e) => e.receipt === "missing").map((e) => e.amount)))} · ${scoped.filter((e) => e.receipt === "attached").length} of ${scoped.length} receipts collected`}>
+          <CompletionBar size="sm" done={scoped.filter((e) => e.receipt === "attached").length} total={scoped.length} ariaLabel="Receipts collected" />
+        </StatTile>
+        <StatTile label="Outside policy" value={String(outsideMonth.length)} caption={`${money(sum(outsideMonth.map((e) => e.amount)))} this month`} />
+        <StatTile label="Awaiting reimbursement" value={formatCurrency(sum(awaiting.map((e) => e.amount)), { cents: true })} caption={`${awaiting.length} out-of-pocket expenses`} />
         {hasPhoto("fur-umber") ? (
           <NumberTile photo="fur-umber" label="This month" value={formatCurrency(sum(month.map((e) => e.amount)), { compact: true })} caption={`${month.length} expenses`} className="min-h-[12.5rem]" />
         ) : (
           <StatTile label="This month" value={formatCurrency(sum(month.map((e) => e.amount)), { compact: true })} caption={`${month.length} expenses`} />
         )}
-        <StatTile label="Missing receipts" value={String(scoped.filter((e) => e.receipt === "missing").length)} caption={`${money(sum(scoped.filter((e) => e.receipt === "missing").map((e) => e.amount)))} · ${scoped.filter((e) => e.receipt === "attached").length} of ${scoped.length} receipts collected`}>
-          <CompletionBar size="sm" done={scoped.filter((e) => e.receipt === "attached").length} total={scoped.length} ariaLabel="Receipts collected" />
-        </StatTile>
-        <StatTile label="Outside policy" value={String(outsideMonth.length)} caption={`${money(sum(outsideMonth.map((e) => e.amount)))} this month`} />
-        <StatTile label="Awaiting reimbursement" value={formatCurrency(sum(awaiting.map((e) => e.amount)), { cents: true })} caption={`${awaiting.length} out-of-pocket expenses`} />
       </StatRow>
       )}
-      <PageTabs tabs={TABS.map((t) => ({ id: t, label: LABEL[t], count: scoped.filter((e) => inTab(e, t, policy)).length }))} active={tab} onChange={(t) => set({ [tabKey]: t === "all" ? null : t, page: null })} />
-      <div className="flex flex-wrap items-center gap-3">
-        <Input aria-label="Search expenses" placeholder="Search employee, merchant or report" className="w-64" value={q} onChange={(e) => set({ q: e.target.value, page: null })} />
-      </div>
+      <PageTabs
+        tabs={TABS.map((t) => ({ id: t, label: LABEL[t], count: scoped.filter((e) => inTab(e, t, policy)).length }))}
+        active={tab}
+        onChange={(t) => set({ [tabKey]: t === "all" ? null : t, page: null })}
+        right={<SearchInput aria-label="Search expenses" placeholder="Search employee, merchant or report" value={q} onChange={(e) => set({ q: e.target.value, page: null })} />}
+      />
       {!loading && scoped.filter((e) => inTab(e, tab, policy)).length === 0 ? (
         <EmptyState icon={Receipt} title={`No expenses in ${LABEL[tab].toLowerCase()}.`} />
       ) : (

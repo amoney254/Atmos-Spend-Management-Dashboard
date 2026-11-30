@@ -28,10 +28,11 @@ describe("Overview", () => {
     setPropertyScope(null);
   });
 
-  it("greets Amanda with all three greetings in the DOM for CSS to pick from", () => {
+  it("has a compact header: the page name, the group fact line and the data date, no greeting", () => {
     render(<OverviewView />);
     const h1 = screen.getByRole("heading", { level: 1 });
-    expect([...h1.querySelectorAll("[data-greeting]")].map((n) => n.textContent)).toEqual(["Good morning, Amanda", "Good afternoon, Amanda", "Good evening, Amanda"]);
+    expect(h1).toHaveTextContent(/^Overview$/);
+    expect(h1.querySelector("[data-greeting]")).toBeNull();
     expect(screen.getByText("Monday, October 19")).toBeInTheDocument();
     expect(screen.getByText("Hotelify Group · 12 properties")).toBeInTheDocument();
   });

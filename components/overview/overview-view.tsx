@@ -46,26 +46,6 @@ import { urgencyColor, urgencyFor } from "@/lib/chart-colors";
 
 /** Compact money with a lowercase k, as the hero draws it ("$164.0k"). */
 const compact = (v: number) => formatCurrency(v, { compact: true }).replace(/K$/, "k");
-const GREETINGS = [
-  { part: "morning", text: "Good morning" },
-  { part: "day", text: "Good afternoon" },
-  { part: "evening", text: "Good evening" },
-] as const;
-
-/** All three greetings render; CSS shows the one for <html data-daypart> (evening covers dusk and night). */
-function Greeting() {
-  const first = useCurrentUser().name.split(" ")[0];
-  return (
-    <>
-      {GREETINGS.map((g) => (
-        <span key={g.part} className="greeting" data-greeting={g.part}>
-          {g.text}, {first}
-        </span>
-      ))}
-    </>
-  );
-}
-
 export function OverviewView() {
   const loading = useSimulatedLoading();
   const { scope } = usePropertyScope();
@@ -77,7 +57,7 @@ export function OverviewView() {
     <div className="flex flex-col gap-4">
       <PageHeader
         eyebrow={todayEyebrow()}
-        title={<Greeting />}
+        title="Overview"
         subtitle={property ? `${property.name} · ${property.city}, ${property.state}` : `Hotelify Group · ${PROPERTIES.length} properties`}
         right={
           <>
@@ -87,7 +67,7 @@ export function OverviewView() {
         }
       />
       {/* Needs action first, then the working views, then summaries, then reference. */}
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="mt-1 grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* The first row fits the window: its height comes from the shared layout variables. */}
         <div className="overview-first-row grid grid-cols-1 gap-4 lg:col-span-12 lg:grid-cols-12" data-first-row="">
           <CardBalanceHero />

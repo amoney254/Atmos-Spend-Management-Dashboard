@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Repeat, SearchX } from "lucide-react";
 import { Card } from "@/components/primitives/card";
 import { Button } from "@/components/primitives/button";
-import { Input, Select } from "@/components/primitives/input";
+import { Select, SearchInput } from "@/components/primitives/input";
 import { DataTable, type Column } from "@/components/primitives/table";
 import { Avatar } from "@/components/primitives/avatar";
 import { Tooltip } from "@/components/primitives/tooltip";
@@ -199,8 +199,8 @@ export function RecurringView() {
         <StatTile label="Missed charges" definition="Fixed-frequency items with no charge within 5 days after the expected date." value={String(missed.length)} caption={missed.length ? missed.map((i) => `${i.name} · expected ${formatDate(i.missedCharge!.expectedDate)}`).join(", ") : "None"} />
       </StatRow>
       <PageTabs tabs={TABS.map((t) => ({ id: t, label: LABEL[t], count: filtered.filter((i) => inRecurringTab(i, t)).length }))} active={tab} onChange={(t) => set({ tab: t === "all" ? null : t, page: null })} />
-      <div className="flex flex-wrap items-center gap-3">
-        <Input aria-label="Search recurring items" placeholder="Search merchant, card or GL" className="w-64" value={q} onChange={(e) => set({ q: e.target.value || null, page: null })} />
+      <div className="filter-bar">
+        <SearchInput aria-label="Search recurring items" placeholder="Search merchant, card or GL" value={q} onChange={(e) => set({ q: e.target.value || null, page: null })} />
         <Select aria-label="Property" value={prop} onChange={(e) => set({ prop: e.target.value || null, page: null })}>
           <option value="">All properties</option>
           <option value="GROUP">Group</option>
