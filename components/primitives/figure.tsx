@@ -32,7 +32,8 @@ function Parts({ parts }: { parts: FigureParts }) {
 /**
  * Every hero, tile and stat number. Takes the formatted value ("$184.5K",
  * "$11,530.58", "33 days") and draws the currency symbol, cents, compact
- * suffix and unit smaller than the digits. Counts up on first view and tweens
+ * suffix and unit smaller than the digits. Financial values render immediately;
+ * callers may opt into counting up on first view and tweening
  * when the value changes (see useCountUp). Screen readers get the final value
  * as text; the drawn digits are aria-hidden.
  */
@@ -40,7 +41,7 @@ export function Figure({
   value,
   size = "stat",
   className,
-  countUp = true,
+  countUp = false,
 }: {
   /** The formatted value. Anything that isn't a single number renders as plain text. */
   value: string;
