@@ -157,8 +157,8 @@ export type BillPayment = {
   settledDate?: ISODate;
 };
 
-export type ApprovalStepStatus = "approved" | "pending" | "waiting";
-export type ApprovalStep = { userId: string; role: Role; status: ApprovalStepStatus; at?: string };
+export type ApprovalStepStatus = "approved" | "pending" | "waiting" | "skipped";
+export type ApprovalStep = { userId: string; role: Role; status: ApprovalStepStatus; reason?: "over_limit"; at?: string };
 
 export type HistoryEntry = { actor: string; action: string; timestamp: string; detail?: string };
 
@@ -198,6 +198,7 @@ export type Bill = {
   missingItems: MissingItem[];
   threeWayMatch: ThreeWayMatch;
   approvals: ApprovalStep[];
+  approvalRoutingIssue?: "needs_rule_change";
   notes: string[];
   history: HistoryEntry[];
   attachments: { fileName: string; pages: number }[];

@@ -8,7 +8,7 @@ import type { ApprovalStep } from "@/lib/types";
 /** Avatar stack of the approval chain (done = full, waiting = 50%, current approver ringed) over progress dashes. */
 export function ApprovalStack({ steps }: { steps: ApprovalStep[] }) {
   if (steps.length === 0) return <span className="text-[max(11px,0.75rem)] text-text-tertiary">—</span>;
-  const label = steps.map((s) => `${actorName(s.userId)} · ${s.status === "approved" ? "Approved" : s.status === "pending" ? "Current approver" : "Not yet"}`).join("\n");
+  const label = steps.map((s) => `${actorName(s.userId)} · ${s.status === "approved" ? "Approved" : s.status === "pending" ? "Current approver" : s.status === "skipped" ? "Skipped, over limit" : "Not yet"}`).join("\n");
   return (
     <Tooltip label={label} title="Approval chain">
       <span className="flex flex-col items-start gap-1.5" aria-label={`Approval chain: ${label.replaceAll("\n", ", ")}`}>

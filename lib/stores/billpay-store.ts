@@ -16,6 +16,7 @@ import { actionTimestamp } from "@/lib/seed/clock";
 import { addDays, type ISODate } from "@/lib/dates";
 import { achArrivalDate, defaultPayDate } from "@/lib/logic/business-days";
 import { computeFlexPay, termOf } from "@/lib/logic/flexpay";
+import { routeBillApprovals } from "@/lib/logic/approval-rules";
 import { resolveApprovalChain } from "@/lib/logic/approvals";
 import { createStore } from "./create-store";
 import { addSageVendor } from "./sage-store";
@@ -68,7 +69,7 @@ function rechain(bill: Bill): ApprovalStep[] {
   let pendingSet = false;
   return chain.map((s) => {
     const p = prior.get(s.userId);
-    if (p?.status === "approved") return { ...p, role: s.role };
+    if (p?.status === "approved" || p?.status === "skipped") return { ...p, role: s.role };
     if (!pendingSet && bill.status === "needs-approval") {
       pendingSet = true;
       return { userId: s.userId, role: s.role, status: "pending" };
@@ -100,7 +101,7 @@ export function setBillPayment(id: string, method: PaymentMethod, payDate: ISODa
     const changed = paymentLabel(b.payment) !== paymentLabel(next.payment);
     next.approvals = b.status === "needs-approval" ? rechain(next) : b.approvals;
     if (changed || b.payment.payDate !== payDate) next.history = history(b, actor, changed ? `Changed pay method to ${paymentLabel(next.payment)}` : `Changed pay date to ${shortDate(payDate)}`);
-    return next;
+    return routeBillApprovals(next, usersStore.getState());
   });
 }
 
@@ -110,7 +111,9 @@ export type ApproveOutcome = { kind: "scheduled"; bill: Bill } | { kind: "next";
 /** Approves the actor's pending step. `via` records where it was approved from ("Microsoft Teams"). */
 export function approveBill(id: string, actor: string, via?: string): ApproveOutcome | null {
   let outcome: ApproveOutcome | null = null;
-  patchBill(id, (b) => {
+  patchBill(id, (original) => {
+    const b = routeBillApprovals(original, usersStore.getState());
+    if (b.createdBy === actor || b.approvals.some((s) => s.userId === actor && s.status === "approved")) return b;
     const idx = b.approvals.findIndex((s) => s.status === "pending" && s.userId === actor);
     if (idx === -1) return b;
     const ts = actionTimestamp();
@@ -141,7 +144,7 @@ export function sendBackBill(id: string, actor: string, note: string) {
   patchBill(id, (b) => ({
     ...b,
     status: "sent-back",
-    approvals: b.approvals.map((s) => (s.status === "approved" ? s : { ...s, status: "waiting" as const })),
+    approvals: b.approvals.map((s) => ((s.status === "approved" || s.status === "skipped") ? s : { ...s, status: "waiting" as const })),
     notes: [note, ...b.notes],
     history: history(b, actor, "Sent back", note),
   }));
@@ -186,7 +189,7 @@ export function updateBillCoding(id: string, patch: CodingPatch, actor = "u-aman
     }
     const what = patch.glAccount ? `Coded to GL ${patch.glAccount}` : patch.allocation ? "Changed allocation" : patch.propertyCode ? "Changed property" : patch.period ? `Changed period to ${patch.period}` : "Updated coding";
     next.history = history(b, actor, what);
-    return next;
+    return routeBillApprovals(next, usersStore.getState());
   });
 }
 
@@ -277,14 +280,14 @@ export function submitDraft(id: string, actor: string) {
   patchBill(id, (b) => {
     const pending: Bill = { ...b, status: "needs-approval", draftMissing: undefined };
     const approvals = chainForBill(pending).map((s, i) => ({ userId: s.userId, role: s.role, status: i === 0 ? ("pending" as const) : ("waiting" as const) }));
-    return { ...pending, approvals, history: history(b, actor, "Submitted for approval") };
+    return routeBillApprovals({ ...pending, approvals, history: history(b, actor, "Submitted for approval") }, usersStore.getState());
   });
 }
 
 export function resubmitBill(id: string, actor: string) {
   patchBill(id, (b) => {
     const pending: Bill = { ...b, status: "needs-approval" };
-    return { ...pending, approvals: rechain({ ...pending, approvals: [] }), history: history(b, actor, "Resubmitted for approval") };
+    return routeBillApprovals({ ...pending, approvals: rechain({ ...pending, approvals: [] }), history: history(b, actor, "Resubmitted for approval") }, usersStore.getState());
   });
 }
 

@@ -1,4 +1,4 @@
-import { APPROVING_ROLES, approvalAmountAllowed } from "./approval-rules";
+import { APPROVING_ROLES, approvalAmountAllowed, routeApprovalSteps } from "./approval-rules";
 import type { Bill, Department, Role, User, WorkflowCondition, WorkflowRule } from "@/lib/types";
 import { isFlexPay } from "./flexpay";
 
@@ -12,7 +12,7 @@ export type ChainContext = {
   vendorIsNew: boolean;
 };
 
-export type ResolvedStep = { userId: string; role: Role; ruleIds: string[] };
+export type ResolvedStep = { userId: string; role: Role; ruleIds: string[]; status?: "skipped"; reason?: "over_limit" };
 
 type BillForRules = Pick<Bill, "total" | "department" | "glAccount" | "propertyCode" | "allocation" | "payment"> & Partial<Pick<Bill, "createdBy">>;
 
@@ -85,7 +85,11 @@ export function resolveApprovalChain(bill: BillForRules, rules: WorkflowRule[], 
     }
   }
 
-  return [...byUser.values()].sort((a, b) => rankOf(a.role) - rankOf(b.role));
+  const ordered = [...byUser.values()].sort((a, b) => rankOf(a.role) - rankOf(b.role));
+  return routeApprovalSteps(bill, ordered.map((s) => ({ ...s, status: "waiting" })), users).steps.map((s) => ({
+    userId: s.userId, role: s.role, ruleIds: byUser.get(s.userId)?.ruleIds ?? [],
+    ...(s.status === "skipped" ? { status: "skipped" as const, reason: "over_limit" as const } : {}),
+  }));
 }
 
 export function currentApproverId(bill: Pick<Bill, "approvals" | "status">): string | null {

@@ -225,8 +225,8 @@ export function billToRows(bill: Bill, invoiceId: string, companyId: string, ids
   }));
 
   const approvals = bill.approvals.flatMap((s, step) =>
-    s.status === "approved"
-      ? [{ company_id: companyId, invoice_id: invoiceId, round: 1, step_index: step, approver_member_id: chain[step], approver_role: ROLE_TO_DB[s.role], decision: "approved" as const, note: null, via: null, decided_at: s.at ?? bill.receivedAt }]
+    (s.status === "approved" || s.status === "skipped")
+      ? [{ company_id: companyId, invoice_id: invoiceId, round: 1, step_index: step, approver_member_id: chain[step], approver_role: ROLE_TO_DB[s.role], decision: s.status, note: s.status === "skipped" ? "over_limit" : null, via: null, decided_at: s.at ?? bill.receivedAt }]
       : []
   );
 
@@ -249,12 +249,12 @@ export function rowsToBill(row: InvoiceRow, lineItems: InvoiceLineItemRow[], app
   const status = statusFromDb(row.status);
 
   const roundRows = approvals.filter((a) => a.round === row.approval_round);
-  const approvedByStep = new Map(roundRows.filter((a) => a.decision === "approved").map((a) => [a.step_index, a]));
+  const approvedByStep = new Map(roundRows.filter((a) => a.decision === "approved" || a.decision === "skipped").map((a) => [a.step_index, a]));
   let pendingSet = false;
   const steps: ApprovalStep[] = row.approval_chain.map((memberId, i) => {
     const done = approvedByStep.get(i);
     const role = (done ? ROLE_FROM_DB[done.approver_role] : approvalRoles[i]) ?? ui.memberRole(memberId) ?? "Viewer";
-    if (done) return { userId: ui.member(memberId), role, status: "approved", at: done.decided_at };
+    if (done) return { userId: ui.member(memberId), role, status: done.decision === "skipped" ? "skipped" : "approved", ...(done.decision === "skipped" ? { reason: "over_limit" as const } : {}), at: done.decided_at };
     if (status === "needs-approval" && !pendingSet) {
       pendingSet = true;
       return { userId: ui.member(memberId), role, status: "pending" };
@@ -270,7 +270,7 @@ export function rowsToBill(row: InvoiceRow, lineItems: InvoiceLineItemRow[], app
     .sort((a, b) => Date.parse(b.decided_at) - Date.parse(a.decided_at))
     .map((a) => ({
       actor: ui.member(a.approver_member_id),
-      action: a.decision === "approved" ? (a.via ? `Approved from ${a.via}` : "Approved") : "Sent back",
+      action: a.decision === "approved" ? (a.via ? `Approved from ${a.via}` : "Approved") : a.decision === "skipped" ? "Skipped, over limit" : "Sent back",
       timestamp: a.decided_at,
       ...(a.note ? { detail: a.note } : {}),
     }));

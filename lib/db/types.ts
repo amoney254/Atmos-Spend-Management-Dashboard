@@ -263,7 +263,7 @@ export type ApprovalRow = {
   step_index: number;
   approver_member_id: Uuid;
   approver_role: MemberRole;
-  decision: ApprovalDecision;
+  decision: ApprovalDecision | "skipped";
   note: string | null;
   via: string | null;
   decided_at: Timestamp;

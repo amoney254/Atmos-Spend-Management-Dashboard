@@ -407,8 +407,9 @@ Built so each is easy to change; 3 and 4 still need an answer:
    since `20261129000100`). The UI still previews and, in seed mode, applies
    the chain with `chainForBill` in `lib/stores/billpay-store.ts`; submitting
    in supabase mode isn't wired to `submit_invoice` yet (submission is still
-   store-only). The SQL and TS resolvers differ in two ways on purpose: SQL
-   leaves out the creator and people whose role can't approve.
+   store-only). Both resolvers exclude the creator and repeat approvers. SQL uses live role
+   capabilities; the demo uses default approving roles. Over-limit steps are
+   skipped under the routing policy below.
 4. **Cash back shows 2% in the UI.** Rates are stored per transaction
    (`card_transactions.cashback_rate_bps`) and the UI reads them from data;
    the rule lives in `lib/config/rewards.ts`. AK's rule (2.2% hotel operating
@@ -447,3 +448,37 @@ Built so each is easy to change; 3 and 4 still need an answer:
 6. Wire the UI's submit/resubmit to `spend.submit_invoice()` and the
    Workflows editor to `spend.save_approval_rule()` (the SQL is done).
 7. SSO (SAML) for larger customers.
+
+## Approval routing: skip over-limit steps (PR #5)
+
+`20261130150538_skip_over_limit_approvers.sql` adds server-owned routing at
+submission and each decision, and repairs existing pending chains on migration.
+Amounts stay bigint cents. Limits are inclusive; null means unlimited and zero
+allows only zero. The shared `lib/logic/approval-rules.ts` mirrors this in demo
+routing and decisions, converting UI dollars to integer cents before comparison.
+
+Every over-limit step stays in the chain and gets an append-only `approvals`
+row with `decision = skipped`, `note = over_limit`, plus an
+`invoice.approval_skipped` audit event. The next sufficient person becomes
+current; remaining sufficient steps still require approval. Skips are terminal
+for that round, even if a limit later increases. Existing decisions are retained;
+resubmission starts a new round. The detail timeline and approval-stack tooltip
+say “Skipped, over limit”.
+
+If the whole chain is skipped (or empty), routing appends the first eligible
+Admin, ordered by creation time then ID in SQL (demo member order in TS).
+There is no distinct owner role. The Admin must be active, have app access,
+permission to approve, property scope and a sufficient limit, and cannot be the
+creator or already in the chain. Escalation is audited. Without such an Admin,
+the invoice remains `needs_approval`, with `details.approvalRoutingIssue =
+needs_rule_change` and an `invoice.approval_rule_change_required` audit entry.
+It is never scheduled without an actual approval. A settings administrator must
+correct the rules/authority; this change does not add a UI for restarting a
+blocked round. A controlled resubmission/repair is needed for those invoices.
+
+The approvals decision column becomes checked text to support system skips in
+one transactional migration, including the pending-chain repair. The public
+`decide_invoice` input remains the two-value enum, so clients cannot submit a
+skip. The internal routing function is revoked from public/anon/authenticated;
+existing role, scope, MFA, creator and repeat-approval checks remain in the RPC.
+No hosted database was accessed or migrated for this change.

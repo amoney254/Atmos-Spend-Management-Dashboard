@@ -315,7 +315,7 @@ export function WorkflowsView() {
                     <div>
                       <p className="text-[0.8125rem] text-text-primary">{actorName(s.userId)}</p>
                       <p className="text-[max(11px,0.75rem)] text-text-tertiary">
-                        {s.role} · {s.ruleIds.map((id) => `${view === "plain" ? "sentence" : "rule"} ${rules.findIndex((r) => r.id === id) + 1}`).join(", ")}
+                        {s.role}{s.status === "skipped" ? " · Skipped, over limit" : ""}{s.ruleIds.length === 0 ? " · Admin escalation" : " · "}{s.ruleIds.map((id) => `${view === "plain" ? "sentence" : "rule"} ${rules.findIndex((r) => r.id === id) + 1}`).join(", ")}
                       </p>
                       {view === "plain" &&
                         s.ruleIds.map((id) => (
@@ -326,7 +326,7 @@ export function WorkflowsView() {
                     </div>
                   </li>
                 ))}
-                {chain.length === 0 && <li className="text-[0.8125rem] text-text-secondary">No active rule matches this invoice.</li>}
+                {(chain.length === 0 || chain.every((s) => s.status === "skipped")) && <li className="text-[0.8125rem] text-text-secondary">Needs approval rule change: no approver has sufficient authority.</li>}
               </ol>
             </>
           )}
