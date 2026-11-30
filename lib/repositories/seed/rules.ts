@@ -8,7 +8,7 @@ import type { ActionErrorCode, ActionResult } from "../types";
 
 export const SETTINGS_ROLES: ReadonlySet<Role> = new Set<Role>(["Admin", "CFO", "Regional Controller"]);
 export const CARD_MANAGER_ROLES: ReadonlySet<Role> = new Set<Role>(["Admin", "CFO", "Regional Controller", "AP Manager"]);
-export const APPROVING_ROLES: ReadonlySet<Role> = new Set<Role>(["Admin", "CFO", "Regional Controller", "AP Manager", "General Manager"]);
+export { APPROVING_ROLES } from "@/lib/logic/approval-rules";
 
 export function fail<T = never>(code: ActionErrorCode, message: string): ActionResult<T> {
   return { ok: false, code, message };

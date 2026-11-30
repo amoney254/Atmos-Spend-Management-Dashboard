@@ -2,6 +2,7 @@
 // seed, so writes stay local to it (the browser's lib/stores remain the
 // source of truth for the UI in seed mode).
 
+import { APPROVING_ROLES, approvalAmountAllowed } from "@/lib/logic/approval-rules";
 import type { Bill, User } from "@/lib/types";
 import { BILLS } from "@/lib/seed/bills";
 import { USERS, CURRENT_USER_ID } from "@/lib/seed/users";
@@ -26,8 +27,6 @@ export type SeedRepositoryOptions = {
   expense?: Partial<SeedExpenseData>;
 };
 
-const APPROVING_ROLES = new Set<User["role"]>(["Admin", "CFO", "Regional Controller", "AP Manager", "General Manager"]);
-
 export function createSeedRepositories(opts: SeedRepositoryOptions = {}): Repositories {
   const bills: Bill[] = structuredClone(opts.bills ?? BILLS);
   const users: User[] = structuredClone(opts.users ?? USERS);
@@ -48,9 +47,11 @@ export function createSeedRepositories(opts: SeedRepositoryOptions = {}): Reposi
     if (!APPROVING_ROLES.has(actor.role)) return { ok: false, code: "forbidden", message: "your role cannot approve invoices" };
     if (roleRequiresMfa(actor.role) && !mfaVerified) return { ok: false, code: "mfa_required", message: "mfa_required" };
     if (bill.status !== "needs-approval") return { ok: false, code: "invalid", message: `invoice is not waiting for approval (status ${bill.status})` };
+    if (bill.createdBy === actor.id) return { ok: false, code: "forbidden", message: "you can't approve an invoice you created" };
+    if (bill.approvals.some((s) => s.userId === actor.id && s.status === "approved")) return { ok: false, code: "forbidden", message: "you already approved this invoice" };
     const step = bill.approvals.findIndex((s) => s.status !== "approved");
     if (step === -1 || bill.approvals[step].userId !== actor.id) return { ok: false, code: "forbidden", message: "this invoice is not waiting on you" };
-    if (input.decision === "approved" && actor.approvalLimit !== null && bill.total > actor.approvalLimit) return { ok: false, code: "forbidden", message: "invoice total is over your approval limit" };
+    if (input.decision === "approved" && !approvalAmountAllowed(bill.total, actor.approvalLimit)) return { ok: false, code: "forbidden", message: "invoice total is over your approval limit" };
     if (input.decision === "sent_back" && !input.note?.trim()) return { ok: false, code: "invalid", message: "a note is required to send an invoice back" };
 
     const at = new Date().toISOString();

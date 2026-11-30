@@ -67,7 +67,7 @@ export type User = {
   title: string;
   /** "all" or the property codes this user can see. */
   scope: "all" | PropertyCode[];
-  /** Maximum bill they can approve; null = unlimited; 0 = cannot approve. */
+  /** Maximum bill they can approve; null = unlimited; 0 = cannot approve positive amounts. */
   approvalLimit: number | null;
   lastActiveAt: string;
   status: "active" | "invited" | "deactivated";

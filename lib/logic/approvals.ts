@@ -1,3 +1,4 @@
+import { APPROVING_ROLES, approvalAmountAllowed } from "./approval-rules";
 import type { Bill, Department, Role, User, WorkflowCondition, WorkflowRule } from "@/lib/types";
 import { isFlexPay } from "./flexpay";
 
@@ -13,7 +14,7 @@ export type ChainContext = {
 
 export type ResolvedStep = { userId: string; role: Role; ruleIds: string[] };
 
-type BillForRules = Pick<Bill, "total" | "department" | "glAccount" | "propertyCode" | "allocation" | "payment">;
+type BillForRules = Pick<Bill, "total" | "department" | "glAccount" | "propertyCode" | "allocation" | "payment"> & Partial<Pick<Bill, "createdBy">>;
 
 const CAPEX_GL = new Set(["1610", "1620"]);
 
@@ -52,7 +53,7 @@ function rankOf(role: Role): number {
  * user with that role. Steps merge in ROLE_ORDER without duplicate people.
  */
 export function resolveApprovalChain(bill: BillForRules, rules: WorkflowRule[], users: User[], ctx: ChainContext): ResolvedStep[] {
-  const active = users.filter((u) => u.status === "active");
+  const active = users.filter((u) => u.status === "active" && APPROVING_ROLES.has(u.role) && u.id !== bill.createdBy);
   const byUser = new Map<string, ResolvedStep>();
 
   for (const rule of rules) {
@@ -62,7 +63,7 @@ export function resolveApprovalChain(bill: BillForRules, rules: WorkflowRule[], 
       if (step.kind === "role") {
         if (step.role === "General Manager") {
           const gm = ctx.gmUserIdFor(bill);
-          if (gm) resolved = [{ userId: gm, role: "General Manager" }];
+          if (gm && active.some((u) => u.id === gm)) resolved = [{ userId: gm, role: "General Manager" }];
           else {
             const apm = active.find((u) => u.role === "AP Manager");
             if (apm) resolved = [{ userId: apm.id, role: "AP Manager" }];
@@ -92,17 +93,9 @@ export function currentApproverId(bill: Pick<Bill, "approvals" | "status">): str
   return bill.approvals.find((s) => s.status === "pending")?.userId ?? null;
 }
 
-/**
- * An approval limit is the largest bill a person can give final approval
- * to. A step that has later approvers after it passes the bill on, so the
- * limit applies when the user is the last step in the chain.
- */
+/** SQL applies the approval limit to every step, including intermediate ones. */
 export function withinApprovalLimit(user: Pick<User, "id" | "approvalLimit">, bill: Pick<Bill, "approvals" | "total">): boolean {
-  if (user.approvalLimit === null) return true;
-  if (user.approvalLimit <= 0) return false;
-  const idx = bill.approvals.findIndex((s) => s.userId === user.id);
-  const isFinal = idx === bill.approvals.length - 1;
-  return !isFinal || bill.total <= user.approvalLimit;
+  return approvalAmountAllowed(bill.total, user.approvalLimit);
 }
 
 /** True only if the user is the current pending approver and within their approval limit. */
