@@ -8,7 +8,7 @@ import { CARDS, CARD_TRANSACTIONS, VIRTUAL_CARDS, OPERA_DECLINE } from "@/lib/se
 import { cardsStore, cardTxnsStore } from "@/lib/stores/card-store";
 import { toCents } from "@/lib/logic/money";
 
-const tabCount = (name: RegExp) => within(screen.getByRole("tab", { name })).getByText(/^\d+$/).textContent;
+const tabCount = (name: RegExp) => within(screen.getByRole("combobox", { name: "Card list" })).getByRole("option", { name }).textContent?.match(/\((\d+)\)$/)?.[1];
 
 describe("virtual cards", () => {
   beforeEach(() => {
@@ -29,7 +29,7 @@ describe("virtual cards", () => {
     expect(VIRTUAL_CARDS.find((c) => c.merchantLock?.merchantName === "Google Ads")).toMatchObject({ frequency: "usage-based", monthlyLimit: 18_000, allocation: { rule: "rooms" } });
   });
 
-  it("Cards tabs count All, Physical and Virtual, and the Card type filter narrows them", () => {
+  it("Card list options count All, Physical and Virtual, and the Card type filter narrows them", () => {
     render(<CardsView />);
     const virtual = CARDS.filter((c) => c.type !== "physical").length;
     expect(tabCount(/^All/)).toBe(String(CARDS.length));
