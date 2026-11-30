@@ -9,7 +9,7 @@ export function SkeletonRows({ rows = 6, density = "comfortable" }: { rows?: num
   return (
     <div className="flex flex-col" role="status" aria-label="Loading">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex items-center gap-4 border-b border-border px-4 last:border-b-0" style={{ height: density === "compact" ? 40 : 56 }}>
+        <div key={i} className="flex items-center gap-4 border-b border-border px-4 last:border-b-0" style={{ height: density === "compact" ? 34 : 44 }}>
           {density !== "compact" && <Skeleton className="h-8 w-8 shrink-0" />}
           <Skeleton className="h-3 w-1/4" />
           <Skeleton className="h-3 w-1/6" />

@@ -55,7 +55,7 @@ export function PhotoTile({
     <section
       data-card=""
       aria-label={label}
-      className={cn("photo-tile relative isolate flex min-h-[17.5rem] flex-col overflow-hidden rounded-[1.375rem] p-5 shadow-card sm:p-6", className)}
+      className={cn("photo-tile relative isolate flex min-h-[17.5rem] flex-col overflow-hidden rounded-[var(--radius-card)] p-5 shadow-card sm:p-6", className)}
       style={{ backgroundColor: p.averageColor, color: p.textColor }}
     >
       <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden>

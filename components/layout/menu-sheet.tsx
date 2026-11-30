@@ -45,7 +45,7 @@ export function MenuSheet({ open, onClose }: { open: boolean; onClose: () => voi
             const Icon = s.icon;
             const active = s.id === sectionId;
             return (
-              <li key={s.id} className={cn("rounded-[1rem] p-1.5", active && "bg-surface-2")}>
+              <li key={s.id} className={cn("rounded-[var(--radius-tile)] p-1.5", active && "bg-surface-2")}>
                 <Link href={withScope(s.href, scope)} onClick={onClose} aria-current={active && s.items.length < 2 ? "page" : undefined} className="flex items-center gap-2.5 rounded-[0.625rem] px-2.5 py-2 text-[0.875rem] font-medium text-text-primary">
                   <Icon size="0.9375rem" strokeWidth={1.75} className="text-text-secondary" />
                   {s.label}

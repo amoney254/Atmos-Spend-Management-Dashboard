@@ -176,7 +176,7 @@ export function DataTable<T>({
   }
 
   const colCount = columns.length + (selectable ? 1 : 0) + (onRowClick ? 1 : 0);
-  const rowHeight = density === "compact" ? 40 : 56;
+  const rowHeight = density === "compact" ? 34 : 44;
 
   return (
     <div className="flex w-full flex-col">
@@ -319,7 +319,7 @@ export function DataTable<T>({
           </tbody>
           {footer && !loading && (
             <tfoot className="sticky bottom-0 z-[1]">
-              <tr className="bg-surface-1" data-testid="table-footer" style={{ height: density === "compact" ? "2.5rem" : "3.25rem" }}>
+              <tr className="bg-surface-1" data-testid="table-footer" style={{ height: density === "compact" ? "2.25rem" : "2.75rem" }}>
                 {selectable && <td className="w-10 border-t border-border-strong px-4" />}
                 {columns.map((col) => (
                   <td key={col.key} className={cn("border-t border-border-strong px-4 py-2 font-medium tabular-nums text-text-primary", col.align === "right" && "text-right", col.align === "center" && "text-center")}>

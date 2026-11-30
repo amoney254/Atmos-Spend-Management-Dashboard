@@ -36,7 +36,7 @@ export function Modal({
         aria-label={title}
         tabIndex={-1}
         className={cn(
-          "relative flex max-h-[85vh] w-full max-w-[32.5rem] animate-pop-in flex-col rounded-[1.375rem] bg-surface-elevated shadow-pop outline-none",
+          "relative flex max-h-[85vh] w-full max-w-[32.5rem] animate-pop-in flex-col rounded-[var(--radius-card)] bg-surface-elevated shadow-pop outline-none",
           className
         )}
       >

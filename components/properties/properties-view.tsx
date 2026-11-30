@@ -322,7 +322,7 @@ function PropertyCards({ rows }: { rows: PropertyRow[] }) {
         const sub = card.byProperty.find((b) => b.owner === r.p.code);
         return (
           <li key={r.p.code}>
-            <Link href={`/properties/${r.p.code}`} className="block h-full rounded-[1.375rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
+            <Link href={`/properties/${r.p.code}`} className="block h-full rounded-[var(--radius-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
               <Card interactive className="flex h-full flex-col gap-4">
                 <span className="flex items-center gap-3">
                   <Avatar name={r.p.name} icon={Building2} />

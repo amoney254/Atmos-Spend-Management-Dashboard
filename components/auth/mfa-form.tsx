@@ -59,7 +59,7 @@ export function MfaEnroll({ next }: { next: string }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col items-center gap-3 rounded-[1rem] bg-surface-2 p-4">
+      <div className="flex flex-col items-center gap-3 rounded-[var(--radius-tile)] bg-surface-2 p-4">
         {/* eslint-disable-next-line @next/next/no-img-element -- the QR code is an inline SVG data URL from the auth provider */}
         <img src={enrollment.qrCodeSvg} alt="QR code for your authenticator app" width={176} height={176} className="rounded-[0.5rem] bg-white p-2" />
         <p className="text-center text-[max(11px,0.75rem)] text-text-tertiary">

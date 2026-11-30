@@ -34,7 +34,7 @@ export function PaymentSummary({ bill, method, payDate }: { bill: Bill; method: 
     ["FlexPay fee", money(quote?.fee ?? 0)],
   ];
   return (
-    <div className="rounded-[1rem] bg-surface-2 p-4">
+    <div className="rounded-[var(--radius-tile)] bg-surface-2 p-4">
       <dl className="flex flex-col gap-1.5 text-[0.8125rem]">
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4">

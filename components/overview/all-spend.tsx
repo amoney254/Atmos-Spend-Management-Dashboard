@@ -77,7 +77,7 @@ export function AllSpendThisMonth({ className }: { className?: string }) {
 
 function Insight({ label, title, detail, href, className }: { label: string; title: React.ReactNode; detail: React.ReactNode; href: string; className?: string }) {
   return (
-    <Link href={href} className={cn("info-surface card-lift flex min-h-[7.75rem] flex-col rounded-[1.375rem] bg-surface-1 p-5 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30", className)} data-card="">
+    <Link href={href} className={cn("info-surface card-lift flex min-h-[7.75rem] flex-col rounded-[var(--radius-card)] bg-surface-1 p-5 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30", className)} data-card="">
       <span className="text-[max(11px,0.75rem)] text-text-tertiary">{label}</span>
       <span className="mt-2 line-clamp-2 text-[0.9375rem] font-semibold tracking-[-0.01em] text-text-primary">{title}</span>
       <span className="mt-auto pt-2 text-[max(11px,0.75rem)] tabular-nums text-text-secondary">{detail}</span>

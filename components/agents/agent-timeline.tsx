@@ -35,7 +35,7 @@ export function MessagePreview({ followUp, className }: { followUp: FollowUp; cl
           {CHANNEL_LABEL[sent.channel]} to {followUp.subject.personName} · {formatAgentDay(sent.at)}, {formatAgentTime(sent.at)}
         </span>
       </div>
-      <p className="mt-2.5 max-w-[46ch] rounded-[1rem] rounded-tl-[0.375rem] bg-surface-1 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed text-text-primary shadow-[0_1px_0.125rem_rgba(0,0,0,0.05)]">{sent.message}</p>
+      <p className="mt-2.5 max-w-[46ch] rounded-[var(--radius-tile)] rounded-tl-[0.375rem] bg-surface-1 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed text-text-primary shadow-[0_1px_0.125rem_rgba(0,0,0,0.05)]">{sent.message}</p>
     </div>
   );
 }

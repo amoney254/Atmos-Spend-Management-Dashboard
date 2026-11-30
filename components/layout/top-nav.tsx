@@ -44,7 +44,7 @@ export function TopNav({ onOpenPalette, mobileNavOpen, onToggleMobileNav }: { on
   );
 }
 
-/** Level 1: the pill nav. Icon + label at ≥1360px, label only from 1024px. */
+/** Level 1: the pill nav. Label only from 1024px (no decorative icons). */
 export function PillNav({ className }: { className?: string }) {
   const pathname = usePathname();
   const { sectionId } = matchNav(pathname);
@@ -73,7 +73,6 @@ function PillItem({ section, active, indicatorReady }: { section: NavSection; ac
   const href = useScopedHref(section.href);
   const badges = useNavBadges();
   const needs = sectionNeedsAction(section, badges);
-  const Icon = section.icon;
   return (
     <li className="relative" data-indicator-key={section.id}>
       <Link
@@ -86,7 +85,6 @@ function PillItem({ section, active, indicatorReady }: { section: NavSection; ac
           active && !indicatorReady && "bg-text-primary"
         )}
       >
-        <Icon size="0.875rem" strokeWidth={1.75} className="hidden shrink-0 min-[85rem]:block" aria-hidden />
         {section.label}
         {needs > 0 && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-accent" aria-label={`${needs} need action`} />}
       </Link>

@@ -6,7 +6,7 @@ import type { HTMLAttributes } from "react";
 const HAS_PADDING = /(^|\s)p-/;
 
 /**
- * White card: radius 22, no border, a soft two-layer shadow, 24px padding.
+ * White card: radius 12, flat, a 1px hairline (no floating shadow), 24px padding.
  * Enters with the page's card stagger. `interactive` cards lift 2px on hover;
  * static cards never move.
  */
@@ -16,7 +16,7 @@ export function Card({ className, interactive = false, ...props }: HTMLAttribute
   return (
     <div
       data-card=""
-      className={cn("info-surface rounded-[1.375rem] bg-surface-1 shadow-card", !HAS_PADDING.test(cls) && "p-6", interactive && "card-lift cursor-pointer", cls)}
+      className={cn("info-surface rounded-[var(--radius-card)] bg-surface-1 shadow-card", !HAS_PADDING.test(cls) && "p-6", interactive && "card-lift cursor-pointer", cls)}
       {...props}
     />
   );
@@ -36,7 +36,7 @@ export function CardLabel({ className, ...props }: HTMLAttributes<HTMLParagraphE
   return <p className={cn("text-[0.8125rem] leading-[1.3] text-text-secondary", className)} {...props} />;
 }
 
-/** Inner tile on a card: radius 16, warm canvas fill. */
+/** Inner tile on a card: radius 8, warm canvas fill. */
 export function InnerTile({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-[1rem] bg-surface-2 p-4", className)} {...props} />;
+  return <div className={cn("rounded-[var(--radius-tile)] bg-surface-2 p-4", className)} {...props} />;
 }

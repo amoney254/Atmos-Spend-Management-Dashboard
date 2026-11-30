@@ -47,7 +47,7 @@ export function Accordion({ id, title, summary, defaultOpen = false, children, c
   }, [page, id]);
 
   return (
-    <section data-card="" data-accordion={id} data-open={open || undefined} className={cn("info-surface rounded-[1.375rem] bg-surface-1 shadow-card", className)}>
+    <section data-card="" data-accordion={id} data-open={open || undefined} className={cn("info-surface rounded-[var(--radius-card)] bg-surface-1 shadow-card", className)}>
       <h3 className="m-0">
         <button
           id={buttonId}
@@ -58,7 +58,7 @@ export function Accordion({ id, title, summary, defaultOpen = false, children, c
             setOpen(!open);
             writeOpen(page, id, !open);
           }}
-          className="flex min-h-14 w-full items-center gap-4 rounded-[1.375rem] px-6 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
+          className="flex min-h-14 w-full items-center gap-4 rounded-[var(--radius-card)] px-6 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
         >
           <span className="min-w-0 flex-1">
             <span className="block text-[0.9375rem] font-semibold tracking-[-0.01em] text-text-primary">{title}</span>

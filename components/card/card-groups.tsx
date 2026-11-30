@@ -25,7 +25,7 @@ export function CardGroupGrid({ groups, kind, onOpen }: { groups: GroupSummary[]
           <button
             type="button"
             onClick={() => onOpen(g.id)}
-            className="group flex w-full flex-col gap-4 rounded-[1.375rem] bg-surface-1 p-4 text-left shadow-card transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_0.625rem_1.875rem_-1.125rem_rgba(0,0,0,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
+            className="group flex w-full flex-col gap-4 rounded-[var(--radius-card)] bg-surface-1 p-4 text-left shadow-card transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_0.625rem_1.875rem_-1.125rem_rgba(0,0,0,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
             aria-label={`${g.name}: ${g.cards.length} cards, ${money(g.spend)} this cycle. Show its people.`}
           >
             <CardFace cardId={`group-${g.id}`} spend={g.byDept} name={g.name} last4="" caption={`${g.cards.length} ${g.cards.length === 1 ? "card" : "cards"}`} size="md" />
