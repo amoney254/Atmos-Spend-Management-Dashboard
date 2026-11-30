@@ -1,7 +1,7 @@
 "use server";
 
 import { DATA_SOURCE } from "@/lib/env";
-import { getRepositories } from "@/lib/server/repositories";
+import { withAction } from "@/lib/server/with-action";
 import { sendInviteEmail, type InviteEmailResult } from "@/lib/server/invite-email";
 import { requestOrigin } from "@/lib/server/origin";
 import { AUTH_CALLBACK_PATH, DEFAULT_AFTER_LOGIN } from "@/lib/auth/policy";
@@ -35,18 +35,14 @@ export async function inviteMemberAction(input: InviteInput): Promise<InviteMemb
   if (!EMAIL.test(email) || email.length > 254) return invalid("enter a valid email address");
   if (!isText(input.name, 200) || !input.name.trim()) return invalid("enter a name");
 
-  const repos = await getRepositories();
-  try {
+  return withAction("inviteMemberAction", async (repos) => {
     const res = await repos.members.invite({ ...input, email, name: input.name.trim() });
     if (!res.ok) return res;
     const redirectTo = `${await requestOrigin()}${AUTH_CALLBACK_PATH}?next=${encodeURIComponent(DEFAULT_AFTER_LOGIN)}`;
     const sent = await sendInviteEmail(email, redirectTo);
     if (!sent.sent && sent.reason === "error") console.error("inviteMemberAction: invite email failed", sent.message);
     return { ok: true, value: { user: res.value.user, email: sent } };
-  } catch (e) {
-    console.error("inviteMemberAction", e);
-    return { ok: false, code: "error", message: "Couldn't save the invite. Try again." };
-  }
+  }, { errorMessage: "Couldn't save the invite. Try again." });
 }
 
 export async function updateMemberAccessAction(memberId: string, input: AccessInput): Promise<ActionResult> {
@@ -54,24 +50,16 @@ export async function updateMemberAccessAction(memberId: string, input: AccessIn
   if (!isId(memberId)) return invalid("invalid member");
   const problem = checkAccess(input);
   if (problem) return invalid(problem);
-  const repos = await getRepositories();
-  try {
+  return withAction("updateMemberAccessAction", async (repos) => {
     return await repos.members.updateAccess(memberId, input);
-  } catch (e) {
-    console.error("updateMemberAccessAction", e);
-    return { ok: false, code: "error", message: "Couldn't save. Try again." };
-  }
+  }, { errorMessage: "Couldn't save. Try again." });
 }
 
 export async function setMemberStatusAction(memberId: string, status: "active" | "deactivated"): Promise<ActionResult<{ status: User["status"] }>> {
   if (DATA_SOURCE !== "supabase") return invalid(SEED_ONLY);
   if (!isId(memberId)) return invalid("invalid member");
   if (status !== "active" && status !== "deactivated") return invalid("invalid status");
-  const repos = await getRepositories();
-  try {
+  return withAction("setMemberStatusAction", async (repos) => {
     return await repos.members.setStatus(memberId, status);
-  } catch (e) {
-    console.error("setMemberStatusAction", e);
-    return { ok: false, code: "error", message: "Couldn't save. Try again." };
-  }
+  }, { errorMessage: "Couldn't save. Try again." });
 }

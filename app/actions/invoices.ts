@@ -1,7 +1,7 @@
 "use server";
 
 import { DATA_SOURCE } from "@/lib/env";
-import { getRepositories } from "@/lib/server/repositories";
+import { withAction } from "@/lib/server/with-action";
 import type { DecisionInput, DecisionResult } from "@/lib/repositories/types";
 
 /**
@@ -16,11 +16,7 @@ export async function decideInvoiceAction(input: DecisionInput): Promise<Decisio
   if (input.decision !== "approved" && input.decision !== "sent_back") return { ok: false, code: "invalid", message: "invalid decision" };
   const note = typeof input.note === "string" ? input.note.slice(0, 2000) : undefined;
   const via = typeof input.via === "string" ? input.via.slice(0, 64) : undefined;
-  const repos = await getRepositories();
-  try {
+  return withAction("decideInvoiceAction", async (repos) => {
     return await repos.approvals.decide({ invoiceId: input.invoiceId, decision: input.decision, note, via });
-  } catch (e) {
-    console.error("decideInvoiceAction", e);
-    return { ok: false, code: "error", message: "Couldn't save the decision. Try again." };
-  }
+  }, { errorMessage: "Couldn't save the decision. Try again." });
 }
