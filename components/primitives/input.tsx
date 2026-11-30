@@ -31,11 +31,11 @@ export function Select({
  * so the hint never gets cut off ("Search vendor, invoice, PO or amount").
  */
 export function SearchInput({ className, placeholder, style, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  const minWidth = placeholder ? `calc(${(placeholder.length * 0.5).toFixed(2)}em + 3rem)` : undefined;
+  const width = placeholder ? `calc(${(placeholder.length * 0.6).toFixed(2)}em + 3rem)` : undefined;
   return (
-    <span className={cn("relative inline-flex max-w-full text-[0.8125rem]", className)} style={{ minWidth, ...style }}>
+    <span className={cn("relative inline-flex max-w-full text-[0.8125rem]", className)} style={{ width, ...style }}>
       <Search size="0.875rem" aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-text-tertiary" />
-      <input placeholder={placeholder} className={cn("h-8 w-full pl-8", FIELD, "text-[0.8125rem]")} {...props} />
+      <input placeholder={placeholder} className={cn("h-8 min-w-0 flex-1 pl-8", FIELD, "text-[0.8125rem]")} {...props} />
     </span>
   );
 }

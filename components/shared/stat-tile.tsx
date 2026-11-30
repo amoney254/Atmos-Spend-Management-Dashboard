@@ -52,7 +52,7 @@ export function StatTile({
         {head}
         <Figure value={value} size="stat" className={primary ? "summary-figure-primary" : "summary-figure"} />
         {delta}
-        {caption && <p className="truncate text-[max(11px,0.75rem)] text-text-tertiary">{caption}</p>}
+        {caption && <p className="text-[max(11px,0.75rem)] text-text-tertiary">{caption}</p>}
         {children}
       </div>
     );

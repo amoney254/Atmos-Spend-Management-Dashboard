@@ -103,7 +103,7 @@ export function UpcomingView() {
         </Card>
       </div>
       <StatRow>
-        <StatTile label="Due next 30 days" value={formatCurrency(sum(in30.map((r) => r.amount)), { compact: true })} caption={`${in30.filter((r) => r.kind === "flexpay").length + (cardLines.length ? 1 : 0)} payments`} />
+        <StatTile primary label="Due next 30 days" value={formatCurrency(sum(in30.map((r) => r.amount)), { compact: true })} caption={`${in30.filter((r) => r.kind === "flexpay").length + (cardLines.length ? 1 : 0)} payments`} />
         <StatTile label="Card statement due" value={formatCurrency(card?.amount ?? 0, { compact: true })} caption={card ? `Due ${formatDate(card.dueDate)}` : "Nothing due"} />
         <StatTile label="FlexPay repayments due" value={formatCurrency(sum(flex30.map((r) => r.amount)), { compact: true })} caption={`${flex30.length} in the next 30 days`} />
         <StatTile label="Autopay" value={autopay.cardStatements && autopay.flexpay ? "On" : autopay.cardStatements || autopay.flexpay ? "Partly on" : "Off"} caption={`Card ${autopay.cardStatements ? "on" : "off"} · FlexPay ${autopay.flexpay ? "on" : "off"}`} />

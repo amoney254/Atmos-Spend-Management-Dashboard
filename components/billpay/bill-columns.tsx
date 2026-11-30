@@ -51,8 +51,10 @@ export function DueCell({ bill }: { bill: Bill }) {
 export function PayWithCell({ bill }: { bill: Bill }) {
   return (
     <span className="block whitespace-nowrap">
-      <span className="block text-[0.8125rem] text-text-primary">{paymentLabel(bill.payment)}</span>
-      {bill.payment.flexpay && <span className="block text-[max(11px,0.75rem)] text-text-tertiary">Fee {money(bill.payment.flexpay.fee)}</span>}
+      <span className="flex items-baseline gap-2 text-[0.8125rem] text-text-primary">
+        {paymentLabel(bill.payment)}
+        {bill.payment.flexpay && <span className="text-[max(11px,0.75rem)] text-text-tertiary">Fee {money(bill.payment.flexpay.fee)}</span>}
+      </span>
       <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{routedAccountShortLabel(bill)}</span>
     </span>
   );

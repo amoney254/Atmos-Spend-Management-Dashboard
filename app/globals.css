@@ -189,8 +189,10 @@
   }
 }
 
-* {
-  border-color: var(--color-border);
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
 }
 
 /* One scale for the whole interface. The design size is 1440×900 at a 16px

@@ -42,8 +42,7 @@ export function TopNav({ onOpenPalette, mobileNavOpen, onToggleMobileNav }: { on
 
 /**
  * Level 1: the sections as plain text links. The current section is ink and
- * medium weight; the rest are grey. No container, no filled pill: the sub-page
- * tabs underneath carry the underline.
+ * medium weight with an underline; the rest are grey.
  */
 export function PillNav({ className }: { className?: string }) {
   const pathname = usePathname();
@@ -69,9 +68,9 @@ function SectionLink({ section, active }: { section: NavSection; active: boolean
         href={href}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "relative flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-control)] px-2.5 text-[0.8125rem] transition-colors duration-[140ms]",
+          "relative flex h-8 items-center gap-1.5 whitespace-nowrap border-b-2 rounded-t-[var(--radius-control)] px-2.5 text-[0.8125rem] transition-colors duration-[140ms]",
           FOCUS,
-          active ? "font-medium text-text-primary" : "text-text-secondary hover:bg-surface-2 hover:text-text-primary"
+          active ? "border-text-primary font-medium text-text-primary" : "border-transparent text-text-secondary hover:bg-surface-2 hover:text-text-primary"
         )}
       >
         {section.label}
