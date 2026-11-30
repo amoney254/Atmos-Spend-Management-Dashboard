@@ -344,7 +344,7 @@ export function DataTable<T>({
               type="button"
               onClick={() => goToPage(currentPage - 1)}
               disabled={currentPage <= 1}
-              className="press h-8 rounded-full bg-surface-1 px-3.5 text-[max(11px,0.75rem)] font-medium text-text-secondary shadow-[0_0_0_1px_var(--color-border-strong)] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 disabled:cursor-not-allowed disabled:opacity-40"
+              className="press h-8 rounded-[var(--radius-control)] bg-surface-1 px-3 text-[max(11px,0.75rem)] font-medium text-text-secondary shadow-[0_0_0_1px_var(--color-border-strong)] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Prev
             </button>
@@ -358,7 +358,7 @@ export function DataTable<T>({
                   if (e.key === "Enter") goToPage(Number(pageInput) || 1);
                 }}
                 aria-label="Jump to page"
-                className="h-8 w-11 rounded-full bg-surface-2 px-1.5 text-center text-[max(11px,0.75rem)] tabular-nums text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
+                className="h-8 w-11 rounded-[var(--radius-control)] bg-surface-2 px-1.5 text-center text-[max(11px,0.75rem)] tabular-nums text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
               />
               of {formatNumber(totalPages)}
             </span>
@@ -366,7 +366,7 @@ export function DataTable<T>({
               type="button"
               onClick={() => goToPage(currentPage + 1)}
               disabled={currentPage >= totalPages}
-              className="press h-8 rounded-full bg-surface-1 px-3.5 text-[max(11px,0.75rem)] font-medium text-text-secondary shadow-[0_0_0_1px_var(--color-border-strong)] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 disabled:cursor-not-allowed disabled:opacity-40"
+              className="press h-8 rounded-[var(--radius-control)] bg-surface-1 px-3 text-[max(11px,0.75rem)] font-medium text-text-secondary shadow-[0_0_0_1px_var(--color-border-strong)] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next
             </button>

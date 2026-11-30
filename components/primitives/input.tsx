@@ -1,8 +1,9 @@
+import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 const FIELD =
-  "max-w-full rounded-[0.75rem] border border-border-strong bg-surface-elevated px-3 text-[0.875rem] text-text-primary transition-[border-color,box-shadow] duration-[140ms] placeholder:text-text-tertiary hover:border-[#d2cec8] focus:border-text-tertiary focus:outline-none focus:ring-2 focus:ring-text-primary/10 disabled:cursor-not-allowed disabled:opacity-50";
+  "max-w-full rounded-[var(--radius-input)] border border-border-strong bg-surface-elevated px-3 text-[0.875rem] text-text-primary transition-[border-color,box-shadow] duration-[140ms] placeholder:text-text-tertiary hover:border-[#d2cec8] focus:border-text-tertiary focus:outline-none focus:ring-2 focus:ring-text-primary/10 disabled:cursor-not-allowed disabled:opacity-50";
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn("h-9", FIELD, className)} {...props} />;
@@ -12,15 +13,30 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
   return <textarea className={cn("min-h-[6rem] py-2", FIELD, className)} {...props} />;
 }
 
+/** Select with the field styling and a drawn chevron (no native arrow), so filter rows read as one toolbar. */
 export function Select({
   className,
   children,
   ...props
 }: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={cn("h-9", FIELD, className)} {...props}>
+    <select className={cn("select-field h-9 cursor-pointer", FIELD, "pr-8", className)} {...props}>
       {children}
     </select>
+  );
+}
+
+/**
+ * Search field with a leading icon. It is at least as wide as its placeholder,
+ * so the hint never gets cut off ("Search vendor, invoice, PO or amount").
+ */
+export function SearchInput({ className, placeholder, style, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+  const minWidth = placeholder ? `calc(${(placeholder.length * 0.5).toFixed(2)}em + 3rem)` : undefined;
+  return (
+    <span className={cn("relative inline-flex max-w-full text-[0.8125rem]", className)} style={{ minWidth, ...style }}>
+      <Search size="0.875rem" aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-text-tertiary" />
+      <input placeholder={placeholder} className={cn("h-8 w-full pl-8", FIELD, "text-[0.8125rem]")} {...props} />
+    </span>
   );
 }
 
