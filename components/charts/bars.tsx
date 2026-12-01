@@ -245,10 +245,13 @@ export function ColumnChart({
             </span>
           );
         })}
-        {/* Full-height hit areas. */}
-        {data.map((d, i) => (
-          <span key={d.key} className="absolute inset-y-0" style={{ left: pct(gutter + slot * i), width: pct(slot) }} onMouseEnter={() => setActive(i)} data-hit={d.key} data-active={active === i || undefined} data-state={d.state ?? (d.current ? "current" : "past")} />
-        ))}
+        {/* CSS resolves the rem gutter and equal slots without reading browser
+            measurements during hydration. Keep this gutter in sync with the SVG. */}
+        <div className="absolute inset-y-0 right-0 grid" style={{ left: scale ? "2.75rem" : 0, gridTemplateColumns: `repeat(${Math.max(n, 1)}, minmax(0, 1fr))` }}>
+          {data.map((d, i) => (
+            <span key={d.key} onMouseEnter={() => setActive(i)} data-hit={d.key} data-active={active === i || undefined} data-state={d.state ?? (d.current ? "current" : "past")} />
+          ))}
+        </div>
       </div>
       <div className="relative mt-2 h-4" aria-hidden>
         {measured && data.map((d, i) =>
