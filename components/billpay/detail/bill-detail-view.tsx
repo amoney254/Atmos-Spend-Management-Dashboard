@@ -136,7 +136,7 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
           {isDraft ? (
             <SubmitDraftCard bill={bill} />
           ) : (
-            <ApprovalsCard steps={bill.approvals}>
+            <ApprovalsCard steps={bill.approvals} needsRuleChange={bill.approvalRoutingIssue === "needs_rule_change"}>
               {bill.status === "needs-approval" && (
                 <>
                   <Button onClick={() => setModal("send-back")}>Send back</Button>

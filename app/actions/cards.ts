@@ -1,29 +1,19 @@
 "use server";
 
 import { DATA_SOURCE } from "@/lib/env";
-import { getRepositories } from "@/lib/server/repositories";
+import { withAction } from "@/lib/server/with-action";
 import type { ActionResult, CardLimitsInput, CardRequestInput } from "@/lib/repositories/types";
 import type { AtmosCard } from "@/lib/types";
 import { invalid, isCardType, isId, isMoney, isPropertyCode, isText } from "@/lib/server/action-input";
 
 const SEED_ONLY = "Card changes are only saved when NEXT_PUBLIC_DATA_SOURCE=supabase.";
 
-async function run<T>(name: string, fn: () => Promise<ActionResult<T>>): Promise<ActionResult<T>> {
-  try {
-    return await fn();
-  } catch (e) {
-    console.error(name, e);
-    return { ok: false, code: "error", message: "Couldn't save. Try again." };
-  }
-}
-
 /** Freeze, unfreeze or close a card. The database checks role, ownership and MFA and writes a card event + audit entry. */
 export async function setCardStatusAction(cardId: string, status: "active" | "frozen" | "closed"): Promise<ActionResult<AtmosCard>> {
   if (DATA_SOURCE !== "supabase") return invalid(SEED_ONLY);
   if (!isId(cardId)) return invalid("invalid card");
   if (status !== "active" && status !== "frozen" && status !== "closed") return invalid("invalid status");
-  const repos = await getRepositories();
-  return run("setCardStatusAction", () => repos.cards.setStatus(cardId, status));
+  return withAction("setCardStatusAction", (repos) => repos.cards.setStatus(cardId, status));
 }
 
 export async function setCardLimitsAction(cardId: string, input: CardLimitsInput): Promise<ActionResult<AtmosCard>> {
@@ -33,8 +23,7 @@ export async function setCardLimitsAction(cardId: string, input: CardLimitsInput
   const perChargeCap = input.perChargeCap;
   if (monthlyLimit === undefined && perChargeCap === undefined) return invalid("nothing to change");
   if ((monthlyLimit !== undefined && (!isMoney(monthlyLimit) || monthlyLimit <= 0)) || (perChargeCap !== undefined && (!isMoney(perChargeCap) || perChargeCap <= 0))) return invalid("limits must be more than zero");
-  const repos = await getRepositories();
-  return run("setCardLimitsAction", () => repos.cards.setLimits(cardId, { monthlyLimit, perChargeCap }));
+  return withAction("setCardLimitsAction", (repos) => repos.cards.setLimits(cardId, { monthlyLimit, perChargeCap }));
 }
 
 /** Ask for a new card. Saved as a request; the issuer integration creates the card. */
@@ -62,6 +51,5 @@ export async function requestCardAction(input: CardRequestInput): Promise<Action
     ...(input.frequency && ["monthly", "annual", "usage-based", "one-time"].includes(input.frequency) ? { frequency: input.frequency } : {}),
     ...(input.allocation && ["occupied-room-nights", "rooms", "headcount", "equal"].includes(input.allocation.rule) ? { allocation: { rule: input.allocation.rule } } : {}),
   };
-  const repos = await getRepositories();
-  return run("requestCardAction", () => repos.cards.requestCard(clean));
+  return withAction("requestCardAction", (repos) => repos.cards.requestCard(clean));
 }

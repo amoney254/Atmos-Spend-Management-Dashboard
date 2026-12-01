@@ -168,9 +168,9 @@ describe("spend.decide_invoice", () => {
     await expect(decide({ ...amanda, aal: "aal2" }, "B-1001", "approved")).rejects.toThrow(/not waiting for approval/);
   });
 
-  it("a GM's approval moves the invoice to the next approver", async () => {
+  it("a GM completes the chain when the only later candidate is the creator", async () => {
     const res = await decide({ ...dana, aal: "aal2" }, "B-4931", "approved");
-    expect(res).toMatchObject({ status: "needs_approval", next_approver_member_id: memberId("u-priya") });
+    expect(res).toMatchObject({ status: "scheduled", next_approver_member_id: null });
   });
 
   it("enforces the approval limit", async () => {

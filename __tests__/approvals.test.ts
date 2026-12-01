@@ -34,7 +34,9 @@ describe("resolveApprovalChain", () => {
   });
 
   it("routes portfolio allocations to the AP Manager in place of a GM", () => {
-    expect(chain(bill("B-1003"))).toEqual(["Priya Raman", "Amanda Yeung"]);
+    expect(chain({ ...bill("B-1003"), createdBy: "u-jordan" })).toEqual(["Priya Raman", "Amanda Yeung"]);
+    // The actual creator is Priya; SQL excludes her even from the GM fallback.
+    expect(chain(bill("B-1003"))).toEqual(["Amanda Yeung"]);
   });
 
   it("matches the seeded approval steps", () => {
@@ -54,11 +56,11 @@ describe("canApprove", () => {
     expect(canApprove(amanda, bill("B-1007"))).toBe(false);
   });
 
-  it("respects the approval limit for the final approver", () => {
+  it("respects the approval limit at every step", () => {
     const big = { ...bill("B-1001"), total: 260_000 };
     expect(canApprove(amanda, big)).toBe(false);
-    // Not the final step: passes the bill on to the CFO.
-    expect(canApprove(amanda, bill("B-1004"))).toBe(true);
+    // An intermediate step must also fit the limit.
+    expect(canApprove(amanda, { ...bill("B-1004"), total: 260_000 })).toBe(false);
   });
 
   it("seeds a realistic approval queue: 20–40 invoices, mostly small, a few waiting on Amanda", () => {
@@ -70,4 +72,12 @@ describe("canApprove", () => {
     expect(amandas.length).toBeGreaterThanOrEqual(5);
     expect(amandas.length).toBeLessThanOrEqual(queue.length);
   });
+});
+
+it("excludes creators and non-approving demo roles when resolving named steps", () => {
+  const candidate = { ...bill("B-1001"), createdBy: "u-amanda" };
+  const rule = { ...WORKFLOW_RULES[0], active: true, conditionGroups: [], steps: [{ kind: "users" as const, mode: "all" as const, userIds: USERS.map((u) => u.id) }] };
+  const resolved = resolveApprovalChain(candidate, [rule], USERS, { gmUserIdFor: gm, vendorIsNew: false });
+  expect(resolved.some((s) => s.userId === candidate.createdBy)).toBe(false);
+  expect(resolved.some((s) => s.role === "Viewer" || s.role === "AP Clerk" || s.role === "Department Head")).toBe(false);
 });

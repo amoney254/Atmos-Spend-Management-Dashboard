@@ -199,9 +199,11 @@ function chainFor(d: Draft & { payment: Bill["payment"] }, vendorIsNew: boolean)
 
 /** Builds approval steps where the first `approvedCount` are done. */
 function stepsFor(chain: ReturnType<typeof chainFor>, approvedCount: number, startAt: ISODate, pendingFirst: boolean): ApprovalStep[] {
+  let pendingSet = false;
   return chain.map((s, i) => {
+    if (s.status === "skipped") return { userId: s.userId, role: s.role, status: "skipped", reason: "over_limit", at: at(startAt, 9, 0) };
     if (i < approvedCount) return { userId: s.userId, role: s.role, status: "approved", at: at(addBusinessDays(startAt, i), 9 + ((i * 3) % 8), 10 + ((i * 17) % 45)) };
-    if (i === approvedCount && pendingFirst) return { userId: s.userId, role: s.role, status: "pending" };
+    if (!pendingSet && pendingFirst) { pendingSet = true; return { userId: s.userId, role: s.role, status: "pending" }; }
     return { userId: s.userId, role: s.role, status: "waiting" };
   });
 }
@@ -225,8 +227,8 @@ const METHOD_LABEL: Record<PaymentMethod, string> = { ach: "ACH", flexpay30: "Fl
 
 function approvalHistory(steps: ApprovalStep[]): HistoryEntry[] {
   return steps
-    .filter((s) => s.status === "approved" && s.at)
-    .map((s) => ({ actor: s.userId, action: "Approved", timestamp: s.at!, detail: s.role }));
+    .filter((s) => (s.status === "approved" || s.status === "skipped") && s.at)
+    .map((s) => ({ actor: s.userId, action: s.status === "skipped" ? "Skipped, over limit" : "Approved", timestamp: s.at!, detail: s.role }));
 }
 
 function finishBill(d: Draft, opts: { status: BillStatus; approvedCount?: number; vendorIsNew: boolean; paymentStatus?: LedgerStatus; returnCode?: Bill["returnCode"]; extraHistory?: HistoryEntry[]; approvalsStart?: ISODate }): Bill {

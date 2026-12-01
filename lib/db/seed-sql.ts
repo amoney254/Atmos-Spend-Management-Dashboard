@@ -309,11 +309,16 @@ export function buildDemoSeedSql(): string {
         step_index: sqlLiteral(a.step_index),
         approver_member_id: sqlLiteral(a.approver_member_id),
         approver_role: `${sqlLiteral(a.approver_role)}::spend.member_role`,
-        decision: `${sqlLiteral(a.decision)}::spend.approval_decision`,
+        decision: sqlLiteral(a.decision),
+        note: sqlLiteral(a.note),
         decided_at: sqlLiteral(a.decided_at),
       });
   }
   parts.push(insert("invoices", invoices), insert("invoice_line_items", lines), insert("approvals", approvals));
+  parts.push(`insert into spend.audit_log(company_id, action, entity_type, entity_id, detail)
+    select a.company_id, 'invoice.approval_skipped', 'invoices', a.invoice_id::text,
+      jsonb_build_object('round', a.round, 'step', a.step_index, 'approver_member_id', a.approver_member_id, 'reason', 'over_limit')
+    from spend.approvals a where a.decision = 'skipped';`);
   parts.push(buildCardAndExpenseSeedSql());
   return parts.join("\n");
 }
