@@ -36,7 +36,6 @@ import { useSimulatedLoading } from "@/hooks/use-simulated-loading";
 import { PageHeader, todayEyebrow } from "@/components/shared/page-header";
 import { Card, CardLabel, CardTitle } from "@/components/primitives/card";
 import { Figure } from "@/components/primitives/figure";
-import { PhotoLegend, PhotoTile } from "@/components/primitives/photo-tile";
 import { Pill } from "@/components/primitives/pill";
 import { Skeleton } from "@/components/primitives/skeleton";
 import { DataTable, EntityCell, type Column } from "@/components/primitives/table";
@@ -108,26 +107,23 @@ function NeedsYou({ loading, className }: { loading: boolean; className?: string
 
 function CardBalanceHero() {
   const b = useScopedCardBalance();
+  const { scope } = usePropertyScope();
+  const property = scope ? propertyByCode(scope) : null;
   return (
-    <PhotoTile
-      photo="sunset-clouds"
-      label="Card balance"
-      href="/card/statements"
-      hrefLabel="Open card statements"
-      value={compact(b.balance)}
-      preload
-      sizes="(min-width: 1024px) 58vw, 100vw"
-      className="first-row-tile lg:col-span-7"
-    >
-      <PhotoLegend
-        items={[
-          { label: `${compact(b.posted)} posted`, color: "#fff" },
-          { label: `${compact(b.pending)} pending`, color: "var(--color-accent)" },
-          { label: `${compact(b.available)} available${b.scoped ? " on sub-limit" : ""}`, color: "rgba(255,255,255,.35)" },
-        ]}
-      />
-      <UsageBar onPhoto className="mt-3" used={b.balance} limit={b.limit} ariaLabel={b.scoped ? "Card sub-limit used" : "Card limit used"} />
-    </PhotoTile>
+    <Card className="first-row-tile flex flex-col lg:col-span-7" role="region" aria-label="Card balance">
+      <div className="flex items-center justify-between gap-3">
+        <CardLabel>Card balance</CardLabel>
+        <Link href="/card/statements" aria-label="Open card statements" className="text-[0.8125rem] font-medium hover:underline">Statements <ArrowRight className="inline" size="0.875rem" /></Link>
+      </div>
+      <p className="mt-3 text-[0.875rem] text-text-secondary">{property ? property.name : `Hotelify Group · ${PROPERTIES.length} hotel properties`}</p>
+      <Figure value={compact(b.balance)} countUp={false} size="hero" className="my-4" />
+      <dl className="mt-auto grid grid-cols-3 gap-4 border-t border-border pt-4 text-[0.8125rem]">
+        {[{ label: "Posted", value: b.posted }, { label: "Pending", value: b.pending }, { label: b.scoped ? "Available on sub-limit" : "Available", value: b.available }].map((item) => (
+          <div key={item.label}><dt className="text-text-secondary">{item.label}</dt><dd className="mt-1 text-[1.125rem] tabular-nums">{compact(item.value)}</dd></div>
+        ))}
+      </dl>
+      <UsageBar className="mt-4" used={b.balance} limit={b.limit} ariaLabel={b.scoped ? "Card sub-limit used" : "Card limit used"} />
+    </Card>
   );
 }
 
@@ -240,8 +236,8 @@ function StatementDue({ loading, className }: { loading: boolean; className?: st
                 );
               })}
             </div>
-            <div className="mt-2 flex justify-between text-[max(11px,0.6875rem)] text-text-tertiary">
-              <span>Today</span>
+            <div className="mt-2 flex justify-between text-[0.8125rem] text-text-tertiary">
+              <span>Today · {formatDate(TODAY)}</span>
               <span className="font-medium text-text-primary">{formatDate(card.dueDate)}</span>
             </div>
           </div>
@@ -304,7 +300,7 @@ function SinceLastMonday({ loading, className }: { loading: boolean; className?:
               <span className="relative mt-1.5 h-[0.4375rem] w-[0.4375rem] shrink-0 rounded-full" style={{ backgroundColor: DOT_FOR_EVENT[n.eventId] ?? ORANGE }} aria-hidden />
               <Link href={n.href} className="min-w-0 flex-1 rounded-md hover:opacity-80">
                 <span className="block truncate text-[0.8125rem] text-text-primary">{eventById(n.eventId).label.replace(/\s*\{threshold\}/, "")}</span>
-                <span className="block truncate text-[max(11px,0.75rem)] text-text-tertiary">
+                <span className="block truncate text-[0.8125rem] text-text-tertiary">
                   {n.fact} · {formatAgo(n.at)}
                 </span>
               </Link>

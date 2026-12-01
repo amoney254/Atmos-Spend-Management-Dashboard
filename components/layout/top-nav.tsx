@@ -74,7 +74,7 @@ function SectionLink({ section, active }: { section: NavSection; active: boolean
         )}
       >
         {section.label}
-        {needs > 0 && <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-label={`${needs} need action`} />}
+        {needs > 0 && <span className="text-[0.75rem] tabular-nums text-text-secondary" aria-label={`${needs} need action`}>{needs}</span>}
       </Link>
     </li>
   );

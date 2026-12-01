@@ -31,7 +31,7 @@ describe("top navigation", () => {
     expect(NAV_SECTIONS.map((s) => s.label)).toEqual(["Overview", "Card", "Expenses", "BillPay", "Payments", "Accounting", "Credit", "Properties"]);
     navState.pathname = "/card/transactions";
     render(<TopNav onOpenPalette={() => {}} mobileNavOpen={false} onToggleMobileNav={() => {}} />);
-    expect(sections().getAllByRole("link").map((l) => l.textContent)).toEqual(NAV_SECTIONS.map((s) => s.label));
+    expect(sections().getAllByRole("link").map((l) => l.firstChild?.textContent)).toEqual(NAV_SECTIONS.map((s) => s.label));
     fireEvent.click(screen.getByRole("button", { name: /Amanda Yeung/ }));
     const menu = within(screen.getByRole("menu"));
     expect(menu.getByRole("menuitem", { name: "Team" })).toHaveAttribute("href", "/team");
