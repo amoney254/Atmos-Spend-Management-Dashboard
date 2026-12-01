@@ -67,7 +67,7 @@ export function NeedsYouCard({ items, loading, className }: { items: WaitingItem
     <Card className={cn("flex min-h-0 flex-col", className)} data-testid="needs-you">
       <div className="flex items-center justify-between gap-3">
         <CardTitle>Needs you</CardTitle>
-        {total > 0 ? <span className="rounded-[0.25rem] bg-accent-tint px-1.5 py-0.5 text-[max(11px,0.75rem)] font-medium tabular-nums text-accent-ink">{total}</span> : null}
+        {total > 0 ? <span className="rounded-[0.25rem] bg-accent-tint px-1.5 py-0.5 text-[0.8125rem] font-medium tabular-nums text-accent-ink">{total}</span> : null}
       </div>
       <div ref={bodyRef} className="mt-3 flex min-h-0 flex-1 flex-col overflow-hidden" data-fit-body="">
         {loading ? null : total === 0 ? (
@@ -93,7 +93,7 @@ export function NeedsYouCard({ items, loading, className }: { items: WaitingItem
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-[0.875rem] font-semibold text-text-primary">ΛTMOS is on it</h3>
           </div>
-          <p className="mt-0.5 truncate text-[max(11px,0.75rem)] tabular-nums text-text-tertiary">
+          <p className="mt-0.5 truncate text-[0.8125rem] tabular-nums text-text-tertiary">
             {plural(waiting.length, "receipt")} being collected · {stats.collected} collected this month
           </p>
           <ul className="mt-1 flex flex-col">
@@ -106,7 +106,7 @@ export function NeedsYouCard({ items, loading, className }: { items: WaitingItem
                     </span>
                     <AgentStatusLine followUp={f} />
                   </span>
-                  <span className="shrink-0 text-[max(11px,0.75rem)] tabular-nums text-text-tertiary">{money(f.subject.amount)}</span>
+                  <span className="shrink-0 text-[0.8125rem] tabular-nums text-text-tertiary">{money(f.subject.amount)}</span>
                 </Link>
               </li>
             ))}

@@ -1033,3 +1033,18 @@ html[data-window="frosted"] .chart-grid { stroke: rgba(255, 255, 255, 0.5); }
   max-width: 12.5rem;
   text-overflow: ellipsis;
 }
+
+/* Summary amounts remain readable at table scale, including cents and units. */
+.summary-figure .figure-symbol,
+.summary-figure .figure-cents,
+.summary-figure-primary .figure-symbol,
+.summary-figure-primary .figure-cents { top: -0.15em; font-size: 0.8em; opacity: 1; }
+.summary-figure .figure-suffix,
+.summary-figure-primary .figure-suffix { font-size: 0.8em; opacity: 1; }
+.filter-bar select { max-width: 100%; }
+
+@media (min-width: 1024px) {
+  .summary-strip:has(.summary-cell-primary) { display: flex; }
+  .summary-strip:has(.summary-cell-primary) > .summary-cell { flex: 1; }
+  .summary-strip:has(.summary-cell-primary) > .summary-cell-primary { flex: 1.6; }
+}

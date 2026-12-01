@@ -230,7 +230,7 @@ export function ColumnChart({
           })}
         </svg>}
         {measured && ticks.map((t) => (
-          <span key={t} className={cn("pointer-events-none absolute left-0 -translate-y-1/2 text-[max(11px,0.6875rem)] leading-none tabular-nums", glass ? "text-white/70" : "text-text-tertiary")} style={{ top: `${(yOf(t) / (h || 1)) * 100}%` }} data-tick="">
+          <span key={t} className={cn("pointer-events-none absolute left-0 -translate-y-1/2 text-[0.8125rem] leading-none tabular-nums", glass ? "text-white/70" : "text-text-tertiary")} style={{ top: `${(yOf(t) / (h || 1)) * 100}%` }} data-tick="">
             {formatTick(t)}
           </span>
         ))}
@@ -240,8 +240,8 @@ export function ColumnChart({
           if (!d.current && !d.valueLabel) return null;
           return (
             <span key={d.key} className="pointer-events-none absolute flex -translate-x-1/2 -translate-y-full flex-col items-center gap-1 pb-1.5" style={{ left: pct(centerX(i)), top: `${(barTop / (h || 1)) * 100}%` }}>
-              {d.current && <span className={cn("whitespace-nowrap rounded-full px-2 py-[0.0625rem] text-[max(11px,0.6875rem)] font-medium", glass ? "bg-white text-text-primary" : "bg-surface-2 text-text-secondary")} data-current-pill="">{d.currentLabel ?? "Today"}</span>}
-              {!d.current && d.valueLabel && <span className={cn("whitespace-nowrap text-[max(11px,0.6875rem)] tabular-nums transition-opacity duration-150", n > 6 && "max-sm:hidden", glass ? "text-white/80" : "text-text-tertiary", active !== null && active !== i && "opacity-40")}>{d.valueLabel}</span>}
+              {d.current && <span className={cn("whitespace-nowrap rounded-full px-2 py-[0.0625rem] text-[0.8125rem] font-medium", glass ? "bg-white text-text-primary" : "bg-surface-2 text-text-secondary")} data-current-pill="">{d.currentLabel ?? "Today"}</span>}
+              {!d.current && d.valueLabel && <span className={cn("whitespace-nowrap text-[0.8125rem] tabular-nums transition-opacity duration-150", n > 6 && "max-sm:hidden", glass ? "text-white/80" : "text-text-tertiary", active !== null && active !== i && "opacity-40")}>{d.valueLabel}</span>}
             </span>
           );
         })}
@@ -253,7 +253,7 @@ export function ColumnChart({
       <div className="relative mt-2 h-4" aria-hidden>
         {measured && data.map((d, i) =>
           d.label ? (
-            <span key={d.key} className={cn("absolute -translate-x-1/2 whitespace-nowrap text-[max(11px,0.6875rem)] leading-4 tabular-nums", glass ? "text-white/70" : "text-text-tertiary", d.current && !glass && "font-medium text-text-primary")} style={{ left: pct(centerX(i)) }} data-xlabel="">
+            <span key={d.key} className={cn("absolute -translate-x-1/2 whitespace-nowrap text-[0.8125rem] leading-4 tabular-nums", glass ? "text-white/70" : "text-text-tertiary", d.current && !glass && "font-medium text-text-primary")} style={{ left: pct(centerX(i)) }} data-xlabel="">
               {d.label}
             </span>
           ) : null
@@ -287,14 +287,14 @@ function SideTooltip({ tooltip, x, half, width }: { tooltip: NonNullable<Capsule
       role="tooltip"
       data-testid="chart-tooltip"
     >
-      <p className="flex items-center gap-2 text-[max(11px,0.75rem)] text-text-secondary">
+      <p className="flex items-center gap-2 text-[0.8125rem] text-text-secondary">
         {tooltip.title}
-        {tooltip.tag && <span className="rounded-full bg-surface-2 px-1.5 text-[max(11px,0.6875rem)] text-text-secondary">{tooltip.tag}</span>}
+        {tooltip.tag && <span className="rounded-full bg-surface-2 px-1.5 text-[0.8125rem] text-text-secondary">{tooltip.tag}</span>}
       </p>
       <p className="mt-0.5 text-[1.0625rem] font-medium tabular-nums tracking-[-0.01em] text-text-primary">{tooltip.amount}</p>
-      {tooltip.fact && <p className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">{tooltip.fact}</p>}
+      {tooltip.fact && <p className="mt-0.5 text-[0.8125rem] text-text-tertiary">{tooltip.fact}</p>}
       {tooltip.facts?.map((f) => (
-        <p key={f} className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">
+        <p key={f} className="mt-0.5 text-[0.8125rem] text-text-tertiary">
           {f}
         </p>
       ))}

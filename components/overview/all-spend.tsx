@@ -56,9 +56,9 @@ export function AllSpendThisMonth({ className }: { className?: string }) {
   return (
     <Card className={cn("flex flex-col", className)} data-testid="all-spend-tile">
       <CardLabel>All spend this month</CardLabel>
-      <p className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">card and invoices</p>
+      <p className="mt-0.5 text-[0.8125rem] text-text-tertiary">card and invoices</p>
       <Figure value={formatCurrency(s.total)} size="tile" className="mt-3" />
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-[max(11px,0.75rem)] text-text-tertiary">
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-[0.8125rem] text-text-tertiary">
         <DeltaPill value={s.deltaPct}>{formatSignedPercent(s.deltaPct)}</DeltaPill>
         vs {formatDate(s.prev.start)} – {formatDate(s.prev.end)}
       </div>
@@ -78,9 +78,9 @@ export function AllSpendThisMonth({ className }: { className?: string }) {
 function Insight({ label, title, detail, href, className }: { label: string; title: React.ReactNode; detail: React.ReactNode; href: string; className?: string }) {
   return (
     <Link href={href} className={cn("info-surface card-lift flex min-h-[7.75rem] flex-col rounded-[var(--radius-card)] bg-surface-1 p-5 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30", className)} data-card="">
-      <span className="text-[max(11px,0.75rem)] text-text-tertiary">{label}</span>
+      <span className="text-[0.8125rem] text-text-tertiary">{label}</span>
       <span className="mt-2 line-clamp-2 text-[0.9375rem] font-semibold tracking-[-0.01em] text-text-primary">{title}</span>
-      <span className="mt-auto pt-2 text-[max(11px,0.75rem)] tabular-nums text-text-secondary">{detail}</span>
+      <span className="mt-auto pt-2 text-[0.8125rem] tabular-nums text-text-secondary">{detail}</span>
     </Link>
   );
 }

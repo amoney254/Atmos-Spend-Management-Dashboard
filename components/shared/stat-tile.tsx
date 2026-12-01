@@ -37,7 +37,7 @@ export function StatTile({
   const strip = useContext(InStrip);
   const head = (
     <div className="flex items-center gap-1.5 pr-4">
-      <CardLabel className={strip ? "text-[max(11px,0.75rem)]" : undefined}>{label}</CardLabel>
+      <CardLabel className={strip ? "text-[0.8125rem]" : undefined}>{label}</CardLabel>
       {definition && (
         <Tooltip label={definition} title={label}>
           <Info size="0.75rem" className="shrink-0 text-text-tertiary" aria-label={`About ${label}`} />
@@ -52,7 +52,7 @@ export function StatTile({
         {head}
         <Figure value={value} size="stat" className={primary ? "summary-figure-primary" : "summary-figure"} />
         {delta}
-        {caption && <p className="text-[max(11px,0.75rem)] text-text-tertiary">{caption}</p>}
+        {caption && <p className="text-[0.8125rem] text-text-tertiary">{caption}</p>}
         {children}
       </div>
     );
@@ -63,7 +63,7 @@ export function StatTile({
       {head}
       <Figure value={value} size="stat" className="mt-1" />
       {delta}
-      {caption && <p className="text-[max(11px,0.75rem)] text-text-tertiary">{caption}</p>}
+      {caption && <p className="text-[0.8125rem] text-text-tertiary">{caption}</p>}
       {children}
     </Card>
   );
