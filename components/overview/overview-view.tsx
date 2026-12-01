@@ -40,6 +40,7 @@ import { Pill } from "@/components/primitives/pill";
 import { Skeleton } from "@/components/primitives/skeleton";
 import { DataTable, EntityCell, type Column } from "@/components/primitives/table";
 import { CapsuleColumns, INK, LAVENDER, Legend, ORANGE } from "@/components/charts/grammar";
+import { PhotoTile } from "@/components/primitives/photo-tile";
 import { UsageBar } from "@/components/primitives/usage-bar";
 import { urgencyColor, urgencyFor } from "@/lib/chart-colors";
 
@@ -108,20 +109,23 @@ function CardBalanceHero() {
   const { scope } = usePropertyScope();
   const property = scope ? propertyByCode(scope) : null;
   return (
-    <Card className="first-row-tile flex flex-col lg:col-span-7" role="region" aria-label="Card balance">
-      <div className="flex items-center justify-between gap-3">
-        <CardLabel>Card balance</CardLabel>
-        <Link href="/card/statements" aria-label="Open card statements" className="text-[0.8125rem] font-medium hover:underline">Statements <ArrowRight className="inline" size="0.875rem" /></Link>
-      </div>
-      <p className="mt-3 text-[0.875rem] text-text-secondary">{property ? property.name : `Hotelify Group · ${PROPERTIES.length} hotel properties`}</p>
-      <Figure value={money(b.balance)} countUp={false} size="hero" className="my-4" />
-      <dl className="mt-auto grid grid-cols-3 gap-4 border-t border-border pt-4 text-[0.8125rem]">
+    <PhotoTile
+      photo="flare"
+      label="Card balance"
+      href="/card/statements"
+      hrefLabel="Open card statements"
+      value={money(b.balance)}
+      preload
+      className="first-row-tile lg:col-span-7"
+    >
+      <p className="mt-2 text-[0.875rem] text-white/85">{property ? property.name : `Hotelify Group · ${PROPERTIES.length} hotel properties`}</p>
+      <dl className="mt-4 grid grid-cols-3 gap-4 border-t border-white/30 pt-3 text-[0.8125rem]">
         {[{ label: "Posted", value: b.posted }, { label: "Pending", value: b.pending }, { label: b.scoped ? "Available on sub-limit" : "Available", value: b.available }].map((item) => (
-          <div key={item.label}><dt className="text-text-secondary">{item.label}</dt><dd className="mt-1 text-[1.125rem] tabular-nums">{money(item.value)}</dd></div>
+          <div key={item.label}><dt className="text-white/85">{item.label}</dt><dd className="mt-1 text-[1.125rem] tabular-nums">{money(item.value)}</dd></div>
         ))}
       </dl>
-      <UsageBar className="mt-4" used={b.balance} limit={b.limit} ariaLabel={b.scoped ? "Card sub-limit used" : "Card limit used"} />
-    </Card>
+      <UsageBar onPhoto className="mt-4" used={b.balance} limit={b.limit} ariaLabel={b.scoped ? "Card sub-limit used" : "Card limit used"} />
+    </PhotoTile>
   );
 }
 
