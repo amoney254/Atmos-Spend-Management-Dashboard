@@ -9,7 +9,7 @@ import { useNavBadges } from "@/lib/data/nav-badges";
 import { usePropertyRows } from "@/components/properties/use-property-data";
 import { cashOutSeries, daysUntil, weeklyPaidOut } from "@/lib/data/overview";
 import { weeklyCashOut } from "@/lib/data/cash";
-import { formatCurrency, money } from "@/lib/format";
+import { money } from "@/lib/format";
 import { setPropertyScope } from "@/lib/stores/scope-store";
 import type { Bill, LedgerEntry } from "@/lib/types";
 
@@ -39,15 +39,15 @@ describe("Overview", () => {
     const s = selectors();
     render(<OverviewView />);
     const hero = screen.getByRole("region", { name: "Card balance" });
-    expect(within(hero).getByText(formatCurrency(s.card.balance))).toHaveClass("sr-only");
+    expect(within(hero).getByText(money(s.card.balance), { selector: ".sr-only" })).toHaveClass("sr-only");
     const all = renderHook(() => useAllSpendThisMonth()).result.current;
-    expect(within(screen.getByTestId("all-spend-tile")).getByText(formatCurrency(all.total))).toHaveClass("sr-only");
+    expect(within(screen.getByTestId("all-spend-tile")).getByText(money(all.total))).toHaveClass("sr-only");
     expect(all.total).toBeCloseTo(all.card + all.invoices, 2);
     expect(screen.getByText(`${daysUntil(s.card.dueDate)} days`)).toHaveClass("sr-only");
     expect(daysUntil(s.card.dueDate)).toBe(33);
     const countdown = screen.getByText(`${daysUntil(s.card.dueDate)} days`).closest("[data-figure]");
     expect(countdown?.querySelector("[data-countup]")).toBeNull();
-    expect(screen.getByText(money(s.card.balance))).toBeInTheDocument();
+    expect(screen.getByText(money(s.card.balance), { selector: ".sr-only" })).toBeInTheDocument();
   });
 
   it("lists what is waiting on Amanda with counts from the nav badges", () => {
@@ -86,9 +86,9 @@ describe("Overview", () => {
     render(<OverviewView />);
     const all = renderHook(() => useAllSpendThisMonth()).result.current;
     expect(all.current.every((r) => r.owner === "NYC-MID")).toBe(true);
-    expect(within(screen.getByTestId("all-spend-tile")).getByText(formatCurrency(all.total))).toHaveClass("sr-only");
+    expect(within(screen.getByTestId("all-spend-tile")).getByText(money(all.total))).toHaveClass("sr-only");
     const used = s.card.byProperty.find((p) => p.owner === "NYC-MID")!.used;
-    expect(within(screen.getByRole("region", { name: "Card balance" })).getByText(formatCurrency(used))).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Card balance" })).getByText(money(used))).toBeInTheDocument();
     expect(within(screen.getByRole("table", { name: "Properties" })).getAllByRole("row")).toHaveLength(2);
   });
 });

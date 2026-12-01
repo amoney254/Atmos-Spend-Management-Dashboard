@@ -29,7 +29,7 @@ describe("Expenses › Recurring", () => {
     expect(screen.getByText("Subscriptions, recurring card charges and stipends.", { exact: false })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "BillPay › Recurring Invoices" })).toHaveAttribute("href", "/billpay/recurring");
     for (const label of ["Recurring spend this month", "Annual run rate", "Price changes, 90 days", "Missed charges"]) expect(screen.getByText(label)).toBeInTheDocument();
-    expect(screen.getByText("+$2,880 a year")).toBeInTheDocument();
+    expect(screen.getByText("+$2,880.00 a year")).toBeInTheDocument();
   });
 
   it("counts each tab", () => {

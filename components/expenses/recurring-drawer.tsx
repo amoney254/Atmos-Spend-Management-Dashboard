@@ -13,7 +13,7 @@ import { Pill } from "@/components/primitives/pill";
 import { Toggle } from "@/components/primitives/toggle";
 import { ChartTooltipBox } from "@/components/charts/chart-bits";
 import { useChartColors } from "@/components/charts/use-chart-colors";
-import { formatCurrency, formatDate, formatDateLong, formatTimestamp, money } from "@/lib/format";
+import { formatDate, formatDateLong, formatTimestamp, money } from "@/lib/format";
 import { endOfMonth } from "@/lib/dates";
 import { TODAY } from "@/lib/seed/now";
 import { USERS } from "@/lib/data/users";
@@ -54,7 +54,7 @@ function ChargesChart({ item }: { item: RecurringItem }) {
         <BarChart data={data} margin={{ top: 20 * scale, right: 28 * scale, left: 0, bottom: 0 }}>
           <CartesianGrid vertical={false} stroke={colors.gridline} />
           <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: colors.axisText, fontSize: Math.max(11, 10 * scale) }} interval="preserveStartEnd" minTickGap={16} />
-          <YAxis tickLine={false} axisLine={false} width={67 * scale} tick={{ fill: colors.axisText, fontSize: Math.max(11, 10 * scale) }} tickFormatter={(v) => formatCurrency(v)} />
+          <YAxis tickLine={false} axisLine={false} width={84 * scale} tick={{ fill: colors.axisText, fontSize: Math.max(11, 10 * scale) }} tickFormatter={money} />
           <RTooltip
             cursor={{ fill: colors.surface2 }}
             content={({ active, payload }) => {

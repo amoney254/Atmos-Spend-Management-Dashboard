@@ -23,7 +23,7 @@ import { PropertyScopePill, usePropertyScope } from "@/components/shared/propert
 import { ScopedNote, ViewBody } from "@/components/shared/embedded";
 import { useQueryParams } from "@/hooks/use-query-state";
 import { useSimulatedLoading } from "@/hooks/use-simulated-loading";
-import { formatCurrency, formatDate, money } from "@/lib/format";
+import { formatDate, money } from "@/lib/format";
 import { TODAY } from "@/lib/seed/now";
 import { propertyName } from "@/lib/data/properties";
 import { sum } from "@/lib/data/bills";
@@ -123,11 +123,11 @@ export function ExpensesView({ lockedPropertyCode }: { lockedPropertyCode?: Prop
           <CompletionBar size="sm" done={scoped.filter((e) => e.receipt === "attached").length} total={scoped.length} ariaLabel="Receipts collected" />
         </StatTile>
         <StatTile label="Outside policy" value={String(outsideMonth.length)} caption={`${money(sum(outsideMonth.map((e) => e.amount)))} this month`} />
-        <StatTile label="Awaiting reimbursement" value={formatCurrency(sum(awaiting.map((e) => e.amount)), { cents: true })} caption={`${awaiting.length} out-of-pocket expenses`} />
+        <StatTile label="Awaiting reimbursement" value={money(sum(awaiting.map((e) => e.amount)))} caption={`${awaiting.length} out-of-pocket expenses`} />
         {hasPhoto("fur-umber") ? (
-          <NumberTile photo="fur-umber" label="This month" value={formatCurrency(sum(month.map((e) => e.amount)))} caption={`${month.length} expenses`} className="min-h-[12.5rem]" />
+          <NumberTile photo="fur-umber" label="This month" value={money(sum(month.map((e) => e.amount)))} caption={`${month.length} expenses`} className="min-h-[12.5rem]" />
         ) : (
-          <StatTile label="This month" value={formatCurrency(sum(month.map((e) => e.amount)))} caption={`${month.length} expenses`} />
+          <StatTile label="This month" value={money(sum(month.map((e) => e.amount)))} caption={`${month.length} expenses`} />
         )}
       </StatRow>
       )}

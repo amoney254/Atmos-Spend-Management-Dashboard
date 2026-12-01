@@ -15,7 +15,7 @@ import { StatRow, StatTile } from "@/components/shared/stat-tile";
 import { PropertyScopePill, usePropertyScope } from "@/components/shared/property-scope-pill";
 import { useQueryParams } from "@/hooks/use-query-state";
 import { useSimulatedLoading } from "@/hooks/use-simulated-loading";
-import { formatCurrency, formatDate, money, plural } from "@/lib/format";
+import { formatDate, money, plural } from "@/lib/format";
 import { addDays, startOfWeek, type ISODate } from "@/lib/dates";
 import { TODAY } from "@/lib/seed/now";
 import { PROPERTIES } from "@/lib/data/properties";
@@ -193,9 +193,9 @@ export function RecurringView() {
         right={<PropertyScopePill />}
       />
       <StatRow>
-        <StatTile label="Recurring spend this month" definition="Charges from recurring items posted October 1 to today, including stipends paid by ACH. Declined charges are not included." value={formatCurrency(monthSpend, { cents: true })} caption={`Next 30 days ${formatCurrency(next30, { cents: true })} expected`} />
-        <StatTile label="Annual run rate" definition="For each active item, its typical amount times its charges a year: weekly × 52, monthly × 12, quarterly × 4, annual × 1." value={formatCurrency(runRate(scoped))} caption={`${active.length} active ${active.length === 1 ? "item" : "items"}`} />
-        <StatTile label="Price changes, 90 days" definition="Fixed-amount items whose latest charge differs from the one before it by more than 5%, in the last 90 days." value={String(priceChanges.length)} caption={priceChanges.length ? `${priceDelta >= 0 ? "+" : "−"}${formatCurrency(Math.abs(priceDelta))} a year` : "No changes"} />
+        <StatTile label="Recurring spend this month" definition="Charges from recurring items posted October 1 to today, including stipends paid by ACH. Declined charges are not included." value={money(monthSpend)} caption={`Next 30 days ${money(next30)} expected`} />
+        <StatTile label="Annual run rate" definition="For each active item, its typical amount times its charges a year: weekly × 52, monthly × 12, quarterly × 4, annual × 1." value={money(runRate(scoped))} caption={`${active.length} active ${active.length === 1 ? "item" : "items"}`} />
+        <StatTile label="Price changes, 90 days" definition="Fixed-amount items whose latest charge differs from the one before it by more than 5%, in the last 90 days." value={String(priceChanges.length)} caption={priceChanges.length ? `${priceDelta >= 0 ? "+" : "−"}${money(Math.abs(priceDelta))} a year` : "No changes"} />
         <StatTile label="Missed charges" definition="Fixed-frequency items with no charge within 5 days after the expected date." value={String(missed.length)} caption={missed.length ? missed.map((i) => `${i.name} · expected ${formatDate(i.missedCharge!.expectedDate)}`).join(", ") : "None"} />
       </StatRow>
       <PageTabs tabs={TABS.map((t) => ({ id: t, label: LABEL[t], count: filtered.filter((i) => inRecurringTab(i, t)).length }))} active={tab} onChange={(t) => set({ tab: t === "all" ? null : t, page: null })} />

@@ -16,7 +16,7 @@ import { DEPARTMENT_LABEL } from "@/lib/config/usali";
 import { propertyName } from "@/lib/data/properties";
 import { allSpendInsights, allSpendRecords, inScope, sameDaysLastMonth, splitTotals } from "@/lib/data/all-spend";
 import { addDays, type ISODate } from "@/lib/dates";
-import { formatCurrency, formatDate, formatSignedPercent, money } from "@/lib/format";
+import { formatDate, formatSignedPercent, money } from "@/lib/format";
 import { TODAY } from "@/lib/seed/now";
 import { useBills, useVendors } from "@/lib/stores/billpay-store";
 import { useCardTxns } from "@/lib/stores/card-store";
@@ -57,7 +57,7 @@ export function AllSpendThisMonth({ className }: { className?: string }) {
     <Card className={cn("flex flex-col", className)} data-testid="all-spend-tile">
       <CardLabel>All spend this month</CardLabel>
       <p className="mt-0.5 text-[0.8125rem] text-text-tertiary">card and invoices</p>
-      <Figure value={formatCurrency(s.total)} size="tile" className="mt-3" />
+      <Figure value={money(s.total)} size="tile" className="mt-3" />
       <div className="mt-3 flex flex-wrap items-center gap-2 text-[0.8125rem] text-text-tertiary">
         <DeltaPill value={s.deltaPct}>{formatSignedPercent(s.deltaPct)}</DeltaPill>
         vs {formatDate(s.prev.start)} – {formatDate(s.prev.end)}
