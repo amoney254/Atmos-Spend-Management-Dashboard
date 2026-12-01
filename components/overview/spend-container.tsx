@@ -12,10 +12,9 @@ import { INK, ORANGE, Legend } from "@/components/charts/grammar";
 import { ColumnChart, HBar } from "@/components/charts/bars";
 import { useQueryParams, useQueryState } from "@/hooks/use-query-state";
 import { useAllSpend } from "./all-spend";
-import { compactMoney } from "@/lib/logic/bar-geometry";
 import { SEASON_COLOR, SEASON_LABEL, VENDORS_PER_PAGE, axisLabel, dailySeries, monthlySeries, pageStart, pagerLabel, rankVendors, sameMonthLastYear, searchVendors, seasonsFor, splitTotals, vendorPage, vendorRows, weeklySeries, type SpendBucket, type VendorRow } from "@/lib/data/all-spend";
 import { PROPERTIES, propertyName } from "@/lib/data/properties";
-import { formatDate, money } from "@/lib/format";
+import { formatCurrency, formatDate, money } from "@/lib/format";
 import { TODAY } from "@/lib/seed/now";
 import { SPEND_HISTORY } from "@/lib/seed/spend-history";
 
@@ -94,7 +93,7 @@ function VendorRowButton({ v, share, onOpen, tipBelow, index }: { v: VendorRow; 
             ]}
           />
         </span>
-        <span className="text-right text-[0.8125rem] tabular-nums text-text-primary">{compactMoney(v.total)}</span>
+        <span className="text-right text-[0.8125rem] tabular-nums text-text-primary">{formatCurrency(v.total)}</span>
         <span className="text-right text-[0.8125rem] tabular-nums text-text-tertiary">{share}</span>
       </button>
       <span role="tooltip" className={cn("pointer-events-none absolute left-[4.75rem] z-20 w-max rounded-[0.75rem] bg-surface-elevated px-3 py-2 text-[0.8125rem] tabular-nums text-text-secondary opacity-0 shadow-pop transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100", tipBelow ? "top-[calc(100%-0.25rem)]" : "bottom-[calc(100%-0.25rem)]")} data-vendor-tip="">
@@ -244,9 +243,11 @@ export function SpendContainer({ className }: { className?: string }) {
             <div key={`${view}-${scope}`} className="chart-fade-in pt-2">
               <ColumnChart
                 scale
+                formatTick={formatCurrency}
+                scaleGutterRem={4.75}
                 heightRem={14}
                 onActive={setHover}
-                ariaLabel={`Card and invoice spend by ${view}${scope ? ` at ${propertyName(scope)}` : ""}. ${compactMoney(sums.invoices)} invoices and ${compactMoney(sums.card)} card.`}
+                ariaLabel={`Card and invoice spend by ${view}${scope ? ` at ${propertyName(scope)}` : ""}. ${formatCurrency(sums.invoices)} invoices and ${formatCurrency(sums.card)} card.`}
                 data={buckets.map((b, i) => {
                   const season = seasonOf(b);
                   const facts = [`Invoices ${money(b.invoices)}`, `Card ${money(b.card)}`];
@@ -270,12 +271,12 @@ export function SpendContainer({ className }: { className?: string }) {
               {hovered && <span className="font-medium text-text-primary">{periodName(hovered)}</span>}
               <span className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: INK }} aria-hidden />
-                <span className="text-text-primary">Invoices {compactMoney(hovered ? hovered.invoices : sums.invoices)}</span>
+                <span className="text-text-primary">Invoices {formatCurrency(hovered ? hovered.invoices : sums.invoices)}</span>
                 {!hovered && <span className="text-text-tertiary">· {pct(sums.invoices, sums.total)}</span>}
               </span>
               <span className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: ORANGE }} aria-hidden />
-                <span className="text-text-primary">Card {compactMoney(hovered ? hovered.card : sums.card)}</span>
+                <span className="text-text-primary">Card {formatCurrency(hovered ? hovered.card : sums.card)}</span>
                 {!hovered && <span className="text-text-tertiary">· {pct(sums.card, sums.total)}</span>}
               </span>
             </p>

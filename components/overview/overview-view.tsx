@@ -43,8 +43,6 @@ import { CapsuleColumns, INK, LAVENDER, Legend, ORANGE } from "@/components/char
 import { UsageBar } from "@/components/primitives/usage-bar";
 import { urgencyColor, urgencyFor } from "@/lib/chart-colors";
 
-/** Compact money with a lowercase k, as the hero draws it ("$164.0k"). */
-const compact = (v: number) => formatCurrency(v, { compact: true }).replace(/K$/, "k");
 export function OverviewView() {
   const loading = useSimulatedLoading();
   const { scope } = usePropertyScope();
@@ -116,10 +114,10 @@ function CardBalanceHero() {
         <Link href="/card/statements" aria-label="Open card statements" className="text-[0.8125rem] font-medium hover:underline">Statements <ArrowRight className="inline" size="0.875rem" /></Link>
       </div>
       <p className="mt-3 text-[0.875rem] text-text-secondary">{property ? property.name : `Hotelify Group · ${PROPERTIES.length} hotel properties`}</p>
-      <Figure value={compact(b.balance)} countUp={false} size="hero" className="my-4" />
+      <Figure value={formatCurrency(b.balance)} countUp={false} size="hero" className="my-4" />
       <dl className="mt-auto grid grid-cols-3 gap-4 border-t border-border pt-4 text-[0.8125rem]">
         {[{ label: "Posted", value: b.posted }, { label: "Pending", value: b.pending }, { label: b.scoped ? "Available on sub-limit" : "Available", value: b.available }].map((item) => (
-          <div key={item.label}><dt className="text-text-secondary">{item.label}</dt><dd className="mt-1 text-[1.125rem] tabular-nums">{compact(item.value)}</dd></div>
+          <div key={item.label}><dt className="text-text-secondary">{item.label}</dt><dd className="mt-1 text-[1.125rem] tabular-nums">{formatCurrency(item.value)}</dd></div>
         ))}
       </dl>
       <UsageBar className="mt-4" used={b.balance} limit={b.limit} ariaLabel={b.scoped ? "Card sub-limit used" : "Card limit used"} />
@@ -155,7 +153,7 @@ function CashOutByWeek({ loading, className }: { loading: boolean; className?: s
   const fact = (b: (typeof series)[number]) => {
     if (b.state === "past") return b.count ? plural(b.count, "payment") : "No payments";
     const p = b.parts!;
-    const parts = [p.ach && `ACH ${compact(p.ach)}`, p.flexpay && `FlexPay ${compact(p.flexpay)}`, p.card && `Card ${compact(p.card)}`].filter(Boolean);
+    const parts = [p.ach && `ACH ${formatCurrency(p.ach)}`, p.flexpay && `FlexPay ${formatCurrency(p.flexpay)}`, p.card && `Card ${formatCurrency(p.card)}`].filter(Boolean);
     return parts.length ? parts.join(" · ") : "Nothing scheduled";
   };
   const paid = series.filter((b) => b.state === "past").reduce((s, b) => s + b.amount, 0);
@@ -166,7 +164,7 @@ function CashOutByWeek({ loading, className }: { loading: boolean; className?: s
         <div>
           <CardTitle>Cash out, by week</CardTitle>
           <p className="mt-1 text-[0.8125rem] text-text-tertiary">
-            {compact(paid)} paid in 4 weeks · {compact(scheduled)} to go out in 6
+            {formatCurrency(paid)} paid in 4 weeks · {formatCurrency(scheduled)} to go out in 6
           </p>
         </div>
         <Legend items={[{ label: "Paid", color: INK }, { label: "This week", color: ORANGE }, { label: "Scheduled", color: LAVENDER }]} />
@@ -184,7 +182,7 @@ function CashOutByWeek({ loading, className }: { loading: boolean; className?: s
             label: formatDate(b.weekStart),
             value: b.amount,
             state: b.state,
-            valueLabel: compact(b.amount),
+            valueLabel: formatCurrency(b.amount),
             tooltip: { title: `${formatDate(b.weekStart)} – ${formatDate(b.weekEnd)}`, tag: b.state === "past" ? "Paid" : b.state === "current" ? "This week" : "Scheduled", amount: money(b.amount), fact: fact(b) },
           }))}
         />
@@ -361,7 +359,7 @@ function PropertiesStrip({ loading, className }: { loading: boolean; className?:
         <div className="flex items-baseline gap-2.5">
           <CardTitle>Properties</CardTitle>
           <span className="text-[0.8125rem] tabular-nums text-text-tertiary">
-            {plural(rows.length, "property", "properties")} · {compact(rows.reduce((t, r) => t + r.mtd, 0))} MTD
+            {plural(rows.length, "property", "properties")} · {formatCurrency(rows.reduce((t, r) => t + r.mtd, 0))} MTD
           </span>
         </div>
         <Link href="/properties" className="press inline-flex h-8 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-[0.8125rem] font-medium text-text-primary hover:bg-[#ebe9e5]">

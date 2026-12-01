@@ -13,8 +13,6 @@ import { formatCurrency, money } from "@/lib/format";
 import { setPropertyScope } from "@/lib/stores/scope-store";
 import type { Bill, LedgerEntry } from "@/lib/types";
 
-/** The Overview draws compact money with a lowercase k, like the hero. */
-const compactK = (v: number) => formatCurrency(v, { compact: true }).replace(/K$/, "k");
 
 function selectors() {
   return renderHook(() => ({ card: useCardBalance(), badges: useNavBadges(), rows: usePropertyRows(), ledger: useLedger(), bills: useBills(), loans: useLoans() })).result.current;
@@ -41,7 +39,7 @@ describe("Overview", () => {
     const s = selectors();
     render(<OverviewView />);
     const hero = screen.getByRole("region", { name: "Card balance" });
-    expect(within(hero).getByText(compactK(s.card.balance))).toHaveClass("sr-only");
+    expect(within(hero).getByText(formatCurrency(s.card.balance))).toHaveClass("sr-only");
     const all = renderHook(() => useAllSpendThisMonth()).result.current;
     expect(within(screen.getByTestId("all-spend-tile")).getByText(formatCurrency(all.total))).toHaveClass("sr-only");
     expect(all.total).toBeCloseTo(all.card + all.invoices, 2);
@@ -90,7 +88,7 @@ describe("Overview", () => {
     expect(all.current.every((r) => r.owner === "NYC-MID")).toBe(true);
     expect(within(screen.getByTestId("all-spend-tile")).getByText(formatCurrency(all.total))).toHaveClass("sr-only");
     const used = s.card.byProperty.find((p) => p.owner === "NYC-MID")!.used;
-    expect(within(screen.getByRole("region", { name: "Card balance" })).getByText(compactK(used))).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Card balance" })).getByText(formatCurrency(used))).toBeInTheDocument();
     expect(within(screen.getByRole("table", { name: "Properties" })).getAllByRole("row")).toHaveLength(2);
   });
 });

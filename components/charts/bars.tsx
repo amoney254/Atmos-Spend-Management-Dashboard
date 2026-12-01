@@ -132,6 +132,7 @@ export function ColumnChart({
   ariaLabel,
   className,
   scale = false,
+  scaleGutterRem = 2.75,
   glass = false,
   maxColumnRem,
   max,
@@ -145,6 +146,8 @@ export function ColumnChart({
   className?: string;
   /** Gridlines and tick labels. */
   scale?: boolean;
+  /** Width reserved for scale labels, in rem. */
+  scaleGutterRem?: number;
   /** On a photo tile: white bars and labels. */
   glass?: boolean;
   /** Cap on column width (rem). */
@@ -168,7 +171,7 @@ export function ColumnChart({
   const dataMax = Math.max(max ?? 0, ...totals, 0);
   const ticks = scale ? gridlines(dataMax) : [];
   const top = scale ? ticks[ticks.length - 1] : Math.max(dataMax, 1);
-  const gutter = scale ? 2.75 * px : 0;
+  const gutter = scale ? scaleGutterRem * px : 0;
   const headroom = 1.75 * px; // room for the pill and value labels above the tallest column
   const plotW = Math.max(0, w - gutter);
   const plotH = Math.max(0, h - headroom);
@@ -247,7 +250,7 @@ export function ColumnChart({
         })}
         {/* CSS resolves the rem gutter and equal slots without reading browser
             measurements during hydration. Keep this gutter in sync with the SVG. */}
-        <div className="absolute inset-y-0 right-0 grid" style={{ left: scale ? "2.75rem" : 0, gridTemplateColumns: `repeat(${Math.max(n, 1)}, minmax(0, 1fr))` }}>
+        <div className="absolute inset-y-0 right-0 grid" style={{ left: scale ? `${scaleGutterRem}rem` : 0, gridTemplateColumns: `repeat(${Math.max(n, 1)}, minmax(0, 1fr))` }}>
           {data.map((d, i) => (
             <span key={d.key} onMouseEnter={() => setActive(i)} data-hit={d.key} data-active={active === i || undefined} data-state={d.state ?? (d.current ? "current" : "past")} />
           ))}

@@ -104,8 +104,8 @@ describe("spend container", () => {
     render(<SpendContainer />);
     expect(screen.getByRole("tab", { name: "Week" })).toHaveAttribute("aria-selected", "true");
     const legend = screen.getByTestId("spend-legend");
-    expect(legend).toHaveTextContent(/Invoices \$[\d.]+[kM]?\s*· \d+%/);
-    expect(legend).toHaveTextContent(/Card \$[\d.]+[kM]?\s*· \d+%/);
+    expect(legend).toHaveTextContent(/Invoices \$[\d,]+\s*· \d+%/);
+    expect(legend).toHaveTextContent(/Card \$[\d,]+\s*· \d+%/);
     const hits = document.querySelectorAll("[data-hit]");
     expect(hits).toHaveLength(13);
     fireEvent.mouseEnter(hits[3]);
