@@ -125,9 +125,9 @@ export function ExpensesView({ lockedPropertyCode }: { lockedPropertyCode?: Prop
         <StatTile label="Outside policy" value={String(outsideMonth.length)} caption={`${money(sum(outsideMonth.map((e) => e.amount)))} this month`} />
         <StatTile label="Awaiting reimbursement" value={formatCurrency(sum(awaiting.map((e) => e.amount)), { cents: true })} caption={`${awaiting.length} out-of-pocket expenses`} />
         {hasPhoto("fur-umber") ? (
-          <NumberTile photo="fur-umber" label="This month" value={formatCurrency(sum(month.map((e) => e.amount)), { compact: true })} caption={`${month.length} expenses`} className="min-h-[12.5rem]" />
+          <NumberTile photo="fur-umber" label="This month" value={formatCurrency(sum(month.map((e) => e.amount)))} caption={`${month.length} expenses`} className="min-h-[12.5rem]" />
         ) : (
-          <StatTile label="This month" value={formatCurrency(sum(month.map((e) => e.amount)), { compact: true })} caption={`${month.length} expenses`} />
+          <StatTile label="This month" value={formatCurrency(sum(month.map((e) => e.amount)))} caption={`${month.length} expenses`} />
         )}
       </StatRow>
       )}

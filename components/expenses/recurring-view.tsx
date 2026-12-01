@@ -194,7 +194,7 @@ export function RecurringView() {
       />
       <StatRow>
         <StatTile label="Recurring spend this month" definition="Charges from recurring items posted October 1 to today, including stipends paid by ACH. Declined charges are not included." value={formatCurrency(monthSpend, { cents: true })} caption={`Next 30 days ${formatCurrency(next30, { cents: true })} expected`} />
-        <StatTile label="Annual run rate" definition="For each active item, its typical amount times its charges a year: weekly × 52, monthly × 12, quarterly × 4, annual × 1." value={formatCurrency(runRate(scoped), { compact: true })} caption={`${active.length} active ${active.length === 1 ? "item" : "items"}`} />
+        <StatTile label="Annual run rate" definition="For each active item, its typical amount times its charges a year: weekly × 52, monthly × 12, quarterly × 4, annual × 1." value={formatCurrency(runRate(scoped))} caption={`${active.length} active ${active.length === 1 ? "item" : "items"}`} />
         <StatTile label="Price changes, 90 days" definition="Fixed-amount items whose latest charge differs from the one before it by more than 5%, in the last 90 days." value={String(priceChanges.length)} caption={priceChanges.length ? `${priceDelta >= 0 ? "+" : "−"}${formatCurrency(Math.abs(priceDelta))} a year` : "No changes"} />
         <StatTile label="Missed charges" definition="Fixed-frequency items with no charge within 5 days after the expected date." value={String(missed.length)} caption={missed.length ? missed.map((i) => `${i.name} · expected ${formatDate(i.missedCharge!.expectedDate)}`).join(", ") : "None"} />
       </StatRow>
