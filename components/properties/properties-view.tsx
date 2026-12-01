@@ -43,6 +43,7 @@ const BRANDS = [...new Set(PROPERTIES.map((p) => p.brand))];
 export function SpendSparkline({ series, label }: { series: SpendSeries; label: string }) {
   return (
     <TrendSparkline
+      monochrome
       data={series.values}
       width={96}
       height={26}
@@ -89,7 +90,7 @@ export function SpendViewToggle({ view, onChange }: { view: SpendView; onChange:
           tabIndex={view === v ? 0 : -1}
           data-view={v}
           onClick={() => onChange(v)}
-          className={cn("h-5 rounded-full px-2 text-[max(11px,0.6875rem)] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30", view === v ? "bg-text-primary text-white" : "text-text-tertiary hover:text-text-secondary")}
+          className={cn("h-5 rounded-full px-2 text-[0.8125rem] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30", view === v ? "bg-text-primary text-white" : "text-text-tertiary hover:text-text-secondary")}
         >
           {SPEND_VIEW_LABEL[v]}
         </button>
@@ -101,6 +102,7 @@ export function SpendViewToggle({ view, onChange }: { view: SpendView; onChange:
 export function PaceSparkline({ pace, label }: { pace: PaceSeries; label: string }) {
   return (
     <TrendSparkline
+      monochrome
       data={pace.oct}
       reference={pace.sep}
       mode="pace"
@@ -144,7 +146,7 @@ export function CporCell({ cpor, budget, pct }: { cpor: number; budget: number; 
   return (
     <span className="block whitespace-nowrap">
       <span className="block text-[0.8125rem] tabular-nums text-text-primary">{formatCurrency(cpor, { cents: true })}</span>
-      <span className={cn("block text-[max(11px,0.75rem)] tabular-nums", pct > 0 ? "text-accent-ink" : "text-text-tertiary")}>
+      <span className={cn("block text-[0.8125rem] tabular-nums", pct > 0 ? "text-accent-ink" : "text-text-tertiary")}>
         {formatSignedPercent(pct)} vs {formatCurrency(budget, { cents: true })} budget
       </span>
     </span>
@@ -154,7 +156,7 @@ export function CporCell({ cpor, budget, pct }: { cpor: number; budget: number; 
 export function AttentionPill({ items, href }: { items: AttentionItem[]; href?: string }) {
   const router = useRouter();
   if (items.length === 0) return <span className="text-[0.8125rem] text-text-tertiary">None</span>;
-  const pill = <Pill tone="warning">{items.length} open</Pill>;
+  const pill = <Pill tone="neutral">{items.length} open</Pill>;
   return (
     <Tooltip title="Needs attention" label={attentionBreakdown(items)}>
       {href ? (
@@ -223,7 +225,7 @@ export function PropertiesView() {
           <Link href={`/properties/${r.p.code}`} onClick={(e) => e.stopPropagation()} className="block rounded text-[0.8125rem] text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
             {r.p.name}
           </Link>
-          <span className="block text-[max(11px,0.75rem)] text-text-tertiary">
+          <span className="block text-[0.8125rem] text-text-tertiary">
             {r.p.code} · {r.p.brand}
           </span>
         </span>
@@ -248,7 +250,7 @@ export function PropertiesView() {
     property: (
       <span className="block" data-testid="total-label">
         {filtersActive ? `Total · ${filtered.length} properties` : `Portfolio · ${filtered.length} properties`}
-        <span className="block text-[max(11px,0.75rem)] font-normal text-text-tertiary">Includes Group-only costs</span>
+        <span className="block text-[0.8125rem] font-normal text-text-tertiary">Includes Group-only costs</span>
       </span>
     ),
     spark: <SpendCell view={view} onSwitch={toggleView} series={total.series} pace={total.pace} label={filtersActive ? "Total" : "Portfolio"} />,

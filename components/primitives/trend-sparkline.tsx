@@ -45,6 +45,7 @@ export function TrendSparkline({
   mode = "trend",
   reference,
   referenceLabel = "reference",
+  monochrome = false,
 }: {
   data: number[];
   width?: number;
@@ -66,6 +67,7 @@ export function TrendSparkline({
   reference?: number[];
   /** Pace mode: what the reference is, for the tooltip ("September pace"). */
   referenceLabel?: string;
+  monochrome?: boolean;
 }) {
   const [hover, setHover] = useState<HoverInfo | null>(null);
 
@@ -91,7 +93,7 @@ export function TrendSparkline({
   const trendPath = trendPoints.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(2)},${y.toFixed(2)}`).join(" ");
 
   const lastDeviation = deviationAt(data, trendLine, lastIndex);
-  const lastColor = colorForDeviation(lastDeviation, betterWhen);
+  const lastColor = monochrome ? "var(--color-text-primary)" : colorForDeviation(lastDeviation, betterWhen);
   const lastIsBetter = betterWhen === "lower" ? lastDeviation <= 0 : lastDeviation >= 0;
   const overallGrowthPct = trendLine[0] !== 0 ? ((trendLine[lastIndex] - trendLine[0]) / Math.abs(trendLine[0])) * 100 : 0;
 
@@ -122,7 +124,7 @@ export function TrendSparkline({
           const segDeviation = (deviationAt(data, trendLine, i) + deviationAt(data, trendLine, i + 1)) / 2;
           const projected = projectedLast && i === lastIndex - 1;
           return (
-            <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={colorForDeviation(segDeviation, betterWhen)} strokeWidth={1.75} strokeLinecap="round" strokeDasharray={projected ? "2 2.5" : undefined} data-projected={projected || undefined} />
+            <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={monochrome ? "var(--color-text-primary)" : colorForDeviation(segDeviation, betterWhen)} strokeWidth={1.75} strokeLinecap="round" strokeDasharray={projected ? "2 2.5" : undefined} data-projected={projected || undefined} />
           );
         })}
         <circle cx={actualPoints[lastIndex][0]} cy={actualPoints[lastIndex][1]} r={2} fill={lastColor} data-testid="sparkline-last" data-tone={lastIsBetter ? "better" : "worse"} />
