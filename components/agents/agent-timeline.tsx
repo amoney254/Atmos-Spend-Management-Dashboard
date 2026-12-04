@@ -26,7 +26,7 @@ export function MessagePreview({ followUp, className }: { followUp: FollowUp; cl
   const Icon = CHANNEL_ICON[sent.channel];
   return (
     <div className={cn("rounded-[1.125rem] bg-surface-2 p-4", className)} data-testid="message-preview">
-      <div className="flex items-center gap-2 text-[max(11px,0.75rem)] text-text-tertiary">
+      <div className="flex items-center gap-2 text-[0.8125rem] text-text-tertiary">
         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-surface-1 text-text-secondary shadow-[0_0_0_1px_var(--color-border)]">
           <Icon size="0.75rem" strokeWidth={2} />
         </span>
@@ -35,7 +35,7 @@ export function MessagePreview({ followUp, className }: { followUp: FollowUp; cl
           {CHANNEL_LABEL[sent.channel]} to {followUp.subject.personName} · {formatAgentDay(sent.at)}, {formatAgentTime(sent.at)}
         </span>
       </div>
-      <p className="mt-2.5 max-w-[46ch] rounded-[1rem] rounded-tl-[0.375rem] bg-surface-1 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed text-text-primary shadow-[0_1px_0.125rem_rgba(0,0,0,0.05)]">{sent.message}</p>
+      <p className="mt-2.5 max-w-[46ch] rounded-[var(--radius-tile)] rounded-tl-[0.375rem] bg-surface-1 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed text-text-primary shadow-[0_1px_0.125rem_rgba(0,0,0,0.05)]">{sent.message}</p>
     </div>
   );
 }
@@ -60,7 +60,7 @@ export function AgentTimeline({ followUp, showPreview = true, showActions = true
                 <span className="block text-text-primary">
                   {e.label} <span className="text-text-tertiary">· {formatAgentDay(e.at)}, {formatAgentTime(e.at)}</span>
                 </span>
-                {e.why && <span className="block text-[max(11px,0.75rem)] text-text-tertiary" data-why="">{e.why}</span>}
+                {e.why && <span className="block text-[0.8125rem] text-text-tertiary" data-why="">{e.why}</span>}
               </span>
             </li>
           );
@@ -72,7 +72,7 @@ export function AgentTimeline({ followUp, showPreview = true, showActions = true
             </span>
             <span className="min-w-0">
               <span className="block text-text-secondary">{followUp.status === "paused" ? "Follow-ups paused" : followUp.next ? `Next: ${followUp.next.label}` : "Waiting on reply"}</span>
-              {followUp.status !== "paused" && followUp.next?.why && <span className="block text-[max(11px,0.75rem)] text-text-tertiary" data-why="">{followUp.next.why}</span>}
+              {followUp.status !== "paused" && followUp.next?.why && <span className="block text-[0.8125rem] text-text-tertiary" data-why="">{followUp.next.why}</span>}
             </span>
           </li>
         )}
@@ -110,10 +110,10 @@ export function AgentTimeline({ followUp, showPreview = true, showActions = true
 /** One line for tables and lists: the last action, then the next planned step. */
 export function AgentStatusLine({ followUp }: { followUp: FollowUp }) {
   const last = followUp.events.at(-1);
-  if (followUp.status === "received" && last) return <span className="text-[max(11px,0.75rem)] text-positive">{last.label} · {formatAgentDay(last.at)}</span>;
-  if (followUp.status === "paused") return <span className="text-[max(11px,0.75rem)] text-text-secondary">Paused</span>;
+  if (followUp.status === "received" && last) return <span className="text-[0.8125rem] text-positive">{last.label} · {formatAgentDay(last.at)}</span>;
+  if (followUp.status === "paused") return <span className="text-[0.8125rem] text-text-secondary">Paused</span>;
   return (
-    <span className="flex min-w-0 items-center gap-1.5 text-[max(11px,0.75rem)] text-text-secondary">
+    <span className="flex min-w-0 items-center gap-1.5 text-[0.8125rem] text-text-secondary">
       {last && createElement(eventIcon(last), { size: "0.75rem", className: "shrink-0", "aria-hidden": true })}
       <span className="min-w-0 truncate">
         {last ? `${last.label} · ${formatAgentDay(last.at)}` : "No message yet"}

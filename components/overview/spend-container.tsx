@@ -12,7 +12,6 @@ import { INK, ORANGE, Legend } from "@/components/charts/grammar";
 import { ColumnChart, HBar } from "@/components/charts/bars";
 import { useQueryParams, useQueryState } from "@/hooks/use-query-state";
 import { useAllSpend } from "./all-spend";
-import { compactMoney } from "@/lib/logic/bar-geometry";
 import { SEASON_COLOR, SEASON_LABEL, VENDORS_PER_PAGE, axisLabel, dailySeries, monthlySeries, pageStart, pagerLabel, rankVendors, sameMonthLastYear, searchVendors, seasonsFor, splitTotals, vendorPage, vendorRows, weeklySeries, type SpendBucket, type VendorRow } from "@/lib/data/all-spend";
 import { PROPERTIES, propertyName } from "@/lib/data/properties";
 import { formatDate, money } from "@/lib/format";
@@ -50,7 +49,7 @@ function writeSession(key: string, v: string) {
 function Pager({ offset, total, onChange }: { offset: number; total: number; onChange: (o: number) => void }) {
   const btn = "flex h-7 w-7 items-center justify-center rounded-full bg-surface-1 text-text-primary shadow-[0_0_0_1px_var(--color-border-strong)] disabled:opacity-35 hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30";
   return (
-    <div className="flex items-center gap-2 text-[max(11px,0.75rem)] tabular-nums text-text-secondary" data-testid="vendor-pager">
+    <div className="flex items-center gap-2 text-[0.8125rem] tabular-nums text-text-secondary" data-testid="vendor-pager">
       <button type="button" className={btn} aria-label="Previous five vendors" disabled={offset <= 0} onClick={() => onChange(Math.max(0, offset - VENDORS_PER_PAGE))}>
         <ChevronLeft size="0.875rem" />
       </button>
@@ -80,7 +79,7 @@ function VendorRowButton({ v, share, onOpen, tipBelow, index }: { v: VendorRow; 
         data-rank={v.rank}
         aria-label={`#${v.rank} ${v.name}, ${money(v.total)}, ${share} of all spend. Invoices ${money(v.invoices)} · Card ${money(v.card)}`}
       >
-        <span className="text-[max(11px,0.75rem)] font-medium tabular-nums text-text-tertiary">#{v.rank}</span>
+        <span className="text-[0.8125rem] font-medium tabular-nums text-text-tertiary">#{v.rank}</span>
         <Avatar name={v.name} size="xs" />
         <span className="flex min-w-0 flex-col gap-1">
           <span className="truncate text-[0.8125rem] font-medium leading-tight text-text-primary">{v.name}</span>
@@ -94,10 +93,10 @@ function VendorRowButton({ v, share, onOpen, tipBelow, index }: { v: VendorRow; 
             ]}
           />
         </span>
-        <span className="text-right text-[0.8125rem] tabular-nums text-text-primary">{compactMoney(v.total)}</span>
-        <span className="text-right text-[max(11px,0.75rem)] tabular-nums text-text-tertiary">{share}</span>
+        <span className="text-right text-[0.8125rem] tabular-nums text-text-primary">{money(v.total)}</span>
+        <span className="text-right text-[0.8125rem] tabular-nums text-text-tertiary">{share}</span>
       </button>
-      <span role="tooltip" className={cn("pointer-events-none absolute left-[4.75rem] z-20 w-max rounded-[0.75rem] bg-surface-elevated px-3 py-2 text-[max(11px,0.75rem)] tabular-nums text-text-secondary opacity-0 shadow-pop transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100", tipBelow ? "top-[calc(100%-0.25rem)]" : "bottom-[calc(100%-0.25rem)]")} data-vendor-tip="">
+      <span role="tooltip" className={cn("pointer-events-none absolute left-[4.75rem] z-20 w-max rounded-[0.75rem] bg-surface-elevated px-3 py-2 text-[0.8125rem] tabular-nums text-text-secondary opacity-0 shadow-pop transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100", tipBelow ? "top-[calc(100%-0.25rem)]" : "bottom-[calc(100%-0.25rem)]")} data-vendor-tip="">
         Invoices {money(v.invoices)} · Card {money(v.card)}
       </span>
     </li>
@@ -106,7 +105,7 @@ function VendorRowButton({ v, share, onOpen, tipBelow, index }: { v: VendorRow; 
 
 function BarLegend() {
   return (
-    <ul className="flex items-center gap-4 text-[max(11px,0.75rem)] text-text-secondary" aria-label="Bar colors">
+    <ul className="flex items-center gap-4 text-[0.8125rem] text-text-secondary" aria-label="Bar colors">
       <li className="flex items-center gap-1.5">
         <span className="h-2 w-2 rounded-full" style={{ backgroundColor: INK }} aria-hidden />
         Invoices
@@ -244,9 +243,11 @@ export function SpendContainer({ className }: { className?: string }) {
             <div key={`${view}-${scope}`} className="chart-fade-in pt-2">
               <ColumnChart
                 scale
+                formatTick={money}
+                scaleGutterRem={6}
                 heightRem={14}
                 onActive={setHover}
-                ariaLabel={`Card and invoice spend by ${view}${scope ? ` at ${propertyName(scope)}` : ""}. ${compactMoney(sums.invoices)} invoices and ${compactMoney(sums.card)} card.`}
+                ariaLabel={`Card and invoice spend by ${view}${scope ? ` at ${propertyName(scope)}` : ""}. ${money(sums.invoices)} invoices and ${money(sums.card)} card.`}
                 data={buckets.map((b, i) => {
                   const season = seasonOf(b);
                   const facts = [`Invoices ${money(b.invoices)}`, `Card ${money(b.card)}`];
@@ -270,12 +271,12 @@ export function SpendContainer({ className }: { className?: string }) {
               {hovered && <span className="font-medium text-text-primary">{periodName(hovered)}</span>}
               <span className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: INK }} aria-hidden />
-                <span className="text-text-primary">Invoices {compactMoney(hovered ? hovered.invoices : sums.invoices)}</span>
+                <span className="text-text-primary">Invoices {money(hovered ? hovered.invoices : sums.invoices)}</span>
                 {!hovered && <span className="text-text-tertiary">· {pct(sums.invoices, sums.total)}</span>}
               </span>
               <span className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: ORANGE }} aria-hidden />
-                <span className="text-text-primary">Card {compactMoney(hovered ? hovered.card : sums.card)}</span>
+                <span className="text-text-primary">Card {money(hovered ? hovered.card : sums.card)}</span>
                 {!hovered && <span className="text-text-tertiary">· {pct(sums.card, sums.total)}</span>}
               </span>
             </p>

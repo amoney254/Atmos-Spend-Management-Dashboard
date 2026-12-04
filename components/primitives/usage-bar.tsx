@@ -2,15 +2,13 @@
 
 import { useRef, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
-import { gradientAt } from "@/lib/chart-colors";
 import { formatCurrency } from "@/lib/format";
 import { useFirstView } from "@/hooks/use-first-view";
 
-// Use of a limit: green at 0% of the limit, amber at 50%, red at 100%, the
-// same scale the trend sparklines use (lib/chart-colors.ts gradientAt).
-const GRADIENT = `linear-gradient(to right, ${gradientAt(1, "worse-to-better")} 0%, ${gradientAt(0.5, "worse-to-better")} 50%, ${gradientAt(0, "worse-to-better")} 100%)`;
-// Completion: the same gradient reversed. Red/amber when little is done, green when complete.
-const COMPLETION_GRADIENT = `linear-gradient(to right, ${gradientAt(0, "worse-to-better")} 0%, ${gradientAt(0.5, "worse-to-better")} 50%, ${gradientAt(1, "worse-to-better")} 100%)`;
+// Solid fills, no rainbow: a limit bar is quiet grey-ink until it nears the
+// limit (orange above 90%), and red only when over. Completion is ink.
+const QUIET_FILL = "var(--color-text-tertiary)";
+const COMPLETION_FILL = "var(--color-text-primary)";
 
 export type UsageTone = "secondary" | "warning" | "negative";
 
@@ -21,22 +19,13 @@ export function usageTone(pct: number): UsageTone {
   return "secondary";
 }
 
-/**
- * Fill style for a bar. The gradient is sized to the whole track
- * (background-size = 100 / fill% × 100%), so the end of the fill always
- * shows the color for that utilization.
- */
-export function usageFillStyle(used: number, limit: number, gradient: string = GRADIENT): CSSProperties {
+/** Fill style for a bar: a solid color sized to the share used. */
+export function usageFillStyle(used: number, limit: number, color?: string): CSSProperties {
   const ratio = limit > 0 ? Math.max(0, used) / limit : used > 0 ? Infinity : 0;
   if (ratio > 1) return { width: "100%" };
-  const fill = ratio * 100;
-  return {
-    width: `${fill}%`,
-    backgroundImage: gradient,
-    backgroundSize: fill > 0 ? `${(100 / fill) * 100}% 100%` : "100% 100%",
-    backgroundPosition: "left",
-    backgroundRepeat: "no-repeat",
-  };
+  const pct = ratio * 100;
+  const fill = color ?? (usageTone(pct) !== "negative" ? QUIET_FILL : "var(--color-accent)");
+  return { width: `${pct}%`, backgroundColor: fill };
 }
 
 const TONE_CLASS: Record<UsageTone, string> = { secondary: "text-text-secondary", warning: "text-warning", negative: "text-negative" };
@@ -49,7 +38,7 @@ function Track({ size, onPhoto, children, ...aria }: { size: "sm" | "md"; onPhot
   );
 }
 
-/** Use of a limit, filled with the Atmos gradient. Grows from 0 on first view. */
+/** Use of a limit, a solid fill (grey, orange near the limit, red over). Grows from 0 on first view. */
 export function UsageBar({
   used,
   limit,
@@ -107,7 +96,7 @@ export function UsageBar({
   );
 }
 
-/** Completion (receipts collected, sync progress, statement paid): the reversed gradient, green when complete. */
+/** Completion (receipts collected, sync progress, statement paid): a solid ink fill. */
 export function CompletionBar({ done, total, size = "md", ariaLabel, className }: { done: number; total: number; size?: "sm" | "md"; ariaLabel: string; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const phase = useFirstView(ref);
@@ -115,7 +104,7 @@ export function CompletionBar({ done, total, size = "md", ariaLabel, className }
   return (
     <span ref={ref} className={cn("block w-full", className)}>
       <Track size={size} role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={`${ariaLabel}: ${done} of ${total}`}>
-        <span data-testid="completion-fill" data-grow={phase} className="bar-fill block h-full rounded-full" style={usageFillStyle(share, 1, COMPLETION_GRADIENT)} />
+        <span data-testid="completion-fill" data-grow={phase} className="bar-fill block h-full rounded-full" style={usageFillStyle(share, 1, COMPLETION_FILL)} />
       </Track>
     </span>
   );

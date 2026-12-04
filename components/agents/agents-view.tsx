@@ -120,7 +120,7 @@ function FollowUpSettings() {
           <div className="flex flex-col gap-2">
             <span className="text-[max(11px,0.75rem)] text-text-secondary">Tone</span>
             <SegmentedControl size="sm" role="tablist" ariaLabel="Tone" className="self-start" active={settings.tone} onChange={(k) => set({ tone: k as AgentTone })} segments={[{ key: "warm", label: "Warm" }, { key: "neutral", label: "Neutral" }, { key: "firm", label: "Firm" }]} />
-            <p className="max-w-[46ch] rounded-[1rem] rounded-tl-[0.375rem] bg-surface-2 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed text-text-primary" data-testid="tone-sample">
+            <p className="max-w-[46ch] rounded-[var(--radius-tile)] rounded-tl-[0.375rem] bg-surface-2 px-3.5 py-2.5 text-[0.8125rem] leading-relaxed text-text-primary" data-testid="tone-sample">
               {composeMessage(SAMPLE.personName, [SAMPLE], settings.tone)}
             </p>
           </div>
@@ -236,7 +236,7 @@ function HotelBoundsSection({ openByProperty }: { openByProperty: Map<string, nu
         <h3 className="text-[0.9375rem] font-semibold text-text-primary">Each hotel&apos;s bounds</h3>
         <p className="mt-1 text-[0.8125rem] text-text-secondary">{settings.mode === "autonomous" ? "Autonomous follow-ups decide inside these bounds. The why lines cite them." : "The fixed schedule uses its cadence and ignores leniency; the urgency settings still apply when it switches to autonomous."}</p>
       </div>
-      <div className="flex flex-col gap-4 rounded-[1rem] bg-surface-2 p-4" data-testid="group-default">
+      <div className="flex flex-col gap-4 rounded-[var(--radius-tile)] bg-surface-2 p-4" data-testid="group-default">
         <span className="text-[max(11px,0.75rem)] font-medium text-text-secondary">Group default</span>
         <div className="flex flex-col gap-1.5">
           <span className="text-[max(11px,0.75rem)] text-text-secondary">Leniency</span>

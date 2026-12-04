@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { Receipt, SearchX } from "lucide-react";
 import { Card } from "@/components/primitives/card";
 import { Button } from "@/components/primitives/button";
-import { Input } from "@/components/primitives/input";
+import { SearchInput } from "@/components/primitives/input";
 import { DataTable, type Column } from "@/components/primitives/table";
 import { CompletionBar } from "@/components/primitives/usage-bar";
 import { Avatar } from "@/components/primitives/avatar";
@@ -23,7 +23,7 @@ import { PropertyScopePill, usePropertyScope } from "@/components/shared/propert
 import { ScopedNote, ViewBody } from "@/components/shared/embedded";
 import { useQueryParams } from "@/hooks/use-query-state";
 import { useSimulatedLoading } from "@/hooks/use-simulated-loading";
-import { formatCurrency, formatDate, money } from "@/lib/format";
+import { formatDate, money } from "@/lib/format";
 import { TODAY } from "@/lib/seed/now";
 import { propertyName } from "@/lib/data/properties";
 import { sum } from "@/lib/data/bills";
@@ -98,7 +98,7 @@ export function ExpensesView({ lockedPropertyCode }: { lockedPropertyCode?: Prop
                 {e.merchant}
                 {item && <RecurringMark item={item} />}
               </span>
-              <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{e.category}</span>
+              <span className="block text-[0.8125rem] text-text-tertiary">{e.category}</span>
             </span>
           </span>
         );
@@ -112,29 +112,31 @@ export function ExpensesView({ lockedPropertyCode }: { lockedPropertyCode?: Prop
     { key: "source", header: "Source", render: (e) => <span className="whitespace-nowrap text-text-secondary">{e.source === "card" ? "Card transaction" : "Out of pocket"}</span> },
     { key: "receipt", header: "Receipt", render: (e) => { const f = e.receipt === "missing" ? followUpOf(e) : undefined; return <span className="flex min-w-[9.375rem] items-center gap-2"><Tooltip label={e.receipt === "attached" ? "Receipt attached" : "Receipt missing"}><Receipt size="0.875rem" className={e.receipt === "attached" ? "text-text-primary" : "text-warning"} aria-label={e.receipt === "attached" ? "Receipt attached" : "Receipt missing"} /></Tooltip>{f && <AgentStatusLine followUp={f} />}</span>; } },
     { key: "policy", header: "Policy", render: (e) => { const r = policy.get(e.id); return r ? <PolicyPill status={r.status} /> : null; }, sortValue: (e) => policy.get(e.id)?.status ?? "" },
-    { key: "report", header: "Report", render: (e) => <span className="whitespace-nowrap tabular-nums text-[max(11px,0.75rem)] text-text-secondary">{e.reportId}</span> },
+    { key: "report", header: "Report", render: (e) => <span className="whitespace-nowrap tabular-nums text-[0.8125rem] text-text-secondary">{e.reportId}</span> },
   ];
   return (
     <ViewBody embedded={locked}>
       {!locked && <PageHeader title="All Expenses" subtitle="Card and out-of-pocket expenses, coded and checked against policy." right={<PropertyScopePill />} />}
       {!locked && (
       <StatRow>
-        {hasPhoto("fur-umber") ? (
-          <NumberTile photo="fur-umber" label="This month" value={formatCurrency(sum(month.map((e) => e.amount)), { compact: true })} caption={`${month.length} expenses`} className="min-h-[12.5rem]" />
-        ) : (
-          <StatTile label="This month" value={formatCurrency(sum(month.map((e) => e.amount)), { compact: true })} caption={`${month.length} expenses`} />
-        )}
-        <StatTile label="Missing receipts" value={String(scoped.filter((e) => e.receipt === "missing").length)} caption={`${money(sum(scoped.filter((e) => e.receipt === "missing").map((e) => e.amount)))} · ${scoped.filter((e) => e.receipt === "attached").length} of ${scoped.length} receipts collected`}>
+        <StatTile primary label="Missing receipts" value={String(scoped.filter((e) => e.receipt === "missing").length)} caption={`${money(sum(scoped.filter((e) => e.receipt === "missing").map((e) => e.amount)))} · ${scoped.filter((e) => e.receipt === "attached").length} of ${scoped.length} receipts collected`}>
           <CompletionBar size="sm" done={scoped.filter((e) => e.receipt === "attached").length} total={scoped.length} ariaLabel="Receipts collected" />
         </StatTile>
         <StatTile label="Outside policy" value={String(outsideMonth.length)} caption={`${money(sum(outsideMonth.map((e) => e.amount)))} this month`} />
-        <StatTile label="Awaiting reimbursement" value={formatCurrency(sum(awaiting.map((e) => e.amount)), { cents: true })} caption={`${awaiting.length} out-of-pocket expenses`} />
+        <StatTile label="Awaiting reimbursement" value={money(sum(awaiting.map((e) => e.amount)))} caption={`${awaiting.length} out-of-pocket expenses`} />
+        {hasPhoto("fur-umber") ? (
+          <NumberTile photo="fur-umber" label="This month" value={money(sum(month.map((e) => e.amount)))} caption={`${month.length} expenses`} className="min-h-[12.5rem]" />
+        ) : (
+          <StatTile label="This month" value={money(sum(month.map((e) => e.amount)))} caption={`${month.length} expenses`} />
+        )}
       </StatRow>
       )}
-      <PageTabs tabs={TABS.map((t) => ({ id: t, label: LABEL[t], count: scoped.filter((e) => inTab(e, t, policy)).length }))} active={tab} onChange={(t) => set({ [tabKey]: t === "all" ? null : t, page: null })} />
-      <div className="flex flex-wrap items-center gap-3">
-        <Input aria-label="Search expenses" placeholder="Search employee, merchant or report" className="w-64" value={q} onChange={(e) => set({ q: e.target.value, page: null })} />
-      </div>
+      <PageTabs
+        tabs={TABS.map((t) => ({ id: t, label: LABEL[t], count: scoped.filter((e) => inTab(e, t, policy)).length }))}
+        active={tab}
+        onChange={(t) => set({ [tabKey]: t === "all" ? null : t, page: null })}
+        right={<SearchInput aria-label="Search expenses" placeholder="Search employee, merchant or report" value={q} onChange={(e) => set({ q: e.target.value, page: null })} />}
+      />
       {!loading && scoped.filter((e) => inTab(e, tab, policy)).length === 0 ? (
         <EmptyState icon={Receipt} title={`No expenses in ${LABEL[tab].toLowerCase()}.`} />
       ) : (

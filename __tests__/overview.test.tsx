@@ -9,12 +9,10 @@ import { useNavBadges } from "@/lib/data/nav-badges";
 import { usePropertyRows } from "@/components/properties/use-property-data";
 import { cashOutSeries, daysUntil, weeklyPaidOut } from "@/lib/data/overview";
 import { weeklyCashOut } from "@/lib/data/cash";
-import { formatCurrency, money } from "@/lib/format";
+import { money } from "@/lib/format";
 import { setPropertyScope } from "@/lib/stores/scope-store";
 import type { Bill, LedgerEntry } from "@/lib/types";
 
-/** The Overview draws compact money with a lowercase k, like the hero. */
-const compactK = (v: number) => formatCurrency(v, { compact: true }).replace(/K$/, "k");
 
 function selectors() {
   return renderHook(() => ({ card: useCardBalance(), badges: useNavBadges(), rows: usePropertyRows(), ledger: useLedger(), bills: useBills(), loans: useLoans() })).result.current;
@@ -28,10 +26,11 @@ describe("Overview", () => {
     setPropertyScope(null);
   });
 
-  it("greets Amanda with all three greetings in the DOM for CSS to pick from", () => {
+  it("has a compact header: the page name, the group fact line and the data date, no greeting", () => {
     render(<OverviewView />);
     const h1 = screen.getByRole("heading", { level: 1 });
-    expect([...h1.querySelectorAll("[data-greeting]")].map((n) => n.textContent)).toEqual(["Good morning, Amanda", "Good afternoon, Amanda", "Good evening, Amanda"]);
+    expect(h1).toHaveTextContent(/^Overview$/);
+    expect(h1.querySelector("[data-greeting]")).toBeNull();
     expect(screen.getByText("Monday, October 19")).toBeInTheDocument();
     expect(screen.getByText("Hotelify Group · 12 properties")).toBeInTheDocument();
   });
@@ -40,12 +39,15 @@ describe("Overview", () => {
     const s = selectors();
     render(<OverviewView />);
     const hero = screen.getByRole("region", { name: "Card balance" });
-    expect(within(hero).getByText(compactK(s.card.balance))).toHaveClass("sr-only");
+    expect(within(hero).getByText(money(s.card.balance), { selector: ".sr-only" })).toHaveClass("sr-only");
     const all = renderHook(() => useAllSpendThisMonth()).result.current;
-    expect(within(screen.getByTestId("all-spend-tile")).getByText(formatCurrency(all.total))).toHaveClass("sr-only");
+    expect(within(screen.getByTestId("all-spend-tile")).getByText(money(all.total))).toHaveClass("sr-only");
     expect(all.total).toBeCloseTo(all.card + all.invoices, 2);
     expect(screen.getByText(`${daysUntil(s.card.dueDate)} days`)).toHaveClass("sr-only");
-    expect(screen.getByText(money(s.card.balance))).toBeInTheDocument();
+    expect(daysUntil(s.card.dueDate)).toBe(33);
+    const countdown = screen.getByText(`${daysUntil(s.card.dueDate)} days`).closest("[data-figure]");
+    expect(countdown?.querySelector("[data-countup]")).toBeNull();
+    expect(screen.getByText(money(s.card.balance), { selector: ".sr-only" })).toBeInTheDocument();
   });
 
   it("lists what is waiting on Amanda with counts from the nav badges", () => {
@@ -74,6 +76,8 @@ describe("Overview", () => {
     expect(container.querySelector("[data-current-pill]")).toHaveTextContent("This week");
     expect(container.querySelectorAll("[data-bar]")).toHaveLength(series.filter((b) => b.amount > 0).length);
     expect(container.querySelector(".bg-track, .glass-capsule")).toBeNull();
+    // Values and geometry must agree on the first painted frame, including late columns.
+    expect(container.querySelector(".bar-grow-v")).toBeNull();
   });
 
   it("respects the property scope", () => {
@@ -82,9 +86,9 @@ describe("Overview", () => {
     render(<OverviewView />);
     const all = renderHook(() => useAllSpendThisMonth()).result.current;
     expect(all.current.every((r) => r.owner === "NYC-MID")).toBe(true);
-    expect(within(screen.getByTestId("all-spend-tile")).getByText(formatCurrency(all.total))).toHaveClass("sr-only");
+    expect(within(screen.getByTestId("all-spend-tile")).getByText(money(all.total))).toHaveClass("sr-only");
     const used = s.card.byProperty.find((p) => p.owner === "NYC-MID")!.used;
-    expect(within(screen.getByRole("region", { name: "Card balance" })).getByText(compactK(used))).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Card balance" })).getByText(money(used))).toBeInTheDocument();
     expect(within(screen.getByRole("table", { name: "Properties" })).getAllByRole("row")).toHaveLength(2);
   });
 });

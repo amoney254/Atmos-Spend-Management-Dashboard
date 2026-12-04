@@ -11,7 +11,6 @@ const SERVED = [...BACKDROP_IDS, "sunset-clouds", "reeds-dusk", "olive-light", "
 
 /** Every number-tile photo and the one page it belongs to (the last three wait for their files). */
 const PLACEMENTS: Record<string, string> = {
-  "sunset-clouds": "components/overview/overview-view.tsx",
   "reeds-dusk": "components/payments/upcoming-view.tsx",
   flare: "components/card/transactions-view.tsx",
   sorbet: "components/agents/agents-view.tsx",

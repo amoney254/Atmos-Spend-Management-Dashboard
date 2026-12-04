@@ -12,9 +12,9 @@ export function ApprovalStack({ steps }: { steps: ApprovalStep[] }) {
   return (
     <Tooltip label={label} title="Approval chain">
       <span className="flex flex-col items-start gap-1.5" aria-label={`Approval chain: ${label.replaceAll("\n", ", ")}`}>
-        <span className="flex items-center -space-x-1.5">
+        <span className="flex items-center gap-1 py-0.5 pl-0.5">
           {steps.map((s) => (
-            <Avatar key={s.userId} name={actorName(s.userId)} size="xs" className={cn("ring-2 ring-surface-1", s.status === "waiting" && "opacity-50", s.status === "pending" && "z-10 ring-text-primary")} />
+            <Avatar key={s.userId} name={actorName(s.userId)} size="xs" className={cn(s.status === "waiting" && "opacity-50", s.status === "pending" && "ring-[1.5px] ring-text-primary ring-offset-1 ring-offset-surface-1")} />
           ))}
         </span>
         <ApprovalDashes done={steps.filter((s) => s.status === "approved").length} total={steps.length} current={steps.some((s) => s.status === "pending")} decorative />

@@ -22,7 +22,7 @@ export function SegmentCount({ count, tone = "neutral", active }: { count: numbe
   if (tone === "alert") {
     if (count <= 0) return null;
     return (
-      <span className="inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-accent-tint px-1.5 text-[max(11px,0.6875rem)] font-medium tabular-nums text-accent-ink" aria-label={`${count} need action`}>
+      <span className="inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-[0.25rem] bg-accent-tint px-1 text-[max(11px,0.6875rem)] font-medium tabular-nums text-accent-ink" aria-label={`${count} need action`}>
         {count}
       </span>
     );
@@ -31,9 +31,8 @@ export function SegmentCount({ count, tone = "neutral", active }: { count: numbe
 }
 
 /**
- * Capsule segmented control: a #EAE8E4 track with a white thumb that slides
- * between items. Used for section sub-pages (links, `size="md"`) and in-page
- * tabs (buttons, `size="sm"`).
+ * Flat tab row: no track; the active item gets a white 6px-radius tile with a
+ * hairline that slides between items. Used for in-page views and filters.
  */
 export function SegmentedControl({
   segments,
@@ -58,30 +57,30 @@ export function SegmentedControl({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const { rect, animate } = useSlidingIndicator(ref, active);
-  const height = size === "sm" ? "h-7 px-3 text-[max(11px,0.75rem)]" : "h-8 px-3.5 text-[0.8125rem]";
+  const height = size === "sm" ? "h-7 px-2.5 text-[0.8125rem]" : "h-8 px-3 text-[0.8125rem]";
 
   return (
     <div
       ref={ref}
       role={role}
       aria-label={ariaLabel}
-      className={cn("relative inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-segment-track p-[0.1875rem] [scrollbar-width:none]", className)}
+      className={cn("relative inline-flex max-w-full items-center gap-0.5 overflow-x-auto p-px [scrollbar-width:none]", className)}
     >
       {rect && (
         <span
           aria-hidden
-          className={cn("pointer-events-none absolute bottom-[0.1875rem] left-0 top-[0.1875rem] rounded-full bg-surface-1 shadow-thumb", animate && "slide-indicator")}
+          className={cn("pointer-events-none absolute bottom-px left-0 top-px rounded-[var(--radius-control)] bg-surface-1 shadow-[0_0_0_1px_var(--color-border-strong)]", animate && "slide-indicator")}
           style={{ width: rect.width, transform: `translateX(${rect.x}px)` }}
         />
       )}
       {segments.map((s) => {
         const isActive = s.key === active;
         const cls = cn(
-          "relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full font-medium transition-colors duration-[140ms]",
+          "relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-control)] transition-colors duration-[140ms]",
           height,
           FOCUS,
-          isActive ? "text-text-primary" : "text-text-secondary hover:text-text-primary",
-          isActive && !rect && "bg-surface-1 shadow-thumb"
+          isActive ? "font-medium text-text-primary" : "text-text-secondary hover:text-text-primary",
+          isActive && !rect && "bg-surface-1 shadow-[0_0_0_1px_var(--color-border-strong)]"
         );
         const inner = (
           <>

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, Plus, SearchX, Upload } from "lucide-react";
 import { Card } from "@/components/primitives/card";
 import { Button } from "@/components/primitives/button";
-import { Input, Select } from "@/components/primitives/input";
+import { Select, SearchInput } from "@/components/primitives/input";
 import { FilterChip } from "@/components/primitives/filter-chip";
 import { DataTable, type SortState } from "@/components/primitives/table";
 import { DeltaLine, deltaToneForSign } from "@/components/primitives/delta";
@@ -13,7 +13,7 @@ import { Tooltip } from "@/components/primitives/tooltip";
 import { EmptyState } from "@/components/primitives/empty-state";
 import { SkeletonTiles } from "@/components/primitives/skeleton";
 import { PageHeader, SectionHeader } from "@/components/shared/page-header";
-import { PageTabs } from "@/components/shared/page-tabs";
+import { Drawer } from "@/components/primitives/drawer";
 import { CardTitle } from "@/components/primitives/card";
 import { DotGrid, Legend } from "@/components/charts/grammar";
 import { urgencyColor, type Urgency } from "@/lib/chart-colors";
@@ -108,6 +108,7 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
   const sort: SortState = { key: get("sort") ?? "due", dir: get("dir") === "desc" ? "desc" : "asc" };
   const page = Number(get("page") ?? "1") || 1;
 
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [modal, setModal] = useState<null | "approve" | "send-back" | "method" | "upload">(null);
 
@@ -169,7 +170,7 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
     });
   }, [scoped, tab, dept, method, due, q, vendors, me.id]);
 
-  const columns = useMemo(() => billColumns(vendors).filter((c) => !locked || c.key !== "property"), [vendors, locked]);
+  const columns = useMemo(() => billColumns(vendors, tab === "mine").filter((c) => !locked || c.key !== "property"), [vendors, locked, tab]);
 
   const selectedBills = filtered.filter((b) => selected.has(b.id));
   const blocked = selectedBills.map((b) => ({ b, reason: cannotApproveReason(me, b, (id) => actorName(id)) })).filter((x) => x.reason);
@@ -225,13 +226,12 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
         <SkeletonTiles />
       ) : (
         <StatRow>
+          <StatTile primary label="Awaiting your approval" value={formatCurrency(kpis.mineTotal, { compact: true })} caption={`${plural(kpis.mineCount, "invoice")} · oldest ${plural(kpis.oldest, "day")}`} />
           <StatTile label="Due next 7 days" value={formatCurrency(kpis.due7Total, { compact: true })} caption={`${plural(kpis.due7Count, "invoice")} · ${plural(kpis.due7Props, "property", "properties")}`} definition="Unpaid invoices due Oct 19–26." />
-          <StatTile label="Awaiting your approval" value={formatCurrency(kpis.mineTotal, { compact: true })} caption={`${plural(kpis.mineCount, "invoice")} · oldest ${plural(kpis.oldest, "day")}`} />
           <StatTile
             label={`Cost per occupied room, ${kpis.cpor.start === "2026-09-01" && kpis.cpor.end === "2026-09-30" ? "Sep" : RANGE_SHORT[rangeKey]}`}
             value={formatCurrency(kpis.cpor.value, { cents: true })}
-            caption="From Sage Intacct"
-            definition="Non-capex invoice totals divided by occupied room nights from Sage Intacct statistical accounts, for the closed months in the period. Occupancy exists only for closed months, so month to date uses September."
+            definition="From Sage Intacct. Non-capex invoice totals divided by occupied room nights from Sage Intacct statistical accounts, for the closed months in the period. Occupancy exists only for closed months, so month to date uses September."
             delta={
               <DeltaLine value={cporDelta} tone={deltaToneForSign(cporDelta, true)} title="Lower than budget is better">
                 {formatSignedPercent(cporDelta)} vs budget {formatCurrency(kpis.cpor.budget, { cents: true })}
@@ -242,17 +242,20 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
         </StatRow>
       )}
 
-      <PageTabs
-        tabs={TABS.map((t) => ({ id: t, label: TAB_LABEL[t], count: counts[t] }))}
-        active={tab}
-        onChange={(t) => {
+      <div className="filter-bar">
+        <Select aria-label="Invoice view" value={tab} onChange={(e) => {
           setSelected(new Set());
-          set({ [tabKey]: t === (locked ? "open" : "mine") ? null : t, page: null });
-        }}
-      />
-
-      <div className="flex flex-wrap items-center gap-3">
-        <Input aria-label="Search invoices" placeholder="Search vendor, invoice, PO or amount" className="w-64" value={q} onChange={(e) => set({ q: e.target.value, page: null })} />
+          set({ [tabKey]: e.target.value === (locked ? "open" : "mine") ? null : e.target.value, page: null });
+        }}>
+          {TABS.map((t) => <option key={t} value={t}>{TAB_LABEL[t]} ({counts[t]})</option>)}
+        </Select>
+        <SearchInput aria-label="Search invoices" placeholder="Search vendor, invoice, PO or amount" value={q} onChange={(e) => set({ q: e.target.value, page: null })} />
+        <Button size="sm" onClick={() => setFiltersOpen(true)}>Filters{activeFilters.length ? ` (${activeFilters.length})` : ""}</Button>
+        {activeFilters.map((f) => <FilterChip key={f.key} label={f.label} onRemove={f.clear} />)}
+        {filtersActive && <Button size="sm" variant="ghost" onClick={clearAll}>Clear all</Button>}
+      </div>
+      <Drawer open={filtersOpen} onClose={() => setFiltersOpen(false)} title="Filter invoices">
+      <div className="flex flex-col gap-4 [&_select]:w-full">
         {!locked && (
           <Select aria-label="Property" value={scope ?? ""} onChange={(e) => setScope(e.target.value || null)}>
             <option value="">All properties</option>
@@ -287,15 +290,9 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
             </option>
           ))}
         </Select>
-        {activeFilters.map((f) => (
-          <FilterChip key={f.key} label={f.label} onRemove={f.clear} />
-        ))}
-        {filtersActive && (
-          <button type="button" onClick={clearAll} className="text-[max(11px,0.75rem)] text-text-secondary hover:text-text-primary">
-            Clear all
-          </button>
-        )}
+        <Button onClick={() => setFiltersOpen(false)}>Show invoices</Button>
       </div>
+      </Drawer>
 
       {selectedBills.length > 0 && (
         <div className="sticky top-20 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface-elevated px-4 py-3 shadow-card" role="region" aria-label="Bulk actions">

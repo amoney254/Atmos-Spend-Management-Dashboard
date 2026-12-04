@@ -17,7 +17,7 @@ export function EntityCell({ name, sub, avatarName, icon, thumb, className }: { 
       {thumb ?? (avatarName ? <Avatar name={avatarName} icon={icon} /> : null)}
       <span className="min-w-0">
         <span className="block truncate text-[0.875rem] font-medium text-text-primary">{name}</span>
-        {sub && <span className="block truncate text-[max(11px,0.75rem)] font-normal text-text-tertiary">{sub}</span>}
+        {sub && <span className="block truncate text-[0.8125rem] font-normal text-text-tertiary">{sub}</span>}
       </span>
     </span>
   );
@@ -176,7 +176,7 @@ export function DataTable<T>({
   }
 
   const colCount = columns.length + (selectable ? 1 : 0) + (onRowClick ? 1 : 0);
-  const rowHeight = density === "compact" ? 40 : 56;
+  const rowHeight = density === "compact" ? 34 : 44;
 
   return (
     <div className="flex w-full flex-col">
@@ -203,7 +203,7 @@ export function DataTable<T>({
                   style={{ width: col.width }}
                   aria-sort={sortKey === col.key ? (sortDir === "asc" ? "ascending" : "descending") : undefined}
                   className={cn(
-                    "whitespace-nowrap border-b border-border px-4 py-3 text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary",
+                    "whitespace-nowrap border-b border-border px-4 py-3 text-left text-[0.8125rem] font-normal text-text-tertiary",
                     col.align === "right" && "text-right",
                     col.align === "center" && "text-center"
                   )}
@@ -319,7 +319,7 @@ export function DataTable<T>({
           </tbody>
           {footer && !loading && (
             <tfoot className="sticky bottom-0 z-[1]">
-              <tr className="bg-surface-1" data-testid="table-footer" style={{ height: density === "compact" ? "2.5rem" : "3.25rem" }}>
+              <tr className="bg-surface-1" data-testid="table-footer" style={{ height: density === "compact" ? "2.25rem" : "2.75rem" }}>
                 {selectable && <td className="w-10 border-t border-border-strong px-4" />}
                 {columns.map((col) => (
                   <td key={col.key} className={cn("border-t border-border-strong px-4 py-2 font-medium tabular-nums text-text-primary", col.align === "right" && "text-right", col.align === "center" && "text-center")}>
@@ -335,7 +335,7 @@ export function DataTable<T>({
 
       {pageSize !== undefined && !loading && sorted.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
-          <span className="text-[max(11px,0.75rem)] text-text-tertiary">
+          <span className="text-[0.8125rem] text-text-tertiary">
             Showing {formatNumber((currentPage - 1) * pageSize + 1)}–{formatNumber(Math.min(currentPage * pageSize, sorted.length))} of{" "}
             {formatNumber(sorted.length)}
           </span>
@@ -344,11 +344,11 @@ export function DataTable<T>({
               type="button"
               onClick={() => goToPage(currentPage - 1)}
               disabled={currentPage <= 1}
-              className="press h-8 rounded-full bg-surface-1 px-3.5 text-[max(11px,0.75rem)] font-medium text-text-secondary shadow-[0_0_0_1px_var(--color-border-strong)] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 disabled:cursor-not-allowed disabled:opacity-40"
+              className="press h-8 rounded-[var(--radius-control)] bg-surface-1 px-3 text-[0.8125rem] font-medium text-text-secondary shadow-[0_0_0_1px_var(--color-border-strong)] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Prev
             </button>
-            <span className="flex items-center gap-1.5 text-[max(11px,0.75rem)] text-text-tertiary">
+            <span className="flex items-center gap-1.5 text-[0.8125rem] text-text-tertiary">
               Page
               <input
                 value={pageInput}
@@ -358,7 +358,7 @@ export function DataTable<T>({
                   if (e.key === "Enter") goToPage(Number(pageInput) || 1);
                 }}
                 aria-label="Jump to page"
-                className="h-8 w-11 rounded-full bg-surface-2 px-1.5 text-center text-[max(11px,0.75rem)] tabular-nums text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
+                className="h-8 w-11 rounded-[var(--radius-control)] bg-surface-2 px-1.5 text-center text-[0.8125rem] tabular-nums text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
               />
               of {formatNumber(totalPages)}
             </span>
@@ -366,7 +366,7 @@ export function DataTable<T>({
               type="button"
               onClick={() => goToPage(currentPage + 1)}
               disabled={currentPage >= totalPages}
-              className="press h-8 rounded-full bg-surface-1 px-3.5 text-[max(11px,0.75rem)] font-medium text-text-secondary shadow-[0_0_0_1px_var(--color-border-strong)] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 disabled:cursor-not-allowed disabled:opacity-40"
+              className="press h-8 rounded-[var(--radius-control)] bg-surface-1 px-3 text-[0.8125rem] font-medium text-text-secondary shadow-[0_0_0_1px_var(--color-border-strong)] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next
             </button>

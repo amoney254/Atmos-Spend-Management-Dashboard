@@ -2,10 +2,9 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, CreditCard, FilePen, FileText, Store } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card, CardTitle } from "@/components/primitives/card";
-import { Avatar } from "@/components/primitives/avatar";
 import { Drawer } from "@/components/primitives/drawer";
 import { AtmospherePhoto } from "@/components/primitives/empty-state";
 import { AgentStatusLine } from "@/components/agents/agent-timeline";
@@ -18,10 +17,8 @@ import { money, plural } from "@/lib/format";
 import { TODAY } from "@/lib/seed/now";
 import { useFollowUps } from "@/lib/stores/agents-store";
 
-const WAITING_ICON: Record<WaitingItem["key"], typeof FileText> = { bills: FileText, vendors: Store, card: CreditCard, drafts: FilePen, failed: AlertTriangle };
-
 // Fixed row heights (rem) so the fit arithmetic is exact at every scale.
-const NEEDS_ROW = 3.5;
+const NEEDS_ROW = 2.5;
 const ATMOS_ROW = 2.75;
 const ATMOS_HEADER = 4.25; // divider, title row and summary line
 const VIEW_ALL = 1.75;
@@ -31,20 +28,17 @@ function unitFor(i: WaitingItem) {
 }
 
 function NeedsRow({ i }: { i: WaitingItem }) {
-  const Icon = WAITING_ICON[i.key];
   const red = i.key === "failed" && i.count > 0;
   return (
-    <li style={{ height: `${NEEDS_ROW}rem` }} className="flex">
-      <Link href={i.href} className="group flex min-w-0 flex-1 items-center gap-3 rounded-[0.875rem] px-2 transition-colors duration-[120ms] hover:bg-bg">
-        <Avatar name={i.title} icon={Icon} />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[0.875rem] font-medium text-text-primary">{i.title}</span>
-          <span className="block truncate text-[max(11px,0.75rem)] tabular-nums text-text-tertiary">
-            {i.amount !== null && i.count > 0 ? `${money(i.amount)} · ` : ""}
-            {i.count === 0 ? "None" : plural(i.count, unitFor(i))}
-          </span>
+    <li style={{ height: `${NEEDS_ROW}rem` }} className="flex border-b border-border last:border-b-0">
+      <Link href={i.href} className="group -mx-2 flex min-w-0 flex-1 items-center gap-3 rounded-[var(--radius-tile)] px-2 transition-colors duration-[120ms] hover:bg-bg">
+        <span className="min-w-0 flex-1 truncate text-[0.875rem] text-text-primary">{i.title}</span>
+        <span className="hidden shrink-0 text-[0.8125rem] tabular-nums text-text-tertiary sm:inline">
+          {i.amount !== null && i.count > 0 ? money(i.amount) : i.count === 0 ? "None" : plural(i.count, unitFor(i))}
         </span>
-        <span className={cn("flex h-[1.375rem] min-w-[1.75rem] items-center justify-center rounded-full px-2 text-[max(11px,0.75rem)] font-medium tabular-nums", i.count === 0 ? "bg-surface-2 text-text-tertiary" : red ? "bg-negative-tint text-negative" : "bg-accent-tint text-accent-ink")}>{i.count}</span>
+        {/* Only a failure gets a colored badge; counts are plain figures. */}
+        <span className={cn("w-8 shrink-0 text-right text-[0.875rem] font-medium tabular-nums", i.count === 0 ? "text-text-tertiary" : red ? "text-negative" : "text-text-primary")}>{i.count}</span>
+        <ChevronRight size="0.875rem" aria-hidden className="shrink-0 text-text-tertiary transition-transform duration-[120ms] group-hover:translate-x-0.5" />
       </Link>
     </li>
   );
@@ -73,7 +67,7 @@ export function NeedsYouCard({ items, loading, className }: { items: WaitingItem
     <Card className={cn("flex min-h-0 flex-col", className)} data-testid="needs-you">
       <div className="flex items-center justify-between gap-3">
         <CardTitle>Needs you</CardTitle>
-        {total > 0 ? <span className="rounded-full bg-accent-tint px-2.5 py-0.5 text-[max(11px,0.75rem)] font-medium tabular-nums text-accent-ink">{total}</span> : null}
+        {total > 0 ? <span className="rounded-[0.25rem] bg-accent-tint px-1.5 py-0.5 text-[0.8125rem] font-medium tabular-nums text-accent-ink">{total}</span> : null}
       </div>
       <div ref={bodyRef} className="mt-3 flex min-h-0 flex-1 flex-col overflow-hidden" data-fit-body="">
         {loading ? null : total === 0 ? (
@@ -99,20 +93,20 @@ export function NeedsYouCard({ items, loading, className }: { items: WaitingItem
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-[0.875rem] font-semibold text-text-primary">ΛTMOS is on it</h3>
           </div>
-          <p className="mt-0.5 truncate text-[max(11px,0.75rem)] tabular-nums text-text-tertiary">
+          <p className="mt-0.5 truncate text-[0.8125rem] tabular-nums text-text-tertiary">
             {plural(waiting.length, "receipt")} being collected · {stats.collected} collected this month
           </p>
           <ul className="mt-1 flex flex-col">
             {waiting.slice(0, fit.secondary).map((f) => (
               <li key={f.subject.id} style={{ height: `${ATMOS_ROW}rem` }} className="flex">
-                <Link href={f.subject.kind === "txn" ? `/card/transactions?tab=missing&txn=${f.subject.id}` : `/expenses/${f.subject.id}`} className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-[0.75rem] px-2 hover:bg-bg">
+                <Link href={f.subject.kind === "txn" ? `/card/transactions?tab=missing&txn=${f.subject.id}` : `/expenses/${f.subject.id}`} className="-mx-2 flex min-w-0 flex-1 items-center justify-between gap-3 rounded-[var(--radius-tile)] px-2 hover:bg-bg">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[0.8125rem] text-text-primary">
                       {f.subject.personName} · {f.subject.merchant}
                     </span>
                     <AgentStatusLine followUp={f} />
                   </span>
-                  <span className="shrink-0 text-[max(11px,0.75rem)] tabular-nums text-text-tertiary">{money(f.subject.amount)}</span>
+                  <span className="shrink-0 text-[0.8125rem] tabular-nums text-text-tertiary">{money(f.subject.amount)}</span>
                 </Link>
               </li>
             ))}

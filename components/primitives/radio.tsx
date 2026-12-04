@@ -105,7 +105,7 @@ export function RadioCard({
     <label
       htmlFor={id}
       className={cn(
-        "flex cursor-pointer items-start gap-3 rounded-[1rem] border transition-colors duration-[140ms]",
+        "flex cursor-pointer items-start gap-3 rounded-[var(--radius-tile)] border transition-colors duration-[140ms]",
         compact ? "p-3" : "p-4",
         checked ? "border-text-primary bg-surface-elevated" : "border-border bg-surface-1 hover:border-border-strong",
         disabled && "cursor-not-allowed"

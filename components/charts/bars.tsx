@@ -132,6 +132,7 @@ export function ColumnChart({
   ariaLabel,
   className,
   scale = false,
+  scaleGutterRem = 2.75,
   glass = false,
   maxColumnRem,
   max,
@@ -145,6 +146,8 @@ export function ColumnChart({
   className?: string;
   /** Gridlines and tick labels. */
   scale?: boolean;
+  /** Width reserved for scale labels, in rem. */
+  scaleGutterRem?: number;
   /** On a photo tile: white bars and labels. */
   glass?: boolean;
   /** Cap on column width (rem). */
@@ -168,7 +171,7 @@ export function ColumnChart({
   const dataMax = Math.max(max ?? 0, ...totals, 0);
   const ticks = scale ? gridlines(dataMax) : [];
   const top = scale ? ticks[ticks.length - 1] : Math.max(dataMax, 1);
-  const gutter = scale ? 2.75 * px : 0;
+  const gutter = scale ? scaleGutterRem * px : 0;
   const headroom = 1.75 * px; // room for the pill and value labels above the tallest column
   const plotW = Math.max(0, w - gutter);
   const plotH = Math.max(0, h - headroom);
@@ -226,11 +229,11 @@ export function ColumnChart({
             const barH = Math.max(2, (total / top) * plotH);
             const x = centerX(i) - colW / 2;
             const opacity = active === null ? (d.current ? 0.55 : 1) : active === i ? 1 : 0.4;
-            return <StackedBar key={d.key} x={x} y={base - barH} width={colW} height={barH} segments={glass ? d.segments.map((s) => ({ ...s, color: "#fff" })) : d.segments} index={i} opacity={opacity} className="bar-dim" />;
+            return <StackedBar key={d.key} x={x} y={base - barH} width={colW} height={barH} grow={false} segments={glass ? d.segments.map((s) => ({ ...s, color: "#fff" })) : d.segments} index={i} opacity={opacity} className="bar-dim" />;
           })}
         </svg>}
         {measured && ticks.map((t) => (
-          <span key={t} className={cn("pointer-events-none absolute left-0 -translate-y-1/2 text-[max(11px,0.6875rem)] leading-none tabular-nums", glass ? "text-white/70" : "text-text-tertiary")} style={{ top: `${(yOf(t) / (h || 1)) * 100}%` }} data-tick="">
+          <span key={t} className={cn("pointer-events-none absolute left-0 -translate-y-1/2 text-[0.8125rem] leading-none tabular-nums", glass ? "text-white/70" : "text-text-tertiary")} style={{ top: `${(yOf(t) / (h || 1)) * 100}%` }} data-tick="">
             {formatTick(t)}
           </span>
         ))}
@@ -240,20 +243,23 @@ export function ColumnChart({
           if (!d.current && !d.valueLabel) return null;
           return (
             <span key={d.key} className="pointer-events-none absolute flex -translate-x-1/2 -translate-y-full flex-col items-center gap-1 pb-1.5" style={{ left: pct(centerX(i)), top: `${(barTop / (h || 1)) * 100}%` }}>
-              {d.current && <span className={cn("whitespace-nowrap rounded-full px-2 py-[0.0625rem] text-[max(11px,0.6875rem)] font-medium", glass ? "bg-white text-text-primary" : "bg-surface-2 text-text-secondary")} data-current-pill="">{d.currentLabel ?? "Today"}</span>}
-              {!d.current && d.valueLabel && <span className={cn("whitespace-nowrap text-[max(11px,0.6875rem)] tabular-nums transition-opacity duration-150", n > 6 && "max-sm:hidden", glass ? "text-white/80" : "text-text-tertiary", active !== null && active !== i && "opacity-40")}>{d.valueLabel}</span>}
+              {d.current && <span className={cn("whitespace-nowrap rounded-full px-2 py-[0.0625rem] text-[0.8125rem] font-medium", glass ? "bg-white text-text-primary" : "bg-surface-2 text-text-secondary")} data-current-pill="">{d.currentLabel ?? "Today"}</span>}
+              {!d.current && d.valueLabel && <span className={cn("whitespace-nowrap text-[0.8125rem] tabular-nums transition-opacity duration-150", n > 6 && "max-sm:hidden", glass ? "text-white/80" : "text-text-tertiary", active !== null && active !== i && "opacity-40")}>{d.valueLabel}</span>}
             </span>
           );
         })}
-        {/* Full-height hit areas. */}
-        {data.map((d, i) => (
-          <span key={d.key} className="absolute inset-y-0" style={{ left: pct(gutter + slot * i), width: pct(slot) }} onMouseEnter={() => setActive(i)} data-hit={d.key} data-active={active === i || undefined} data-state={d.state ?? (d.current ? "current" : "past")} />
-        ))}
+        {/* CSS resolves the rem gutter and equal slots without reading browser
+            measurements during hydration. Keep this gutter in sync with the SVG. */}
+        <div className="absolute inset-y-0 right-0 grid" style={{ left: scale ? `${scaleGutterRem}rem` : 0, gridTemplateColumns: `repeat(${Math.max(n, 1)}, minmax(0, 1fr))` }}>
+          {data.map((d, i) => (
+            <span key={d.key} onMouseEnter={() => setActive(i)} data-hit={d.key} data-active={active === i || undefined} data-state={d.state ?? (d.current ? "current" : "past")} />
+          ))}
+        </div>
       </div>
       <div className="relative mt-2 h-4" aria-hidden>
         {measured && data.map((d, i) =>
           d.label ? (
-            <span key={d.key} className={cn("absolute -translate-x-1/2 whitespace-nowrap text-[max(11px,0.6875rem)] leading-4 tabular-nums", glass ? "text-white/70" : "text-text-tertiary", d.current && !glass && "font-medium text-text-primary")} style={{ left: pct(centerX(i)) }} data-xlabel="">
+            <span key={d.key} className={cn("absolute -translate-x-1/2 whitespace-nowrap text-[0.8125rem] leading-4 tabular-nums", glass ? "text-white/70" : "text-text-tertiary", d.current && !glass && "font-medium text-text-primary")} style={{ left: pct(centerX(i)) }} data-xlabel="">
               {d.label}
             </span>
           ) : null
@@ -287,14 +293,14 @@ function SideTooltip({ tooltip, x, half, width }: { tooltip: NonNullable<Capsule
       role="tooltip"
       data-testid="chart-tooltip"
     >
-      <p className="flex items-center gap-2 text-[max(11px,0.75rem)] text-text-secondary">
+      <p className="flex items-center gap-2 text-[0.8125rem] text-text-secondary">
         {tooltip.title}
-        {tooltip.tag && <span className="rounded-full bg-surface-2 px-1.5 text-[max(11px,0.6875rem)] text-text-secondary">{tooltip.tag}</span>}
+        {tooltip.tag && <span className="rounded-full bg-surface-2 px-1.5 text-[0.8125rem] text-text-secondary">{tooltip.tag}</span>}
       </p>
       <p className="mt-0.5 text-[1.0625rem] font-medium tabular-nums tracking-[-0.01em] text-text-primary">{tooltip.amount}</p>
-      {tooltip.fact && <p className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">{tooltip.fact}</p>}
+      {tooltip.fact && <p className="mt-0.5 text-[0.8125rem] text-text-tertiary">{tooltip.fact}</p>}
       {tooltip.facts?.map((f) => (
-        <p key={f} className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">
+        <p key={f} className="mt-0.5 text-[0.8125rem] text-text-tertiary">
           {f}
         </p>
       ))}

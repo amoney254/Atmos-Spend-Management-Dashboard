@@ -9,13 +9,12 @@ import { Card } from "@/components/primitives/card";
 import { Button } from "@/components/primitives/button";
 import { DataTable, type Column } from "@/components/primitives/table";
 import { Drawer } from "@/components/primitives/drawer";
-import { Field, Input, Select } from "@/components/primitives/input";
+import { Field, Input, Select, SearchInput } from "@/components/primitives/input";
 import { Checkbox } from "@/components/primitives/checkbox";
 import { Pill } from "@/components/primitives/pill";
 import { Avatar } from "@/components/primitives/avatar";
 import { RadioCard } from "@/components/primitives/radio";
 import { FilterChip } from "@/components/primitives/filter-chip";
-import { SegmentedControl } from "@/components/primitives/segmented";
 import { CardGroupGrid } from "./card-groups";
 import { useTeams } from "@/lib/stores/teams-store";
 import { propertySummaries, teamSummaries } from "@/lib/data/teams";
@@ -24,15 +23,13 @@ import {
   PageHeader,
   SectionHeader,
 } from "@/components/shared/page-header";
-import { PageTabs } from "@/components/shared/page-tabs";
 import { GlSelect } from "@/components/shared/gl-select";
 import {
-  PropertyScopePill,
   usePropertyScope,
 } from "@/components/shared/property-scope-pill";
 import { useQueryParams } from "@/hooks/use-query-state";
 import { useSimulatedLoading } from "@/hooks/use-simulated-loading";
-import { formatDate, money } from "@/lib/format";
+import { formatCurrency, formatDate, money } from "@/lib/format";
 import { RecurringLink } from "@/components/expenses/recurring-bits";
 import { useRecurringItems } from "@/lib/stores/recurring-store";
 import {
@@ -42,7 +39,6 @@ import {
   KNOWN_MERCHANTS,
   OPEN_STATEMENT_ID,
   cardCycleSpend,
-  cardDepartmentSpend,
   cardOwnerLabel,
   isVirtual,
 } from "@/lib/data/card";
@@ -68,22 +64,17 @@ const STATUS_LABEL: Record<AtmosCard["status"], string> = {
   locked: "Used · locked",
 };
 
+/** Active is routine and stays quiet text; frozen, locked and closed get a status. */
 export function CardStatusPill({ status }: { status: AtmosCard["status"] }) {
-  return (
-    <Pill
-      tone={
-        status === "active"
-          ? "positive"
-          : status === "frozen"
-            ? "warning"
-            : "neutral"
-      }
-    >
-      {STATUS_LABEL[status]}
-    </Pill>
-  );
+  if (status === "active") return <span className="whitespace-nowrap text-[0.8125rem] text-text-tertiary">{STATUS_LABEL[status]}</span>;
+  return <Pill tone={status === "frozen" ? "warning" : "neutral"}>{STATUS_LABEL[status]}</Pill>;
 }
 
+/**
+ * Spend against the cycle limit: the amount spent, and what is left on the
+ * right (orange when under 10% remains). The bar sits underneath, grey until
+ * it nears the limit.
+ */
 export function LimitBar({
   spent,
   limit,
@@ -93,15 +84,20 @@ export function LimitBar({
   limit: number;
   last4: string;
 }) {
+  const left = limit - spent;
+  const tight = left >= 0 && limit > 0 && left / limit < 0.1;
   return (
-    <UsageBar
-      used={spent}
-      limit={limit}
-      size="sm"
-      showLabel
-      className="min-w-[10.625rem]"
-      ariaLabel={`Card •••• ${last4} monthly limit`}
-    />
+    <span className="block min-w-[11.5rem]">
+      <span className="flex items-baseline justify-between gap-3 whitespace-nowrap text-[0.8125rem] tabular-nums">
+        <span className="text-text-primary">
+          {formatCurrency(spent)} <span className="text-text-tertiary">of {formatCurrency(limit)}</span>
+        </span>
+        <span className={left < 0 ? "text-negative" : tight ? "font-medium text-accent-ink" : "text-text-tertiary"}>
+          {left < 0 ? `Over by ${formatCurrency(-left)}` : `${formatCurrency(left)} left`}
+        </span>
+      </span>
+      <UsageBar used={spent} limit={limit} size="sm" className="mt-1.5" ariaLabel={`Card •••• ${last4} monthly limit`} />
+    </span>
   );
 }
 
@@ -114,7 +110,7 @@ export function CategoryPicker({
 }) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-[max(11px,0.75rem)] text-text-secondary">
+      <legend className="mb-1 text-[0.8125rem] text-text-secondary">
         Allowed categories
       </legend>
       {CARD_CATEGORIES.map((c) => (
@@ -284,7 +280,7 @@ export function VirtualCardForm({ onClose }: { onClose: () => void }) {
             </div>
           ))}
         </dl>
-        <p className="text-[max(11px,0.75rem)] text-text-tertiary">
+        <p className="text-[0.8125rem] text-text-tertiary">
           Charges from other merchants are declined.{" "}
           {type === "virtual-single-use"
             ? "The card locks after its first successful charge."
@@ -328,7 +324,7 @@ export function VirtualCardForm({ onClose }: { onClose: () => void }) {
   return (
     <div className="flex flex-col gap-4">
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-[max(11px,0.75rem)] text-text-secondary">Type</legend>
+        <legend className="mb-1 text-[0.8125rem] text-text-secondary">Type</legend>
         <RadioCard
           name="vc-type"
           value="virtual-recurring"
@@ -347,7 +343,7 @@ export function VirtualCardForm({ onClose }: { onClose: () => void }) {
         />
       </fieldset>
       <Field label="Merchant" htmlFor="vc-merchant">
-        <Input
+        <SearchInput
           id="vc-merchant"
           list="vc-merchants"
           placeholder="Search merchants or enter a name"
@@ -575,8 +571,7 @@ export function CardsView() {
     render: (c) => (
       <span className="flex items-center gap-3 whitespace-nowrap">
         <CardThumb
-          cardId={c.id}
-          spend={cardDepartmentSpend(c, txns, periodStart)}
+          virtual={isVirtual(c)}
           state={
             c.status === "frozen"
               ? "frozen"
@@ -589,7 +584,7 @@ export function CardsView() {
           <span className="block font-medium tabular-nums text-text-primary">
             •••• {c.last4}
           </span>
-          <span className="block text-[max(11px,0.75rem)] text-text-tertiary">
+          <span className="block text-[0.8125rem] text-text-tertiary">
             {CARD_TYPE_LABEL[c.type]}
           </span>
         </span>
@@ -632,14 +627,14 @@ export function CardsView() {
           last4={c.last4}
         />
       ),
-      sortValue: (c) => cardCycleSpend(c, txns, periodStart) / c.monthlyLimit,
+      sortValue: (c) => cardCycleSpend(c, txns, periodStart),
     },
     {
       key: "cats",
       header: "Allowed categories",
       render: (c) => (
         <span
-          className="block max-w-[13.75rem] truncate text-[max(11px,0.75rem)] text-text-secondary"
+          className="block max-w-[13.75rem] truncate text-[0.8125rem] text-text-secondary"
           title={c.allowedCategories.join(", ")}
         >
           {c.allowedCategories.length === CARD_CATEGORIES.length
@@ -775,7 +770,7 @@ export function CardsView() {
           last4={c.last4}
         />
       ),
-      sortValue: (c) => cardCycleSpend(c, txns, periodStart) / c.monthlyLimit,
+      sortValue: (c) => cardCycleSpend(c, txns, periodStart),
     },
     {
       key: "status",
@@ -840,6 +835,8 @@ export function CardsView() {
           )
         : [];
 
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
   return (
     <PageBody>
       <PageHeader
@@ -847,7 +844,6 @@ export function CardsView() {
         subtitle="Physical cards for people, virtual cards for merchants that charge a card directly."
         right={
           <>
-            <PropertyScopePill />
             <Button variant="primary" onClick={() => setIssuing(true)}>
               <Plus size="0.875rem" />
               Issue card
@@ -855,15 +851,19 @@ export function CardsView() {
           </>
         }
       />
-      <SegmentedControl
-        ariaLabel="Group cards by"
-        role="tablist"
-        size="sm"
-        className="self-start"
-        segments={VIEWS.map((v) => ({ key: v, label: VIEW_LABEL[v] }))}
-        active={view}
-        onChange={(v) => set({ view: v === "people" ? null : v, page: null })}
-      />
+      <div className="filter-bar">
+        <Select aria-label="Group cards by" value={view} onChange={(e) => set({ view: e.target.value === "people" ? null : e.target.value, page: null })}>
+          {VIEWS.map((v) => <option key={v} value={v}>{VIEW_LABEL[v]}</option>)}
+        </Select>
+        {view === "people" && <>
+          <Select aria-label="Card list" value={tab} onChange={(e) => set({ tab: e.target.value === "all" ? null : e.target.value, page: null })}>
+            {TABS.map((t) => <option key={t} value={t}>{TAB_LABEL[t]} ({base.filter((c) => inTab(c, t)).length})</option>)}
+          </Select>
+          <SearchInput aria-label="Search cards" placeholder="Search card, nickname, cardholder or merchant…" value={q} onChange={(e) => set({ q: e.target.value || null })} />
+        </>}
+        <Button size="sm" onClick={() => setFiltersOpen(true)}>Filters{chips.length ? ` (${chips.length})` : ""}</Button>
+        {chips.map((c) => <FilterChip key={c.k} label={c.label} onRemove={c.clear} />)}
+      </div>
       {view !== "people" ? (
         <CardGroupGrid
           kind={view === "departments" ? "department" : "property"}
@@ -879,24 +879,32 @@ export function CardsView() {
         />
       ) : (
         <>
-          <PageTabs
-            ariaLabel="Card type"
-            tabs={TABS.map((t) => ({
-              id: t,
-              label: TAB_LABEL[t],
-              count: base.filter((c) => inTab(c, t)).length,
-            }))}
-            active={tab}
-            onChange={(t) => set({ tab: t === "all" ? null : t, page: null })}
-          />
-          <div className="flex flex-wrap items-center gap-3">
-            <Input
-              aria-label="Search cards"
-              placeholder="Search card, nickname, cardholder or merchant…"
-              value={q}
-              onChange={(e) => set({ q: e.target.value || null })}
-              className="w-64"
+          <Card className="p-0">
+            <SectionHeader
+              title={
+                TAB_LABEL[tab] === "All" ? "Cards" : `${TAB_LABEL[tab]} cards`
+              }
+              description={`${rows.filter((c) => c.status === "active").length} active · ${rows.filter((c) => c.status === "frozen").length} frozen · ${rows.filter((c) => c.status === "closed" || c.status === "locked").length} closed or used`}
             />
+            <div className="mt-4">
+              <DataTable
+                ariaLabel="Cards"
+                columns={columns}
+                data={rows}
+                rowKey={(c) => c.id}
+                loading={loading}
+                pageSize={25}
+                initialSortKey={tab === "virtual" ? "merchant" : "limit"}
+                initialSortDir={tab === "virtual" ? "asc" : "desc"}
+                onRowClick={(c) => router.push(`/card/cards/${c.id}`)}
+                emptyMessage="No cards match these filters."
+              />
+            </div>
+          </Card>
+        </>
+      )}
+      <Drawer open={filtersOpen} onClose={() => setFiltersOpen(false)} title="Filter cards">
+        <div className="flex flex-col gap-4 [&_select]:w-full">
             <Select
               aria-label="Card type"
               value={type}
@@ -945,34 +953,9 @@ export function CardsView() {
                 </option>
               ))}
             </Select>
-            {chips.map((c) => (
-              <FilterChip key={c.k} label={c.label} onRemove={c.clear} />
-            ))}
-          </div>
-          <Card className="p-0">
-            <SectionHeader
-              title={
-                TAB_LABEL[tab] === "All" ? "Cards" : `${TAB_LABEL[tab]} cards`
-              }
-              description={`${rows.filter((c) => c.status === "active").length} active · ${rows.filter((c) => c.status === "frozen").length} frozen · ${rows.filter((c) => c.status === "closed" || c.status === "locked").length} closed or used`}
-            />
-            <div className="mt-4">
-              <DataTable
-                ariaLabel="Cards"
-                columns={columns}
-                data={rows}
-                rowKey={(c) => c.id}
-                loading={loading}
-                pageSize={25}
-                initialSortKey={tab === "virtual" ? "merchant" : "limit"}
-                initialSortDir={tab === "virtual" ? "asc" : "desc"}
-                onRowClick={(c) => router.push(`/card/cards/${c.id}`)}
-                emptyMessage="No cards match these filters."
-              />
-            </div>
-          </Card>
-        </>
-      )}
+          <Button onClick={() => setFiltersOpen(false)}>Show cards</Button>
+        </div>
+      </Drawer>
       <IssueCardDrawer open={issuing} onClose={() => setIssuing(false)} />
     </PageBody>
   );

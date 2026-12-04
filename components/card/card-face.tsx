@@ -126,16 +126,26 @@ export function CardFace({
 }
 
 /** 40×25 card face for list rows: the same blooms, no marks, cheap to draw. */
-export function CardThumb({ cardId, spend, state = "active" }: { cardId: string; spend: Partial<Record<Department, number>>; state?: CardState }) {
-  const field = state === "closed" ? null : cardColorField(cardId, spend);
+/**
+ * List thumbnail: a plain 40×25 card, ink for physical cards and an outline for
+ * virtual ones. The department colors stay on the card detail face; repeated
+ * down a list they read as decoration rather than information.
+ */
+export function CardThumb({ virtual = false, state = "active" }: { cardId?: string; spend?: Partial<Record<Department, number>>; state?: CardState; virtual?: boolean }) {
   return (
     <span
-      className={cn("relative inline-block h-[1.5625rem] w-10 shrink-0 overflow-hidden rounded-[0.25rem] bg-[#FAF9F7] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)]", state === "frozen" && "saturate-[0.15]", state === "closed" && "opacity-60")}
-      data-blooms={field ? new Set(field.cells).size : 0}
+      className={cn(
+        "relative inline-block h-[1.5625rem] w-10 shrink-0 overflow-hidden rounded-[0.25rem]",
+        virtual ? "bg-surface-1 shadow-[inset_0_0_0_1px_var(--color-border-strong)]" : "bg-[#2c2c2e]",
+        state === "frozen" && "opacity-50",
+        state === "closed" && "opacity-40"
+      )}
+      data-blooms={0}
+      data-virtual={virtual ? "" : undefined}
       aria-hidden
     >
-      <span className="absolute" style={{ ...fieldInset(), background: fieldBackground(field) || undefined, filter: "blur(0.15625rem)", opacity: 0.92 }} />
-      <span className="absolute inset-0" style={{ backgroundImage: PEARL }} />
+      <span className={cn("absolute left-[0.3125rem] top-[0.4375rem] h-[0.3125rem] w-[0.4375rem] rounded-[0.0625rem]", virtual ? "bg-border-strong" : "bg-white/35")} />
+      <span className={cn("absolute bottom-[0.3125rem] left-[0.3125rem] h-px w-4", virtual ? "bg-border-strong" : "bg-white/30")} />
     </span>
   );
 }

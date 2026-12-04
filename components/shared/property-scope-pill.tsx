@@ -32,7 +32,7 @@ export function PropertyScopePill() {
         aria-expanded={open}
         aria-label={`Property scope: ${label}`}
         onClick={() => setOpen((o) => !o)}
-        className="press flex h-8 items-center gap-1.5 rounded-full bg-surface-1 pl-3.5 pr-3 text-[0.8125rem] font-medium text-text-primary shadow-[0_0_0_1px_var(--color-border)] hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
+        className="press flex h-8 items-center gap-1.5 rounded-[var(--radius-control)] bg-surface-1 pl-3 pr-2.5 text-[0.8125rem] font-medium text-text-primary shadow-[0_0_0_1px_var(--color-border)] hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
       >
         {label}
         <ChevronDown size="0.75rem" className={cn("text-text-tertiary transition-transform", open && "rotate-180")} />
@@ -40,7 +40,7 @@ export function PropertyScopePill() {
       {open && (
         <>
           <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
-          <div role="listbox" aria-label="Properties" className="absolute right-0 top-[calc(100%+0.375rem)] z-40 max-h-[26.25rem] w-72 overflow-y-auto animate-drop-in rounded-[1.125rem] bg-surface-elevated p-1.5 shadow-pop">
+          <div role="listbox" aria-label="Properties" className="absolute right-0 top-[calc(100%+0.375rem)] z-40 max-h-[26.25rem] w-72 overflow-y-auto animate-drop-in rounded-[var(--radius-card)] bg-surface-elevated p-1 shadow-pop">
             <Option label={`All properties (${visible.length})`} selected={!scope} onClick={() => choose(null)} />
             {propertiesByRegion()
               .map((g) => ({ ...g, properties: g.properties.filter((p) => visibleCodes.has(p.code)) }))
@@ -67,7 +67,7 @@ function Option({ label, sublabel, selected, onClick }: { label: string; sublabe
       role="option"
       aria-selected={selected}
       onClick={onClick}
-      className={cn("flex w-full items-center gap-2 rounded-[0.625rem] px-3 py-1.5 text-left text-[0.8125rem] hover:bg-surface-2", selected ? "text-text-primary" : "text-text-secondary hover:text-text-primary")}
+      className={cn("flex w-full items-center gap-2 rounded-[0.25rem] px-3 py-1.5 text-left text-[0.8125rem] hover:bg-surface-2", selected ? "text-text-primary" : "text-text-secondary hover:text-text-primary")}
     >
       <span className="flex-1">
         {label}

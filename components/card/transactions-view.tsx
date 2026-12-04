@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { Card } from "@/components/primitives/card";
 import { Button } from "@/components/primitives/button";
-import { Input, Select, Field } from "@/components/primitives/input";
+import { Input, Select, Field, SearchInput } from "@/components/primitives/input";
 import { FilterChip } from "@/components/primitives/filter-chip";
 import {
   CardSpendSelects,
@@ -696,11 +696,10 @@ export function TransactionsView({
         filters={spendFilters.filters}
         onChange={(dept) => spendFilters.update({ dept })}
       />
-      <div className="flex flex-wrap items-center gap-3">
-        <Input
+      <div className="filter-bar">
+        <SearchInput
           aria-label="Search transactions"
           placeholder="Search merchant, amount or card"
-          className="w-64"
           value={q}
           onChange={(e) => set({ q: e.target.value, page: null })}
         />

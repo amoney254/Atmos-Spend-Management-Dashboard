@@ -1,18 +1,21 @@
-import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { HTMLAttributes } from "react";
 
 export type PillTone = "neutral" | "positive" | "negative" | "warning" | "scheduled";
 
-// Soft tints. Green = matched or done, orange = needs attention, lavender =
-// scheduled, red = failed or declined only, grey outline = neutral.
+// Only action states get color. Warning (needs attention) and negative
+// (failed, declined) keep a soft tint; done, scheduled and neutral states are
+// quiet grey text with a small dot, so a column of "Active" or "Scheduled"
+// reads as background and the rows that need someone stand out.
 const TONE_CLASSES: Record<PillTone, string> = {
-  neutral: "text-text-secondary shadow-[inset_0_0_0_1px_var(--color-border-strong)]",
-  positive: "bg-positive-tint text-positive",
-  negative: "bg-negative-tint text-negative",
-  warning: "bg-accent-tint text-accent-ink",
-  scheduled: "bg-lavender-tint text-lavender-ink",
+  neutral: "px-0 text-text-secondary",
+  positive: "px-0 text-text-secondary",
+  negative: "bg-negative-tint px-2 text-negative",
+  warning: "bg-accent-tint px-2 text-accent-ink",
+  scheduled: "px-0 text-text-secondary",
 };
+
+const QUIET: Record<PillTone, boolean> = { neutral: false, positive: true, scheduled: true, negative: false, warning: false };
 
 export function Pill({
   tone = "neutral",
@@ -20,11 +23,11 @@ export function Pill({
   children,
   check,
   ...props
-}: HTMLAttributes<HTMLSpanElement> & { tone?: PillTone; /** Show "✓" on positive pills (default true). */ check?: boolean }) {
-  const showCheck = tone === "positive" && check !== false;
+}: HTMLAttributes<HTMLSpanElement> & { tone?: PillTone; /** Legacy: positive pills used to show "✓". Ignored. */ check?: boolean }) {
+  void check; // kept for callers; quiet pills no longer draw a check mark
   return (
-    <span className={cn("inline-flex h-[1.375rem] items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[max(11px,0.75rem)] font-medium", TONE_CLASSES[tone], className)} {...props}>
-      {showCheck && <Check size="0.6875rem" strokeWidth={2.5} className="-ml-0.5 shrink-0" aria-hidden />}
+    <span className={cn("inline-flex h-[1.375rem] items-center gap-1.5 whitespace-nowrap rounded-md text-[max(11px,0.75rem)] font-medium", TONE_CLASSES[tone], className)} {...props}>
+      {QUIET[tone] && <StatusDot tone={tone} />}
       {children}
     </span>
   );

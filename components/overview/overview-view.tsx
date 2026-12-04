@@ -15,7 +15,7 @@ import { ArrowRight, Building2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TODAY } from "@/lib/seed/now";
 import { addDays, diffDays, parseISODate } from "@/lib/dates";
-import { formatCurrency, formatDate, formatAgo, formatMonth, money, plural } from "@/lib/format";
+import { formatDate, formatAgo, formatMonth, money, plural } from "@/lib/format";
 import { dateRangeFor, isDateRangeKey, type DateRangeKey } from "@/lib/date-range";
 import { PROPERTIES, propertyByCode } from "@/lib/data/properties";
 import { useCurrentUser } from "@/components/data/viewer-context";
@@ -36,35 +36,13 @@ import { useSimulatedLoading } from "@/hooks/use-simulated-loading";
 import { PageHeader, todayEyebrow } from "@/components/shared/page-header";
 import { Card, CardLabel, CardTitle } from "@/components/primitives/card";
 import { Figure } from "@/components/primitives/figure";
-import { PhotoLegend, PhotoTile } from "@/components/primitives/photo-tile";
 import { Pill } from "@/components/primitives/pill";
 import { Skeleton } from "@/components/primitives/skeleton";
 import { DataTable, EntityCell, type Column } from "@/components/primitives/table";
 import { CapsuleColumns, INK, LAVENDER, Legend, ORANGE } from "@/components/charts/grammar";
+import { PhotoTile } from "@/components/primitives/photo-tile";
 import { UsageBar } from "@/components/primitives/usage-bar";
 import { urgencyColor, urgencyFor } from "@/lib/chart-colors";
-
-/** Compact money with a lowercase k, as the hero draws it ("$164.0k"). */
-const compact = (v: number) => formatCurrency(v, { compact: true }).replace(/K$/, "k");
-const GREETINGS = [
-  { part: "morning", text: "Good morning" },
-  { part: "day", text: "Good afternoon" },
-  { part: "evening", text: "Good evening" },
-] as const;
-
-/** All three greetings render; CSS shows the one for <html data-daypart> (evening covers dusk and night). */
-function Greeting() {
-  const first = useCurrentUser().name.split(" ")[0];
-  return (
-    <>
-      {GREETINGS.map((g) => (
-        <span key={g.part} className="greeting" data-greeting={g.part}>
-          {g.text}, {first}
-        </span>
-      ))}
-    </>
-  );
-}
 
 export function OverviewView() {
   const loading = useSimulatedLoading();
@@ -77,7 +55,7 @@ export function OverviewView() {
     <div className="flex flex-col gap-4">
       <PageHeader
         eyebrow={todayEyebrow()}
-        title={<Greeting />}
+        title="Overview"
         subtitle={property ? `${property.name} · ${property.city}, ${property.state}` : `Hotelify Group · ${PROPERTIES.length} properties`}
         right={
           <>
@@ -87,7 +65,7 @@ export function OverviewView() {
         }
       />
       {/* Needs action first, then the working views, then summaries, then reference. */}
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="mt-1 grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* The first row fits the window: its height comes from the shared layout variables. */}
         <div className="overview-first-row grid grid-cols-1 gap-4 lg:col-span-12 lg:grid-cols-12" data-first-row="">
           <CardBalanceHero />
@@ -128,25 +106,25 @@ function NeedsYou({ loading, className }: { loading: boolean; className?: string
 
 function CardBalanceHero() {
   const b = useScopedCardBalance();
+  const { scope } = usePropertyScope();
+  const property = scope ? propertyByCode(scope) : null;
   return (
     <PhotoTile
-      photo="sunset-clouds"
+      photo="flare"
       label="Card balance"
       href="/card/statements"
       hrefLabel="Open card statements"
-      value={compact(b.balance)}
+      value={money(b.balance)}
       preload
-      sizes="(min-width: 1024px) 58vw, 100vw"
       className="first-row-tile lg:col-span-7"
     >
-      <PhotoLegend
-        items={[
-          { label: `${compact(b.posted)} posted`, color: "#fff" },
-          { label: `${compact(b.pending)} pending`, color: "var(--color-accent)" },
-          { label: `${compact(b.available)} available${b.scoped ? " on sub-limit" : ""}`, color: "rgba(255,255,255,.35)" },
-        ]}
-      />
-      <UsageBar onPhoto className="mt-3" used={b.balance} limit={b.limit} ariaLabel={b.scoped ? "Card sub-limit used" : "Card limit used"} />
+      <p className="mt-2 text-[0.875rem] text-white/85">{property ? property.name : `Hotelify Group · ${PROPERTIES.length} hotel properties`}</p>
+      <dl className="mt-4 grid grid-cols-3 gap-4 border-t border-white/30 pt-3 text-[0.8125rem]">
+        {[{ label: "Posted", value: b.posted }, { label: "Pending", value: b.pending }, { label: b.scoped ? "Available on sub-limit" : "Available", value: b.available }].map((item) => (
+          <div key={item.label}><dt className="text-white/85">{item.label}</dt><dd className="mt-1 text-[1.125rem] tabular-nums">{money(item.value)}</dd></div>
+        ))}
+      </dl>
+      <UsageBar onPhoto className="mt-4" used={b.balance} limit={b.limit} ariaLabel={b.scoped ? "Card sub-limit used" : "Card limit used"} />
     </PhotoTile>
   );
 }
@@ -179,7 +157,7 @@ function CashOutByWeek({ loading, className }: { loading: boolean; className?: s
   const fact = (b: (typeof series)[number]) => {
     if (b.state === "past") return b.count ? plural(b.count, "payment") : "No payments";
     const p = b.parts!;
-    const parts = [p.ach && `ACH ${compact(p.ach)}`, p.flexpay && `FlexPay ${compact(p.flexpay)}`, p.card && `Card ${compact(p.card)}`].filter(Boolean);
+    const parts = [p.ach && `ACH ${money(p.ach)}`, p.flexpay && `FlexPay ${money(p.flexpay)}`, p.card && `Card ${money(p.card)}`].filter(Boolean);
     return parts.length ? parts.join(" · ") : "Nothing scheduled";
   };
   const paid = series.filter((b) => b.state === "past").reduce((s, b) => s + b.amount, 0);
@@ -190,7 +168,7 @@ function CashOutByWeek({ loading, className }: { loading: boolean; className?: s
         <div>
           <CardTitle>Cash out, by week</CardTitle>
           <p className="mt-1 text-[0.8125rem] text-text-tertiary">
-            {compact(paid)} paid in 4 weeks · {compact(scheduled)} to go out in 6
+            {money(paid)} paid in 4 weeks · {money(scheduled)} to go out in 6
           </p>
         </div>
         <Legend items={[{ label: "Paid", color: INK }, { label: "This week", color: ORANGE }, { label: "Scheduled", color: LAVENDER }]} />
@@ -208,7 +186,7 @@ function CashOutByWeek({ loading, className }: { loading: boolean; className?: s
             label: formatDate(b.weekStart),
             value: b.amount,
             state: b.state,
-            valueLabel: compact(b.amount),
+            valueLabel: money(b.amount),
             tooltip: { title: `${formatDate(b.weekStart)} – ${formatDate(b.weekEnd)}`, tag: b.state === "past" ? "Paid" : b.state === "current" ? "This week" : "Scheduled", amount: money(b.amount), fact: fact(b) },
           }))}
         />
@@ -234,7 +212,7 @@ function StatementDue({ loading, className }: { loading: boolean; className?: st
         <OverviewSkeleton lines={[40, 18, 18]} chart={24} />
       ) : (
         <>
-          <Figure value={`${days} days`} size="tile" className="mt-3" />
+          <Figure value={`${days} days`} countUp={false} size="tile" className="mt-3" />
           <p className="mt-3 text-[0.875rem] tabular-nums text-text-primary">
             {money(amount)}
             {scope && <span className="text-text-tertiary"> · {propertyByCode(scope)?.name} share</span>}
@@ -260,8 +238,8 @@ function StatementDue({ loading, className }: { loading: boolean; className?: st
                 );
               })}
             </div>
-            <div className="mt-2 flex justify-between text-[max(11px,0.6875rem)] text-text-tertiary">
-              <span>Today</span>
+            <div className="mt-2 flex justify-between text-[0.8125rem] text-text-tertiary">
+              <span>Today · {formatDate(TODAY)}</span>
               <span className="font-medium text-text-primary">{formatDate(card.dueDate)}</span>
             </div>
           </div>
@@ -324,7 +302,7 @@ function SinceLastMonday({ loading, className }: { loading: boolean; className?:
               <span className="relative mt-1.5 h-[0.4375rem] w-[0.4375rem] shrink-0 rounded-full" style={{ backgroundColor: DOT_FOR_EVENT[n.eventId] ?? ORANGE }} aria-hidden />
               <Link href={n.href} className="min-w-0 flex-1 rounded-md hover:opacity-80">
                 <span className="block truncate text-[0.8125rem] text-text-primary">{eventById(n.eventId).label.replace(/\s*\{threshold\}/, "")}</span>
-                <span className="block truncate text-[max(11px,0.75rem)] text-text-tertiary">
+                <span className="block truncate text-[0.8125rem] text-text-tertiary">
                   {n.fact} · {formatAgo(n.at)}
                 </span>
               </Link>
@@ -385,7 +363,7 @@ function PropertiesStrip({ loading, className }: { loading: boolean; className?:
         <div className="flex items-baseline gap-2.5">
           <CardTitle>Properties</CardTitle>
           <span className="text-[0.8125rem] tabular-nums text-text-tertiary">
-            {plural(rows.length, "property", "properties")} · {compact(rows.reduce((t, r) => t + r.mtd, 0))} MTD
+            {plural(rows.length, "property", "properties")} · {money(rows.reduce((t, r) => t + r.mtd, 0))} MTD
           </span>
         </div>
         <Link href="/properties" className="press inline-flex h-8 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-[0.8125rem] font-medium text-text-primary hover:bg-[#ebe9e5]">

@@ -48,12 +48,11 @@ describe("progress colors", () => {
     expect(full.container.firstElementChild).toHaveAttribute("data-progress", "1");
   });
 
-  it("completion bars fill to the share done with the reversed gradient", () => {
+  it("completion bars fill to the share done with a solid ink fill", () => {
     const { getByTestId, getByRole } = render(<CompletionBar done={3} total={4} ariaLabel="Receipts collected" />);
     expect(getByTestId("completion-fill").style.width).toBe("75%");
-    const stops = [...getByTestId("completion-fill").style.backgroundImage.matchAll(/rgb\((\d+), (\d+), (\d+)\)/g)].map((m) => m.slice(1).map(Number));
-    expect(stops[0][0]).toBeGreaterThan(stops[0][1]); // starts red
-    expect(stops[stops.length - 1][1]).toBeGreaterThan(stops[stops.length - 1][0]); // ends green
+    expect(getByTestId("completion-fill").style.backgroundImage).toBe("");
+    expect(getByTestId("completion-fill").style.backgroundColor).toBe("var(--color-text-primary)");
     expect(getByRole("progressbar")).toHaveAttribute("aria-label", "Receipts collected: 3 of 4");
   });
 });

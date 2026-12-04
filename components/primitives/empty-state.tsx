@@ -9,7 +9,7 @@ const OLIVE = PHOTOS["olive-light"];
 /** The olive-light portrait beside one short factual line: empty states, all-clear and not-found. */
 export function AtmospherePhoto({ className, sizes = "160px" }: { className?: string; sizes?: string }) {
   return (
-    <span className={cn("relative block overflow-hidden rounded-[1rem]", className)} style={{ backgroundColor: OLIVE.averageColor }} aria-hidden>
+    <span className={cn("relative block overflow-hidden rounded-[var(--radius-tile)]", className)} style={{ backgroundColor: OLIVE.averageColor }} aria-hidden>
       <Image src={OLIVE.src} alt="" fill sizes={sizes} className="object-cover" />
     </span>
   );

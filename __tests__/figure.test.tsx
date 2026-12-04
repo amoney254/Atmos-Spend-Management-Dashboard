@@ -46,9 +46,9 @@ describe("<Figure>", () => {
     expect(drawn.querySelector(".figure-cents")).toHaveTextContent(".58");
   });
 
-  it("shows the final value at once under tests (no count-up)", () => {
+  it("shows the final financial value without an intermediate count by default", () => {
     const { container } = render(<Figure value="$184.5K" size="hero" />);
-    expect(container.querySelector("[data-countup]")).toHaveAttribute("data-countup", "done");
+    expect(container.querySelector("[data-countup]")).toBeNull();
     expect(container.querySelector(".figure-suffix")).toHaveTextContent("k");
     expect(container.querySelector("[data-figure]")).toHaveClass("figure-hero");
   });

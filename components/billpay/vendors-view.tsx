@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { FileCheck2, Plus, SearchX, ShieldCheck } from "lucide-react";
 import { Card } from "@/components/primitives/card";
 import { Button } from "@/components/primitives/button";
-import { Input, Select, Field } from "@/components/primitives/input";
+import { Input, Select, Field, SearchInput } from "@/components/primitives/input";
 import { FilterChip } from "@/components/primitives/filter-chip";
 import { DataTable, type Column } from "@/components/primitives/table";
 import { Pill } from "@/components/primitives/pill";
@@ -243,8 +243,8 @@ export function VendorsView() {
         active={tab}
         onChange={(t) => set({ tab: t === "active" ? null : t, page: null })}
       />
-      <div className="flex flex-wrap items-center gap-3">
-        <Input aria-label="Search vendors" placeholder="Search vendors" className="w-64" value={q} onChange={(e) => set({ q: e.target.value, page: null })} />
+      <div className="filter-bar">
+        <SearchInput aria-label="Search vendors" placeholder="Search vendors" value={q} onChange={(e) => set({ q: e.target.value, page: null })} />
         <Select aria-label="Category" value={cat} onChange={(e) => set({ cat: e.target.value, page: null })}>
           <option value="">All categories</option>
           {DEPARTMENTS.map((d) => (
