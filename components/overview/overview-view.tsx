@@ -6,12 +6,14 @@ import { Accordion } from "@/components/primitives/accordion";
 
 import { AllSpendInsights, AllSpendThisMonth } from "./all-spend";
 import { SpendContainer } from "./spend-container";
+import { MonthRecapCard } from "@/components/shared/month-recap";
+import { BillingCycle, CardMotionSwitch, ObsidianCard, useCardMotion } from "./obsidian-card";
 
 
 import { useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Building2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Building2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TODAY } from "@/lib/seed/now";
 import { addDays, diffDays, parseISODate } from "@/lib/dates";
@@ -36,7 +38,6 @@ import { useSimulatedLoading } from "@/hooks/use-simulated-loading";
 import { PageHeader, todayEyebrow } from "@/components/shared/page-header";
 import { Card, CardLabel, CardTitle } from "@/components/primitives/card";
 import { Figure } from "@/components/primitives/figure";
-import { PhotoLegend, PhotoTile } from "@/components/primitives/photo-tile";
 import { Pill } from "@/components/primitives/pill";
 import { Skeleton } from "@/components/primitives/skeleton";
 import { DataTable, EntityCell, type Column } from "@/components/primitives/table";
@@ -46,26 +47,6 @@ import { urgencyColor, urgencyFor } from "@/lib/chart-colors";
 
 /** Compact money with a lowercase k, as the hero draws it ("$164.0k"). */
 const compact = (v: number) => formatCurrency(v, { compact: true }).replace(/K$/, "k");
-const GREETINGS = [
-  { part: "morning", text: "Good morning" },
-  { part: "day", text: "Good afternoon" },
-  { part: "evening", text: "Good evening" },
-] as const;
-
-/** All three greetings render; CSS shows the one for <html data-daypart> (evening covers dusk and night). */
-function Greeting() {
-  const first = useCurrentUser().name.split(" ")[0];
-  return (
-    <>
-      {GREETINGS.map((g) => (
-        <span key={g.part} className="greeting" data-greeting={g.part}>
-          {g.text}, {first}
-        </span>
-      ))}
-    </>
-  );
-}
-
 export function OverviewView() {
   const loading = useSimulatedLoading();
   const { scope } = usePropertyScope();
@@ -77,7 +58,7 @@ export function OverviewView() {
     <div className="flex flex-col gap-4">
       <PageHeader
         eyebrow={todayEyebrow()}
-        title={<Greeting />}
+        title="Overview"
         subtitle={property ? `${property.name} · ${property.city}, ${property.state}` : `Hotelify Group · ${PROPERTIES.length} properties`}
         right={
           <>
@@ -87,7 +68,7 @@ export function OverviewView() {
         }
       />
       {/* Needs action first, then the working views, then summaries, then reference. */}
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* The first row fits the window: its height comes from the shared layout variables. */}
         <div className="overview-first-row grid grid-cols-1 gap-4 lg:col-span-12 lg:grid-cols-12" data-first-row="">
           <CardBalanceHero />
@@ -97,6 +78,7 @@ export function OverviewView() {
         <StatementDue loading={loading} className="lg:col-span-4" />
         <AllSpendThisMonth className="lg:col-span-4" />
         <AllSpendInsights className="lg:col-span-8" />
+        <MonthRecapCard scope={scope} className="lg:col-span-12" />
         <SpendContainer className="lg:col-span-12" />
         <PropertiesStrip loading={loading} className="lg:col-span-12" />
         <SinceLastMonday loading={loading} className="lg:col-span-12" />
@@ -128,26 +110,48 @@ function NeedsYou({ loading, className }: { loading: boolean; className?: string
 
 function CardBalanceHero() {
   const b = useScopedCardBalance();
+  const card = useCardBalance();
+  const autopay = useAutopay();
+  const { scope } = usePropertyScope();
+  const [motion, setMotion] = useCardMotion();
+  const property = scope ? propertyByCode(scope) : undefined;
   return (
-    <PhotoTile
-      photo="sunset-clouds"
-      label="Card balance"
-      href="/card/statements"
-      hrefLabel="Open card statements"
-      value={compact(b.balance)}
-      preload
-      sizes="(min-width: 1024px) 58vw, 100vw"
-      className="first-row-tile lg:col-span-7"
-    >
-      <PhotoLegend
-        items={[
-          { label: `${compact(b.posted)} posted`, color: "#fff" },
-          { label: `${compact(b.pending)} pending`, color: "var(--color-accent)" },
-          { label: `${compact(b.available)} available${b.scoped ? " on sub-limit" : ""}`, color: "rgba(255,255,255,.35)" },
-        ]}
-      />
-      <UsageBar onPhoto className="mt-3" used={b.balance} limit={b.limit} ariaLabel={b.scoped ? "Card sub-limit used" : "Card limit used"} />
-    </PhotoTile>
+    <section data-card="" aria-label="Card Balance" className="first-row-tile info-surface relative flex flex-col rounded-[1.375rem] bg-surface-1 p-6 shadow-card lg:col-span-7">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[0.8125rem] font-normal text-text-secondary">Card Balance</p>
+        <div className="flex items-center gap-3">
+          <CardMotionSwitch on={motion} onChange={setMotion} />
+          <Link href="/card/statements" aria-label="Open card statements" className="-my-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-2 text-text-primary hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
+            <ArrowUpRight size="0.9375rem" strokeWidth={2} />
+          </Link>
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-1 flex-wrap items-center gap-x-8 gap-y-5">
+        <ObsidianCard motion={motion} holder={property ? property.name : "Hotelify Group"} detail={property ? `${property.city}, ${property.state}` : `${PROPERTIES.length} properties`} />
+        <div className="min-w-[14rem] flex-1">
+          <Figure value={compact(b.balance)} size="hero" />
+          <p className="mt-3 text-[0.8125rem] tabular-nums text-text-secondary">
+            {compact(b.available)} of {compact(b.limit)} available{b.scoped ? " on sub-limit" : ""}
+          </p>
+          <ul className="mt-1 flex flex-wrap gap-x-3 text-[max(11px,0.75rem)] tabular-nums text-text-tertiary">
+            <li>{compact(b.posted)} posted</li>
+            <li>{compact(b.pending)} pending</li>
+          </ul>
+          <UsageBar className="mt-3" used={b.balance} limit={b.limit} ariaLabel={b.scoped ? "Card sub-limit used" : "Card limit used"} />
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link href="/payments/new" className="press inline-flex h-9 items-center rounded-full bg-text-primary px-4 text-[0.8125rem] font-normal text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
+              Make a payment
+            </Link>
+            <Link href="/card/cards" className="press inline-flex h-9 items-center rounded-full bg-surface-2 px-4 text-[0.8125rem] text-text-primary hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
+              View cards
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <BillingCycle start={`${card.closesOn.slice(0, 7)}-01`} today={TODAY} closes={card.closesOn} due={card.dueDate} autopay={autopay.cardStatements} />
+    </section>
   );
 }
 
@@ -235,8 +239,8 @@ function StatementDue({ loading, className }: { loading: boolean; className?: st
       ) : (
         <>
           <Figure value={`${days} days`} size="tile" className="mt-3" />
-          <p className="mt-3 text-[0.875rem] tabular-nums text-text-primary">
-            {money(amount)}
+          <p className="mt-3 text-[0.8125rem] tabular-nums text-text-primary">
+            {compact(amount)}
             {scope && <span className="text-text-tertiary"> · {propertyByCode(scope)?.name} share</span>}
           </p>
           <p className="text-[0.8125rem] text-text-tertiary">
@@ -260,9 +264,9 @@ function StatementDue({ loading, className }: { loading: boolean; className?: st
                 );
               })}
             </div>
-            <div className="mt-2 flex justify-between text-[max(11px,0.6875rem)] text-text-tertiary">
+            <div className="mt-2 flex justify-between text-[max(11px,0.75rem)] text-text-tertiary">
               <span>Today</span>
-              <span className="font-medium text-text-primary">{formatDate(card.dueDate)}</span>
+              <span className="font-normal text-text-primary">{formatDate(card.dueDate)}</span>
             </div>
           </div>
         </>
@@ -318,7 +322,7 @@ function SinceLastMonday({ loading, className }: { loading: boolean; className?:
         <OverviewSkeleton rows={5} />
       ) : (
         <ol className="relative flex flex-col">
-          {items.slice(0, 6).map((n, i, arr) => (
+          {items.slice(0, 5).map((n, i, arr) => (
             <li key={n.id} className="relative flex gap-3 pb-4 last:pb-0">
               {i < arr.length - 1 && <span className="absolute left-[0.1875rem] top-3 h-full w-px bg-border" aria-hidden />}
               <span className="relative mt-1.5 h-[0.4375rem] w-[0.4375rem] shrink-0 rounded-full" style={{ backgroundColor: DOT_FOR_EVENT[n.eventId] ?? ORANGE }} aria-hidden />
@@ -362,13 +366,15 @@ function PropertiesStrip({ loading, className }: { loading: boolean; className?:
   const router = useRouter();
   const s = useSpendInScope();
   const card = useCardBalance();
-  const rows: StripRow[] = s.rows.map((r) => {
+  const allRows: StripRow[] = s.rows.map((r) => {
     const sub = card.byProperty.find((b) => b.owner === r.p.code);
     return { code: r.p.code, name: r.p.name, city: `${r.p.city}, ${r.p.state}`, mtd: r.spendMtd, cpor: r.cpor, used: sub?.used ?? 0, limit: sub?.limit ?? 0 };
   });
+  // The five biggest spenders here; "All properties" has the rest.
+  const rows = [...allRows].sort((a, b) => b.mtd - a.mtd).slice(0, 5);
   const columns: Column<StripRow>[] = [
     { key: "name", header: "Property", render: (r) => <EntityCell avatarName={r.name} icon={Building2} name={r.name} sub={r.city} />, sortValue: (r) => r.name },
-    { key: "mtd", header: "Spend, MTD", align: "right", render: (r) => money(r.mtd), sortValue: (r) => r.mtd },
+    { key: "mtd", header: "Spend, MTD", align: "right", render: (r) => compact(r.mtd), sortValue: (r) => r.mtd },
     { key: "cpor", header: "Cost per occupied room", align: "right", render: (r) => money(r.cpor), sortValue: (r) => r.cpor },
     {
       key: "card",
@@ -385,10 +391,10 @@ function PropertiesStrip({ loading, className }: { loading: boolean; className?:
         <div className="flex items-baseline gap-2.5">
           <CardTitle>Properties</CardTitle>
           <span className="text-[0.8125rem] tabular-nums text-text-tertiary">
-            {plural(rows.length, "property", "properties")} · {compact(rows.reduce((t, r) => t + r.mtd, 0))} MTD
+            {plural(allRows.length, "property", "properties")} · {compact(allRows.reduce((t, r) => t + r.mtd, 0))} MTD
           </span>
         </div>
-        <Link href="/properties" className="press inline-flex h-8 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-[0.8125rem] font-medium text-text-primary hover:bg-[#ebe9e5]">
+        <Link href="/properties" className="press inline-flex h-8 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-[0.8125rem] font-normal text-text-primary hover:bg-[#ebe9e5]">
           All properties
           <ArrowRight size="0.8125rem" />
         </Link>
@@ -422,8 +428,10 @@ function OverviewSkeleton({ lines = [], chart, rows }: { lines?: number[]; chart
           </div>
         ))}
       {chart !== undefined && (
-        <div className="mt-auto" style={{ height: chart }}>
-          <Skeleton className="h-full w-full rounded-[0.875rem]" />
+        <div className="mt-auto flex items-end gap-2" style={{ height: chart }}>
+          {chart > 60
+            ? [52, 61, 61, 56, 64, 92, 57, 56, 64, 96, 58, 30].map((h, i) => <Skeleton key={i} className="w-full flex-1 rounded-[0.25rem]" style={{ height: `${h}%` }} />)
+            : <Skeleton className="h-full w-full rounded-[0.25rem]" />}
         </div>
       )}
     </div>

@@ -24,7 +24,7 @@ function ProductRow({ title, limit, used, available, usedLabel, extra, href }: {
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border py-3.5 first:border-t-0">
       <span className="min-w-[11.25rem] flex-1">
-        <span className="block text-[0.875rem] font-medium text-text-primary">{title}</span>
+        <span className="block text-[0.8125rem] font-normal text-text-primary">{title}</span>
         {extra && <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{extra}</span>}
         <UsageBar size="sm" className="mt-2 max-w-[15rem]" used={used} limit={limit} ariaLabel={`${title} limit`} />
       </span>
@@ -42,7 +42,7 @@ function ProductRow({ title, limit, used, available, usedLabel, extra, href }: {
           <dd className="text-text-primary">{formatCurrency(available, { compact: true })}</dd>
         </div>
       </dl>
-      <Link href={href} className="press rounded-full bg-surface-2 px-3 py-1 text-[max(11px,0.75rem)] font-medium text-text-primary hover:bg-[#ebe9e5]">
+      <Link href={href} className="press rounded-full bg-surface-2 px-3 py-1 text-[max(11px,0.75rem)] font-normal text-text-primary hover:bg-[#ebe9e5]">
         Details
       </Link>
     </div>
@@ -149,7 +149,7 @@ export function CreditOverviewView() {
                 const f = c.owner === "GROUP" ? null : byProperty[c.owner];
                 return (
                   <tr key={c.owner} className="border-b border-border last:border-b-0">
-                    <th scope="row" className="px-6 py-3.5 text-left text-[0.875rem] font-medium text-text-primary">
+                    <th scope="row" className="px-6 py-3.5 text-left text-[0.8125rem] font-normal text-text-primary">
                       {c.name}
                     </th>
                     <td className="min-w-[15rem] px-6 py-3.5">
@@ -187,9 +187,9 @@ export function CreditOverviewView() {
         />
       </Card>
       <Card className="p-0">
-        <SectionHeader title="Next 10 FlexPay repayments" />
+        <SectionHeader title="Next 5 FlexPay repayments" right={<Link href="/credit/flexpay" className="text-[0.8125rem] font-normal text-text-primary hover:underline">View all</Link>} />
         <div className="mt-4">
-          <RepaymentsTable rows={repayments.filter((r) => r.kind === "flexpay").slice(0, 10)} />
+          <RepaymentsTable rows={repayments.filter((r) => r.kind === "flexpay").slice(0, 5)} />
         </div>
       </Card>
     </PageBody>

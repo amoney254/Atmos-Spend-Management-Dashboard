@@ -48,7 +48,7 @@ export function ExpenseDetailView({ expenseId }: { expenseId: string }) {
   ];
   return (
     <PageBody>
-      <PageHeader back={{ href: "/expenses", label: "All Expenses" }} title={e.merchant} status={result ? <PolicyPill status={result.status} /> : undefined} subtitle={`${e.employeeName} · ${e.category} · ${formatDateLong(e.date)}`} right={<KpiNumber>{money(e.amount)}</KpiNumber>} />
+      <PageHeader back={{ href: "/expenses", label: "All Expenses" }} title={e.merchant} status={result ? <PolicyPill status={result.status} /> : undefined} subtitle={`${e.employeeName} · ${e.category} · ${formatDateLong(e.date)}`} right={<KpiNumber exact>{money(e.amount)}</KpiNumber>} />
       <div className="flex flex-wrap items-start gap-6">
         <Card className="min-w-0 flex-1 basis-[20rem] p-5">
           <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] mb-4">Receipt</h2>
@@ -66,7 +66,7 @@ export function ExpenseDetailView({ expenseId }: { expenseId: string }) {
           )}
           {followUp && (
             <section aria-label="ΛTMOS receipt follow-up" className="mt-5">
-              <p className="mb-2 text-[max(11px,0.75rem)] text-text-secondary">ΛTMOS is on it</p>
+              <p className="mb-2 text-[max(11px,0.75rem)] text-text-secondary">Requesting the receipt</p>
               <AgentTimeline followUp={followUp} />
             </section>
           )}

@@ -8,6 +8,8 @@ import { MenuSheet } from "./menu-sheet";
 import { CommandPalette } from "./command-palette";
 import { RouteMotion } from "./route-motion";
 import { ToastStack } from "@/components/shared/toast-stack";
+import { LiveAlerts } from "@/components/shared/live-alerts";
+import { AssistantPanel } from "@/components/assistant/assistant-panel";
 import { useToasts } from "@/lib/stores/toast-store";
 import { ScopeUrlSync } from "@/lib/stores/scope-store";
 import { useVisibleProperties } from "@/components/data/viewer-context";
@@ -56,7 +58,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <TopNav onOpenPalette={() => setPaletteOpen(true)} mobileNavOpen={sheetOpen} onToggleMobileNav={() => setSheetOpen((o) => !o)} />
         <SubNav />
         <main id="main" className="px-4 pb-24 pt-[var(--main-pt)] sm:px-6 lg:px-8">
-          <RouteMotion key={pathname} className="route-enter mx-auto min-w-0 max-w-[90rem]">
+          <RouteMotion key={pathname} className="route-enter min-w-0">
             <Suspense fallback={null}>
               <ScopeUrlSync validCodes={validCodes} />
               {children}
@@ -66,6 +68,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
       <MenuSheet open={sheetOpen} onClose={() => setSheetOpen(false)} />
       {paletteOpen && <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />}
+      <AssistantPanel />
+      <LiveAlerts />
       <ToastStack toasts={toasts} />
     </>
   );

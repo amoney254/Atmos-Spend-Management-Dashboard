@@ -46,7 +46,7 @@ export function MenuSheet({ open, onClose }: { open: boolean; onClose: () => voi
             const active = s.id === sectionId;
             return (
               <li key={s.id} className={cn("rounded-[1rem] p-1.5", active && "bg-surface-2")}>
-                <Link href={withScope(s.href, scope)} onClick={onClose} aria-current={active && s.items.length < 2 ? "page" : undefined} className="flex items-center gap-2.5 rounded-[0.625rem] px-2.5 py-2 text-[0.875rem] font-medium text-text-primary">
+                <Link href={withScope(s.href, scope)} onClick={onClose} aria-current={active && s.items.length < 2 ? "page" : undefined} className="flex items-center gap-2.5 rounded-[0.625rem] px-2.5 py-2 text-[0.8125rem] font-normal text-text-primary">
                   <Icon size="0.9375rem" strokeWidth={1.75} className="text-text-secondary" />
                   {s.label}
                 </Link>
@@ -58,7 +58,7 @@ export function MenuSheet({ open, onClose }: { open: boolean; onClose: () => voi
                           href={withScope(i.href, scope)}
                           onClick={onClose}
                           aria-current={i.href === activeHref ? "page" : undefined}
-                          className={cn("flex items-center justify-between gap-2 rounded-[0.625rem] px-2.5 py-1.5 text-[0.8125rem]", i.href === activeHref ? "font-medium text-text-primary" : "text-text-secondary hover:text-text-primary")}
+                          className={cn("flex items-center justify-between gap-2 rounded-[0.625rem] px-2.5 py-1.5 text-[0.8125rem]", i.href === activeHref ? "font-normal text-text-primary" : "text-text-secondary hover:text-text-primary")}
                         >
                           {i.label}
                           {i.badge && <SegmentCount count={badges[i.badge.key]} tone={i.badge.tone === "alert" ? "alert" : "neutral"} />}

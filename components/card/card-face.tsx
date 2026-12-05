@@ -111,10 +111,10 @@ export function CardFace({
         <span className="pointer-events-none absolute inset-0" style={{ backgroundImage: PEARL }} aria-hidden />
         <span className="card-sheen pointer-events-none absolute inset-0" aria-hidden />
         <div className="relative flex items-start justify-between">
-          <span className={cn("text-[max(11px,0.75rem)] font-medium tracking-[0.32em]", ink)} style={colored ? { textShadow: "0 1px 0.625rem rgba(0,0,0,.18)" } : undefined}>
+          <span className={cn("text-[max(11px,0.75rem)] font-normal tracking-[0.32em]", ink)} style={colored ? { textShadow: "0 1px 0.625rem rgba(0,0,0,.18)" } : undefined}>
             ΛTMOS
           </span>
-          {virtual && <span className={cn("rounded-full px-2 py-0.5 text-[max(11px,0.6875rem)] font-medium", colored ? "bg-white/30 text-white" : "bg-black/[0.05] text-[#78766F]")}>Virtual</span>}
+          {virtual && <span className={cn("rounded-full px-2 py-0.5 text-[max(11px,0.75rem)] font-normal", colored ? "bg-white/30 text-white" : "bg-black/[0.05] text-[#78766F]")}>Virtual</span>}
         </div>
         <div className={cn("relative text-[0.8125rem]", ink)} style={colored ? { textShadow: "0 1px 0.625rem rgba(0,0,0,.2)" } : undefined}>
           <p className="truncate">{name}</p>

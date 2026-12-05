@@ -44,6 +44,8 @@ import { ActivityCard } from "./activity-card";
 import { CodingCard } from "./coding-card";
 import { PayWithCard } from "./pay-with-card";
 import { ApprovalsCard } from "./approvals-card";
+import { BillSummaryCard } from "../bill-summary";
+import { CommentsThread } from "@/components/shared/comments-thread";
 
 const RECEIVED: Record<Bill["receivedVia"], string> = { email: "Received by email", upload: "Uploaded", recurring: "Created from a recurring invoice", "vendor-portal": "Received from the vendor portal" };
 const EDITABLE = new Set(["draft", "needs-approval", "sent-back"]);
@@ -115,7 +117,7 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
         subtitle={meta}
         right={
           <div className="text-right">
-            <KpiNumber size="tile">{money(bill.total)}</KpiNumber>
+            <KpiNumber size="tile" exact>{money(bill.total)}</KpiNumber>
             <p className="mt-1 text-[max(11px,0.75rem)] text-text-tertiary">
               {bill.netTerms} · Due {formatDate(bill.dueDate)}
             </p>
@@ -126,9 +128,11 @@ function BillDetail({ bill, bills, vendors, backHref }: { bill: Bill; bills: Bil
       {!isDraft && <BillMatchStrip bill={bill} vendor={vendor} />}
       <div className="flex flex-wrap items-start gap-4">
         <div className="flex min-w-0 flex-[2] basis-[30rem] flex-col gap-4">
+          {!isDraft && <BillSummaryCard bill={bill} bills={bills} vendorName={vendor?.name ?? "this vendor"} />}
           {isDraft ? <DraftFieldsCard bill={bill} /> : <InvoiceCard bill={bill} vendor={vendor} />}
           <ChecksCard bill={bill} vendor={vendor} duplicate={duplicate} />
           <ActivityCard billId={bill.id} history={bill.history} />
+          <CommentsThread threadKey={`bill:${bill.id}`} />
         </div>
         <div className="flex min-w-0 flex-1 basis-[22.5rem] flex-col gap-4">
           <CodingCard key={`${bill.id}-${bill.allocation?.rule ?? "single"}`} bill={bill} editable={editable} />

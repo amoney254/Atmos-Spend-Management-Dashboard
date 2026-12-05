@@ -3,9 +3,9 @@ import { ChevronLeft } from "lucide-react";
 import { TODAY } from "@/lib/seed/now";
 import { parseISODate } from "@/lib/dates";
 
-const EYEBROW = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(parseISODate(TODAY));
+const EYEBROW = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" }).format(parseISODate(TODAY));
 
-/** "Monday, October 19": the data date (SEED_NOW), never the viewer's clock. */
+/** "Monday, Oct 19": the data date (SEED_NOW), never the viewer's clock. */
 export function todayEyebrow(): string {
   return EYEBROW;
 }
@@ -15,7 +15,7 @@ export function BackLink({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="press inline-flex h-7 items-center gap-1 self-start rounded-full bg-surface-1 pl-2 pr-3 text-[max(11px,0.75rem)] font-medium text-text-secondary shadow-[0_0_0_1px_var(--color-border)] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
+      className="press inline-flex h-7 items-center gap-1 self-start rounded-full bg-surface-1 pl-2 pr-3 text-[max(11px,0.75rem)] font-normal text-text-secondary shadow-[0_0_0_1px_var(--color-border)] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
     >
       <ChevronLeft size="0.875rem" />
       {label}
@@ -24,13 +24,13 @@ export function BackLink({ href, label }: { href: string; label: string }) {
 }
 
 /**
- * Page header: a grey date eyebrow, the 44px title, and a one-line grey fact.
+ * Page header: a grey date eyebrow and the title.
  * On the right: the in-page segmented control, scope and date capsules, and
  * the primary action.
  */
 export function PageHeader({
   title,
-  subtitle,
+  subtitle: _subtitle, // eslint-disable-line @typescript-eslint/no-unused-vars -- kept for callers; not shown
   right,
   back,
   status,
@@ -52,17 +52,17 @@ export function PageHeader({
       {/* A grid with fixed line heights, so the header's height is the shared
           --page-header-h. On short windows the eyebrow and subtitle move onto
           the pickers' row (see .page-header in globals.css). */}
-      <div className="page-header" data-has-subtitle={subtitle ? "" : undefined}>
+      {/* No grey line under the title: the subtitle prop is accepted but not shown. */}
+      <div className="page-header">
         <div className="page-header-title flex min-w-0 items-start gap-4">
           {leading}
           <div className="flex min-w-0 flex-wrap items-center gap-3">
-            <h1 className="page-title font-medium tracking-[-0.03em] text-text-primary">{title}</h1>
+            <h1 className="page-title font-semibold tracking-[-0.03em] text-text-primary">{title}</h1>
             {status}
           </div>
         </div>
         <div className="page-header-meta">
           {eyebrow !== null && <p className="page-eyebrow text-[0.8125rem] leading-5 text-text-tertiary">{eyebrow ?? EYEBROW}</p>}
-          {subtitle && <p className="page-subtitle text-[0.875rem] leading-5 text-text-secondary">{subtitle}</p>}
         </div>
         {right && <div className="page-header-right flex flex-wrap items-center gap-2">{right}</div>}
       </div>

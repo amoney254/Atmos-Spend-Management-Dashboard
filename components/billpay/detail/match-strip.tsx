@@ -24,7 +24,7 @@ export function BillMatchStrip({ bill, vendor }: { bill: Bill; vendor: Vendor | 
           <CardLabel className="flex items-center gap-1.5">
             <Receipt size="0.8125rem" aria-hidden /> Invoice {bill.invoiceNumber}
           </CardLabel>
-          <p className="mt-1 text-[1.25rem] font-medium tabular-nums tracking-[-0.015em] text-text-primary">{money(bill.total)}</p>
+          <p className="mt-1 text-[1.5rem] font-semibold tabular-nums tracking-[-0.015em] text-text-primary">{money(bill.total)}</p>
           <p className="text-[0.8125rem] text-text-tertiary">
             Dated {formatDate(bill.invoiceDate)} · {bill.netTerms} · due {formatDate(bill.dueDate)}
           </p>
@@ -37,7 +37,7 @@ export function BillMatchStrip({ bill, vendor }: { bill: Bill; vendor: Vendor | 
         <Avatar name={pay ? virtualAccountShortLabel(pay.account) : "Account"} icon={Landmark} size="lg" />
         <div className="min-w-0">
           <CardLabel>Pay with {paymentLabel(bill.payment)}</CardLabel>
-          <p className="mt-1 text-[1.25rem] font-medium tabular-nums tracking-[-0.015em] text-text-primary">{formatDate(bill.payment.payDate)}</p>
+          <p className="mt-1 text-[1.5rem] font-semibold tabular-nums tracking-[-0.015em] text-text-primary">{formatDate(bill.payment.payDate)}</p>
           <p className="truncate text-[0.8125rem] text-text-tertiary">
             {pay ? `From ${virtualAccountShortLabel(pay.account)}` : "No paying account"}
             {fp ? ` · repay ${money(fp.totalRepay)} on ${formatDate(fp.repayDate)}` : ""}

@@ -57,7 +57,7 @@ export function ConnectionsPanel() {
           <button key={c.id} type="button" data-testid="connection-card" onClick={() => setOpenId(c.id)} className="rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
             <Card className="h-full p-5 transition-colors hover:border-border-strong">
               <div className="flex items-start justify-between gap-3">
-                <h2 className="text-[0.9375rem] font-medium text-text-primary">{connectionTitle(c)}</h2>
+                <h2 className="text-[1.0625rem] font-semibold text-text-primary">{connectionTitle(c)}</h2>
                 <ConnectionStatusPill status={c.status} />
               </div>
               {c.statusNote && <p className="mt-1 text-[max(11px,0.75rem)] text-warning">{c.statusNote}</p>}
@@ -113,10 +113,10 @@ function SyncLog({ connection }: { connection: Connection }) {
       <table className="w-full text-[max(11px,0.75rem)]">
         <thead>
           <tr className="border-b border-border text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
-            <th scope="col" className="py-2 font-medium">Time</th>
-            <th scope="col" className="py-2 text-right font-medium">Records</th>
-            <th scope="col" className="py-2 text-right font-medium">Duration</th>
-            <th scope="col" className="py-2 pl-3 font-medium">Result</th>
+            <th scope="col" className="py-2 font-normal">Time</th>
+            <th scope="col" className="py-2 text-right font-normal">Records</th>
+            <th scope="col" className="py-2 text-right font-normal">Duration</th>
+            <th scope="col" className="py-2 pl-3 font-normal">Result</th>
           </tr>
         </thead>
         <tbody>
@@ -127,7 +127,7 @@ function SyncLog({ connection }: { connection: Connection }) {
               <td className="py-2 text-right tabular-nums text-text-secondary">{r.durationSec}s</td>
               <td className="py-2 pl-3">
                 <Pill tone={r.result === "success" ? "positive" : r.result === "partial" ? "warning" : "negative"}>{r.result === "success" ? "Success" : r.result === "partial" ? "Partial" : "Failed"}</Pill>
-                {r.note && <span className="mt-0.5 block text-[max(11px,0.6875rem)] text-text-tertiary">{r.note}</span>}
+                {r.note && <span className="mt-0.5 block text-[max(11px,0.75rem)] text-text-tertiary">{r.note}</span>}
               </td>
             </tr>
           ))}
@@ -149,10 +149,10 @@ function DeliveryLog({ connection }: { connection: Connection }) {
       <table className="w-full text-[max(11px,0.75rem)]" aria-label="Deliveries">
         <thead>
           <tr className="border-b border-border text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
-            <th scope="col" className="py-2 font-medium">Time</th>
-            <th scope="col" className="py-2 font-medium">Event</th>
-            <th scope="col" className="py-2 font-medium">Recipient or channel</th>
-            <th scope="col" className="py-2 pl-3 font-medium">Result</th>
+            <th scope="col" className="py-2 font-normal">Time</th>
+            <th scope="col" className="py-2 font-normal">Event</th>
+            <th scope="col" className="py-2 font-normal">Recipient or channel</th>
+            <th scope="col" className="py-2 pl-3 font-normal">Result</th>
           </tr>
         </thead>
         <tbody>

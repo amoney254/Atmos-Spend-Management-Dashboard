@@ -4,14 +4,15 @@ import type { HTMLAttributes } from "react";
 
 export type PillTone = "neutral" | "positive" | "negative" | "warning" | "scheduled";
 
-// Soft tints. Green = matched or done, orange = needs attention, lavender =
-// scheduled, red = failed or declined only, grey outline = neutral.
+// Only things that need attention get a tinted badge: orange = needs
+// attention, red = failed or declined. Everything else (done, neutral,
+// scheduled) is plain text, so badges stand out when they matter.
 const TONE_CLASSES: Record<PillTone, string> = {
-  neutral: "text-text-secondary shadow-[inset_0_0_0_1px_var(--color-border-strong)]",
-  positive: "bg-positive-tint text-positive",
+  neutral: "!h-auto !px-0 text-text-secondary",
+  positive: "!h-auto !px-0 text-positive",
   negative: "bg-negative-tint text-negative",
   warning: "bg-accent-tint text-accent-ink",
-  scheduled: "bg-lavender-tint text-lavender-ink",
+  scheduled: "!h-auto !px-0 text-text-secondary",
 };
 
 export function Pill({
@@ -21,9 +22,10 @@ export function Pill({
   check,
   ...props
 }: HTMLAttributes<HTMLSpanElement> & { tone?: PillTone; /** Show "✓" on positive pills (default true). */ check?: boolean }) {
-  const showCheck = tone === "positive" && check !== false;
+  void check; // Kept for callers; plain-text badges carry no tick.
+  const showCheck = false;
   return (
-    <span className={cn("inline-flex h-[1.375rem] items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[max(11px,0.75rem)] font-medium", TONE_CLASSES[tone], className)} {...props}>
+    <span className={cn("inline-flex h-[1.375rem] items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[max(11px,0.75rem)] font-normal", TONE_CLASSES[tone], className)} {...props}>
       {showCheck && <Check size="0.6875rem" strokeWidth={2.5} className="-ml-0.5 shrink-0" aria-hidden />}
       {children}
     </span>

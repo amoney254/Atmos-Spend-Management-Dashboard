@@ -105,7 +105,7 @@ function VendorDetail({ vendor, vendors }: { vendor: Vendor; vendors: Vendor[] }
             <Avatar name={vendor.name} initials={vendor.initials} size="xl" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-[1.75rem] font-medium leading-tight tracking-[-0.02em] text-text-primary">{vendor.name}</h1>
+                <h1 className="text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-text-primary">{vendor.name}</h1>
                 <VendorStatusPill status={vendor.status} />
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5">

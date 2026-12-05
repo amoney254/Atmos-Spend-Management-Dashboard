@@ -36,7 +36,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="mb-2 text-[0.8125rem] font-medium text-text-tertiary">{children}</h3>;
+  return <h3 className="mb-2 text-[0.8125rem] font-normal text-text-tertiary">{children}</h3>;
 }
 
 function ChargesChart({ item }: { item: RecurringItem }) {
@@ -83,7 +83,7 @@ function VirtualCardActions({ item }: { item: RecurringItem }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <Link href={`/card/cards/${card.id}`} className="inline-flex h-8 items-center rounded-lg border border-border-strong px-3 text-[0.8125rem] font-medium text-text-primary hover:bg-surface-2">
+        <Link href={`/card/cards/${card.id}`} className="inline-flex h-8 items-center rounded-lg border border-border-strong px-3 text-[0.8125rem] font-normal text-text-primary hover:bg-surface-2">
           Open card
         </Link>
         <span className="flex items-center gap-2 text-[0.8125rem] text-text-secondary">
@@ -118,7 +118,7 @@ function PhysicalActions({ item, onClose }: { item: RecurringItem; onClose: () =
   }
   return (
     <div className="flex flex-wrap gap-2">
-      <Link href={`/card/cards/${item.cardId}`} className="inline-flex h-8 items-center rounded-lg border border-border-strong px-3 text-[0.8125rem] font-medium text-text-primary hover:bg-surface-2">
+      <Link href={`/card/cards/${item.cardId}`} className="inline-flex h-8 items-center rounded-lg border border-border-strong px-3 text-[0.8125rem] font-normal text-text-primary hover:bg-surface-2">
         Open card
       </Link>
       {item.status !== "ended" && (
@@ -265,10 +265,10 @@ function RecurringDetail({ item, onClose }: { item: RecurringItem; onClose: () =
         <table className="w-full text-[0.8125rem]" aria-label="Charges">
           <thead>
             <tr className="border-b border-border text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
-              <th scope="col" className="py-2 font-medium">Date</th>
-              <th scope="col" className="py-2 text-right font-medium">Amount</th>
-              <th scope="col" className="py-2 pl-4 font-medium">Status</th>
-              <th scope="col" className="py-2 font-medium">Receipt</th>
+              <th scope="col" className="py-2 font-normal">Date</th>
+              <th scope="col" className="py-2 text-right font-normal">Amount</th>
+              <th scope="col" className="py-2 pl-4 font-normal">Status</th>
+              <th scope="col" className="py-2 font-normal">Receipt</th>
             </tr>
           </thead>
           <tbody>

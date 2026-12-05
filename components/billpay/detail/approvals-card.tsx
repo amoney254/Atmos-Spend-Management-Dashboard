@@ -21,7 +21,7 @@ export function ApprovalSteps({ steps }: { steps: ApprovalStep[] }) {
           {s.status === "approved" ? (
             <span className="text-right">
               <Pill tone="positive">Approved</Pill>
-              {s.at && <span className="mt-0.5 block text-[max(11px,0.6875rem)] text-text-tertiary">{formatTimestamp(s.at)}</span>}
+              {s.at && <span className="mt-0.5 block text-[max(11px,0.75rem)] text-text-tertiary">{formatTimestamp(s.at)}</span>}
             </span>
           ) : s.status === "skipped" ? (
             <Pill>Skipped, over limit</Pill>
@@ -41,7 +41,7 @@ export function ApprovalsCard({ steps, children, needsRuleChange }: { steps: App
     <Card className="p-5">
       <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] mb-4 text-text-primary">Approvals</h2>
       {steps.length ? <ApprovalSteps steps={steps} /> : <p className="text-[0.8125rem] text-text-secondary">The approval chain is set when the invoice is submitted.</p>}
-      {(needsRuleChange || (steps.length > 0 && steps.every((s) => s.status === "skipped"))) && <p className="mt-3 text-sm text-text-secondary">Needs approval rule change: no approver has sufficient authority.</p>}
+      {(needsRuleChange || (steps.length > 0 && steps.every((s) => s.status === "skipped"))) && <p className="mt-3 text-[0.8125rem] text-text-secondary">Needs approval rule change: no approver has sufficient authority.</p>}
       {children && <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-border pt-4">{children}</div>}
     </Card>
   );

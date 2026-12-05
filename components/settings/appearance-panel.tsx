@@ -1,121 +1,138 @@
 "use client";
 
-import Image from "next/image";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card, CardTitle } from "@/components/primitives/card";
-import { SegmentedControl } from "@/components/primitives/segmented";
-import { BACKDROPS } from "@/lib/photos";
-import { WALLPAPERS, type Wallpaper, type WindowStyle } from "@/lib/appearance";
-import { setWallpaper, setWindowStyle, useAppearance } from "@/lib/stores/appearance-store";
-import type { Daypart } from "@/lib/daypart";
+import { DEFAULT_BOX, DEFAULT_BOX_STYLE, DEFAULT_THEME, DEFAULT_WALLPAPER, TONES, resolveDark, type BoxStyle, type ThemeChoice, type Tone } from "@/lib/appearance";
+import { resetAppearance, setBox, setBoxStyle, setTheme, setWallpaper, useAppearance } from "@/lib/stores/appearance-store";
 
-/** The wallpaper as a small swatch: a backdrop still, a color, a gradient, or the four dayparts for Dynamic. */
-function Swatch({ w, className }: { w: Wallpaper; className?: string }) {
-  if (w.kind === "photo") {
-    const p = BACKDROPS[w.id as Daypart];
-    return (
-      <span className={cn("relative block overflow-hidden", className)} style={{ backgroundColor: p.averageColor }}>
-        <Image src={p.src} alt="" fill sizes="160px" className="object-cover" />
-      </span>
-    );
-  }
-  if (w.kind === "dynamic") {
-    return (
-      <span className={cn("relative grid grid-cols-4 overflow-hidden", className)}>
-        {(["morning", "day", "dusk", "night"] as Daypart[]).map((d) => (
-          <span key={d} className="relative" style={{ backgroundColor: BACKDROPS[d].averageColor }}>
-            <Image src={BACKDROPS[d].src} alt="" fill sizes="40px" className="object-cover" />
-          </span>
-        ))}
-      </span>
-    );
-  }
-  return <span className={cn("block", className)} style={{ background: w.css }} />;
-}
-
-function WallpaperOption({ w, selected }: { w: Wallpaper; selected: boolean }) {
+/** A choice drawn as a small picture with a label underneath. */
+function Choice({ selected, onClick, label, isDefault, children }: { selected: boolean; onClick: () => void; label: string; isDefault?: boolean; children: React.ReactNode }) {
   return (
-    <li>
-      <button type="button" role="radio" aria-checked={selected} onClick={() => setWallpaper(w.id)} className="group flex w-full flex-col items-center gap-2 rounded-[0.875rem] focus-visible:outline-none" data-wallpaper-option={w.id}>
-        <span className={cn("relative block w-full rounded-[0.75rem] p-[0.1875rem] transition-shadow duration-150", selected ? "shadow-[0_0_0_2px_var(--color-text-primary)]" : "group-hover:shadow-[0_0_0_2px_var(--color-border-strong)] group-focus-visible:shadow-[0_0_0_2px_var(--color-text-primary)]")}>
-          <Swatch w={w} className="aspect-[16/10] w-full rounded-[0.5625rem] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]" />
-          {selected && (
-            <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-text-primary text-white shadow-[0_0_0_2px_#fff]" aria-hidden>
-              <Check size="0.75rem" strokeWidth={3} />
-            </span>
-          )}
-        </span>
-        <span className={cn("text-[max(11px,0.75rem)]", selected ? "font-medium text-text-primary" : "text-text-secondary")}>{w.label}</span>
-      </button>
-    </li>
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      onClick={onClick}
+      className={cn(
+        "flex w-full flex-col gap-3 rounded-[0.75rem] p-2.5 text-left transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30",
+        selected ? "shadow-[0_0_0_2px_var(--color-text-primary)]" : "shadow-[0_0_0_1px_var(--color-border-strong)] hover:shadow-[0_0_0_2px_var(--color-border-strong)]"
+      )}
+    >
+      <span className="block h-20 overflow-hidden rounded-[0.5rem] shadow-[inset_0_0_0_1px_rgba(128,128,128,0.3)]" aria-hidden>
+        {children}
+      </span>
+      <span className="flex items-center gap-1.5 text-[0.8125rem] text-text-primary">
+        <span className={selected ? "font-semibold" : undefined}>{label}</span>
+        {isDefault && <span className="text-[max(11px,0.75rem)] text-text-secondary">Default</span>}
+        {selected && <Check size="0.8125rem" strokeWidth={2.5} className="ml-auto" aria-hidden />}
+      </span>
+    </button>
   );
 }
 
-/** A small picture of the app window over the chosen wallpaper. */
-function Preview({ w, windowStyle }: { w: Wallpaper; windowStyle: WindowStyle }) {
-  const dark = w.dark;
-  const canvas = windowStyle === "solid" ? "rgb(242 241 238 / .97)" : dark ? "rgb(242 241 238 / .73)" : "rgb(242 241 238 / .4)";
-  const tile = windowStyle === "solid" ? "#fff" : "rgb(255 255 255 / .58)";
+function Row({ title, label, children }: { title: string; label: string; children: React.ReactNode }) {
   return (
-    <div className="relative aspect-[16/10] w-full max-w-[26.25rem] overflow-hidden rounded-[1.125rem] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]" aria-label={`Preview: ${w.label} wallpaper, ${windowStyle} window`} role="img">
-      <Swatch w={w} className="absolute inset-0" />
-      <div className="absolute inset-[7%] flex flex-col gap-[5%] rounded-[0.75rem] p-[4%] shadow-[0_0.75rem_1.875rem_-0.75rem_rgba(0,0,0,0.35)]" style={{ background: canvas }}>
-        <div className="flex items-center justify-between">
-          <span className="h-2 w-12 rounded-full bg-text-primary/80" />
-          <span className="h-3 w-28 rounded-full" style={{ background: tile, boxShadow: windowStyle === "frosted" ? "inset 0 0 0 1px rgb(255 255 255 / .65)" : "0 0 0 1px rgba(0,0,0,.06)" }} />
-        </div>
-        <span className="h-3 w-24 rounded-full bg-text-primary/80" />
-        <div className="grid flex-1 grid-cols-3 gap-[4%]">
-          {[0, 1, 2].map((i) => (
-            <span key={i} className="rounded-[0.5rem]" style={{ background: tile, boxShadow: windowStyle === "frosted" ? "inset 0 0 0 1px rgb(255 255 255 / .65)" : "0 1px 2px rgba(0,0,0,.06)" }} />
-          ))}
-        </div>
-        <span className="h-[22%] rounded-[0.5rem] bg-white" />
+    <Card>
+      <CardTitle>{title}</CardTitle>
+      <div role="radiogroup" aria-label={label} className="mt-4 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-3">
+        {children}
       </div>
-    </div>
+    </Card>
   );
 }
 
-const GROUPS: { title: string; kinds: Wallpaper["kind"][] }[] = [
-  { title: "Dynamic", kinds: ["dynamic"] },
-  { title: "Photos", kinds: ["photo"] },
-  { title: "Colors", kinds: ["color", "gradient"] },
+/** A tiny page: the wallpaper with two boxes on it. */
+function Mini({ page, box, glass }: { page: string; box: string; glass?: boolean }) {
+  return (
+    <span className="flex h-full gap-1.5 p-2.5" style={{ background: page }}>
+      <span className="flex-[2]" style={glass ? { background: "linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,.18))", boxShadow: "inset 0 1px 0 rgba(255,255,255,.8), inset 0 0 0 1px rgba(255,255,255,.45)" } : { background: box }} />
+      <span className="flex-1" style={glass ? { background: "linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,.18))", boxShadow: "inset 0 1px 0 rgba(255,255,255,.8), inset 0 0 0 1px rgba(255,255,255,.45)" } : { background: box }} />
+    </span>
+  );
+}
+
+const MODES: { key: ThemeChoice; label: string }[] = [
+  { key: "light", label: "Light" },
+  { key: "dark", label: "Dark" },
+  { key: "auto", label: "Match computer" },
+];
+const STYLES: { key: BoxStyle; label: string }[] = [
+  { key: "solid", label: "Solid" },
+  { key: "glass", label: "Liquid glass" },
 ];
 
-/** Settings › Appearance: the wallpaper and the window, saved in this browser. */
+/** Settings › Appearance: mode, wallpaper, boxes and box style, saved in this browser. */
 export function AppearancePanel() {
-  const { wallpaper, window: windowStyle } = useAppearance();
-  const current = WALLPAPERS.find((w) => w.id === wallpaper) ?? WALLPAPERS[0];
+  const a = useAppearance();
+  const dark = resolveDark(a.theme);
+  const shade = (t: Tone) => {
+    const x = TONES.find((o) => o.id === t) ?? TONES[0];
+    return dark ? x.dark : x.box;
+  };
+  // Night versions: in dark mode the wallpapers are deep greys and black.
+  const page = (t: Tone) => (dark ? ({ white: "#121214", grey: "#1A1A1C", black: "#000000" } as const)[t] : (TONES.find((o) => o.id === t) ?? TONES[0]).light);
+  const changed = a.theme !== DEFAULT_THEME || a.wallpaper !== DEFAULT_WALLPAPER || a.box !== DEFAULT_BOX || a.boxStyle !== DEFAULT_BOX_STYLE;
+
   return (
     <div className="flex flex-col gap-4">
-      <Card className="flex flex-col gap-6 lg:flex-row lg:items-center">
-        <Preview w={current} windowStyle={windowStyle} />
-        <div className="flex flex-col gap-3">
-          <CardTitle>{current.label}</CardTitle>
-          <p className="max-w-sm text-[0.8125rem] text-text-secondary">{current.kind === "dynamic" ? "Changes through the day with your clock: morning, day, dusk and night." : "Stays the same all day."} Saved in this browser.</p>
-          <div className="flex flex-col gap-1.5">
-            <span className="text-[max(11px,0.75rem)] text-text-secondary">Window</span>
-            <SegmentedControl role="tablist" ariaLabel="Window" size="sm" className="self-start" active={windowStyle} onChange={(k) => setWindowStyle(k as WindowStyle)} segments={[{ key: "solid", label: "Solid" }, { key: "frosted", label: "Frosted" }]} />
-            <span className="text-[max(11px,0.75rem)] text-text-tertiary">{windowStyle === "solid" ? "An opaque window, easiest to read." : "Lets the wallpaper show through the window. Tables and forms stay solid."}</span>
-          </div>
-        </div>
-      </Card>
-      <Card>
-        <CardTitle>Wallpaper</CardTitle>
-        <div role="radiogroup" aria-label="Wallpaper" className="mt-4 flex flex-col gap-6">
-          {GROUPS.map((g) => (
-            <section key={g.title} aria-label={g.title}>
-              <h4 className="mb-3 text-[max(11px,0.75rem)] font-medium text-text-secondary">{g.title}</h4>
-              <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
-                {WALLPAPERS.filter((w) => g.kinds.includes(w.kind)).map((w) => (
-                  <WallpaperOption key={w.id} w={w} selected={w.id === wallpaper} />
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-      </Card>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[0.8125rem] text-text-secondary">Changes show straight away and are saved in this browser.</p>
+        {changed && (
+          <button type="button" onClick={resetAppearance} className="press rounded-full px-3 py-1.5 text-[0.8125rem] text-text-secondary shadow-[0_0_0_1px_var(--color-border-strong)] hover:text-text-primary">
+            Reset to default
+          </button>
+        )}
+      </div>
+
+      <Row title="Mode" label="Mode">
+        {MODES.map((m) => (
+          <Choice key={m.key} selected={a.theme === m.key} onClick={() => setTheme(m.key)} label={m.label} isDefault={m.key === DEFAULT_THEME}>
+            {m.key === "auto" ? (
+              <span className="flex h-full">
+                <span className="flex-1">
+                  <Mini page="#FFFFFF" box="#EBEAE6" />
+                </span>
+                <span className="flex-1">
+                  <Mini page="#121214" box="#1F1F22" />
+                </span>
+              </span>
+            ) : (
+              <Mini page={m.key === "dark" ? "#121214" : "#FFFFFF"} box={m.key === "dark" ? "#1F1F22" : "#EBEAE6"} />
+            )}
+          </Choice>
+        ))}
+      </Row>
+
+      <Row title="Wallpaper" label="Wallpaper">
+        {TONES.map((t) => (
+          <Choice key={t.id} selected={a.wallpaper === t.id} onClick={() => setWallpaper(t.id)} label={t.label} isDefault={t.id === DEFAULT_WALLPAPER}>
+            <span className="block h-full" style={{ background: page(t.id) }} />
+          </Choice>
+        ))}
+      </Row>
+
+      <Row title="Boxes" label="Box colour">
+        {TONES.map((t) => (
+          <Choice key={t.id} selected={a.box === t.id} onClick={() => setBox(t.id)} label={t.label} isDefault={t.id === DEFAULT_BOX}>
+            <Mini page={page(a.wallpaper)} box={t.id === "black" ? (dark ? "#0E0E10" : "#161618") : shade(t.id)} />
+          </Choice>
+        ))}
+      </Row>
+
+      <Row title="Box style" label="Box style">
+        {STYLES.map((s) => (
+          <Choice key={s.key} selected={a.boxStyle === s.key} onClick={() => setBoxStyle(s.key)} label={s.label} isDefault={s.key === DEFAULT_BOX_STYLE}>
+            {s.key === "glass" ? (
+              <span className="relative block h-full" style={{ background: "linear-gradient(135deg, #d9d7d2 0%, #8e8c88 100%)" }}>
+                <Mini page="transparent" box="" glass />
+              </span>
+            ) : (
+              <Mini page={page(a.wallpaper)} box={a.box === "black" ? (dark ? "#0E0E10" : "#161618") : shade(a.box)} />
+            )}
+          </Choice>
+        ))}
+      </Row>
     </div>
   );
 }

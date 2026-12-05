@@ -61,7 +61,7 @@ export function SyncStatusView() {
     { key: "prop", header: "Property", render: (l) => <span className="whitespace-nowrap">{(l.propertyLabel || "—").replace("Hotelify ", "")}</span> },
     { key: "synced", header: "Sage Intacct", render: () => <Pill tone="positive">Synced</Pill> },
   ];
-  const latest = posted.slice(0, 7);
+  const latest = posted.slice(0, 5);
 
   return (
     <PageBody>
@@ -75,7 +75,7 @@ export function SyncStatusView() {
           </div>
           <p className="mt-1 text-[0.8125rem] text-text-secondary">Entity: Hotelify Group LLC · 12 locations · syncs every {SYNC_INTERVAL_MIN} minutes</p>
         </div>
-        <Link href={connectionHref("Sage Intacct")} className="press rounded-full bg-surface-2 px-3.5 py-1.5 text-[0.8125rem] font-medium text-text-primary hover:bg-[#ebe9e5]">
+        <Link href={connectionHref("Sage Intacct")} className="press rounded-full bg-surface-2 px-3.5 py-1.5 text-[0.8125rem] font-normal text-text-primary hover:bg-[#ebe9e5]">
           Connection details
         </Link>
       </Card>
@@ -90,7 +90,12 @@ export function SyncStatusView() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card>
-        <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">Latest syncs</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">Latest syncs</h2>
+          <Link href="/accounting/log" className="text-[0.8125rem] font-normal text-text-primary hover:underline">
+            View all
+          </Link>
+        </div>
         <ol className="mt-4 flex flex-col" aria-label="Latest syncs">
           {latest.map((l, i) => (
             <li key={l.id} className="relative flex gap-3 pb-4 last:pb-0">
@@ -132,7 +137,7 @@ export function SyncStatusView() {
         </Card>
       ) : (
         <Card className="flex items-center">
-          <p className="text-[0.875rem] text-text-secondary">Nothing is waiting to sync.</p>
+          <p className="text-[0.8125rem] text-text-secondary">Nothing is waiting to sync.</p>
         </Card>
       )}
       </div>

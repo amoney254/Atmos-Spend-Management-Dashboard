@@ -154,10 +154,10 @@ export function Tooltip({ label, title, action, children }: { label: string; tit
               transform: coords.placement === "top" ? "translateY(-100%)" : undefined,
             }}
           >
-            {title && <span className="text-[0.8125rem] font-medium text-text-primary">{title}</span>}
+            {title && <span className="text-[0.8125rem] font-normal text-text-primary">{title}</span>}
             {label}
             {action && (
-              <Link href={action.href} className="text-[max(11px,0.75rem)] font-medium text-text-primary underline underline-offset-2">
+              <Link href={action.href} className="text-[max(11px,0.75rem)] font-normal text-text-primary underline underline-offset-2">
                 {action.label}
               </Link>
             )}

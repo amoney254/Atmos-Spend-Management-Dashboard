@@ -61,13 +61,13 @@ export function ApprovalMessage({ bill, via }: { bill: Bill; via: Via }) {
   return (
     <div className="rounded-lg border border-border bg-surface-1 p-4 text-[0.8125rem]" data-testid={`${via}-approval-message`}>
       <p className="text-[max(11px,0.75rem)] font-normal text-text-tertiary">ΛTMOS · {VIA_NAME[via]}</p>
-      <p className="mt-1 font-medium text-text-primary">
+      <p className="mt-1 font-normal text-text-primary">
         {vendor?.name} {bill.invoiceNumber} for {money(bill.total)} at {billPropertyLabel(bill)} is waiting for your approval. Due {formatDate(bill.dueDate)}.
       </p>
       <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5">
         {facts.map(([k, v]) => (
           <div key={k}>
-            <dt className="text-[max(11px,0.6875rem)] text-text-tertiary">{k}</dt>
+            <dt className="text-[max(11px,0.75rem)] text-text-tertiary">{k}</dt>
             <dd className="text-text-primary">{v}</dd>
           </div>
         ))}
@@ -120,7 +120,7 @@ export function ApprovalMessagePreview({ userId, teamsConnected }: { userId: str
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-[0.8125rem] font-medium text-text-primary">Approval request</h3>
+        <h3 className="text-[0.8125rem] font-normal text-text-primary">Approval request</h3>
         <Select aria-label="Message preview channel" value={via} onChange={(e) => setVia(e.target.value as Via)}>
           {teamsConnected && <option value="teams">Microsoft Teams</option>}
           <option value="slack">Slack</option>

@@ -69,7 +69,7 @@ function FollowUpSettings() {
   const set = agentActions.settings;
   return (
     <section className="flex flex-col gap-5" data-testid="followup-settings" aria-label="Settings">
-      <h3 className="text-[0.9375rem] font-semibold text-text-primary">Settings</h3>
+      <h3 className="text-[1.0625rem] font-semibold text-text-primary">Settings</h3>
       <div className="flex flex-col gap-1.5">
         <span className="text-[max(11px,0.75rem)] text-text-secondary">Follow-up style</span>
         <ModeSwitch label="Follow-up style" value={settings.mode} fixedLabel="Fixed schedule" onChange={(mode) => set({ mode })} />
@@ -233,11 +233,11 @@ function HotelBoundsSection({ openByProperty }: { openByProperty: Map<string, nu
   return (
     <section className="flex flex-col gap-5" aria-label="Each hotel's bounds" data-testid="hotel-bounds">
       <div>
-        <h3 className="text-[0.9375rem] font-semibold text-text-primary">Each hotel&apos;s bounds</h3>
+        <h3 className="text-[1.0625rem] font-semibold text-text-primary">Each hotel&apos;s bounds</h3>
         <p className="mt-1 text-[0.8125rem] text-text-secondary">{settings.mode === "autonomous" ? "Autonomous follow-ups decide inside these bounds. The why lines cite them." : "The fixed schedule uses its cadence and ignores leniency; the urgency settings still apply when it switches to autonomous."}</p>
       </div>
       <div className="flex flex-col gap-4 rounded-[1rem] bg-surface-2 p-4" data-testid="group-default">
-        <span className="text-[max(11px,0.75rem)] font-medium text-text-secondary">Group default</span>
+        <span className="text-[max(11px,0.75rem)] font-normal text-text-secondary">Group default</span>
         <div className="flex flex-col gap-1.5">
           <span className="text-[max(11px,0.75rem)] text-text-secondary">Leniency</span>
           <SegmentedControl size="sm" role="tablist" ariaLabel="Group leniency" className="self-start" active={g.leniency} onChange={(k) => agentActions.groupBounds({ leniency: k as Leniency })} segments={(Object.keys(LENIENCY_LABEL) as Leniency[]).map((l) => ({ key: l, label: LENIENCY_LABEL[l] }))} />
@@ -324,7 +324,7 @@ export function AgentsView() {
           {metrics.map((m) => (
             <div key={m.label}>
               <dt className="text-[max(11px,0.75rem)] text-text-tertiary">{m.label}</dt>
-              <dd className="mt-1 text-[0.9375rem] font-medium tabular-nums text-text-primary">{m.value}</dd>
+              <dd className="mt-1 text-[1.0625rem] font-semibold tabular-nums text-text-primary">{m.value}</dd>
             </div>
           ))}
         </dl>

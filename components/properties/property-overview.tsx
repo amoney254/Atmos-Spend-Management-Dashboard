@@ -1,5 +1,6 @@
 "use client";
 
+import { MonthRecapCard } from "@/components/shared/month-recap";
 import { useRootScale } from "@/hooks/use-root-scale";
 
 import { useMemo } from "react";
@@ -122,7 +123,7 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
       v.sources.add(r.source);
       by.set(r.name, v);
     }
-    return [...by.entries()].sort((a, b) => b[1].amount - a[1].amount).slice(0, 8);
+    return [...by.entries()].sort((a, b) => b[1].amount - a[1].amount).slice(0, 5);
   }, [recs]);
 
   const capex = useMemo(() => {
@@ -170,6 +171,7 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
         <StatTile label="Occupancy" value={formatPercent(occupancy)} definition="Occupied room nights divided by available room nights, from Sage Intacct statistical accounts for closed months." caption={`${basisLabel} · ${formatNumber(nights)} occupied room nights · From Sage Intacct`} />
         <StatTile label="Needs attention" value={String(items.length)} definition={PROPERTY_COLUMN_INFO.attention} caption={items.length ? attentionBreakdown(items) : "Nothing open"} />
       </StatRow>
+      <MonthRecapCard scope={p.code} />
 
       <div className="flex flex-wrap items-stretch gap-6">
       <Card className="min-w-0 flex-[3] basis-[30rem] p-5">
@@ -261,12 +263,12 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
           <table className="w-full text-[0.8125rem]" aria-label="Spend by department">
             <thead>
               <tr className="border-b border-border text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
-                <th scope="col" className="px-5 py-2.5 font-medium">USALI department</th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">Spend</th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">Budget</th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">Variance</th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">Cost per occupied room</th>
-                <th scope="col" className="px-4 py-2.5 font-medium">12 months</th>
+                <th scope="col" className="px-5 py-2.5 font-normal">USALI department</th>
+                <th scope="col" className="px-4 py-2.5 text-right font-normal">Spend</th>
+                <th scope="col" className="px-4 py-2.5 text-right font-normal">Budget</th>
+                <th scope="col" className="px-4 py-2.5 text-right font-normal">Variance</th>
+                <th scope="col" className="px-4 py-2.5 text-right font-normal">Cost per occupied room</th>
+                <th scope="col" className="px-4 py-2.5 font-normal">12 months</th>
               </tr>
             </thead>
             <tbody>
@@ -285,7 +287,7 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
                   </td>
                 </tr>
               ))}
-              <tr className="bg-surface-2 font-medium" style={{ height: "2.75rem" }}>
+              <tr className="bg-surface-2 font-normal" style={{ height: "2.75rem" }}>
                 <td className="px-5">Total</td>
                 <td className="px-4 text-right tabular-nums">{money(deptRows.reduce((s, r) => s + r.spend, 0))}</td>
                 <td className="px-4 text-right tabular-nums">{money(deptRows.reduce((s, r) => s + r.budget, 0))}</td>
@@ -313,7 +315,7 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
               <p className="text-[max(11px,0.75rem)] text-text-tertiary">
                 {PURPOSE_LABEL[a.purpose]} ••{a.accountLast4}
               </p>
-              <p className="mt-1 text-[1.125rem] font-medium tabular-nums text-text-primary">{formatCurrency(a.balance)}</p>
+              <p className="mt-1 text-[1.0625rem] font-semibold tabular-nums text-text-primary">{formatCurrency(a.balance)}</p>
             </Link>
           ))}
         </div>
@@ -349,7 +351,7 @@ export function PropertyOverview({ p, range, isMtd, items }: { p: Property; rang
                 </span>
               </li>
             ))}
-            <li className="flex flex-wrap justify-between gap-3 border-t border-border bg-surface-2 px-5 py-3 text-[0.8125rem] font-medium">
+            <li className="flex flex-wrap justify-between gap-3 border-t border-border bg-surface-2 px-5 py-3 text-[0.8125rem] font-normal">
               <span>Total {money(capex.reduce((s, b) => s + b.total, 0))}</span>
               {reserve && <span className="tabular-nums">Reserve after scheduled capex {money(reserve.balance - scheduledCapex)}</span>}
             </li>

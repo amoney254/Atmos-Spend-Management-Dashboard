@@ -16,7 +16,7 @@ export function EntityCell({ name, sub, avatarName, icon, thumb, className }: { 
     <span className={cn("flex min-w-0 items-center gap-3", className)}>
       {thumb ?? (avatarName ? <Avatar name={avatarName} icon={icon} /> : null)}
       <span className="min-w-0">
-        <span className="block truncate text-[0.875rem] font-medium text-text-primary">{name}</span>
+        <span className="block truncate text-[0.8125rem] font-normal text-text-primary">{name}</span>
         {sub && <span className="block truncate text-[max(11px,0.75rem)] font-normal text-text-tertiary">{sub}</span>}
       </span>
     </span>
@@ -181,7 +181,7 @@ export function DataTable<T>({
   return (
     <div className="flex w-full flex-col">
       <div className="w-full overflow-x-auto px-2">
-        <table className="w-full border-separate border-spacing-0 text-[0.875rem]" aria-label={ariaLabel}>
+        <table className="w-full border-separate border-spacing-0 text-[0.8125rem]" aria-label={ariaLabel}>
           <thead className="sticky top-0 z-10 bg-surface-1">
             <tr>
               {selectable && (
@@ -322,7 +322,7 @@ export function DataTable<T>({
               <tr className="bg-surface-1" data-testid="table-footer" style={{ height: density === "compact" ? "2.5rem" : "3.25rem" }}>
                 {selectable && <td className="w-10 border-t border-border-strong px-4" />}
                 {columns.map((col) => (
-                  <td key={col.key} className={cn("border-t border-border-strong px-4 py-2 font-medium tabular-nums text-text-primary", col.align === "right" && "text-right", col.align === "center" && "text-center")}>
+                  <td key={col.key} className={cn("border-t border-border-strong px-4 py-2 font-normal tabular-nums text-text-primary", col.align === "right" && "text-right", col.align === "center" && "text-center")}>
                     {footer[col.key] ?? null}
                   </td>
                 ))}
@@ -344,7 +344,7 @@ export function DataTable<T>({
               type="button"
               onClick={() => goToPage(currentPage - 1)}
               disabled={currentPage <= 1}
-              className="press h-8 rounded-full bg-surface-1 px-3.5 text-[max(11px,0.75rem)] font-medium text-text-secondary shadow-[0_0_0_1px_var(--color-border-strong)] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 disabled:cursor-not-allowed disabled:opacity-40"
+              className="press h-8 rounded-full bg-surface-1 px-3.5 text-[max(11px,0.75rem)] font-normal text-text-secondary shadow-[0_0_0_1px_var(--color-border-strong)] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Prev
             </button>
@@ -366,7 +366,7 @@ export function DataTable<T>({
               type="button"
               onClick={() => goToPage(currentPage + 1)}
               disabled={currentPage >= totalPages}
-              className="press h-8 rounded-full bg-surface-1 px-3.5 text-[max(11px,0.75rem)] font-medium text-text-secondary shadow-[0_0_0_1px_var(--color-border-strong)] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 disabled:cursor-not-allowed disabled:opacity-40"
+              className="press h-8 rounded-full bg-surface-1 px-3.5 text-[max(11px,0.75rem)] font-normal text-text-secondary shadow-[0_0_0_1px_var(--color-border-strong)] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next
             </button>

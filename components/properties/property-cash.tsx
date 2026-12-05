@@ -55,7 +55,7 @@ export function PropertyCash({ p }: { p: Property }) {
                   Details
                 </Link>
               </div>
-              <p className="mt-3 text-[1.375rem] font-medium tabular-nums text-text-primary">{formatCurrency(a.balance)}</p>
+              <p className="mt-3 text-[1.5rem] font-semibold tabular-nums text-text-primary">{formatCurrency(a.balance)}</p>
               <div className="mt-4">
                 {a.limits.dailyOutgoing !== null ? (
                   <>

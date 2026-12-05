@@ -52,7 +52,7 @@ function InviteForm({ onClose }: { onClose: () => void }) {
         </Select>
       </Field>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-[0.8125rem] font-medium text-text-primary">Property scope</legend>
+        <legend className="mb-2 text-[0.8125rem] font-normal text-text-primary">Property scope</legend>
         <Checkbox label="All properties" checked={allProperties} onChange={setAllProperties} />
         {!allProperties && (
           <div role="group" aria-label="Properties" className="grid grid-cols-1 gap-2 pl-6 sm:grid-cols-2">
@@ -197,9 +197,9 @@ export function RolesMatrix() {
         <table className="w-full text-[0.8125rem]">
           <thead>
             <tr className="border-b border-border text-[max(11px,0.75rem)] font-normal text-text-tertiary">
-              <th scope="col" className="sticky left-0 bg-surface-1 px-4 py-2.5 text-left font-medium">Permission</th>
+              <th scope="col" className="sticky left-0 bg-surface-1 px-4 py-2.5 text-left font-normal">Permission</th>
               {cols.map((c) => (
-                <th key={c.name} scope="col" className="whitespace-nowrap px-3 py-2.5 text-center font-medium">
+                <th key={c.name} scope="col" className="whitespace-nowrap px-3 py-2.5 text-center font-normal">
                   {c.name}
                 </th>
               ))}

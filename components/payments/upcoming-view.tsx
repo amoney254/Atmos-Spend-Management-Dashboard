@@ -70,7 +70,6 @@ export function UpcomingView() {
           sizes="(min-width: 1024px) 58vw, 100vw"
           aside={
             <CapsuleColumns
-              glass
               className="w-[12.5rem] shrink-0 sm:w-[15rem]"
               height={120}
               columnWidth={26}

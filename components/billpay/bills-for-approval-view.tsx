@@ -39,7 +39,8 @@ import { useSage } from "@/lib/stores/sage-store";
 import { validateBillForPosting } from "@/lib/logic/accounting-validation";
 import { withScope } from "@/lib/stores/scope-store";
 import type { Bill, PaymentMethod, PropertyCode } from "@/lib/types";
-import { billColumns } from "./bill-columns";
+import { VendorCell, billColumns } from "./bill-columns";
+import { BillSummaryLine } from "./bill-summary";
 import { ApproveModal, ChangeMethodModal, SendBackModal } from "./bill-modals";
 import { UploadBillModal } from "./upload-bill-modal";
 
@@ -169,7 +170,25 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
     });
   }, [scoped, tab, dept, method, due, q, vendors, me.id]);
 
-  const columns = useMemo(() => billColumns(vendors).filter((c) => !locked || c.key !== "property"), [vendors, locked]);
+  const columns = useMemo(
+    () =>
+      billColumns(vendors)
+        .filter((c) => !locked || c.key !== "property")
+        .map((c) =>
+          c.key === "vendor"
+            ? {
+                ...c,
+                render: (b: Bill) => (
+                  <span className="block">
+                    <VendorCell vendor={vendorOf(b, vendors)} sub={b.invoiceNumber} />
+                    {b.status === "needs-approval" && <BillSummaryLine bill={b} bills={bills} vendorName={vendorOf(b, vendors)?.name ?? "this vendor"} />}
+                  </span>
+                ),
+              }
+            : c
+        ),
+    [vendors, locked, bills]
+  );
 
   const selectedBills = filtered.filter((b) => selected.has(b.id));
   const blocked = selectedBills.map((b) => ({ b, reason: cannotApproveReason(me, b, (id) => actorName(id)) })).filter((x) => x.reason);

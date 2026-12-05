@@ -15,7 +15,10 @@ import { useAllSpend } from "./all-spend";
 import { compactMoney } from "@/lib/logic/bar-geometry";
 import { SEASON_COLOR, SEASON_LABEL, VENDORS_PER_PAGE, axisLabel, dailySeries, monthlySeries, pageStart, pagerLabel, rankVendors, sameMonthLastYear, searchVendors, seasonsFor, splitTotals, vendorPage, vendorRows, weeklySeries, type SpendBucket, type VendorRow } from "@/lib/data/all-spend";
 import { PROPERTIES, propertyName } from "@/lib/data/properties";
-import { formatDate, money } from "@/lib/format";
+import { formatCurrency, formatDate, money } from "@/lib/format";
+
+/** Short money for the summary page ("$2.04M"). */
+const compactK = (v: number) => formatCurrency(v, { compact: true }).replace(/K$/, "k");
 import { TODAY } from "@/lib/seed/now";
 import { SPEND_HISTORY } from "@/lib/seed/spend-history";
 
@@ -80,10 +83,10 @@ function VendorRowButton({ v, share, onOpen, tipBelow, index }: { v: VendorRow; 
         data-rank={v.rank}
         aria-label={`#${v.rank} ${v.name}, ${money(v.total)}, ${share} of all spend. Invoices ${money(v.invoices)} · Card ${money(v.card)}`}
       >
-        <span className="text-[max(11px,0.75rem)] font-medium tabular-nums text-text-tertiary">#{v.rank}</span>
+        <span className="text-[max(11px,0.75rem)] font-normal tabular-nums text-text-tertiary">#{v.rank}</span>
         <Avatar name={v.name} size="xs" />
         <span className="flex min-w-0 flex-col gap-1">
-          <span className="truncate text-[0.8125rem] font-medium leading-tight text-text-primary">{v.name}</span>
+          <span className="truncate text-[0.8125rem] font-normal leading-tight text-text-primary">{v.name}</span>
           <HBar
             thicknessRem={0.5}
             fraction={v.fraction}
@@ -98,7 +101,7 @@ function VendorRowButton({ v, share, onOpen, tipBelow, index }: { v: VendorRow; 
         <span className="text-right text-[max(11px,0.75rem)] tabular-nums text-text-tertiary">{share}</span>
       </button>
       <span role="tooltip" className={cn("pointer-events-none absolute left-[4.75rem] z-20 w-max rounded-[0.75rem] bg-surface-elevated px-3 py-2 text-[max(11px,0.75rem)] tabular-nums text-text-secondary opacity-0 shadow-pop transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100", tipBelow ? "top-[calc(100%-0.25rem)]" : "bottom-[calc(100%-0.25rem)]")} data-vendor-tip="">
-        Invoices {money(v.invoices)} · Card {money(v.card)}
+        Invoices {compactK(v.invoices)} · Card {compactK(v.card)}
       </span>
     </li>
   );
@@ -267,7 +270,7 @@ export function SpendContainer({ className }: { className?: string }) {
               />
             </div>
             <p className="mt-3 flex min-h-[1.25rem] flex-wrap items-center gap-x-4 gap-y-1 text-[0.8125rem] tabular-nums" aria-live="polite" data-testid="spend-legend">
-              {hovered && <span className="font-medium text-text-primary">{periodName(hovered)}</span>}
+              {hovered && <span className="font-normal text-text-primary">{periodName(hovered)}</span>}
               <span className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: INK }} aria-hidden />
                 <span className="text-text-primary">Invoices {compactMoney(hovered ? hovered.invoices : sums.invoices)}</span>
@@ -290,7 +293,7 @@ export function SpendContainer({ className }: { className?: string }) {
               ))}
             </ol>
             <div className="mt-auto flex items-center justify-between gap-4 pt-3">
-              <button type="button" onClick={() => setAllOpen(true)} className="text-[0.8125rem] font-medium text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
+              <button type="button" onClick={() => setAllOpen(true)} className="text-[0.8125rem] font-normal text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
                 See all vendors
               </button>
               <Pager offset={offset} total={rows.length} onChange={setOffset} />

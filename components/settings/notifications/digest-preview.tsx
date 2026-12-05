@@ -55,7 +55,7 @@ export function DigestPreview({ user, sections }: { user: User; sections: string
       </p>
       {sections.map((s) => (
         <section key={s} className="rounded-lg border border-border p-4">
-          <h3 className="text-[0.8125rem] font-medium text-text-primary">{s}</h3>
+          <h3 className="text-[0.8125rem] font-normal text-text-primary">{s}</h3>
           <ul className="mt-2 flex flex-col gap-1 text-text-secondary">
             {(content[s] ?? []).map((line) => (
               <li key={line}>{line}</li>

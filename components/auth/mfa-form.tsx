@@ -38,7 +38,7 @@ export function MfaEnroll({ next }: { next: string }) {
     return (
       <div className="flex flex-col gap-4">
         <AuthError message={friendlyAuthError(error)} />
-        <p className="text-[0.875rem] text-text-secondary">You&rsquo;ll need an authenticator app such as 1Password, Google Authenticator or Authy.</p>
+        <p className="text-[0.8125rem] text-text-secondary">You&rsquo;ll need an authenticator app such as 1Password, Google Authenticator or Authy.</p>
         <Button
           variant="primary"
           disabled={pending}

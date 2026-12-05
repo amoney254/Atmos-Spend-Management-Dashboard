@@ -1,5 +1,6 @@
 "use client";
 
+import { CommentsThread } from "@/components/shared/comments-thread";
 import { PhotoLegend, PhotoTile } from "@/components/primitives/photo-tile";
 
 import { PayButton } from "@/components/primitives/pay-button";
@@ -47,7 +48,6 @@ import { cn } from "@/lib/utils";
 import {
   formatCurrency,
   formatDateLong,
-  formatWeekday,
   money,
 } from "@/lib/format";
 import { TODAY } from "@/lib/seed/now";
@@ -205,7 +205,7 @@ export function txnColumns(
         <span className="flex min-w-[11.25rem] items-center gap-2.5">
           <Avatar name={t.merchant} />
           <span>
-            <span className="block font-medium text-text-primary">
+            <span className="block font-normal text-text-primary">
               {t.merchant}
             </span>
             <span className="flex items-center gap-1.5 whitespace-nowrap text-[max(11px,0.75rem)] text-text-tertiary">
@@ -242,12 +242,7 @@ export function txnColumns(
       key: "date",
       header: "Date",
       render: (t) => (
-        <span className="block whitespace-nowrap">
-          <span className="block text-[max(11px,0.6875rem)] text-text-tertiary">
-            {formatWeekday(t.date)}
-          </span>
-          <span className="block">{formatDateLong(t.date)}</span>
-        </span>
+        <span className="block whitespace-nowrap">{formatDateLong(t.date)}</span>
       ),
       sortValue: (t) => t.date + t.time,
     },
@@ -285,7 +280,7 @@ export function txnColumns(
         <span className="flex items-center gap-1.5 whitespace-nowrap tabular-nums">
           •••• {t.cardLast4}
           {isVirtualCardId(t.cardId) && (
-            <span className="rounded-full bg-surface-2 px-1.5 py-0.5 text-[max(11px,0.625rem)] font-medium text-text-secondary">
+            <span className="rounded-full bg-surface-2 px-1.5 py-0.5 text-[max(11px,0.75rem)] font-normal text-text-secondary">
               Virtual
             </span>
           )}
@@ -501,6 +496,10 @@ export function TxnDrawer({
             doc={doc}
             clauses={clauses}
           />
+          <div className="border-t border-border pt-5">
+            <p className="mb-3 text-[max(11px,0.75rem)] text-text-secondary">Comments</p>
+            <CommentsThread threadKey={`txn:${t.id}`} bare />
+          </div>
         </div>
       )}
     </Drawer>
@@ -635,7 +634,7 @@ export function TransactionsView({
         />
       )}
       {!locked && (
-        // The Card section's one photo tile: flare, white text over a bottom scrim.
+        // The Card section's balance tile: a plain surface like every other tile.
         <PhotoTile
           photo="flare"
           label="Current balance"
@@ -646,17 +645,17 @@ export function TransactionsView({
           sizes="(min-width: 1024px) 90vw, 100vw"
           aside={
             <div className="flex shrink-0 flex-col items-end gap-4">
-              <dl className="grid grid-cols-3 gap-6 text-right text-[0.8125rem] text-white">
+              <dl className="grid grid-cols-3 gap-6 text-right text-[0.8125rem] text-text-primary">
                 <div>
-                  <dt className="text-[max(11px,0.75rem)] text-white/80">Statement closes</dt>
+                  <dt className="text-[max(11px,0.75rem)] text-text-tertiary">Statement closes</dt>
                   <dd>{formatDateLong(balance.closesOn)}</dd>
                 </div>
                 <div>
-                  <dt className="text-[max(11px,0.75rem)] text-white/80">Payment due</dt>
+                  <dt className="text-[max(11px,0.75rem)] text-text-tertiary">Payment due</dt>
                   <dd>{formatDateLong(balance.dueDate)}</dd>
                 </div>
                 <div>
-                  <dt className="text-[max(11px,0.75rem)] text-white/80">Autopay</dt>
+                  <dt className="text-[max(11px,0.75rem)] text-text-tertiary">Autopay</dt>
                   <dd>{autopay.cardStatements ? "On · pay in full" : "Off"}</dd>
                 </div>
               </dl>
@@ -666,15 +665,15 @@ export function TransactionsView({
         >
           <PhotoLegend
             items={[
-              { label: `${money(balance.pending)} pending`, color: "var(--color-accent)" },
-              { label: `${formatCurrency(balance.available)} available of ${formatCurrency(balance.limit)}`, color: "rgba(255,255,255,.4)" },
+              { label: `${formatCurrency(balance.pending, { compact: true })} pending` },
+              { label: `${formatCurrency(balance.available, { compact: true })} available of ${formatCurrency(balance.limit, { compact: true })}` },
             ]}
           />
-          <UsageBar onPhoto className="mt-3 max-w-md" used={balance.balance} limit={balance.limit} ariaLabel="ΛTMOS Corporate Card balance against the card limit" />
+          <UsageBar className="mt-3 max-w-md" used={balance.balance} limit={balance.limit} ariaLabel="ΛTMOS Corporate Card balance against the card limit" />
           {scopeLimit && (
             <div className="mt-4 max-w-md" data-testid="property-sub-limit">
-              <p className="mb-1.5 text-[max(11px,0.75rem)] text-white/85">{scopeLimit.name} sub-limit</p>
-              <UsageBar onPhoto used={scopeLimit.used} limit={scopeLimit.limit} showLabel ariaLabel={`${scopeLimit.name} card spend against its sub-limit`} />
+              <p className="mb-1.5 text-[max(11px,0.75rem)] text-text-secondary">{scopeLimit.name} sub-limit</p>
+              <UsageBar used={scopeLimit.used} limit={scopeLimit.limit} showLabel ariaLabel={`${scopeLimit.name} card spend against its sub-limit`} />
             </div>
           )}
         </PhotoTile>

@@ -586,7 +586,7 @@ export function CardsView() {
           }
         />
         <span>
-          <span className="block font-medium tabular-nums text-text-primary">
+          <span className="block font-normal tabular-nums text-text-primary">
             •••• {c.last4}
           </span>
           <span className="block text-[max(11px,0.75rem)] text-text-tertiary">

@@ -35,11 +35,11 @@ export function PlainEnglishWorkflows() {
   return (
     <div className="flex flex-wrap items-start gap-6">
       <Card className="flex min-w-0 flex-[3] basis-[26.25rem] flex-col gap-3 p-5">
-        <label htmlFor="workflow-text" className="text-[0.8125rem] font-medium text-text-primary">
+        <label htmlFor="workflow-text" className="text-[0.8125rem] font-normal text-text-primary">
           Approval rules
         </label>
         <p className="text-[max(11px,0.75rem)] text-text-secondary">One numbered sentence per rule. Steps from every sentence that matches an invoice merge in this order: General Manager, AP Manager, Regional Controller, CFO.</p>
-        <Textarea id="workflow-text" value={text} onChange={(e) => setDraft(e.target.value)} className="min-h-[13.75rem] p-4 text-[0.875rem] leading-relaxed" spellCheck />
+        <Textarea id="workflow-text" value={text} onChange={(e) => setDraft(e.target.value)} className="min-h-[13.75rem] p-4 text-[0.8125rem] leading-relaxed" spellCheck />
         <div className="flex items-center justify-between gap-3">
           <p className="text-[max(11px,0.75rem)] text-text-tertiary">{dirty ? "Unsaved changes" : "Saved"}</p>
           <div className="flex gap-2">

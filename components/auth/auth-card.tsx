@@ -7,8 +7,8 @@ export function AuthCard({ title, fact, children }: { title: string; fact?: Reac
     <main id="main" className="relative z-10 flex min-h-dvh items-center justify-center px-4 py-10">
       <Card className="w-full max-w-[25rem] p-8 shadow-pop">
         <HotelifyWordmark />
-        <h1 className="mt-7 text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] text-text-primary">{title}</h1>
-        {fact && <p className="mt-1.5 text-[0.875rem] text-text-secondary">{fact}</p>}
+        <h1 className="mt-7 text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-text-primary">{title}</h1>
+        {fact && <p className="mt-1.5 text-[0.8125rem] text-text-secondary">{fact}</p>}
         <div className="mt-7">{children}</div>
       </Card>
     </main>

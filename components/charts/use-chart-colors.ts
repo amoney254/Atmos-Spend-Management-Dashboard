@@ -123,7 +123,9 @@ let clientColors: ChartColors | null = null;
 
 function readClientColors(): ChartColors {
   if (clientColors) return clientColors;
-  const styles = getComputedStyle(document.documentElement);
+  // Charts sit inside boxes, which can have their own tone (black boxes on a
+  // light page): read the colours a box gets, else the page's.
+  const styles = getComputedStyle(document.querySelector("[data-card]") ?? document.documentElement);
   const result = {} as Record<keyof typeof VARS, string>;
   for (const key of Object.keys(VARS) as (keyof typeof VARS)[]) {
     const value = styles.getPropertyValue(VARS[key]).trim();
@@ -133,10 +135,18 @@ function readClientColors(): ChartColors {
   return clientColors;
 }
 
-const noopSubscribe = () => () => {};
+// Night mode and box colours change the variables on <html>: read them again.
+function subscribe(onChange: () => void) {
+  const observer = new MutationObserver(() => {
+    clientColors = null;
+    onChange();
+  });
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-wallpaper", "data-box", "style"] });
+  return () => observer.disconnect();
+}
 
 export function useChartColors(): ChartColors {
-  return useSyncExternalStore(noopSubscribe, readClientColors, () => SERVER_COLORS);
+  return useSyncExternalStore(subscribe, readClientColors, () => SERVER_COLORS);
 }
 
 /** Series palette for 4+ series: ink, orange, lavender, then the muted tones. */

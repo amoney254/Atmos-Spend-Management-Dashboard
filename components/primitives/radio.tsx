@@ -115,11 +115,11 @@ export function RadioCard({
         <RadioDot id={id} name={name} value={value} checked={checked} disabled={disabled} onChange={onChange} ariaLabel={ariaLabel} />
       </span>
       <span className={cn("min-w-0 flex-1", disabled && "opacity-60")}>
-        <span className="block text-[0.875rem] font-medium text-text-primary">{title}</span>
+        <span className="block text-[0.8125rem] font-normal text-text-primary">{title}</span>
         <span className="mt-0.5 block text-[max(11px,0.75rem)] text-text-secondary">{description}</span>
         {disabled && disabledReason && <span className="mt-1 block text-[max(11px,0.75rem)] text-negative">{disabledReason}</span>}
       </span>
-      {right && <span className={cn("shrink-0 text-[0.8125rem] font-medium tabular-nums text-text-primary", disabled && "opacity-60")}>{right}</span>}
+      {right && <span className={cn("shrink-0 text-[0.8125rem] font-normal tabular-nums text-text-primary", disabled && "opacity-60")}>{right}</span>}
     </label>
   );
 }

@@ -1037,3 +1037,36 @@ html[data-window="frosted"] .chart-grid { stroke: rgba(255, 255, 255, 0.5); }
 /* Both container pages are one height (rem, so they follow the root scale):
    the chart + legend or five vendor rows + pager, whichever is taller. */
 .spend-body { height: 19.5rem; }
+
+/* White page with light grey boxes. The page (window canvas and the plain
+   backdrop behind it) is white; cards and tiles are a soft grey, and the
+   chips, inputs and bars inside them one step darker so they still show. */
+:root {
+  --color-surface-1: #f4f4f2;
+  --color-surface-2: #e9e8e4;
+  --color-track: #e1e0dc;
+  --color-border: #e4e3df;
+}
+html[data-window="solid"] {
+  --canvas: #ffffff;
+}
+html[data-wallpaper="white"] .backdrop {
+  background: #ffffff;
+}
+html[data-wallpaper="white"] .backdrop::after {
+  background: none;
+}
+
+/* "White" wallpaper (the default): no wallpaper, so the app window fills the
+   browser edge to edge with no frame, and pages use the full width. Any other
+   wallpaper shows the window floating over it, as before. */
+html[data-wallpaper="white"] .app-window {
+  inset: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* White top bar, matching the white page. */
+.app-topbar::before {
+  background: #ffffff;
+}

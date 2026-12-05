@@ -94,7 +94,7 @@ export function ExpensesView({ lockedPropertyCode }: { lockedPropertyCode?: Prop
           <span className="flex min-w-[12.5rem] items-center gap-3 whitespace-nowrap">
             <Avatar name={e.merchant} />
             <span className="min-w-0">
-              <span className="flex items-center gap-1.5 text-[0.875rem] font-medium text-text-primary">
+              <span className="flex items-center gap-1.5 text-[0.8125rem] font-normal text-text-primary">
                 {e.merchant}
                 {item && <RecurringMark item={item} />}
               </span>

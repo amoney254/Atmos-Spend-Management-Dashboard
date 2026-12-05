@@ -29,7 +29,7 @@ export function ChartTooltipBox({ title, rows }: { title: string; rows: { label:
             {r.color && <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: r.color }} />}
             {r.label}
           </span>
-          <span className={r.strong ? "font-medium tabular-nums text-text-primary" : "tabular-nums text-text-primary"}>{r.value}</span>
+          <span className={r.strong ? "font-normal tabular-nums text-text-primary" : "tabular-nums text-text-primary"}>{r.value}</span>
         </p>
       ))}
     </div>

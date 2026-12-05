@@ -133,7 +133,7 @@ export function TrendSparkline({
           className="pointer-events-none fixed z-40 -translate-x-1/2 -translate-y-full animate-fade-in whitespace-nowrap rounded-[0.875rem] bg-surface-elevated px-3 py-2.5 text-[max(11px,0.75rem)] shadow-pop"
           style={{ left: hover.x, top: hover.y - 8 }}
         >
-          {label && <p className="mb-1 font-medium text-text-primary">{label}</p>}
+          {label && <p className="mb-1 font-normal text-text-primary">{label}</p>}
           {(rows ?? [{ label: "Current", value: valueFormatter(data[lastIndex]) }]).map((r) => (
             <p key={r.label} className="text-text-secondary">
               {r.label} <span className="tabular-nums text-text-primary">{r.value}</span>

@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 const FIELD =
-  "max-w-full rounded-[0.75rem] border border-border-strong bg-surface-elevated px-3 text-[0.875rem] text-text-primary transition-[border-color,box-shadow] duration-[140ms] placeholder:text-text-tertiary hover:border-[#d2cec8] focus:border-text-tertiary focus:outline-none focus:ring-2 focus:ring-text-primary/10 disabled:cursor-not-allowed disabled:opacity-50";
+  "max-w-full rounded-[0.75rem] border border-border-strong bg-surface-elevated px-3 text-[0.8125rem] text-text-primary transition-[border-color,box-shadow] duration-[140ms] placeholder:text-text-tertiary hover:border-[#d2cec8] focus:border-text-tertiary focus:outline-none focus:ring-2 focus:ring-text-primary/10 disabled:cursor-not-allowed disabled:opacity-50";
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn("h-9", FIELD, className)} {...props} />;

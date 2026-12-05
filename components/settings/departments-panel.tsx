@@ -97,7 +97,7 @@ export function DepartmentsPanel() {
                 </form>
               ) : (
                 <div>
-                  <h3 className="text-[0.9375rem] font-medium text-text-primary">{t.name}</h3>
+                  <h3 className="text-[1.0625rem] font-semibold text-text-primary">{t.name}</h3>
                   <p className="text-[max(11px,0.75rem)] text-text-tertiary">
                     {people.length} {people.length === 1 ? "person" : "people"} · {cardCount} {cardCount === 1 ? "card" : "cards"}
                     {t.custom ? " · Added by you" : ""}

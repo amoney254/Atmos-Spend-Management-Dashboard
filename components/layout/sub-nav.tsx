@@ -41,7 +41,6 @@ function SectionSegments({ section, activeHref }: { section: NavSection; activeH
   return (
     <nav aria-label={`${section.label} pages`} className="relative px-4 pb-1 pt-1 sm:px-6">
       <SegmentedControl
-        className="info-surface"
         ariaLabel={`${section.label} pages`}
         segments={segments}
         active={activeInMore ? MORE_KEY : activeHref}
@@ -58,7 +57,7 @@ function SectionSegments({ section, activeHref }: { section: NavSection; activeH
                 setOpen((o) => !o);
               }}
               className={cn(
-                "relative flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[0.8125rem] font-medium transition-colors duration-[140ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30",
+                "relative flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[0.8125rem] font-normal transition-colors duration-[140ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30",
                 activeInMore ? "text-text-primary" : "text-text-secondary hover:text-text-primary"
               )}
             >
@@ -98,7 +97,7 @@ function MoreLink({ item, active, onNavigate, count }: { item: NavItem; active: 
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex items-center justify-between gap-3 rounded-[0.625rem] px-3 py-2 text-[0.8125rem] transition-colors hover:bg-surface-2",
-        active ? "font-medium text-text-primary" : "text-text-secondary hover:text-text-primary"
+        active ? "font-normal text-text-primary" : "text-text-secondary hover:text-text-primary"
       )}
     >
       {item.label}

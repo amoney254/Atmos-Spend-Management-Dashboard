@@ -94,7 +94,7 @@ function ChannelRow({ name, detail, children }: { name: string; detail: React.Re
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 text-[0.8125rem] first:border-t-0" data-testid={`channel-${name}`}>
       <span className="min-w-0">
-        <span className="block font-medium text-text-primary">{name}</span>
+        <span className="block font-normal text-text-primary">{name}</span>
         <span className="block text-[max(11px,0.75rem)] text-text-secondary">{detail}</span>
       </span>
       <span className="flex flex-wrap items-center gap-2">{children}</span>
@@ -123,14 +123,14 @@ export function MyNotifications({ user }: { user: User }) {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h2 className="text-[0.9375rem] font-medium text-text-primary">Your notifications</h2>
+        <h2 className="text-[1.0625rem] font-semibold text-text-primary">Your notifications</h2>
         <p className="text-[max(11px,0.75rem)] text-text-tertiary">
           {user.name} · {user.title}
         </p>
       </div>
 
       <Card className="p-0">
-        <h3 className="px-5 pt-5 text-[0.8125rem] font-medium">Channels</h3>
+        <h3 className="px-5 pt-5 text-[0.8125rem] font-normal">Channels</h3>
         <ul className="mt-3">
           <ChannelRow name="Email" detail={user.email}>
             <Pill tone="positive">Verified</Pill>
@@ -184,7 +184,7 @@ export function MyNotifications({ user }: { user: User }) {
       </Card>
 
       <Card className="p-5">
-        <h3 className="text-[0.8125rem] font-medium">Notify me about</h3>
+        <h3 className="text-[0.8125rem] font-normal">Notify me about</h3>
         <p className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">Applies to every property-specific event.</p>
         <div className="mt-3 flex flex-col gap-2">
           <Radio name="notify-scope" value="all" checked={scopeAll} onChange={() => edit((p) => ({ ...p, propertyScope: "all" }))} label={`All properties I have access to (${visibleProps.length})`} />
@@ -222,7 +222,7 @@ export function MyNotifications({ user }: { user: User }) {
       <Card className="p-5">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h3 className="text-[0.8125rem] font-medium">Complete items by replying</h3>
+            <h3 className="text-[0.8125rem] font-normal">Complete items by replying</h3>
             <p className="mt-0.5 max-w-xl text-[max(11px,0.75rem)] text-text-tertiary">Reply to a receipt or policy reminder by SMS, email, Slack or {company.teams.connected ? "Microsoft Teams" : "Teams"}. A photo attaches as the receipt; text becomes the memo.</p>
           </div>
           <Toggle checked={prefs.replyToComplete} label="Complete items by replying" onChange={(on) => edit((p) => ({ ...p, replyToComplete: on }))} />
@@ -245,7 +245,7 @@ export function MyNotifications({ user }: { user: User }) {
       <Card className="p-5">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h3 className="text-[0.8125rem] font-medium">Quiet hours</h3>
+            <h3 className="text-[0.8125rem] font-normal">Quiet hours</h3>
             <p className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">Holds SMS, push, Slack and Teams until quiet hours end. Urgent events are still sent. Email and in-app are not affected.</p>
           </div>
           <Toggle checked={prefs.quietHours.enabled} label="Quiet hours" onChange={(on) => edit((p) => ({ ...p, quietHours: { ...p.quietHours, enabled: on } }))} />
@@ -283,7 +283,7 @@ export function MyNotifications({ user }: { user: User }) {
 
       <Card className="p-5">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="text-[0.8125rem] font-medium">Summaries</h3>
+          <h3 className="text-[0.8125rem] font-normal">Summaries</h3>
           <Button size="sm" onClick={() => setPreview(true)}>
             Preview digest
           </Button>
@@ -388,7 +388,7 @@ export function MyNotifications({ user }: { user: User }) {
         <div className="flex flex-col gap-6">
           <ApprovalMessagePreview userId={user.id} teamsConnected={company.teams.connected} />
           <div>
-            <h3 className="mb-3 text-[0.8125rem] font-medium text-text-primary">Daily digest</h3>
+            <h3 className="mb-3 text-[0.8125rem] font-normal text-text-primary">Daily digest</h3>
             <DigestPreview user={user} sections={prefs.digest.daily.sections} />
           </div>
         </div>

@@ -30,7 +30,7 @@ export function MessagePreview({ followUp, className }: { followUp: FollowUp; cl
         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-surface-1 text-text-secondary shadow-[0_0_0_1px_var(--color-border)]">
           <Icon size="0.75rem" strokeWidth={2} />
         </span>
-        <span className="font-medium text-text-secondary">ΛTMOS</span>
+        <span className="font-normal text-text-secondary">ΛTMOS</span>
         <span>
           {CHANNEL_LABEL[sent.channel]} to {followUp.subject.personName} · {formatAgentDay(sent.at)}, {formatAgentTime(sent.at)}
         </span>

@@ -43,7 +43,7 @@ function Cell({ va, onOpen }: { va: VirtualAccount | undefined; onOpen: (id: str
       {va.limits.dailyOutgoing !== null ? (
         <UsageBar size="sm" used={va.usedToday} limit={va.limits.dailyOutgoing} ariaLabel={`${virtualAccountLabel(va)} outgoing today`} className="mt-1 max-w-[10rem]" />
       ) : (
-        <span className="block text-[max(11px,0.6875rem)] text-text-tertiary">Payroll debits only</span>
+        <span className="block text-[max(11px,0.75rem)] text-text-tertiary">Payroll debits only</span>
       )}
     </button>
   );
@@ -65,13 +65,13 @@ export function BankAccountsView() {
         {banks.map((b) => (
           <Card key={b.id} className="p-5" data-testid="bank-account">
             <div className="flex items-start justify-between gap-3">
-              <h2 className="text-[0.9375rem] font-medium text-text-primary">
+              <h2 className="text-[1.0625rem] font-semibold text-text-primary">
                 {b.name} <span className="tabular-nums text-text-tertiary">••{b.last4}</span>
               </h2>
               <Pill tone="positive">Connected</Pill>
             </div>
             <p className="mt-1 text-[max(11px,0.75rem)] text-text-secondary">{BANK_ACCOUNT_PURPOSE_TEXT[b.purpose]}</p>
-            <p className="mt-4 text-[1.5rem] font-medium tabular-nums leading-none text-text-primary">{formatCurrency(b.balance)}</p>
+            <p className="mt-4 text-[1.5rem] font-semibold tabular-nums leading-none text-text-primary">{formatCurrency(b.balance)}</p>
             <p className="mt-1.5 text-[max(11px,0.75rem)] text-text-tertiary">{accounts.filter((a) => a.bankAccountId === b.id).length} virtual accounts</p>
           </Card>
         ))}
@@ -82,9 +82,9 @@ export function BankAccountsView() {
           <table className="w-full text-[0.8125rem]" aria-label="Virtual accounts">
             <thead>
               <tr className="border-b border-border text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
-                <th scope="col" className="px-5 py-2.5 font-medium">Property</th>
+                <th scope="col" className="px-5 py-2.5 font-normal">Property</th>
                 {PURPOSES.map((p) => (
-                  <th key={p} scope="col" className="px-3 py-2.5 font-medium">
+                  <th key={p} scope="col" className="px-3 py-2.5 font-normal">
                     {PURPOSE_LABEL[p]}
                   </th>
                 ))}
@@ -107,7 +107,7 @@ export function BankAccountsView() {
                   </tr>
                 );
               })}
-              <tr className="bg-surface-2 font-medium">
+              <tr className="bg-surface-2 font-normal">
                 <th scope="row" className="px-5 py-3 text-left">
                   Total
                 </th>
@@ -153,7 +153,7 @@ function VirtualAccountDetail({ va }: { va: VirtualAccount }) {
         ))}
       </dl>
       <section>
-        <h3 className="mb-2 text-[0.8125rem] font-medium">Bank limits</h3>
+        <h3 className="mb-2 text-[0.8125rem] font-normal">Bank limits</h3>
         {va.limits.dailyOutgoing === null ? (
           <p className="text-text-secondary">No vendor payments. Payroll debits only.</p>
         ) : (
@@ -167,7 +167,7 @@ function VirtualAccountDetail({ va }: { va: VirtualAccount }) {
         )}
       </section>
       <section>
-        <h3 className="mb-2 text-[0.8125rem] font-medium">Routing rules that use this account</h3>
+        <h3 className="mb-2 text-[0.8125rem] font-normal">Routing rules that use this account</h3>
         <ul className="flex list-disc flex-col gap-1 pl-4 text-text-secondary">
           {rulesFor(va).map((r) => (
             <li key={r}>{r}</li>
@@ -175,7 +175,7 @@ function VirtualAccountDetail({ va }: { va: VirtualAccount }) {
         </ul>
       </section>
       <section>
-        <h3 className="mb-2 text-[0.8125rem] font-medium">Scheduled debits, next 4 weeks</h3>
+        <h3 className="mb-2 text-[0.8125rem] font-normal">Scheduled debits, next 4 weeks</h3>
         {upcoming.length === 0 ? (
           <p className="text-text-secondary">None scheduled.</p>
         ) : (
@@ -188,7 +188,7 @@ function VirtualAccountDetail({ va }: { va: VirtualAccount }) {
                 <span className="tabular-nums text-text-primary">{money(f.amount)}</span>
               </li>
             ))}
-            <li className="flex justify-between gap-3 border-t border-border py-2 font-medium">
+            <li className="flex justify-between gap-3 border-t border-border py-2 font-normal">
               <span>Total</span>
               <span className="tabular-nums">{money(sum(upcoming.map((f) => f.amount)))}</span>
             </li>
@@ -196,23 +196,23 @@ function VirtualAccountDetail({ va }: { va: VirtualAccount }) {
         )}
       </section>
       <section>
-        <h3 className="mb-2 text-[0.8125rem] font-medium">Last 30 transactions</h3>
+        <h3 className="mb-2 text-[0.8125rem] font-normal">Last 30 transactions</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-[max(11px,0.75rem)]" aria-label="Virtual account transactions">
             <thead>
               <tr className="border-b border-border text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
-                <th scope="col" className="py-2 font-medium">Date</th>
-                <th scope="col" className="py-2 font-medium">Description</th>
-                <th scope="col" className="py-2 font-medium">Counterparty</th>
-                <th scope="col" className="py-2 text-right font-medium">Amount</th>
-                <th scope="col" className="py-2 text-right font-medium">Balance</th>
+                <th scope="col" className="py-2 font-normal">Date</th>
+                <th scope="col" className="py-2 font-normal">Description</th>
+                <th scope="col" className="py-2 font-normal">Counterparty</th>
+                <th scope="col" className="py-2 text-right font-normal">Amount</th>
+                <th scope="col" className="py-2 text-right font-normal">Balance</th>
               </tr>
             </thead>
             <tbody>
               {recent.map((t) => (
                 <tr key={t.id} className="border-b border-border align-top">
                   <td className="whitespace-nowrap py-2 pr-2 tabular-nums">{formatDate(t.date)}</td>
-                  <td className="py-2 pr-2">{t.billId ? <Link href={`/billpay/bills/${t.billId}`} className="underline underline-offset-2">{t.description}</Link> : t.description}{t.transferId && <span className="block text-[max(11px,0.6875rem)] text-text-tertiary">Transfer {t.transferId}</span>}</td>
+                  <td className="py-2 pr-2">{t.billId ? <Link href={`/billpay/bills/${t.billId}`} className="underline underline-offset-2">{t.description}</Link> : t.description}{t.transferId && <span className="block text-[max(11px,0.75rem)] text-text-tertiary">Transfer {t.transferId}</span>}</td>
                   <td className="py-2 pr-2 text-text-secondary">{t.counterparty}</td>
                   <td className={cn("whitespace-nowrap py-2 text-right tabular-nums", "text-text-primary")}>
                     {t.direction === "in" ? "+" : "−"}

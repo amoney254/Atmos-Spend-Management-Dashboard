@@ -1,8 +1,8 @@
 import { Card } from "./card";
 import { cn } from "@/lib/utils";
 
-export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("skeleton rounded-full", className)} aria-hidden />;
+export function Skeleton({ className, style }: { className?: string; style?: React.CSSProperties }) {
+  return <div className={cn("skeleton rounded-full", className)} style={style} aria-hidden />;
 }
 
 export function SkeletonRows({ rows = 6, density = "comfortable" }: { rows?: number; density?: "compact" | "comfortable" }) {

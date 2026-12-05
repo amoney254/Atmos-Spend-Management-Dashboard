@@ -181,7 +181,7 @@ export function PolicyEditor({ scope, title, controls }: { scope: Exclude<Policy
             </span>
           </div>
           <div className="relative isolate">
-            <div ref={overlayRef} aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap break-words rounded-lg border border-transparent p-5 text-[0.875rem] leading-relaxed text-transparent">
+            <div ref={overlayRef} aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap break-words rounded-lg border border-transparent p-5 text-[0.8125rem] leading-relaxed text-transparent">
               {highlight ? (
                 <>
                   {text.slice(0, highlight.start)}
@@ -200,7 +200,7 @@ export function PolicyEditor({ scope, title, controls }: { scope: Exclude<Policy
                 if (overlayRef.current) overlayRef.current.scrollTop = e.currentTarget.scrollTop;
               }}
               spellCheck
-              className="relative block min-h-[26.25rem] w-full resize-y rounded-lg border border-border bg-transparent p-5 text-[0.875rem] leading-relaxed text-text-primary focus:border-text-tertiary focus:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
+              className="relative block min-h-[26.25rem] w-full resize-y rounded-lg border border-border bg-transparent p-5 text-[0.8125rem] leading-relaxed text-text-primary focus:border-text-tertiary focus:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
             />
             <div aria-hidden className="absolute inset-0 -z-10 rounded-lg bg-surface-elevated" />
           </div>
@@ -254,7 +254,7 @@ export function PolicyEditor({ scope, title, controls }: { scope: Exclude<Policy
             return (
               <li key={v.id}>
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-[0.8125rem] font-medium">
+                  <p className="text-[0.8125rem] font-normal">
                     v{v.version}
                     <span className="ml-2 font-normal text-text-secondary">
                       {actorName(v.editedBy)} · {formatTimestamp(v.editedAt)}

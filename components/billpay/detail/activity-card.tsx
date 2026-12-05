@@ -21,7 +21,7 @@ export function Timeline({ entries }: { entries: HistoryEntry[] }) {
           <Avatar name={actorName(h.actor)} initials={h.actor === "system" ? "AT" : undefined} />
           <div className="min-w-0 pt-0.5">
             <p className="text-[0.8125rem] text-text-primary">
-              <span className="font-medium">{actorName(h.actor)}</span> <span className="text-text-secondary">{h.action.charAt(0).toLowerCase() + h.action.slice(1)}</span>
+              <span className="font-normal">{actorName(h.actor)}</span> <span className="text-text-secondary">{h.action.charAt(0).toLowerCase() + h.action.slice(1)}</span>
             </p>
             <p className="text-[max(11px,0.75rem)] text-text-tertiary">{formatTimestamp(h.timestamp)}</p>
             {h.detail && <p className="mt-0.5 text-[max(11px,0.75rem)] text-text-secondary">{h.detail}</p>}

@@ -43,7 +43,7 @@ const TONE_CLASS: Record<UsageTone, string> = { secondary: "text-text-secondary"
 
 function Track({ size, onPhoto, children, ...aria }: { size: "sm" | "md"; onPhoto?: boolean; children: React.ReactNode } & React.AriaAttributes & { role?: string }) {
   return (
-    <span {...aria} className={cn("block w-full overflow-hidden rounded-full", onPhoto ? "bg-white/25" : "bg-track", size === "sm" ? "h-1" : "h-1.5")}>
+    <span {...aria} className={cn("block w-full overflow-hidden rounded-full", "bg-track", size === "sm" ? "h-1" : "h-1.5")}>
       {children}
     </span>
   );

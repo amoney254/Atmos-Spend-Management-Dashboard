@@ -24,11 +24,11 @@ export function ReimbursementsView() {
             <thead>
               <tr className="border-b border-border text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
                 <th scope="col" className="w-10 px-4 py-2.5" />
-                <th scope="col" className="px-4 py-2.5 font-medium">Batch</th>
-                <th scope="col" className="px-4 py-2.5 font-medium">Employees</th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">Total</th>
-                <th scope="col" className="px-4 py-2.5 font-medium">ACH date</th>
-                <th scope="col" className="px-4 py-2.5 font-medium">Status</th>
+                <th scope="col" className="px-4 py-2.5 font-normal">Batch</th>
+                <th scope="col" className="px-4 py-2.5 font-normal">Employees</th>
+                <th scope="col" className="px-4 py-2.5 text-right font-normal">Total</th>
+                <th scope="col" className="px-4 py-2.5 font-normal">ACH date</th>
+                <th scope="col" className="px-4 py-2.5 font-normal">Status</th>
               </tr>
             </thead>
             <tbody>

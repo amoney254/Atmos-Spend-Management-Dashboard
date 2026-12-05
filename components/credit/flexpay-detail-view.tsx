@@ -74,8 +74,8 @@ export function FlexPayDetailView({ id }: { id: string }) {
               </div>
             ))}
             <div className="mt-1 flex justify-between gap-4 border-t border-border pt-2">
-              <dt className="font-medium text-text-primary">Repayment</dt>
-              <dd className="font-medium tabular-nums text-text-primary">{money(quote.totalRepay)}</dd>
+              <dt className="font-normal text-text-primary">Repayment</dt>
+              <dd className="font-normal tabular-nums text-text-primary">{money(quote.totalRepay)}</dd>
             </div>
           </dl>
           <div className="mt-5 flex flex-col gap-1 border-t border-border pt-4 text-[0.8125rem]">

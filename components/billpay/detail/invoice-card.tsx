@@ -30,7 +30,7 @@ export function InvoiceCard({ bill, vendor }: { bill: Bill; vendor: Vendor | und
       <article className="rounded-xl border border-border bg-surface-elevated p-5 sm:p-8" aria-label={`Invoice ${bill.invoiceNumber}`}>
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div>
-            <p className="text-[0.9375rem] font-medium text-text-primary">{vendor?.name ?? "Unknown vendor"}</p>
+            <p className="text-[1.0625rem] font-semibold text-text-primary">{vendor?.name ?? "Unknown vendor"}</p>
             <p className="mt-1 text-[max(11px,0.75rem)] text-text-secondary">{vendor?.address ?? "Vendor not identified yet"}</p>
             {vendor && <p className="text-[max(11px,0.75rem)] text-text-secondary">{vendor.contact.email}</p>}
           </div>
@@ -54,11 +54,11 @@ export function InvoiceCard({ bill, vendor }: { bill: Bill; vendor: Vendor | und
           <table className="w-full text-[max(11px,0.75rem)]">
             <thead>
               <tr className="border-b border-border text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
-                <th scope="col" className="py-2 pr-3 font-medium">Description</th>
-                <th scope="col" className="py-2 pr-3 text-right font-medium">Qty</th>
-                <th scope="col" className="py-2 pr-3 font-medium">Unit</th>
-                <th scope="col" className="py-2 pr-3 text-right font-medium">Unit price</th>
-                <th scope="col" className="py-2 text-right font-medium">Amount</th>
+                <th scope="col" className="py-2 pr-3 font-normal">Description</th>
+                <th scope="col" className="py-2 pr-3 text-right font-normal">Qty</th>
+                <th scope="col" className="py-2 pr-3 font-normal">Unit</th>
+                <th scope="col" className="py-2 pr-3 text-right font-normal">Unit price</th>
+                <th scope="col" className="py-2 text-right font-normal">Amount</th>
               </tr>
             </thead>
             <tbody>
@@ -79,8 +79,8 @@ export function InvoiceCard({ bill, vendor }: { bill: Bill; vendor: Vendor | und
           <dd className="text-right tabular-nums text-text-primary">{money(bill.subtotal)}</dd>
           <dt className="text-text-tertiary">Tax</dt>
           <dd className="text-right tabular-nums text-text-primary">{money(bill.tax)}</dd>
-          <dt className="border-t border-border pt-1.5 text-[0.8125rem] font-medium text-text-primary">Total</dt>
-          <dd className="border-t border-border pt-1.5 text-right text-[0.8125rem] font-medium tabular-nums text-text-primary">{money(bill.total)}</dd>
+          <dt className="border-t border-border pt-1.5 text-[0.8125rem] font-normal text-text-primary">Total</dt>
+          <dd className="border-t border-border pt-1.5 text-right text-[0.8125rem] font-normal tabular-nums text-text-primary">{money(bill.total)}</dd>
         </dl>
       </article>
       <Drawer open={open} onClose={() => setOpen(false)} title={attachment?.fileName ?? "Original"} subtitle={attachment ? `${attachment.pages} ${attachment.pages === 1 ? "page" : "pages"}` : undefined}>
@@ -89,7 +89,7 @@ export function InvoiceCard({ bill, vendor }: { bill: Bill; vendor: Vendor | und
             <div key={i} className="flex aspect-[8.5/11] flex-col items-center justify-center gap-2 rounded-lg border border-border bg-surface-sunken text-center">
               <FileText size="1.25rem" className="text-text-tertiary" />
               <p className="text-[max(11px,0.75rem)] text-text-secondary">{attachment?.fileName}</p>
-              <p className="text-[max(11px,0.6875rem)] text-text-tertiary">
+              <p className="text-[max(11px,0.75rem)] text-text-tertiary">
                 Page {i + 1} of {attachment?.pages ?? 1}
               </p>
             </div>

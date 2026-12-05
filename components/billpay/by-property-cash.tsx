@@ -117,6 +117,7 @@ export function ByPropertyCash({ rows, onOpen }: { rows: PropertyCashRow[]; onOp
     {
       key: "out",
       header: "Cash out next 4 weeks",
+      align: "right",
       render: (r) => (
         <span className="flex min-w-[10rem] flex-col gap-1.5">
           <Amount value={r.total} className="text-text-primary" />
@@ -137,7 +138,7 @@ export function ByPropertyCash({ rows, onOpen }: { rows: PropertyCashRow[]; onOp
           <span className="flex min-w-[7rem] flex-col gap-1" data-coverage={c.toFixed(2)}>
             <span className="flex items-baseline justify-between gap-2 text-[max(11px,0.75rem)]">
               <span className="text-text-tertiary">{c >= 1 ? "Covered" : "Short"}</span>
-              <span className="text-[0.875rem] tabular-nums text-text-primary">{c.toFixed(1)}×</span>
+              <span className="text-[0.8125rem] tabular-nums text-text-primary">{c.toFixed(1)}×</span>
             </span>
             <CompletionBar done={r.operating} total={r.total} size="sm" ariaLabel="Operating balance against cash out" />
           </span>
@@ -217,7 +218,7 @@ function Expanded({ r, max }: { r: PropertyCashRow; max: number }) {
           {r.weeks.map((w) => (
             <li key={w.weekStart} className="rounded-[0.75rem] bg-surface-1 p-3 shadow-[0_0_0_1px_var(--color-border)]">
               <span className="block text-[max(11px,0.75rem)] text-text-tertiary">Week of {formatDate(w.weekStart)}</span>
-              <Amount value={w.cashOut} className="mt-0.5 block text-[0.9375rem] font-medium text-text-primary" />
+              <Amount value={w.cashOut} className="mt-0.5 block text-[1.0625rem] font-semibold text-text-primary" />
               <SplitBar className="mt-2" r={{ ach: w.ach, card: w.cardStatement, flexpay: w.flexpayRepayments, total: w.cashOut }} max={max} />
               <span className="mt-1.5 block text-[max(11px,0.75rem)] leading-snug text-text-tertiary">
                 ACH {compactMoney(w.ach)} · Card {compactMoney(w.cardStatement)} · FlexPay {compactMoney(w.flexpayRepayments)}

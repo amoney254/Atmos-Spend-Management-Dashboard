@@ -22,7 +22,7 @@ export function PolicyPill({ status }: { status: PolicyStatus }) {
 }
 
 export function SourceChip({ source }: { source: string }) {
-  return <span className="inline-flex shrink-0 items-center rounded-full bg-surface-2 px-2 py-0.5 text-[max(11px,0.6875rem)] text-text-secondary">{source}</span>;
+  return <span className="inline-flex shrink-0 items-center rounded-full bg-surface-2 px-2 py-0.5 text-[max(11px,0.75rem)] text-text-secondary">{source}</span>;
 }
 
 export function CitedSentence({ doc, clause }: { doc: PolicyDocument; clause: PolicyClause }) {
@@ -59,7 +59,7 @@ export function PolicySection({ item, result, doc, clauses }: { item: PolicyItem
   return (
     <section aria-label="Policy" className="flex flex-col gap-4 border-t border-border pt-5">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-[0.8125rem] font-medium text-text-primary">Policy</h3>
+        <h3 className="text-[0.8125rem] font-normal text-text-primary">Policy</h3>
         <PolicyPill status={result.status} />
       </div>
       {cited.length === 0 && <p className="text-[0.8125rem] text-text-secondary">No sentence in {scopeName.toLowerCase()} v{doc.version} applies to this purchase.</p>}

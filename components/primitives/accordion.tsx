@@ -61,7 +61,7 @@ export function Accordion({ id, title, summary, defaultOpen = false, children, c
           className="flex min-h-14 w-full items-center gap-4 rounded-[1.375rem] px-6 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
         >
           <span className="min-w-0 flex-1">
-            <span className="block text-[0.9375rem] font-semibold tracking-[-0.01em] text-text-primary">{title}</span>
+            <span className="block text-[1.0625rem] font-semibold tracking-[-0.01em] text-text-primary">{title}</span>
             {summary && <span className="block truncate text-[0.8125rem] text-text-tertiary">{summary}</span>}
           </span>
           <ChevronDown size="1rem" className={cn("shrink-0 text-text-tertiary transition-transform duration-[280ms] ease-[var(--ease-out)]", open && "rotate-180")} aria-hidden />

@@ -102,12 +102,12 @@ export function EventTable({
   if (events.length === 0) return null;
   return (
     <Card className="p-0" data-testid={`category-${category}`}>
-      <h3 className="px-5 pt-5 text-[0.8125rem] font-medium text-text-primary">{CATEGORY_LABEL[category]}</h3>
+      <h3 className="px-5 pt-5 text-[0.8125rem] font-normal text-text-primary">{CATEGORY_LABEL[category]}</h3>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[45rem] text-[0.8125rem]" aria-label={`${CATEGORY_LABEL[category]} notifications`}>
           <thead>
             <tr className="border-b border-border text-[max(11px,0.75rem)] font-normal text-text-tertiary">
-              <th scope="col" className="sticky left-0 z-[1] bg-surface-1 px-5 py-2.5 text-left font-medium">
+              <th scope="col" className="sticky left-0 z-[1] bg-surface-1 px-5 py-2.5 text-left font-normal">
                 Event
               </th>
               {CHANNELS.map((c) => {
@@ -115,7 +115,7 @@ export function EventTable({
                 const onCount = editable.filter((e) => cell(e, c).checked).length;
                 const all = editable.length > 0 && onCount === editable.length;
                 return (
-                  <th key={c} scope="col" className="w-20 px-2 py-2.5 text-center font-medium">
+                  <th key={c} scope="col" className="w-20 px-2 py-2.5 text-center font-normal">
                     <span className="flex flex-col items-center gap-1.5">
                       {CHANNEL_LABEL[c]}
                       <Checkbox label={`All ${CHANNEL_LABEL[c]} in ${CATEGORY_LABEL[category]}`} hideLabel checked={all} indeterminate={onCount > 0 && !all} disabled={editable.length === 0} onChange={() => (onToggleColumn ? onToggleColumn(editable, c, !all) : editable.forEach((e) => onToggle(e, c, !all)))} />
@@ -124,7 +124,7 @@ export function EventTable({
                 );
               })}
               {required && (
-                <th scope="col" className="w-24 px-2 py-2.5 text-center font-medium">
+                <th scope="col" className="w-24 px-2 py-2.5 text-center font-normal">
                   Required
                 </th>
               )}

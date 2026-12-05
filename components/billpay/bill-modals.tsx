@@ -41,11 +41,11 @@ export function PaymentLines({ bills }: { bills: Bill[] }) {
         <table className="w-full text-[max(11px,0.75rem)]">
           <thead className="bg-surface-1">
             <tr className="text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
-              <th scope="col" className="px-3 py-2 font-medium">Invoice</th>
-              <th scope="col" className="px-3 py-2 font-medium">Pay with</th>
-              <th scope="col" className="px-3 py-2 font-medium">Pays on</th>
-              <th scope="col" className="px-3 py-2 text-right font-medium">Fee</th>
-              <th scope="col" className="px-3 py-2 text-right font-medium">Amount</th>
+              <th scope="col" className="px-3 py-2 font-normal">Invoice</th>
+              <th scope="col" className="px-3 py-2 font-normal">Pay with</th>
+              <th scope="col" className="px-3 py-2 font-normal">Pays on</th>
+              <th scope="col" className="px-3 py-2 text-right font-normal">Fee</th>
+              <th scope="col" className="px-3 py-2 text-right font-normal">Amount</th>
             </tr>
           </thead>
           <tbody>

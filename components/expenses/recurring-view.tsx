@@ -259,7 +259,7 @@ export function RecurringView() {
           {[...weeks].map(([week, list]) => (
             <section key={week} className="border-t border-border px-5 py-3" aria-label={`Week of ${formatDate(week)}`}>
               <div className="flex items-baseline justify-between">
-                <h3 className="text-[0.8125rem] font-medium text-text-tertiary">Week of {formatDate(week)}</h3>
+                <h3 className="text-[0.8125rem] font-normal text-text-tertiary">Week of {formatDate(week)}</h3>
                 <span className="text-[max(11px,0.75rem)] tabular-nums text-text-secondary" data-testid="week-total">{money(sumCents(list.map((n) => n.item.nextExpected.amount)))}</span>
               </div>
               <ul className="mt-2 flex flex-col gap-1.5 text-[0.8125rem]">

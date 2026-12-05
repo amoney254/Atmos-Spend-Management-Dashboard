@@ -50,7 +50,7 @@ export function Modal({
             <X size="1rem" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-6 py-3 text-[0.875rem] text-text-secondary">{children}</div>
+        <div className="flex-1 overflow-y-auto px-6 py-3 text-[0.8125rem] text-text-secondary">{children}</div>
         {footer && <div className="flex justify-end gap-2 px-6 pb-6 pt-4">{footer}</div>}
       </div>
     </div>

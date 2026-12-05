@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell, Search } from "lucide-react";
 import { markAllRead, markRead, useBellNotifications } from "@/lib/notifications-store";
+import { setLiveAlertsEnabled, useLiveAlertsEnabled } from "@/lib/stores/live-alerts-store";
 import { eventById } from "@/lib/config/notification-events";
 import { formatAgo } from "@/lib/format";
 import { toast } from "@/lib/stores/toast-store";
@@ -31,6 +32,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
   /** Three overlapping team avatars, with the signed-in user in front. */
   const STACK = [current, ...users.filter((u) => u.id !== current.id && u.status === "active").slice(0, 2)];
   const notifications = useBellNotifications(current.id);
+  const liveOn = useLiveAlertsEnabled();
   const total = notifications.filter((n) => !n.read).length;
   const [avatarOpen, setAvatarOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
@@ -53,7 +55,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
       >
         <Search size="0.875rem" />
         <span className="pr-6">Search</span>
-        <kbd className="rounded-full bg-surface-2 px-2 py-0.5 font-sans text-[max(11px,0.6875rem)] text-text-tertiary">⌘K</kbd>
+        <kbd className="rounded-full bg-surface-2 px-2 py-0.5 font-sans text-[max(11px,0.75rem)] text-text-tertiary">⌘K</kbd>
       </button>
       <button
         type="button"
@@ -87,7 +89,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
               <div className="flex items-center gap-3 px-3 pb-3 pt-2.5">
                 <Avatar name={me.name} size="lg" />
                 <div className="min-w-0">
-                  <p className="truncate text-[0.875rem] font-medium text-text-primary">{me.name}</p>
+                  <p className="truncate text-[0.8125rem] font-normal text-text-primary">{me.name}</p>
                   <p className="truncate text-[max(11px,0.75rem)] text-text-tertiary">{me.subtitle}</p>
                 </div>
               </div>
@@ -144,7 +146,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
             <div className="fixed inset-0 z-30" onClick={() => setBellOpen(false)} />
             <div className={cn(MENU, "w-[25rem] max-w-[calc(100vw-2rem)]")}>
               <div className="flex items-center justify-between px-4 pb-2 pt-3.5">
-                <p className="text-[0.9375rem] font-semibold tracking-[-0.01em] text-text-primary">Notifications</p>
+                <p className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-text-primary">Notifications</p>
                 <button type="button" onClick={markAllRead} disabled={total === 0} className="press rounded-full px-2.5 py-1 text-[max(11px,0.75rem)] text-text-secondary hover:bg-surface-2 hover:text-text-primary disabled:opacity-50">
                   Mark all as read
                 </button>
@@ -162,7 +164,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
                     >
                       <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", n.read ? "bg-transparent" : "bg-accent")} aria-label={n.read ? undefined : "Unread"} />
                       <span className="min-w-0">
-                        <span className="block font-medium text-text-primary">{eventById(n.eventId).label.replace(/\s*\{threshold\}/, "")}</span>
+                        <span className="block font-normal text-text-primary">{eventById(n.eventId).label.replace(/\s*\{threshold\}/, "")}</span>
                         <span className="block truncate text-[max(11px,0.75rem)] text-text-secondary">{n.fact}</span>
                         <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{formatAgo(n.at)}</span>
                       </span>
@@ -171,10 +173,16 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
                 ))}
                 {notifications.length === 0 && <li className="px-3 py-6 text-center text-[0.8125rem] text-text-tertiary">No notifications.</li>}
               </ul>
-              <div className="mt-1 border-t border-border px-4 py-2.5">
+              <div className="mt-1 flex items-center justify-between gap-3 border-t border-border px-4 py-2.5">
                 <Link href="/settings?tab=notifications" onClick={() => setBellOpen(false)} className="text-[max(11px,0.75rem)] text-text-secondary hover:text-text-primary">
                   Notification settings
                 </Link>
+                <button type="button" role="switch" aria-checked={liveOn} onClick={() => setLiveAlertsEnabled(!liveOn)} className="flex items-center gap-2 text-[max(11px,0.75rem)] text-text-secondary hover:text-text-primary">
+                  Live alerts
+                  <span className={cn("relative h-4 w-7 rounded-full transition-colors", liveOn ? "bg-text-primary" : "bg-border-strong")} aria-hidden>
+                    <span className={cn("absolute top-0.5 h-3 w-3 rounded-full bg-white transition-transform", liveOn ? "translate-x-3.5" : "translate-x-0.5")} />
+                  </span>
+                </button>
               </div>
             </div>
           </>

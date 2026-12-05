@@ -2,7 +2,7 @@ import { X } from "lucide-react";
 
 export function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }) {
   return (
-    <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-surface-1 pl-3 pr-1 text-[max(11px,0.75rem)] font-medium text-text-primary shadow-[0_0_0_1px_var(--color-border-strong)]">
+    <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-surface-1 pl-3 pr-1 text-[max(11px,0.75rem)] font-normal text-text-primary shadow-[0_0_0_1px_var(--color-border-strong)]">
       {label}
       <button
         onClick={onRemove}

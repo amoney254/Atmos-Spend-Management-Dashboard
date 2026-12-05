@@ -4,6 +4,7 @@ import { useRef } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useSlidingIndicator } from "@/hooks/use-sliding-indicator";
+import { HoverSlider, useHoverSlider } from "@/hooks/use-hover-slider";
 
 export type Segment = {
   key: string;
@@ -22,7 +23,7 @@ export function SegmentCount({ count, tone = "neutral", active }: { count: numbe
   if (tone === "alert") {
     if (count <= 0) return null;
     return (
-      <span className="inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-accent-tint px-1.5 text-[max(11px,0.6875rem)] font-medium tabular-nums text-accent-ink" aria-label={`${count} need action`}>
+      <span className="inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-accent-tint px-1.5 text-[max(11px,0.75rem)] font-normal tabular-nums text-accent-ink" aria-label={`${count} need action`}>
         {count}
       </span>
     );
@@ -58,6 +59,7 @@ export function SegmentedControl({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const { rect, animate } = useSlidingIndicator(ref, active);
+  const hover = useHoverSlider(ref);
   const height = size === "sm" ? "h-7 px-3 text-[max(11px,0.75rem)]" : "h-8 px-3.5 text-[0.8125rem]";
 
   return (
@@ -65,11 +67,14 @@ export function SegmentedControl({
       ref={ref}
       role={role}
       aria-label={ariaLabel}
+      data-segmented=""
       className={cn("relative inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-segment-track p-[0.1875rem] [scrollbar-width:none]", className)}
     >
+      <HoverSlider {...hover} className="bottom-[0.1875rem] top-[0.1875rem]" />
       {rect && (
         <span
           aria-hidden
+          data-segmented-thumb=""
           className={cn("pointer-events-none absolute bottom-[0.1875rem] left-0 top-[0.1875rem] rounded-full bg-surface-1 shadow-thumb", animate && "slide-indicator")}
           style={{ width: rect.width, transform: `translateX(${rect.x}px)` }}
         />
@@ -77,7 +82,7 @@ export function SegmentedControl({
       {segments.map((s) => {
         const isActive = s.key === active;
         const cls = cn(
-          "relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full font-medium transition-colors duration-[140ms]",
+          "relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full font-normal transition-colors duration-[140ms]",
           height,
           FOCUS,
           isActive ? "text-text-primary" : "text-text-secondary hover:text-text-primary",

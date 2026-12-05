@@ -59,7 +59,7 @@ export function StepChips({ steps }: { steps: WorkflowStep[] }) {
         <span key={i} className="flex items-center gap-2">
           {i > 0 && <ArrowRight size="0.8125rem" className="text-text-tertiary" aria-hidden />}
           <span className="flex items-center gap-1.5 rounded-full border border-border-strong bg-surface-elevated py-0.5 pl-0.5 pr-2.5 text-[max(11px,0.75rem)] text-text-primary">
-            <Avatar name={s.kind === "role" ? s.role : actorName(s.userIds[0] ?? "")} className="h-5 w-5 text-[0.5625rem]" />
+            <Avatar name={s.kind === "role" ? s.role : actorName(s.userIds[0] ?? "")} className="h-5 w-5 text-[max(11px,0.75rem)]" />
             {stepLabel(s)}
           </span>
         </span>

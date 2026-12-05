@@ -32,15 +32,15 @@ export function SettingRow({ label, hint, htmlFor, children }: { label: string; 
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
       <div className="min-w-0 flex-1">
         {htmlFor ? (
-          <label htmlFor={htmlFor} className="text-[0.875rem] text-text-primary">
+          <label htmlFor={htmlFor} className="text-[0.8125rem] text-text-primary">
             {label}
           </label>
         ) : (
-          <p className="text-[0.875rem] text-text-primary">{label}</p>
+          <p className="text-[0.8125rem] text-text-primary">{label}</p>
         )}
         {hint && <p className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">{hint}</p>}
       </div>
-      <div className="flex shrink-0 items-center text-[0.875rem] text-text-secondary">{children}</div>
+      <div className="flex shrink-0 items-center text-[0.8125rem] text-text-secondary">{children}</div>
     </div>
   );
 }
@@ -80,7 +80,7 @@ export function BillPaySettingsView() {
           <ToggleRow label="Create drafts automatically from forwarded invoices" checked={s.autoCreateDrafts} onChange={(v) => set({ autoCreateDrafts: v })} />
         </SettingsSection>
         <SettingsSection title="Payment routing" description={`Which ${BANK_NAME} virtual account pays each invoice. Set by Hotelify Group; read only.`}>
-          <ol className="flex list-decimal flex-col gap-2 pl-4 text-[0.875rem] text-text-primary marker:text-text-tertiary" aria-label="Payment routing rules">
+          <ol className="flex list-decimal flex-col gap-2 pl-4 text-[0.8125rem] text-text-primary marker:text-text-tertiary" aria-label="Payment routing rules">
             {ROUTING_RULES.map((r) => (
               <li key={r.id}>{r.text}</li>
             ))}
@@ -104,7 +104,7 @@ export function BillPaySettingsView() {
         <SettingsSection title="Approval reminders and notifications">
           <p className="text-[0.8125rem] text-text-secondary">Approval reminders, the due-soon notice and every other BillPay notification are set in one place, with company defaults by role.</p>
           <SettingRow label="Company defaults by role">
-            <Link href="/settings?tab=notifications&view=company" className="press rounded-full bg-surface-2 px-3.5 py-1.5 text-[0.8125rem] font-medium text-text-primary hover:bg-[#ebe9e5]">
+            <Link href="/settings?tab=notifications&view=company" className="press rounded-full bg-surface-2 px-3.5 py-1.5 text-[0.8125rem] font-normal text-text-primary hover:bg-[#ebe9e5]">
               Settings › Notifications › Company defaults
             </Link>
           </SettingRow>

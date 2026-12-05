@@ -93,9 +93,9 @@ function RequestReview({ request, affectedCount, onClose }: { request: VendorReq
         <table className="w-full text-[max(11px,0.75rem)]">
           <thead className="bg-surface-1">
             <tr className="text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
-              <th scope="col" className="px-3 py-2 font-medium">Field</th>
-              <th scope="col" className="px-3 py-2 font-medium">Current</th>
-              <th scope="col" className="px-3 py-2 font-medium">Requested</th>
+              <th scope="col" className="px-3 py-2 font-normal">Field</th>
+              <th scope="col" className="px-3 py-2 font-normal">Current</th>
+              <th scope="col" className="px-3 py-2 font-normal">Requested</th>
             </tr>
           </thead>
           <tbody>

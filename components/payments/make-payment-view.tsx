@@ -33,7 +33,7 @@ import type { FlexPayTerm } from "@/lib/types";
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
     <section className="flex gap-4 border-t border-border py-5 first:border-t-0 first:pt-0">
-      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[max(11px,0.75rem)] font-medium tabular-nums">{n}</span>
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[max(11px,0.75rem)] font-normal tabular-nums">{n}</span>
       <div className="min-w-0 flex-1">
         <h2 className="mb-3 text-[1.0625rem] font-semibold tracking-[-0.01em] text-text-primary">{title}</h2>
         {children}
@@ -45,8 +45,8 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 function Row({ label, value, strong }: { label: string; value: React.ReactNode; strong?: boolean }) {
   return (
     <div className={cn("flex justify-between gap-4", strong && "mt-1 border-t border-border pt-2")}>
-      <dt className={strong ? "font-medium text-text-primary" : "text-text-secondary"}>{label}</dt>
-      <dd className={cn("text-right tabular-nums text-text-primary", strong && "font-medium")}>{value}</dd>
+      <dt className={strong ? "font-normal text-text-primary" : "text-text-secondary"}>{label}</dt>
+      <dd className={cn("text-right tabular-nums text-text-primary", strong && "font-normal")}>{value}</dd>
     </div>
   );
 }

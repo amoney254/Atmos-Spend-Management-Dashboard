@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { AppShell } from "@/components/layout/app-shell";
 import { Backdrop } from "@/components/layout/backdrop";
+import { AppearanceStyles } from "@/components/layout/appearance-styles";
 import { HEAD_SCRIPT } from "@/lib/appearance";
 import { DataBoundary } from "@/components/data/data-boundary";
 
@@ -25,12 +26,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   // The inline script sets data-daypart (the viewer's time of day), the saved
-  // wallpaper and window style, and the "js" class before first paint, so CSS
+  // wallpaper, box colour and box style, and the "js" class before first paint, so CSS
   // picks one backdrop and one greeting with no flicker. suppressHydrationWarning: the script changes <html>'s attributes.
   return (
-    <html lang="en" data-theme="light" data-daypart="morning" data-wallpaper="dynamic" data-window="solid" className="antialiased" suppressHydrationWarning>
+    <html lang="en" data-theme="light" data-daypart="morning" data-wallpaper="white" data-box="grey" data-box-style="solid" className="antialiased" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
+        <AppearanceStyles />
       </head>
       <body className="text-text-primary">
         <Backdrop />

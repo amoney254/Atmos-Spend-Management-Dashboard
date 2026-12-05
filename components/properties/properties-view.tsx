@@ -91,7 +91,7 @@ export function SpendViewToggle({ view, onChange }: { view: SpendView; onChange:
           tabIndex={view === v ? 0 : -1}
           data-view={v}
           onClick={() => onChange(v)}
-          className={cn("h-5 rounded-full px-2 text-[max(11px,0.6875rem)] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30", view === v ? "bg-text-primary text-white" : "text-text-tertiary hover:text-text-secondary")}
+          className={cn("h-5 rounded-full px-2 text-[max(11px,0.75rem)] font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30", view === v ? "bg-text-primary text-white" : "text-text-tertiary hover:text-text-secondary")}
         >
           {SPEND_VIEW_LABEL[v]}
         </button>
@@ -241,7 +241,7 @@ export function PropertiesView() {
       render: (r) => <SpendCell view={view} onSwitch={toggleView} series={r.series} pace={r.pace} label={r.p.name} />,
       sortValue: (r) => (view === "mtd" ? r.pace.vsPacePct : r.series.vsTrendPct),
     },
-    { key: "cpor", header: "Cost per occupied room", info: PROPERTY_COLUMN_INFO.cpor, render: (r) => <CporCell cpor={r.cpor} budget={r.budget} pct={r.vsBudgetPct} />, sortValue: (r) => r.cpor },
+    { key: "cpor", header: "Cost per occupied room", align: "right", info: PROPERTY_COLUMN_INFO.cpor, render: (r) => <CporCell cpor={r.cpor} budget={r.budget} pct={r.vsBudgetPct} />, sortValue: (r) => r.cpor },
     { key: "attention", header: "Needs attention", info: PROPERTY_COLUMN_INFO.attention, render: (r) => <AttentionPill items={r.attention} href={`/properties/${r.p.code}?tab=${attentionTab(r.attention)}`} />, sortValue: (r) => r.attention.length },
     { key: "current", header: "Current", align: "right", info: PROPERTY_COLUMN_INFO.current, render: (r) => <CurrentCell amount={r.spendMtd} pct={r.vsPriorPct} />, sortValue: (r) => r.spendMtd },
   ];
@@ -327,7 +327,7 @@ function PropertyCards({ rows }: { rows: PropertyRow[] }) {
                 <span className="flex items-center gap-3">
                   <Avatar name={r.p.name} icon={Building2} />
                   <span className="min-w-0">
-                    <span className="block truncate text-[0.875rem] font-medium text-text-primary">{r.p.name}</span>
+                    <span className="block truncate text-[0.8125rem] font-normal text-text-primary">{r.p.name}</span>
                     <span className="block truncate text-[max(11px,0.75rem)] text-text-tertiary">
                       {r.p.city}, {r.p.state} · {r.p.brand}
                     </span>

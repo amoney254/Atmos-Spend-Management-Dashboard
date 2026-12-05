@@ -13,7 +13,8 @@ import { ColumnChart, HBar } from "./bars";
 
 export const INK = "var(--color-text-primary)";
 export const ORANGE = "var(--color-accent)";
-export const LAVENDER = "var(--color-lavender)";
+// Scheduled / projected now draws in quiet grey, so the accent is the only colour.
+export const LAVENDER = "var(--color-series-stone)";
 export const GREEN = "var(--color-positive)";
 export const TRACK = "var(--color-track)";
 
@@ -22,7 +23,7 @@ export const TRACK = "var(--color-track)";
 /** Dot + label legend, for the top-right of a card. */
 export function Legend({ items, className, onPhoto = false }: { items: { label: string; color: string }[]; className?: string; onPhoto?: boolean }) {
   return (
-    <ul className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-[max(11px,0.75rem)]", onPhoto ? "text-white/85" : "text-text-secondary", className)}>
+    <ul className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-[max(11px,0.75rem)]", "text-text-secondary", className)}>
       {items.map((i) => (
         <li key={i.label} className="flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: i.color }} aria-hidden />
@@ -117,9 +118,9 @@ export function ChartTooltip({ index, count, tooltip, centerPct }: { index: numb
     >
       <p className="flex items-center gap-2 text-[max(11px,0.75rem)] text-text-secondary">
         {tooltip.title}
-        {tooltip.tag && <span className="rounded-full bg-surface-2 px-1.5 text-[max(11px,0.6875rem)] text-text-secondary">{tooltip.tag}</span>}
+        {tooltip.tag && <span className="rounded-full bg-surface-2 px-1.5 text-[max(11px,0.75rem)] text-text-secondary">{tooltip.tag}</span>}
       </p>
-      <p className="mt-0.5 text-[1.0625rem] font-medium tabular-nums tracking-[-0.01em] text-text-primary">{tooltip.amount}</p>
+      <p className="mt-0.5 text-[1.0625rem] font-semibold tabular-nums tracking-[-0.01em] text-text-primary">{tooltip.amount}</p>
       {tooltip.fact && <p className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">{tooltip.fact}</p>}
       {tooltip.facts?.map((f) => (
         <p key={f} className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">
@@ -158,7 +159,7 @@ export function DotGrid({ groups, rows = 6, unitNote, ariaLabel, className }: { 
                 ))}
               </div>
               <div>
-                <p className="text-[0.875rem] font-medium tabular-nums text-text-primary">{g.amount}</p>
+                <p className="text-[0.8125rem] font-normal tabular-nums text-text-primary">{g.amount}</p>
                 <p className="text-[max(11px,0.75rem)] text-text-tertiary">{g.label}</p>
               </div>
             </div>
@@ -226,7 +227,7 @@ export function Lollipop({
       <div role="img" aria-label={ariaLabel} className="relative" style={{ height: rem(height) }}>
         {reference !== undefined && (
           <div className="absolute inset-x-0 border-t border-dashed border-text-tertiary/60" style={{ top: rem(y(reference)) }}>
-            {referenceLabel && <span className="absolute -top-[1.125rem] left-0 bg-surface-1 pr-1.5 text-[max(11px,0.6875rem)] text-text-tertiary">{referenceLabel}</span>}
+            {referenceLabel && <span className="absolute -top-[1.125rem] left-0 bg-surface-1 pr-1.5 text-[max(11px,0.75rem)] text-text-tertiary">{referenceLabel}</span>}
           </div>
         )}
         <div className="absolute inset-0 flex items-end justify-between px-1">
@@ -245,7 +246,7 @@ export function Lollipop({
                 <span className="stem-in absolute bottom-0 w-[0.0938rem]" style={{ height: rem(height - y(p.value)), backgroundColor: color, ["--i" as string]: i }} />
                 <span className="head-in absolute h-2 w-2 rounded-full" style={{ bottom: rem(height - y(p.value) - 4), backgroundColor: color, ["--i" as string]: i }} />
                 {isSel && (
-                  <span className="absolute z-10 -translate-y-full whitespace-nowrap rounded-full bg-text-primary px-2 py-0.5 text-[max(11px,0.6875rem)] font-medium tabular-nums text-white" style={{ bottom: height - y(p.value) + 10 }}>
+                  <span className="absolute z-10 -translate-y-full whitespace-nowrap rounded-full bg-text-primary px-2 py-0.5 text-[max(11px,0.75rem)] font-normal tabular-nums text-white" style={{ bottom: height - y(p.value) + 10 }}>
                     {p.value} {unit}
                   </span>
                 )}
@@ -254,7 +255,7 @@ export function Lollipop({
           })}
         </div>
       </div>
-      <div className="mt-2 flex justify-between px-1 text-[max(11px,0.6875rem)] text-text-tertiary">
+      <div className="mt-2 flex justify-between px-1 text-[max(11px,0.75rem)] text-text-tertiary">
         <span>{points[0]?.label}</span>
         <span>{points[points.length - 1]?.label}</span>
       </div>

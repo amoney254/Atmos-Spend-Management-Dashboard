@@ -32,7 +32,7 @@ export function PropertyScopePill() {
         aria-expanded={open}
         aria-label={`Property scope: ${label}`}
         onClick={() => setOpen((o) => !o)}
-        className="press flex h-8 items-center gap-1.5 rounded-full bg-surface-1 pl-3.5 pr-3 text-[0.8125rem] font-medium text-text-primary shadow-[0_0_0_1px_var(--color-border)] hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
+        className="press flex h-8 items-center gap-1.5 rounded-full bg-surface-1 pl-3.5 pr-3 text-[0.8125rem] font-normal text-text-primary shadow-[0_0_0_1px_var(--color-border)] hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
       >
         {label}
         <ChevronDown size="0.75rem" className={cn("text-text-tertiary transition-transform", open && "rotate-180")} />
