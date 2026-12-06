@@ -9,8 +9,6 @@ import {
   DEFAULT_WALLPAPER,
   applyAppearance,
   isTheme,
-  toBox,
-  toWallpaper,
   type AppearanceChoice,
   type BoxStyle,
   type ThemeChoice,
@@ -34,9 +32,9 @@ function read(): Appearance {
   }
   state = {
     theme: isTheme(a.theme) ? a.theme : DEFAULT_THEME,
-    wallpaper: toWallpaper(a.wallpaper),
-    box: toBox(a.box),
-    boxStyle: a.boxStyle === "glass" ? "glass" : DEFAULT_BOX_STYLE,
+    wallpaper: DEFAULT_WALLPAPER,
+    box: DEFAULT_BOX,
+    boxStyle: DEFAULT_BOX_STYLE,
   };
   watchSystemTheme();
   return state;

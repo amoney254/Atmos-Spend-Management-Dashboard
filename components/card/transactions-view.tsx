@@ -1,5 +1,8 @@
 "use client";
 
+import { LAUNCH_FEATURES } from "@/lib/launch-scope";
+
+import { AllSpendThisMonth } from "@/components/overview/all-spend";
 import { CommentsThread } from "@/components/shared/comments-thread";
 import { PhotoLegend, PhotoTile } from "@/components/primitives/photo-tile";
 
@@ -390,7 +393,7 @@ export function TxnDrawer({
               </label>
             )}
           </div>
-          {followUp && (
+          {LAUNCH_FEATURES.agents && followUp && (
             <section aria-label="ΛTMOS receipt follow-up">
               <p className="mb-2 text-[max(11px,0.75rem)] text-text-secondary">{followUp.status === "received" ? "ΛTMOS collected the receipt" : "ΛTMOS is on it"}</p>
               <AgentTimeline followUp={followUp} />
@@ -678,6 +681,8 @@ export function TransactionsView({
           )}
         </PhotoTile>
       )}
+
+      {!locked && <AllSpendThisMonth />}
 
       <PageTabs
         tabs={TABS.map((tb) => ({

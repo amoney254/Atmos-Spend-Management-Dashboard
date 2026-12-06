@@ -1,5 +1,7 @@
 "use client";
 
+import { isLaunchHref } from "@/lib/launch-scope";
+
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -155,7 +157,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
                 {notifications.map((n) => (
                   <li key={n.id} data-testid="bell-row" data-event={n.eventId}>
                     <Link
-                      href={n.href}
+                      href={isLaunchHref(n.href) ? n.href : "/overview"}
                       onClick={() => {
                         markRead(n.id);
                         setBellOpen(false);

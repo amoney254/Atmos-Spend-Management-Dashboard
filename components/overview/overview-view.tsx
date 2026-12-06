@@ -1,13 +1,12 @@
 "use client";
 
+import { isLaunchHref } from "@/lib/launch-scope";
+
 import { NeedsYouCard } from "./needs-you";
 
 import { Accordion } from "@/components/primitives/accordion";
 
-import { AllSpendInsights, AllSpendThisMonth } from "./all-spend";
-import { SpendContainer } from "./spend-container";
-import { MonthRecapCard } from "@/components/shared/month-recap";
-import { BillingCycle, CardMotionSwitch, ObsidianCard, useCardMotion } from "./obsidian-card";
+import { BillingCycle, ObsidianCard } from "./obsidian-card";
 
 
 import { useMemo } from "react";
@@ -18,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { TODAY } from "@/lib/seed/now";
 import { addDays, diffDays, parseISODate } from "@/lib/dates";
 import { formatCurrency, formatDate, formatAgo, formatMonth, money, plural } from "@/lib/format";
-import { dateRangeFor, isDateRangeKey, type DateRangeKey } from "@/lib/date-range";
+import { dateRangeFor, type DateRangeKey } from "@/lib/date-range";
 import { PROPERTIES, propertyByCode } from "@/lib/data/properties";
 import { useCurrentUser } from "@/components/data/viewer-context";
 import { cashOutSeries, daysUntil, lastMonday, waitingOnYou, weeklyPaidOut } from "@/lib/data/overview";
@@ -32,8 +31,6 @@ import { useBellNotifications } from "@/lib/notifications-store";
 import { eventById } from "@/lib/config/notification-events";
 import { usePropertyRows, totalOf, useSpendInputs } from "@/components/properties/use-property-data";
 import { usePropertyScope, PropertyScopePill } from "@/components/shared/property-scope-pill";
-import { DateRangePill } from "@/components/shared/date-range-pill";
-import { useQueryParams } from "@/hooks/use-query-state";
 import { useSimulatedLoading } from "@/hooks/use-simulated-loading";
 import { PageHeader, todayEyebrow } from "@/components/shared/page-header";
 import { Card, CardLabel, CardTitle } from "@/components/primitives/card";
@@ -50,8 +47,6 @@ const compact = (v: number) => formatCurrency(v, { compact: true }).replace(/K$/
 export function OverviewView() {
   const loading = useSimulatedLoading();
   const { scope } = usePropertyScope();
-  const { get, set } = useQueryParams();
-  const rangeKey: DateRangeKey = isDateRangeKey(get("range")) ? (get("range") as DateRangeKey) : "mtd";
   const property = scope ? propertyByCode(scope) : null;
 
   return (
@@ -63,7 +58,6 @@ export function OverviewView() {
         right={
           <>
             <PropertyScopePill />
-            <DateRangePill value={rangeKey} onChange={(v) => set({ range: v === "mtd" ? null : v })} />
           </>
         }
       />
@@ -74,13 +68,14 @@ export function OverviewView() {
           <CardBalanceHero />
           <NeedsYou loading={loading} className="lg:col-span-5" />
         </div>
-        <CashOutByWeek loading={loading} className="lg:col-span-8" />
-        <StatementDue loading={loading} className="lg:col-span-4" />
-        <AllSpendThisMonth className="lg:col-span-4" />
-        <AllSpendInsights className="lg:col-span-8" />
-        <MonthRecapCard scope={scope} className="lg:col-span-12" />
-        <SpendContainer className="lg:col-span-12" />
-        <PropertiesStrip loading={loading} className="lg:col-span-12" />
+        <Card className="lg:col-span-12">
+          <CardTitle>Shortcuts</CardTitle>
+          <div className="mt-4 flex flex-wrap gap-3">
+            {[['/expenses?tab=missing', 'Add missing receipts'], ['/expenses', 'Review expenses'], ['/billpay/approvals', 'Review vendor bills'], ['/card/transactions', 'Transactions & trends']].map(([href, label]) => (
+              <Link key={href} href={href} className="press rounded-full bg-surface-2 px-4 py-2 text-[0.8125rem] text-text-primary hover:underline">{label}</Link>
+            ))}
+          </div>
+        </Card>
         <SinceLastMonday loading={loading} className="lg:col-span-12" />
       </div>
     </div>
@@ -113,14 +108,12 @@ function CardBalanceHero() {
   const card = useCardBalance();
   const autopay = useAutopay();
   const { scope } = usePropertyScope();
-  const [motion, setMotion] = useCardMotion();
   const property = scope ? propertyByCode(scope) : undefined;
   return (
     <section data-card="" aria-label="Card Balance" className="first-row-tile info-surface relative flex flex-col rounded-[1.375rem] bg-surface-1 p-6 shadow-card lg:col-span-7">
       <div className="flex items-center justify-between gap-3">
         <p className="text-[0.8125rem] font-normal text-text-secondary">Card Balance</p>
         <div className="flex items-center gap-3">
-          <CardMotionSwitch on={motion} onChange={setMotion} />
           <Link href="/card/statements" aria-label="Open card statements" className="-my-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-2 text-text-primary hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
             <ArrowUpRight size="0.9375rem" strokeWidth={2} />
           </Link>
@@ -128,7 +121,7 @@ function CardBalanceHero() {
       </div>
 
       <div className="mt-4 flex flex-1 flex-wrap items-center gap-x-8 gap-y-5">
-        <ObsidianCard motion={motion} holder={property ? property.name : "Hotelify Group"} detail={property ? `${property.city}, ${property.state}` : `${PROPERTIES.length} properties`} />
+        <ObsidianCard motion={false} holder={property ? property.name : "Hotelify Group"} detail={property ? `${property.city}, ${property.state}` : `${PROPERTIES.length} properties`} />
         <div className="min-w-[14rem] flex-1">
           <Figure value={compact(b.balance)} size="hero" />
           <p className="mt-3 text-[0.8125rem] tabular-nums text-text-secondary">
@@ -141,7 +134,7 @@ function CardBalanceHero() {
           <UsageBar className="mt-3" used={b.balance} limit={b.limit} ariaLabel={b.scoped ? "Card sub-limit used" : "Card limit used"} />
           <div className="mt-5 flex flex-wrap gap-2">
             <Link href="/payments/new" className="press inline-flex h-9 items-center rounded-full bg-text-primary px-4 text-[0.8125rem] font-normal text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
-              Make a payment
+              Repay card
             </Link>
             <Link href="/card/cards" className="press inline-flex h-9 items-center rounded-full bg-surface-2 px-4 text-[0.8125rem] text-text-primary hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
               View cards
@@ -169,7 +162,7 @@ export function useSpendInScope() {
 
 // ---------- Row 2 ----------
 
-function CashOutByWeek({ loading, className }: { loading: boolean; className?: string }) {
+export function DeferredCashOutByWeek({ loading, className }: { loading: boolean; className?: string }) {
   const bills = useBills();
   const loans = useLoans();
   const ledger = useLedger();
@@ -221,7 +214,7 @@ function CashOutByWeek({ loading, className }: { loading: boolean; className?: s
   );
 }
 
-function StatementDue({ loading, className }: { loading: boolean; className?: string }) {
+export function DeferredStatementDue({ loading, className }: { loading: boolean; className?: string }) {
   const card = useCardBalance();
   const autopay = useAutopay();
   const { scope } = usePropertyScope();
@@ -326,7 +319,7 @@ function SinceLastMonday({ loading, className }: { loading: boolean; className?:
             <li key={n.id} className="relative flex gap-3 pb-4 last:pb-0">
               {i < arr.length - 1 && <span className="absolute left-[0.1875rem] top-3 h-full w-px bg-border" aria-hidden />}
               <span className="relative mt-1.5 h-[0.4375rem] w-[0.4375rem] shrink-0 rounded-full" style={{ backgroundColor: DOT_FOR_EVENT[n.eventId] ?? ORANGE }} aria-hidden />
-              <Link href={n.href} className="min-w-0 flex-1 rounded-md hover:opacity-80">
+              <Link href={isLaunchHref(n.href) ? n.href : "/overview"} className="min-w-0 flex-1 rounded-md hover:opacity-80">
                 <span className="block truncate text-[0.8125rem] text-text-primary">{eventById(n.eventId).label.replace(/\s*\{threshold\}/, "")}</span>
                 <span className="block truncate text-[max(11px,0.75rem)] text-text-tertiary">
                   {n.fact} · {formatAgo(n.at)}
@@ -362,7 +355,7 @@ export function useSpendBySourceInRange(rangeKey: DateRangeKey) {
 
 type StripRow = { code: string; name: string; city: string; mtd: number; cpor: number; used: number; limit: number };
 
-function PropertiesStrip({ loading, className }: { loading: boolean; className?: string }) {
+export function DeferredPropertiesStrip({ loading, className }: { loading: boolean; className?: string }) {
   const router = useRouter();
   const s = useSpendInScope();
   const card = useCardBalance();

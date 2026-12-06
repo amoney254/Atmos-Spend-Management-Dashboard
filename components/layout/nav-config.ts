@@ -1,4 +1,5 @@
-import { ArrowLeftRight, BookOpen, Building2, CreditCard, FileText, Gauge, LayoutGrid, Receipt, Settings, Bot, Users, type LucideIcon } from "lucide-react";
+import { isLaunchHref } from "@/lib/launch-scope";
+import { ArrowLeftRight, BookOpen, Building2, CreditCard, FileText, Gauge, LayoutGrid, Receipt, Settings, Users, type LucideIcon } from "lucide-react";
 
 /** Keys for the live counts shown on sub-page segments (see lib/data/nav-badges.ts). */
 export type NavBadgeKey = "billsForApproval" | "vendorsForApproval" | "failedPayments" | "billDrafts" | "recurringBills" | "vendors";
@@ -25,7 +26,7 @@ export type NavSection = {
 export const HOME_HREF = "/overview";
 
 /** Level 1, in order: the pill nav. */
-export const NAV_SECTIONS: NavSection[] = [
+const ALL_SECTIONS: NavSection[] = [
   {
     id: "overview",
     label: "Overview",
@@ -122,6 +123,10 @@ export const NAV_SECTIONS: NavSection[] = [
   },
 ];
 
+export const NAV_SECTIONS: NavSection[] = ALL_SECTIONS
+  .filter((section) => isLaunchHref(section.href))
+  .map((section) => ({ ...section, items: section.items.filter((item) => isLaunchHref(item.href)) }));
+
 /** Level-1 sections that sit under "More" in the pill nav, so the top bar shows five. */
 export const PILL_MORE_IDS: string[] = ["accounting", "credit", "properties"];
 
@@ -140,7 +145,7 @@ export function splitSegments(section: NavSection): { visible: NavItem[]; more: 
 /** Pages reached from the account menu rather than the pill nav. */
 export const ACCOUNT_NAV: { label: string; href: string; icon: LucideIcon }[] = [
   { label: "Team", href: "/team", icon: Users },
-  { label: "Agents", href: "/agents", icon: Bot },
+
   { label: "Settings", href: "/settings", icon: Settings },
 ];
 
@@ -155,6 +160,7 @@ const DETAIL_PARENTS: { prefix: string; href: string }[] = [{ prefix: "/billpay/
 
 /** Resolves which section and sub-page a pathname belongs to. */
 export function matchNav(pathname: string): { sectionId: string | null; href: string | null } {
+  if (!isLaunchHref(pathname)) return { sectionId: null, href: null };
   const path = pathname.replace(/\/$/, "") || "/";
   for (const a of ACCOUNT_NAV) if (path === a.href || path.startsWith(`${a.href}/`)) return { sectionId: null, href: a.href };
 

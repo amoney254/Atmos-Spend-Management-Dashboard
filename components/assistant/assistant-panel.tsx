@@ -1,5 +1,7 @@
 "use client";
 
+import { isLaunchHref } from "@/lib/launch-scope";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUp, X } from "lucide-react";
@@ -70,7 +72,8 @@ export function AssistantPanel() {
     setTyping(true);
     // A short pause so the reply reads like a reply.
     setTimeout(() => {
-      const a = answer(q, ctx);
+      const result = answer(q, ctx);
+      const a = { ...result, links: result.links?.filter((link) => isLaunchHref(link.href)) };
       setMessages((m) => [...m, { id: nextId.current++, from: "atmos", text: a.text, answer: a }]);
       setTyping(false);
     }, 550);
@@ -98,7 +101,7 @@ export function AssistantPanel() {
             <div className="flex items-center gap-2">
               <div>
                 <h2 className="text-[1.0625rem] font-semibold text-text-primary">Ask ΛTMOS</h2>
-                <p className="text-[max(11px,0.75rem)] text-text-tertiary">Answers from your dashboard's numbers</p>
+                <p className="text-[max(11px,0.75rem)] text-text-tertiary">Demo assistant · local rules, no AI service</p>
               </div>
             </div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-full text-text-secondary hover:bg-surface-2">

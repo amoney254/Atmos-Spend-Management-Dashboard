@@ -3,8 +3,8 @@
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card, CardTitle } from "@/components/primitives/card";
-import { DEFAULT_BOX, DEFAULT_BOX_STYLE, DEFAULT_THEME, DEFAULT_WALLPAPER, TONES, resolveDark, type BoxStyle, type ThemeChoice, type Tone } from "@/lib/appearance";
-import { resetAppearance, setBox, setBoxStyle, setTheme, setWallpaper, useAppearance } from "@/lib/stores/appearance-store";
+import { DEFAULT_THEME, type ThemeChoice } from "@/lib/appearance";
+import { resetAppearance, setTheme, useAppearance } from "@/lib/stores/appearance-store";
 
 /** A choice drawn as a small picture with a label underneath. */
 function Choice({ selected, onClick, label, isDefault, children }: { selected: boolean; onClick: () => void; label: string; isDefault?: boolean; children: React.ReactNode }) {
@@ -57,22 +57,10 @@ const MODES: { key: ThemeChoice; label: string }[] = [
   { key: "dark", label: "Dark" },
   { key: "auto", label: "Match computer" },
 ];
-const STYLES: { key: BoxStyle; label: string }[] = [
-  { key: "solid", label: "Solid" },
-  { key: "glass", label: "Liquid glass" },
-];
-
 /** Settings › Appearance: mode, wallpaper, boxes and box style, saved in this browser. */
 export function AppearancePanel() {
   const a = useAppearance();
-  const dark = resolveDark(a.theme);
-  const shade = (t: Tone) => {
-    const x = TONES.find((o) => o.id === t) ?? TONES[0];
-    return dark ? x.dark : x.box;
-  };
-  // Night versions: in dark mode the wallpapers are deep greys and black.
-  const page = (t: Tone) => (dark ? ({ white: "#121214", grey: "#1A1A1C", black: "#000000" } as const)[t] : (TONES.find((o) => o.id === t) ?? TONES[0]).light);
-  const changed = a.theme !== DEFAULT_THEME || a.wallpaper !== DEFAULT_WALLPAPER || a.box !== DEFAULT_BOX || a.boxStyle !== DEFAULT_BOX_STYLE;
+  const changed = a.theme !== DEFAULT_THEME;
 
   return (
     <div className="flex flex-col gap-4">
@@ -104,35 +92,6 @@ export function AppearancePanel() {
         ))}
       </Row>
 
-      <Row title="Wallpaper" label="Wallpaper">
-        {TONES.map((t) => (
-          <Choice key={t.id} selected={a.wallpaper === t.id} onClick={() => setWallpaper(t.id)} label={t.label} isDefault={t.id === DEFAULT_WALLPAPER}>
-            <span className="block h-full" style={{ background: page(t.id) }} />
-          </Choice>
-        ))}
-      </Row>
-
-      <Row title="Boxes" label="Box colour">
-        {TONES.map((t) => (
-          <Choice key={t.id} selected={a.box === t.id} onClick={() => setBox(t.id)} label={t.label} isDefault={t.id === DEFAULT_BOX}>
-            <Mini page={page(a.wallpaper)} box={t.id === "black" ? (dark ? "#0E0E10" : "#161618") : shade(t.id)} />
-          </Choice>
-        ))}
-      </Row>
-
-      <Row title="Box style" label="Box style">
-        {STYLES.map((s) => (
-          <Choice key={s.key} selected={a.boxStyle === s.key} onClick={() => setBoxStyle(s.key)} label={s.label} isDefault={s.key === DEFAULT_BOX_STYLE}>
-            {s.key === "glass" ? (
-              <span className="relative block h-full" style={{ background: "linear-gradient(135deg, #d9d7d2 0%, #8e8c88 100%)" }}>
-                <Mini page="transparent" box="" glass />
-              </span>
-            ) : (
-              <Mini page={page(a.wallpaper)} box={a.box === "black" ? (dark ? "#0E0E10" : "#161618") : shade(a.box)} />
-            )}
-          </Choice>
-        ))}
-      </Row>
     </div>
   );
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { LAUNCH_FEATURES } from "@/lib/launch-scope";
+
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -60,7 +62,7 @@ export function NeedsYouCard({ items, loading, className }: { items: WaitingItem
   const followUps = useFollowUps();
   const { scope } = usePropertyScope();
   const scoped = followUps.filter((f) => !scope || f.subject.propertyCode === scope);
-  const waiting = scoped.filter((f) => f.status === "waiting").sort((a, b) => (b.events.at(-1)?.at ?? "").localeCompare(a.events.at(-1)?.at ?? ""));
+  const waiting = (LAUNCH_FEATURES.agents ? scoped : []).filter((f) => f.status === "waiting").sort((a, b) => (b.events.at(-1)?.at ?? "").localeCompare(a.events.at(-1)?.at ?? ""));
   const stats = receiptAgentStats(scoped, TODAY.slice(0, 7));
   const total = items.reduce((s, i) => s + i.count, 0);
   // Before the first measurement (and in tests), show everything.
@@ -93,7 +95,7 @@ export function NeedsYouCard({ items, loading, className }: { items: WaitingItem
             )}
           </>
         )}
-        <section aria-label="Receipts being collected" className="mt-auto shrink-0 border-t border-border pt-3">
+        {LAUNCH_FEATURES.agents && <section aria-label="Receipts being collected" className="mt-auto shrink-0 border-t border-border pt-3">
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-[0.8125rem] font-semibold text-text-primary">Receipts being collected</h3>
           </div>
@@ -118,7 +120,7 @@ export function NeedsYouCard({ items, loading, className }: { items: WaitingItem
           <Link href="/agents" className="flex items-center text-[0.8125rem] font-normal text-text-primary hover:underline" style={{ height: `${VIEW_ALL}rem` }}>
             View all
           </Link>
-        </section>
+        </section>}
       </div>
       <Drawer open={allOpen} onClose={() => setAllOpen(false)} title="Attention needed" subtitle={plural(total, "item")}>
         <ul className="flex flex-col">

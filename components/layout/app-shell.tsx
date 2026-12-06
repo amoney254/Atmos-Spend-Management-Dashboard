@@ -1,5 +1,6 @@
 "use client";
 
+import { DATA_SOURCE } from "@/lib/env";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { TopNav } from "./top-nav";
@@ -58,6 +59,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <TopNav onOpenPalette={() => setPaletteOpen(true)} mobileNavOpen={sheetOpen} onToggleMobileNav={() => setSheetOpen((o) => !o)} />
         <SubNav />
         <main id="main" className="px-4 pb-24 pt-[var(--main-pt)] sm:px-6 lg:px-8">
+          <p role="note" className="my-4 rounded-xl bg-surface-2 px-4 py-3 text-[0.8125rem] text-text-secondary">
+            {DATA_SOURCE === "seed" ? "Demo workspace · sample data. " : "Launch preview · some features still use demo data. "}
+            Payments, bank connections and autopay are simulations; no money moves. Chat uses local rules, not an AI service.
+            Coding, draft submission, policy edits and most settings save locally only.
+          </p>
           <RouteMotion key={pathname} className="route-enter min-w-0">
             <Suspense fallback={null}>
               <ScopeUrlSync validCodes={validCodes} />

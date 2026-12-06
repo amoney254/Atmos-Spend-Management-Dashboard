@@ -1,5 +1,7 @@
 "use client";
 
+import { LAUNCH_FEATURES } from "@/lib/launch-scope";
+
 import { Lock } from "lucide-react";
 import { Card } from "@/components/primitives/card";
 import { Tooltip } from "@/components/primitives/tooltip";
@@ -31,7 +33,7 @@ export function PaymentSummary({ bill, method, payDate }: { bill: Bill; method: 
     [quote ? "ΛTMOS pays the vendor" : `Sent by ${paymentLabel({ method, rail: bill.payment.rail })}`, formatDateLong(payDate)],
     ["Vendor receives", formatDateLong(arrival)],
     ["Invoice amount", money(bill.total)],
-    ["FlexPay fee", money(quote?.fee ?? 0)],
+    ...(quote ? [["FlexPay fee", money(quote.fee)] as [string, string]] : []),
   ];
   return (
     <div className="rounded-[1rem] bg-surface-2 p-4">
@@ -104,10 +106,10 @@ export function PayWithCard({
   const group = groupOf(current);
   const rail = railOf(current);
   const flexAvailability = flexPayAvailability(bill, vendor ?? null, available, ownOutstanding, propertyRooms);
-  const groups = editable ? PAY_GROUPS : PAY_GROUPS.filter((g) => g.id === group);
+  const groups = (editable ? PAY_GROUPS : PAY_GROUPS.filter((g) => g.id === group)).filter((g) => LAUNCH_FEATURES.flexPay || g.id !== "flexpay");
 
   function pickGroup(id: PayGroup) {
-    if (id === group) return;
+    if (id === group || (!LAUNCH_FEATURES.flexPay && id === "flexpay")) return;
     if (id === "flexpay") onChange("flexpay30", payDate);
     else onChange("ach", payDate, PAY_GROUPS.find((g) => g.id === id)!.rails![0]);
   }
@@ -115,6 +117,7 @@ export function PayWithCard({
   return (
     <Card className="p-5">
       <h2 className="mb-4 text-[1.0625rem] font-semibold tracking-[-0.01em] text-text-primary">Pay with</h2>
+      {!LAUNCH_FEATURES.flexPay && group === "flexpay" && <p className="mb-3 text-[0.8125rem] text-text-secondary">Historical FlexPay record. New financing is unavailable at launch.</p>}
       <fieldset className="flex flex-col gap-2" disabled={!editable}>
         <legend className="sr-only">Pay with</legend>
         {groups.map((g) => {

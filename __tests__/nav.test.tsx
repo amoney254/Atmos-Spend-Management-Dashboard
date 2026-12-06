@@ -3,7 +3,7 @@ import "./test-utils";
 import { describe, expect, it, beforeEach } from "vitest";
 import { render, screen, within, cleanup, fireEvent } from "@testing-library/react";
 import { navState, routerMock } from "./test-utils";
-import { ALL_PAGES, HOME_HREF, NAV_SECTIONS, matchNav, splitSegments } from "@/components/layout/nav-config";
+import { ALL_PAGES, HOME_HREF, NAV_SECTIONS, PILL_MORE_IDS, matchNav, splitSegments } from "@/components/layout/nav-config";
 import { PillNav, TopNav } from "@/components/layout/top-nav";
 import { SubNav } from "@/components/layout/sub-nav";
 import { MenuSheet } from "@/components/layout/menu-sheet";
@@ -27,18 +27,18 @@ describe("top navigation", () => {
     navState.search = "";
   });
 
-  it("lists the eight sections in order, with Team and Settings in the account menu", () => {
-    expect(NAV_SECTIONS.map((s) => s.label)).toEqual(["Overview", "Card", "Expenses", "BillPay", "Payments", "Accounting", "Credit", "Properties"]);
+  it("lists launch sections in order, with Team and Settings in the account menu", () => {
+    expect(NAV_SECTIONS.map((s) => s.label)).toEqual(["Overview", "Card", "Expenses", "BillPay", "Payments", "Accounting"]);
     navState.pathname = "/card/transactions";
     render(<TopNav onOpenPalette={() => {}} mobileNavOpen={false} onToggleMobileNav={() => {}} />);
-    expect(sections().getAllByRole("link").map((l) => l.textContent)).toEqual(NAV_SECTIONS.map((s) => s.label));
+    expect(sections().getAllByRole("link").map((l) => l.textContent)).toEqual(NAV_SECTIONS.filter((s) => !PILL_MORE_IDS.includes(s.id)).map((s) => s.label));
     fireEvent.click(screen.getByRole("button", { name: /Amanda Yeung/ }));
     const menu = within(screen.getByRole("menu"));
     expect(menu.getByRole("menuitem", { name: "Team" })).toHaveAttribute("href", "/team");
     expect(menu.getByRole("menuitem", { name: "Settings" })).toHaveAttribute("href", "/settings");
   });
 
-  it.each(NAV_SECTIONS.map((s) => [s.id, s.items[s.items.length - 1].href]))("sets aria-current on the active section %s", (id, href) => {
+  it.each(NAV_SECTIONS.filter((s) => !PILL_MORE_IDS.includes(s.id)).map((s) => [s.id, s.items[s.items.length - 1].href]))("sets aria-current on the active section %s", (id, href) => {
     navState.pathname = href;
     render(<PillNav />);
     const current = sections().getAllByRole("link").filter((l) => l.getAttribute("aria-current") === "page");
@@ -46,13 +46,11 @@ describe("top navigation", () => {
     expect(current[0]).toHaveTextContent(NAV_SECTIONS.find((s) => s.id === id)!.label);
   });
 
-  it("makes Properties active on /properties/NYC-MID", () => {
+  it("does not expose deferred property navigation", () => {
     navState.pathname = "/properties/NYC-MID";
     render(<PillNav />);
-    const link = sections().getByRole("link", { name: "Properties" });
-    expect(link).toHaveAttribute("aria-current", "page");
-    expect(link).toHaveAttribute("href", "/properties");
-    expect(matchNav("/properties").href).toBe("/properties");
+    expect(sections().queryByRole("link", { name: "Properties" })).toBeNull();
+    expect(matchNav("/properties/NYC-MID")).toEqual({ sectionId: null, href: null });
   });
 
   it("lands on the Overview: / redirects there and Overview is active", async () => {
@@ -90,13 +88,14 @@ describe("section sub-pages", () => {
   it("puts Approval Workflows, Roles and Permissions and BillPay Settings under BillPay's More", () => {
     const billpay = NAV_SECTIONS.find((s) => s.id === "billpay")!;
     const { visible, more } = splitSegments(billpay);
-    expect(more.map((i) => i.label)).toEqual(["Approval Workflows", "Roles and Permissions", "BillPay Settings"]);
-    expect(visible).toHaveLength(6);
+    expect(more.map((i) => i.label)).toEqual(["Vendors for Approval", "Approval Workflows", "Roles and Permissions", "BillPay Settings"]);
+    expect(visible).toHaveLength(5);
     navState.pathname = "/billpay/approvals";
     render(<SubNav />);
     fireEvent.click(screen.getByRole("button", { name: /More/ }));
     const menu = within(screen.getByRole("menu"));
-    expect(menu.getAllByRole("menuitem").map((l) => [l.textContent, l.getAttribute("href")])).toEqual([
+    expect(menu.getAllByRole("menuitem").map((l) => [l.textContent?.replace(/\d+$/, ""), l.getAttribute("href")])).toEqual([
+      ["Vendors for Approval", "/billpay/vendors/approvals"],
       ["Approval Workflows", "/billpay/workflows"],
       ["Roles and Permissions", "/billpay/roles"],
       ["BillPay Settings", "/billpay/settings"],
@@ -156,7 +155,7 @@ describe("routes", () => {
     expect(matchNav("/billpay/vendors/approvals").href).toBe("/billpay/vendors/approvals");
     expect(matchNav("/card/cards/C-01").href).toBe("/card/cards");
     expect(matchNav("/expenses/E-1001").href).toBe("/expenses");
-    expect(matchNav("/credit/flexpay/FP-1001").href).toBe("/credit/flexpay");
+    expect(matchNav("/credit/flexpay/FP-1001").href).toBeNull();
     expect(matchNav("/team")).toEqual({ sectionId: null, href: "/team" });
   });
 });

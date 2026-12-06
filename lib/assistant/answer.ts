@@ -191,7 +191,7 @@ export function answer(raw: string, ctx: AssistantContext): AssistantAnswer {
     return {
       text: `${propertyName(top[0][0])} spent the most ${period.label}${dept ? ` on ${DEPARTMENT_LABEL[dept]}` : ""}, at ${short(top[0][1])}. The top five:`,
       bullets: top.map(([code, amt], i) => `${i + 1}. ${propertyName(code)}: ${short(amt)}`),
-      links: [{ label: `Open ${propertyName(top[0][0])}`, href: `/properties/${top[0][0]}` }],
+      links: [{ label: `Open ${propertyName(top[0][0])}`, href: `/card/transactions?property=${top[0][0]}` }],
     };
   }
 
@@ -203,7 +203,7 @@ export function answer(raw: string, ctx: AssistantContext): AssistantAnswer {
     return {
       text: `Spend by department for ${scopeLabel(property, null, vendor)} ${period.label}:`,
       bullets: top.map(([d, amt]) => `${DEPARTMENT_LABEL[d]}: ${short(amt)} (${Math.round((amt / total) * 100)}%)`),
-      links: [{ label: "Card analytics", href: "/card/analytics" }],
+      links: [{ label: "Card transactions", href: "/card/transactions" }],
     };
   }
 
@@ -218,7 +218,7 @@ export function answer(raw: string, ctx: AssistantContext): AssistantAnswer {
     return {
       text: `${property ? propertyName(property) : "Group"} spend is ${short(a)}, ${delta >= 0 ? "up" : "down"} ${Math.abs(delta).toFixed(1)}% on ${"label" in cmp ? cmp.label : "the same days last month"} (${short(b)}). The biggest moves:`,
       bullets: ins.movers.map((m) => `${DEPARTMENT_LABEL[m.department]} ${m.change >= 0 ? "up" : "down"} ${short(Math.abs(m.change))} (${short(m.before)} to ${short(m.now)})`),
-      links: [{ label: "Card analytics", href: "/card/analytics" }],
+      links: [{ label: "Card transactions", href: "/card/transactions" }],
     };
   }
 
@@ -239,9 +239,9 @@ export function answer(raw: string, ctx: AssistantContext): AssistantAnswer {
       if (topV) bullets.push(`Top vendor: ${topV.name} (${short(topV.total)})`);
     }
     const links: AssistantLink[] = [];
-    if (property) links.push({ label: `Open ${propertyName(property)}`, href: `/properties/${property}` });
-    if (dept) links.push({ label: `${DEPARTMENT_LABEL[dept]} in analytics`, href: `/card/analytics?dept=${dept}` });
-    if (vendor) links.push({ label: `${vendor.name} spend`, href: `/overview?spend-page=2&vendor=${encodeURIComponent(vendor.key)}` });
+    if (property) links.push({ label: `Open ${propertyName(property)}`, href: `/card/transactions?property=${property}` });
+    if (dept) links.push({ label: `${DEPARTMENT_LABEL[dept]} transactions`, href: `/card/transactions?dept=${dept}` });
+    if (vendor) links.push({ label: `${vendor.name} spend`, href: `/billpay/vendors` });
     if (!links.length) links.push({ label: "Overview", href: "/overview" });
     return { text, bullets: t.total ? bullets : undefined, links };
   }

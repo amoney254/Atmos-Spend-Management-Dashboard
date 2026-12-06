@@ -76,9 +76,9 @@ describe("/agents", () => {
     navState.search = "";
   });
 
-  it("is in the account menu and the command palette list", () => {
-    expect(ACCOUNT_NAV.map((a) => a.href)).toContain("/agents");
-    expect(ALL_PAGES.some((p) => p.href === "/agents")).toBe(true);
+  it("is deferred from the account menu and command palette", () => {
+    expect(ACCOUNT_NAV.map((a) => a.href)).not.toContain("/agents");
+    expect(ALL_PAGES.some((p) => p.href === "/agents")).toBe(false);
   });
 
   it("is about receipt follow-ups only: the hero, then the follow-ups container", () => {
