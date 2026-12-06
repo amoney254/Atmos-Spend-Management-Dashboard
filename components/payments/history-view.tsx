@@ -28,7 +28,7 @@ export function HistoryView() {
   ];
   return (
     <PageBody>
-      <PageHeader title="Payment History" subtitle="Every card statement payment and FlexPay repayment." />
+      <PageHeader title="Payment History" subtitle="Card repayments and historical financing records. Demo ledger; no live settlement." />
       <Card className="p-0">
         <SectionHeader title="Payments" description={`${rows.length} payments`} />
         <div className="mt-4">

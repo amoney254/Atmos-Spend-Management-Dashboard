@@ -54,9 +54,9 @@ describe("Card › Rewards page", () => {
     navState.search = "";
   });
 
-  it("sits after Statements in the Card sub-nav", () => {
+  it("is deferred from the launch Card sub-nav", () => {
     const card = NAV_SECTIONS.find((s) => s.id === "card")!;
-    expect(card.items.map((i) => i.label)).toEqual(["Transactions", "Cards", "Statements", "Rewards", "Analytics", "Card Policies"]);
+    expect(card.items.map((i) => i.label)).toEqual(["Transactions", "Cards", "Statements", "Card Policies"]);
   });
 
   it("never shows a cash back rate", () => {

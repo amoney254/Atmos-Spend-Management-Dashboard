@@ -1,5 +1,7 @@
 "use client";
 
+import { LAUNCH_FEATURES } from "@/lib/launch-scope";
+
 import { Card } from "@/components/primitives/card";
 import { Toggle } from "@/components/primitives/toggle";
 import { PageBody, PageHeader } from "@/components/shared/page-header";
@@ -16,7 +18,7 @@ export function AutopayView() {
     <PageBody>
       <PageHeader title="Autopay" subtitle="Repay ΛTMOS automatically from each property's virtual accounts." />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {rows.map((r) => (
+        {rows.filter((r) => LAUNCH_FEATURES.flexPay || r.key === "card").map((r) => (
           <Card key={r.key} className="p-5">
             <div className="flex items-start justify-between gap-4">
               <div>

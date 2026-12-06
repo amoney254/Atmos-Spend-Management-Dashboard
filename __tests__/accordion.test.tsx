@@ -69,7 +69,7 @@ describe("Accordion", () => {
 
 describe("sub-nav order", () => {
   it("Card and BillPay put needs-action and working pages first", () => {
-    expect(NAV_SECTIONS.find((s) => s.id === "card")!.items.map((i) => i.label).slice(0, 5)).toEqual(["Transactions", "Cards", "Statements", "Rewards", "Analytics"]);
+    expect(NAV_SECTIONS.find((s) => s.id === "card")!.items.map((i) => i.label).slice(0, 5)).toEqual(["Transactions", "Cards", "Statements", "Card Policies"]);
     const billpay = NAV_SECTIONS.find((s) => s.id === "billpay")!;
     expect(billpay.items.map((i) => i.label).slice(0, 6)).toEqual(["Invoice Drafts", "Invoices for Approval", "Payments Out", "Recurring Invoices", "Vendors", "Vendors for Approval"]);
     expect(billpay.more).toEqual(["/billpay/workflows", "/billpay/roles", "/billpay/settings"]);

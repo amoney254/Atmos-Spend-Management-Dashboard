@@ -184,7 +184,7 @@ export function PaymentsOutView() {
               rowKey={(e) => e.id}
               pageSize={25}
               loading={loading}
-              onRowClick={(e) => e.billId && router.push(e.type === "flexpay-repayment" && e.loanId ? `/credit/flexpay/${e.loanId}` : `/billpay/bills/${e.billId}`)}
+              onRowClick={(e) => e.billId && router.push(`/billpay/bills/${e.billId}`)}
               rowClassName={(e) => (e.status === "failed" || e.status === "returned" ? "bg-negative/5" : undefined)}
             />
           </div>

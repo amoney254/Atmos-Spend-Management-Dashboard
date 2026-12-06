@@ -1,5 +1,7 @@
 "use client";
 
+import { LAUNCH_FEATURES } from "@/lib/launch-scope";
+
 import { NumberTile, hasPhoto } from "@/components/primitives/number-tile";
 
 import { AgentStatusLine } from "@/components/agents/agent-timeline";
@@ -110,7 +112,7 @@ export function ExpensesView({ lockedPropertyCode }: { lockedPropertyCode?: Prop
     { key: "date", header: "Date", render: (e) => <span className="whitespace-nowrap">{formatDate(e.date)}</span>, sortValue: (e) => e.date },
     { key: "prop", header: "Property", render: (e) => <span className="whitespace-nowrap">{propertyName(e.propertyCode).replace("Hotelify ", "")}</span> },
     { key: "source", header: "Source", render: (e) => <span className="whitespace-nowrap text-text-secondary">{e.source === "card" ? "Card transaction" : "Out of pocket"}</span> },
-    { key: "receipt", header: "Receipt", render: (e) => { const f = e.receipt === "missing" ? followUpOf(e) : undefined; return <span className="flex min-w-[9.375rem] items-center gap-2"><Tooltip label={e.receipt === "attached" ? "Receipt attached" : "Receipt missing"}><Receipt size="0.875rem" className={e.receipt === "attached" ? "text-text-primary" : "text-warning"} aria-label={e.receipt === "attached" ? "Receipt attached" : "Receipt missing"} /></Tooltip>{f && <AgentStatusLine followUp={f} />}</span>; } },
+    { key: "receipt", header: "Receipt", render: (e) => { const f = e.receipt === "missing" ? followUpOf(e) : undefined; return <span className="flex min-w-[9.375rem] items-center gap-2"><Tooltip label={e.receipt === "attached" ? "Receipt attached" : "Receipt missing"}><Receipt size="0.875rem" className={e.receipt === "attached" ? "text-text-primary" : "text-warning"} aria-label={e.receipt === "attached" ? "Receipt attached" : "Receipt missing"} /></Tooltip>{LAUNCH_FEATURES.agents && f && <AgentStatusLine followUp={f} />}</span>; } },
     { key: "policy", header: "Policy", render: (e) => { const r = policy.get(e.id); return r ? <PolicyPill status={r.status} /> : null; }, sortValue: (e) => policy.get(e.id)?.status ?? "" },
     { key: "report", header: "Report", render: (e) => <span className="whitespace-nowrap tabular-nums text-[max(11px,0.75rem)] text-text-secondary">{e.reportId}</span> },
   ];

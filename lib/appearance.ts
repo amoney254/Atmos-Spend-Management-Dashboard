@@ -62,10 +62,10 @@ export function applyAppearance(a: AppearanceChoice) {
   const html = document.documentElement;
   const dark = resolveDark(a.theme);
   html.setAttribute("data-theme", dark ? "dark" : "light");
-  html.style.colorScheme = dark || a.wallpaper === "black" ? "dark" : "light";
-  html.setAttribute("data-wallpaper", a.wallpaper);
-  html.setAttribute("data-box", a.box);
-  html.setAttribute("data-box-style", a.boxStyle);
+  html.style.colorScheme = dark ? "dark" : "light";
+  html.setAttribute("data-wallpaper", DEFAULT_WALLPAPER);
+  html.setAttribute("data-box", DEFAULT_BOX);
+  html.setAttribute("data-box-style", DEFAULT_BOX_STYLE);
   for (const k of OLD_VARS) html.style.removeProperty(k);
 }
 
@@ -75,4 +75,4 @@ export function applyAppearance(a: AppearanceChoice) {
  * Storage can throw (private windows, blocked site data), so every read is
  * guarded. Kept in step with applyAppearance, toWallpaper and toBox above.
  */
-export const HEAD_SCRIPT = `(function(){var d=document.documentElement;d.classList.add("js");try{var h=new Date().getHours();d.setAttribute("data-daypart",h>=5&&h<11?"morning":h>=11&&h<17?"day":h>=17&&h<20?"dusk":"night")}catch(e){}var a={};try{a=JSON.parse(localStorage.getItem("${APPEARANCE_KEY}")||"{}")||{}}catch(e){}var dk=a.theme==="dark";try{if(a.theme==="auto")dk=matchMedia("(prefers-color-scheme: dark)").matches}catch(e){}var T=["white","grey","black"],w=T.indexOf(a.wallpaper)>-1?a.wallpaper:(a.wallpaper==="stone"||a.wallpaper==="sand")?"grey":"${DEFAULT_WALLPAPER}",b=T.indexOf(a.box)>-1?a.box:"${DEFAULT_BOX}";d.setAttribute("data-theme",dk?"dark":"light");d.style.colorScheme=dk||w==="black"?"dark":"light";d.setAttribute("data-wallpaper",w);d.setAttribute("data-box",b);d.setAttribute("data-box-style",a.boxStyle==="glass"?"glass":"solid")})();`;
+export const HEAD_SCRIPT = `(function(){var d=document.documentElement;d.classList.add("js");try{var h=new Date().getHours();d.setAttribute("data-daypart",h>=5&&h<11?"morning":h>=11&&h<17?"day":h>=17&&h<20?"dusk":"night")}catch(e){}var a={};try{a=JSON.parse(localStorage.getItem("${APPEARANCE_KEY}")||"{}")||{}}catch(e){}var dk=a.theme==="dark";try{if(a.theme==="auto")dk=matchMedia("(prefers-color-scheme: dark)").matches}catch(e){}d.setAttribute("data-theme",dk?"dark":"light");d.style.colorScheme=dk?"dark":"light";d.setAttribute("data-wallpaper","${DEFAULT_WALLPAPER}");d.setAttribute("data-box","${DEFAULT_BOX}");d.setAttribute("data-box-style","${DEFAULT_BOX_STYLE}")})();`;

@@ -24,7 +24,7 @@ const compactK = (v: number) => formatCurrency(v, { compact: true }).replace(/K$
 import { useAutopay } from "@/lib/stores/payments-store";
 import { RepaymentsTable } from "./repayments-table";
 
-export function UpcomingView() {
+export function DeferredUpcomingView() {
   const loading = useSimulatedLoading();
   const rows = useRepayments();
   const autopay = useAutopay();
@@ -120,6 +120,27 @@ export function UpcomingView() {
         <div className="mt-4">
           <RepaymentsTable rows={flexRows} loading={loading} ariaLabel="FlexPay repayments" />
         </div>
+      </Card>
+    </PageBody>
+  );
+}
+
+/** Day-one card repayments. Legacy financing forecasts remain above for later. */
+export function UpcomingView() {
+  const rows = useRepayments().filter((row) => row.kind === "card");
+  const autopay = useAutopay();
+  const loading = useSimulatedLoading();
+  const total = sum(rows.map((row) => row.amount));
+  return (
+    <PageBody>
+      <PageHeader title="Card repayments" subtitle="Repay your card statement here. Vendor bill payments are in BillPay." right={<PayButton href="/payments/new">Repay card</PayButton>} />
+      <StatRow>
+        <StatTile label="Card statement due" value={money(total)} caption={rows[0] ? `Due ${formatDate(rows[0].dueDate)}` : "Nothing due"} />
+        <StatTile label="Card autopay" value={autopay.cardStatements ? "On" : "Off"} caption="Demo setting · no automatic debit" />
+      </StatRow>
+      <Card className="p-0">
+        <SectionHeader title="Statement by property" description="Existing property allocations and repayment history are preserved." />
+        <RepaymentsTable rows={rows} loading={loading} ariaLabel="Card statement by property" />
       </Card>
     </PageBody>
   );

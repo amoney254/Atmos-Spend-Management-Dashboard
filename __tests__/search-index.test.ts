@@ -16,13 +16,9 @@ describe("command palette index", () => {
     expect(index.filter((r) => r.group === "Virtual cards" && r.label.startsWith("Lighthouse"))).toHaveLength(1);
   });
 
-  it("names FlexPay results by invoice, never 'loan'", () => {
-    const fp = index.filter((r) => r.group === "FlexPay");
-    expect(fp.length).toBeGreaterThan(0);
-    for (const r of fp) {
-      expect(r.label).toMatch(/^FlexPay · /);
-      expect(`${r.label} ${r.sublabel} ${r.group}`).not.toMatch(/\bloan/i);
-    }
+  it("omits deferred financing and standalone property results", () => {
+    expect(index.filter((r) => r.group === "FlexPay" || r.group === "Properties")).toEqual([]);
+    expect(index.some((r) => /^(\/credit|\/agents|\/card\/analytics|\/card\/rewards)/.test(r.href))).toBe(false);
   });
 
   it("lists every Settings tab", () => {

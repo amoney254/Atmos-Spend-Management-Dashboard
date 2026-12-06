@@ -1,3 +1,4 @@
+import { isLaunchHref } from "@/lib/launch-scope";
 import { ALL_PAGES } from "@/components/layout/nav-config";
 import type { AtmosCard, Bill, FlexPayLoan, Vendor, VirtualAccount } from "@/lib/types";
 import { PURPOSE_LABEL, virtualAccountLabel } from "./banking";
@@ -45,5 +46,5 @@ export function buildSearchIndex(data: { bills: Bill[]; vendors: Vendor[]; cards
     return { id: `va-${a.id}`, label: `${owner} ${PURPOSE_LABEL[a.purpose]}`, sublabel: `${virtualAccountLabel(a)} · ${formatCurrency(a.balance)}`, href: `/payments/bank-accounts?account=${a.id}`, keywords: `${owner} ${PURPOSE_LABEL[a.purpose]} ${a.accountLast4} virtual account bank`, group: "Virtual accounts" };
   });
   const loans: SearchResult[] = data.loans.map((l) => ({ id: `flexpay-${l.id}`, label: flexPayLabel(l, vendorName(l.vendorId)), sublabel: `${formatCurrency(l.totalRepay, { cents: true })} repayment · FlexPay ${l.term} · ${l.billId}`, href: `/credit/flexpay/${l.id}`, keywords: `${l.id} ${l.billId} ${l.invoiceNumber} ${vendorName(l.vendorId)} flexpay`, group: "FlexPay" }));
-  return [...pages, ...settings, ...properties, ...bills, ...vendors, ...cards, ...accounts, ...loans];
+  return [...pages, ...settings, ...properties, ...bills, ...vendors, ...cards, ...accounts, ...loans].filter((item) => isLaunchHref(item.href));
 }

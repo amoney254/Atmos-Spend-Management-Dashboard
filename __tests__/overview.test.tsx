@@ -1,15 +1,13 @@
 import { navState } from "./test-utils";
 import { describe, expect, it, beforeEach } from "vitest";
-import { cleanup, render, renderHook, screen, within } from "@testing-library/react";
+import { cleanup, render, renderHook, screen } from "@testing-library/react";
 import { OverviewView } from "@/components/overview/overview-view";
-import { useAllSpendThisMonth } from "@/components/overview/all-spend";
 import { useCardBalance, useLedger, useLoans } from "@/lib/stores/derived";
 import { useBills } from "@/lib/stores/billpay-store";
 import { useNavBadges } from "@/lib/data/nav-badges";
 import { usePropertyRows } from "@/components/properties/use-property-data";
-import { cashOutSeries, daysUntil, weeklyPaidOut } from "@/lib/data/overview";
-import { weeklyCashOut } from "@/lib/data/cash";
-import { formatCurrency, money } from "@/lib/format";
+import { weeklyPaidOut } from "@/lib/data/overview";
+import { formatCurrency } from "@/lib/format";
 import { setPropertyScope } from "@/lib/stores/scope-store";
 import type { Bill, LedgerEntry } from "@/lib/types";
 
@@ -20,72 +18,26 @@ function selectors() {
   return renderHook(() => ({ card: useCardBalance(), badges: useNavBadges(), rows: usePropertyRows(), ledger: useLedger(), bills: useBills(), loans: useLoans() })).result.current;
 }
 
-describe("Overview", () => {
-  beforeEach(() => {
-    cleanup();
-    navState.pathname = "/overview";
-    navState.search = "";
-    setPropertyScope(null);
-  });
-
-  it("greets Amanda with all three greetings in the DOM for CSS to pick from", () => {
-    render(<OverviewView />);
-    const h1 = screen.getByRole("heading", { level: 1 });
-    expect([...h1.querySelectorAll("[data-greeting]")].map((n) => n.textContent)).toEqual(["Good morning, Amanda", "Good afternoon, Amanda", "Good evening, Amanda"]);
-    expect(screen.getByText("Monday, October 19")).toBeInTheDocument();
-    expect(screen.getByText("Hotelify Group · 12 properties")).toBeInTheDocument();
-  });
-
-  it("shows figures equal to their selectors", () => {
+describe("Overview launch home", () => {
+  beforeEach(() => { cleanup(); navState.pathname = "/overview"; navState.search = ""; setPropertyScope(null); });
+  it("shows the real balance selector, attention and useful shortcuts without analytics", () => {
     const s = selectors();
     render(<OverviewView />);
-    const hero = screen.getByRole("region", { name: "Card balance" });
-    expect(within(hero).getByText(compactK(s.card.balance))).toHaveClass("sr-only");
-    const all = renderHook(() => useAllSpendThisMonth()).result.current;
-    expect(within(screen.getByTestId("all-spend-tile")).getByText(formatCurrency(all.total))).toHaveClass("sr-only");
-    expect(all.total).toBeCloseTo(all.card + all.invoices, 2);
-    expect(screen.getByText(`${daysUntil(s.card.dueDate)} days`)).toHaveClass("sr-only");
-    expect(screen.getByText(money(s.card.balance))).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Overview");
+    expect(screen.getByRole("region", { name: "Card Balance" })).toHaveTextContent(compactK(s.card.balance));
+    expect(screen.getByTestId("needs-you")).toHaveTextContent("Attention needed");
+    expect(screen.getByRole("link", { name: "Add missing receipts" })).toHaveAttribute("href", "/expenses?tab=missing");
+    expect(screen.getByRole("link", { name: "Repay card" })).toHaveAttribute("href", "/payments/new");
+    expect(screen.queryByTestId("all-spend-tile")).toBeNull();
+    expect(screen.queryByText("Cash out, by week")).toBeNull();
+    expect(screen.queryByText("Receipts being collected")).toBeNull();
+    expect(screen.queryByRole("table", { name: "Properties" })).toBeNull();
   });
-
-  it("lists what is waiting on Amanda with counts from the nav badges", () => {
-    const { badges } = selectors();
-    render(<OverviewView />);
-    const card = screen.getByRole("heading", { name: "Needs you" }).closest("[data-card]") as HTMLElement;
-    const row = (name: string) => within(card).getByRole("link", { name: new RegExp(name) });
-    expect(row("Invoices for approval")).toHaveAttribute("href", "/billpay/approvals");
-    expect(row("Invoices for approval")).toHaveTextContent(String(badges.billsForApproval));
-    expect(row("Vendors for approval")).toHaveTextContent(String(badges.vendorsForApproval));
-    expect(row("Invoice drafts")).toHaveTextContent(String(badges.billDrafts));
-    expect(badges.failedPayments).toBe(0);
-    expect(within(card).queryByRole("link", { name: /Failed payments/ })).toBeNull();
-    expect(row("Card transactions missing items")).toHaveAttribute("href", "/card/transactions?tab=missing");
-  });
-
-  it("draws 4 paid weeks, this week and 5 scheduled weeks from the selectors", () => {
-    const s = selectors();
-    const series = cashOutSeries(weeklyPaidOut(s.ledger, s.bills, null), weeklyCashOut(s.bills, s.loans, { amount: s.card.balance, dueDate: s.card.dueDate, shareByProperty: s.card.shareByProperty }, null));
-    expect(series.map((b) => b.state)).toEqual(["past", "past", "past", "past", "current", "future", "future", "future", "future", "future"]);
-    render(<OverviewView />);
-    const container = screen.getByText("Cash out, by week").closest("[data-card]") as HTMLElement;
-    const columns = container.querySelectorAll("[data-state]");
-    expect([...columns].map((c) => c.getAttribute("data-state"))).toEqual(series.map((b) => b.state));
-    // Update 4: the partial week is its real bar at 55% with a grey "This week" pill, no track.
-    expect(container.querySelector("[data-current-pill]")).toHaveTextContent("This week");
-    expect(container.querySelectorAll("[data-bar]")).toHaveLength(series.filter((b) => b.amount > 0).length);
-    expect(container.querySelector(".bg-track, .glass-capsule")).toBeNull();
-  });
-
-  it("respects the property scope", () => {
+  it("keeps the property's balance context", () => {
     setPropertyScope("NYC-MID");
     const s = selectors();
     render(<OverviewView />);
-    const all = renderHook(() => useAllSpendThisMonth()).result.current;
-    expect(all.current.every((r) => r.owner === "NYC-MID")).toBe(true);
-    expect(within(screen.getByTestId("all-spend-tile")).getByText(formatCurrency(all.total))).toHaveClass("sr-only");
-    const used = s.card.byProperty.find((p) => p.owner === "NYC-MID")!.used;
-    expect(within(screen.getByRole("region", { name: "Card balance" })).getByText(compactK(used))).toBeInTheDocument();
-    expect(within(screen.getByRole("table", { name: "Properties" })).getAllByRole("row")).toHaveLength(2);
+    expect(screen.getByRole("region", { name: "Card Balance" })).toHaveTextContent(compactK(s.card.byProperty.find((p) => p.owner === "NYC-MID")!.used));
   });
 });
 

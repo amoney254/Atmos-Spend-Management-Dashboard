@@ -1,3 +1,6 @@
+import { vi } from "vitest";
+// Future financing implementation stays covered; launch defaults are tested in launch-scope.test.tsx.
+vi.mock("@/lib/launch-scope", async (importOriginal) => ({ ...await importOriginal<object>(), LAUNCH_FEATURES: { flexPay: true, agents: false } }));
 import "./test-utils";
 import { describe, expect, it, beforeEach } from "vitest";
 import { render, screen, within, cleanup, fireEvent } from "@testing-library/react";

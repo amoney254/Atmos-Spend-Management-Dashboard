@@ -1,5 +1,7 @@
 "use client";
 
+import { LAUNCH_FEATURES } from "@/lib/launch-scope";
+
 import { PayButton } from "@/components/primitives/pay-button";
 
 import { useState } from "react";
@@ -65,7 +67,7 @@ export function MakePaymentView() {
   const statements = useStatements();
   const manual = useManualPayments();
   const { available: flexAvailable, outstanding: flexOutstanding } = useFlexPaySummary();
-  const preLoan = params.get("flexpay");
+  const preLoan = LAUNCH_FEATURES.flexPay ? params.get("flexpay") : null;
   const flex = repayments.filter((r) => r.kind === "flexpay");
 
   // The last closed statement and what is still owed on it.
@@ -102,6 +104,7 @@ export function MakePaymentView() {
   const fromText = usingFlex ? "Paid by ΛTMOS with FlexPay" : fromIds.length === 0 ? "—" : fromIds.length === 1 ? accountLabel(fromIds[0], accounts) : `${fromIds.length} virtual accounts`;
 
   function submit() {
+    if (!LAUNCH_FEATURES.flexPay && (kind !== "card" || via !== "ach")) return;
     if (kind === "card" && usingFlex && quote) {
       recordStatementFlexPay({ statementId: "S-2026-10", periodLabel: "Oct 2026", term, payDate: quote.payDate, repayDate: quote.repayDate, createdAt: actionTimestamp(), shares: quote.shares.map((s) => ({ ...s, owner: s.owner as never })) });
       recordManualPayment({ kind: "card", loanIds: [], amount, date: card.dueDate, accountId: "atmos", createdAt: actionTimestamp(), via: "flexpay" });
@@ -123,12 +126,12 @@ export function MakePaymentView() {
 
   return (
     <PageBody>
-      <PageHeader title="Make a Payment" subtitle="Pay ΛTMOS: the card statement, or FlexPay repayments early." />
+      <PageHeader title="Make a Payment" subtitle="Repay your card statement. Vendor invoices are managed in BillPay. Demo only; no money moves." />
       <Card className="max-w-[47.5rem] p-6" data-testid="make-payment">
         <Step n={1} title="What to pay">
           <div className="flex flex-col gap-3">
             <Radio name="pay-kind" value="card" checked={kind === "card"} onChange={() => setKind("card")} label={<span>Card statement <span className="tabular-nums text-text-secondary">· due {formatDate(card.dueDate)}</span></span>} />
-            <Radio name="pay-kind" value="flexpay" checked={kind === "flexpay"} onChange={() => setKind("flexpay")} disabled={flex.length === 0} label="FlexPay repayments, paid early" />
+            {LAUNCH_FEATURES.flexPay && <Radio name="pay-kind" value="flexpay" checked={kind === "flexpay"} onChange={() => setKind("flexpay")} disabled={flex.length === 0} label="FlexPay repayments, paid early" />}
             {kind === "flexpay" && (
               <ul className="ml-6 flex flex-col gap-2 rounded-lg bg-surface-2 p-3">
                 {flex.map((r) => (
@@ -211,6 +214,7 @@ export function MakePaymentView() {
                     </span>
                   }
                 />
+                {LAUNCH_FEATURES.flexPay && <>
                 <Radio
                   name="pay-with"
                   value="flexpay"
@@ -232,6 +236,7 @@ export function MakePaymentView() {
                     FlexPay available {money(flexAvailable)} of {money(FLEXPAY_LIMIT)}
                   </p>
                 </div>
+                </>}
                 {usingFlex && quote && (
                   <div className="ml-6 flex flex-col gap-2 rounded-lg bg-surface-2 p-3" data-testid="flexpay-quote">
                     <div className="flex flex-wrap gap-4">

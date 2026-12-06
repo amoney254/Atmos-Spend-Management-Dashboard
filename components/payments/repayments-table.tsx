@@ -39,7 +39,7 @@ export function RepaymentsTable({ rows, loading, ariaLabel = "Repayments" }: { r
       rowKey={(r) => r.id}
       loading={loading}
       rowClassName={(r) => (r.status === "overdue" ? "bg-negative/5" : undefined)}
-      onRowClick={(r) => router.push(r.kind === "card" ? "/card/statements" : `/credit/flexpay/${r.loanId}`)}
+      onRowClick={(r) => router.push(r.kind === "card" ? "/card/statements" : "/payments/history")}
       emptyMessage="Nothing due."
     />
   );

@@ -58,7 +58,7 @@ export function LiveAlerts() {
         const p = [...d.card.byProperty].filter((x) => x.owner !== "GROUP" && x.limit > 0).sort((a, b) => b.used / b.limit - a.used / a.limit)[n % 3];
         if (!p) return;
         const pct = Math.round((p.used / p.limit) * 100);
-        raiseAlert({ eventId: "sub-limit", title: "Property card use is climbing", fact: `${p.name} · ${pct}% of its ${short(p.limit)} card sub-limit`, message: `${p.name} has used ${short(p.used)} of its ${short(p.limit)} card sub-limit.`, href: "/credit", tone: "warn" }, p.owner as PropertyCode, at);
+        raiseAlert({ eventId: "sub-limit", title: "Property card use is climbing", fact: `${p.name} · ${pct}% of its ${short(p.limit)} card sub-limit`, message: `${p.name} has used ${short(p.used)} of its ${short(p.limit)} card sub-limit.`, href: "/card/cards", tone: "warn" }, p.owner as PropertyCode, at);
       } else {
         const out = d.txns.filter((t) => t.flagged && t.propertyCode !== "GROUP");
         const t = pick(out, n);

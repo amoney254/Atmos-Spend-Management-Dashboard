@@ -1,5 +1,7 @@
 "use client";
 
+import { LAUNCH_FEATURES } from "@/lib/launch-scope";
+
 import { AgentTimeline } from "@/components/agents/agent-timeline";
 import { useFollowUps } from "@/lib/stores/agents-store";
 
@@ -64,7 +66,7 @@ export function ExpenseDetailView({ expenseId }: { expenseId: string }) {
               <input type="file" className="sr-only" accept="image/*,.pdf" onChange={(ev) => { attachReceiptFile(e.id, ev.target.files?.[0]); recheck(e.id, "expense"); toast("Receipt attached."); }} />
             </label>
           )}
-          {followUp && (
+          {LAUNCH_FEATURES.agents && followUp && (
             <section aria-label="ΛTMOS receipt follow-up" className="mt-5">
               <p className="mb-2 text-[max(11px,0.75rem)] text-text-secondary">Requesting the receipt</p>
               <AgentTimeline followUp={followUp} />

@@ -1,3 +1,5 @@
+// Future financing implementation stays covered; launch defaults are tested in launch-scope.test.tsx.
+vi.mock("@/lib/launch-scope", async (importOriginal) => ({ ...await importOriginal<object>(), LAUNCH_FEATURES: { flexPay: true, agents: false } }));
 // Update 5 §2: card statement timing (Nitra's rules) and FlexPay on a statement.
 import { navState } from "./test-utils";
 import { describe, expect, it, beforeEach, vi } from "vitest";
