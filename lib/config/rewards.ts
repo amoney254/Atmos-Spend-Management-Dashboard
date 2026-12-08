@@ -1,4 +1,4 @@
-// Atmos Corporate Card cash back rules. 2% on supplies and F&B, 1% on
+// Atmos Corporate Card cash back rules. 2% on supplies, F&B and maintenance supplies, 1% on
 // everything else. "Supplies and F&B" is defined here, in one place, as an
 // MCC list plus a merchant allowlist — edit these to change what earns 2%.
 
@@ -19,6 +19,11 @@ export const SUPPLIES_FNB_MCCS: Record<string, string> = {
   "5087": "Janitorial and hotel supplies",
   "5137": "Linens and uniforms",
   "5139": "Hotel amenity suppliers",
+  "5921": "Beer, wine and liquor for F&B outlets",
+  "5200": "Home supply warehouses (maintenance and repair supplies)",
+  "5251": "Hardware stores (maintenance and repair supplies)",
+  "5085": "Industrial supplies (maintenance and repair)",
+  "5261": "Lawn and garden supply (grounds)",
 };
 
 /** Merchants that earn 2% regardless of how their MCC is reported. */

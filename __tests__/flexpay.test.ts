@@ -64,20 +64,20 @@ describe("availability", () => {
   const bill = { total: 20_000, flags: [] as ("possible-duplicate" | "bank-details-changed")[] };
   const vendor = { status: "active" as const };
 
-  it("is available for a clean bill under the limit", () => {
+  it("is available for a clean invoice under the limit", () => {
     expect(flexPayAvailability(bill, vendor, 550_000).available).toBe(true);
   });
 
-  it("is unavailable when the bill exceeds FlexPay available", () => {
+  it("is unavailable when the invoice exceeds FlexPay available", () => {
     const a = flexPayAvailability({ ...bill, total: 600_000 }, vendor, 550_000);
     expect(a.available).toBe(false);
-    if (!a.available) expect(a.reason).toBe("Bill exceeds group FlexPay available of $550,000.00.");
+    if (!a.available) expect(a.reason).toBe("Invoice exceeds group FlexPay available of $550,000.00.");
   });
 
-  it("is unavailable when the bill exceeds its property's FlexPay available, and names the property", () => {
+  it("is unavailable when the invoice exceeds its property's FlexPay available, and names the property", () => {
     const a = flexPayAvailability(bill, vendor, 550_000, 0, [{ name: "Hotelify Airport", available: 15_000, amount: 20_000 }]);
     expect(a.available).toBe(false);
-    if (!a.available) expect(a.reason).toBe("Bill exceeds Hotelify Airport FlexPay available of $15,000.00.");
+    if (!a.available) expect(a.reason).toBe("Invoice exceeds Hotelify Airport FlexPay available of $15,000.00.");
   });
 
   it("is unavailable for a bank-details change, pending vendor or possible duplicate", () => {
@@ -93,8 +93,8 @@ describe("FlexPay sub-limits", () => {
 
   it("sets each property's sub-limit by brand and keeps every property inside it", () => {
     expect(byProperty["NYC-MID"].limit).toBe(FLEXPAY_SUB_LIMITS["Hotelify Grand"]);
-    expect(byProperty["BOS-HBR"].limit).toBe(120_000);
-    expect(byProperty["ORD-APT"].limit).toBe(60_000);
+    expect(byProperty["BOS-HBR"].limit).toBe(200_000);
+    expect(byProperty["ORD-APT"].limit).toBe(100_000);
     for (const p of Object.values(byProperty)) expect(p.used).toBeLessThanOrEqual(p.limit);
   });
 
@@ -107,10 +107,13 @@ describe("FlexPay sub-limits", () => {
     expect(flexPayAvailability(otis, vendor, flexPayAvailable(loans), 0, rooms)).toEqual({ available: true });
   });
 
-  it("names the property when a bill exceeds the property sub-limit but not the group", () => {
-    const big = { ...BILLS.find((b) => b.propertyCode === "ORD-APT" && b.status === "needs-approval")!, total: 55_000 };
+  it("names the property when an invoice exceeds the property sub-limit but not the group", () => {
+    const bill = BILLS.find((b) => b.propertyCode === "ORD-APT" && b.status === "needs-approval")!;
+    const room = flexPayRoomsForBill(bill, byProperty)[0].available;
+    const big = { ...bill, total: room + 5_000 };
+    expect(flexPayAvailable(loans)).toBeGreaterThan(big.total);
     const a = flexPayAvailability(big, { status: "active" }, flexPayAvailable(loans), 0, flexPayRoomsForBill(big, byProperty));
     expect(a.available).toBe(false);
-    if (!a.available) expect(a.reason).toMatch(/^Bill exceeds Hotelify Airport FlexPay available of \$/);
+    if (!a.available) expect(a.reason).toMatch(/^Invoice exceeds Hotelify Airport FlexPay available of \$/);
   });
 });

@@ -23,11 +23,11 @@ export type RoutingRule = { id: "capex" | "allocated" | "default" | "flexpay" | 
 
 /** The routing rules in plain words, for BillPay Settings and the Bank Accounts drawer. */
 export const ROUTING_RULES: RoutingRule[] = [
-  { id: "default", text: "Bills pay from the property's Operating virtual account." },
-  { id: "capex", text: "Capex bills (GL 1610 FF&E, 1620 Building improvements) pay from the property's Reserve virtual account." },
-  { id: "allocated", text: "Bills allocated across properties pay from Operating · Group. Each property's share still posts to its own P&L through the allocation journal entries." },
-  { id: "flexpay", text: "FlexPay: Atmos pays the vendor. The repayment is debited from the account that would have paid the bill." },
-  { id: "payroll", text: "Payroll virtual accounts never pay bills. They are funded before each ADP run and debited by ADP only." },
+  { id: "default", text: "Invoices pay from the property's Operating virtual account." },
+  { id: "capex", text: "Capex invoices (GL 1610 FF&E, 1620 Building improvements) pay from the property's Reserve virtual account." },
+  { id: "allocated", text: "Invoices allocated across properties pay from Operating · Group. Each property's share still posts to its own P&L through the allocation journal entries." },
+  { id: "flexpay", text: "FlexPay: ΛTMOS pays the vendor. The repayment is debited from the account that would have paid the invoice." },
+  { id: "payroll", text: "Payroll virtual accounts never pay invoices. They are funded before each payroll run and debited for payroll only." },
 ];
 
 /** The rule that sends a bill to its paying account. */
@@ -82,8 +82,8 @@ function usd(v: number): string {
 export function canPayFrom(bill: Pick<Bill, "id" | "glAccount" | "allocation" | "propertyCode">, account: VirtualAccount, amount: number, date: ISODate, schedule: ScheduledFlow[], today: ISODate): PayCheck {
   const problems: string[] = [];
   const own = schedule.filter((f) => f.virtualAccountId === account.id && f.billId !== bill.id);
-  if (account.purpose === "payroll") problems.push("Payroll virtual accounts can't pay bills.");
-  else if (account.id !== resolvePayingAccountId(bill)) problems.push("The routing rules don't allow this account for this bill.");
+  if (account.purpose === "payroll") problems.push("Payroll virtual accounts can't pay invoices.");
+  else if (account.id !== resolvePayingAccountId(bill)) problems.push("The routing rules don't allow this account for this invoice.");
   if (account.status === "frozen") problems.push("This virtual account is frozen by the bank.");
   const { perPayment, dailyOutgoing } = account.limits;
   if (perPayment !== null && amount > perPayment) problems.push(`Over the bank's per-payment limit of ${usd(perPayment)} on this account.`);

@@ -21,16 +21,16 @@ export function PolicyPill({ status }: { status: PolicyStatus }) {
 }
 
 export function SourceChip({ source }: { source: string }) {
-  return <span className="inline-flex shrink-0 items-center rounded-full bg-surface-2 px-2 py-0.5 text-[11px] text-text-secondary">{source}</span>;
+  return <span className="inline-flex shrink-0 items-center rounded-full bg-surface-2 px-2 py-0.5 text-[max(11px,0.6875rem)] text-text-secondary">{source}</span>;
 }
 
 export function CitedSentence({ doc, clause }: { doc: PolicyDocument; clause: PolicyClause }) {
   return (
     <figure>
-      <figcaption className="mb-1.5 text-[12px] text-text-tertiary">
+      <figcaption className="mb-1.5 text-[max(11px,0.75rem)] text-text-tertiary">
         {doc.scope === "card" ? "Card" : "Expense"} policy v{doc.version} · Sentence {clause.sentenceIndex}
       </figcaption>
-      <blockquote className="rounded-lg bg-surface-2 px-4 py-3 text-[13px] text-text-primary">{clause.sourceText}</blockquote>
+      <blockquote className="rounded-lg bg-surface-2 px-4 py-3 text-[0.8125rem] text-text-primary">{clause.sourceText}</blockquote>
     </figure>
   );
 }
@@ -57,17 +57,17 @@ export function PolicySection({ item, result, doc, clauses }: { item: PolicyItem
   return (
     <section aria-label="Policy" className="flex flex-col gap-4 border-t border-border pt-5">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-[13px] font-medium text-text-primary">Policy</h3>
+        <h3 className="text-[0.8125rem] font-medium text-text-primary">Policy</h3>
         <PolicyPill status={result.status} />
       </div>
-      {cited.length === 0 && <p className="text-[13px] text-text-secondary">No sentence in {scopeName.toLowerCase()} v{doc.version} applies to this purchase.</p>}
+      {cited.length === 0 && <p className="text-[0.8125rem] text-text-secondary">No sentence in {scopeName.toLowerCase()} v{doc.version} applies to this purchase.</p>}
       {cited.map((c) => (
         <CitedSentence key={c.id} doc={doc} clause={c} />
       ))}
       {result.evidence.length > 0 && (
         <ul className="flex flex-col gap-2" aria-label="Evidence">
           {result.evidence.map((e, i) => (
-            <li key={i} className="flex items-start justify-between gap-3 text-[13px]">
+            <li key={i} className="flex items-start justify-between gap-3 text-[0.8125rem]">
               <span className="text-text-primary">
                 {e.label}
                 {e.value && <span className="text-text-secondary"> · {e.value}</span>}
@@ -79,8 +79,8 @@ export function PolicySection({ item, result, doc, clauses }: { item: PolicyItem
       )}
       {result.status === "needs-info" && result.missing && (
         <div className="rounded-lg border border-warning/30 p-3">
-          <p className="text-[12px] text-text-tertiary">Missing</p>
-          <ul className="mt-1 flex list-disc flex-col gap-1 pl-4 text-[13px] text-text-primary">
+          <p className="text-[max(11px,0.75rem)] text-text-tertiary">Missing</p>
+          <ul className="mt-1 flex list-disc flex-col gap-1 pl-4 text-[0.8125rem] text-text-primary">
             {result.missing.map((m) => (
               <li key={m}>{m}</li>
             ))}
@@ -120,7 +120,7 @@ export function PolicySection({ item, result, doc, clauses }: { item: PolicyItem
         </div>
       )}
       {result.status === "overridden" && result.override && (
-        <div className="rounded-lg bg-surface-2 p-3 text-[13px]">
+        <div className="rounded-lg bg-surface-2 p-3 text-[0.8125rem]">
           <p className="text-text-primary">
             Reviewed by {actorName(result.override.by)} · {formatTimestamp(result.override.at)}
           </p>
@@ -129,7 +129,7 @@ export function PolicySection({ item, result, doc, clauses }: { item: PolicyItem
       )}
       {history.length > 0 && (
         <div>
-          <p className="mb-2 text-[12px] text-text-tertiary">Policy history</p>
+          <p className="mb-2 text-[max(11px,0.75rem)] text-text-tertiary">Policy history</p>
           <Timeline entries={history} />
         </div>
       )}
@@ -157,7 +157,7 @@ export function PolicySection({ item, result, doc, clauses }: { item: PolicyItem
         }
       >
         <Field label="Message" htmlFor={`req-${item.id}`}>
-          <Textarea id={`req-${item.id}`} data-autofocus value={message} onChange={(e) => setMessage(e.target.value)} className="min-h-[120px]" />
+          <Textarea id={`req-${item.id}`} data-autofocus value={message} onChange={(e) => setMessage(e.target.value)} className="min-h-[7.5rem]" />
         </Field>
       </Modal>
       <Modal

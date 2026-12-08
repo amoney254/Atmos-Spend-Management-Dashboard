@@ -53,7 +53,7 @@ export function RecurringFlags({ item }: { item: RecurringItem }) {
 export function RecurringMark({ item }: { item: RecurringItem }) {
   return (
     <Tooltip label={`Recurring · ${FREQUENCY_LABEL[item.frequency].toLowerCase()} · ${money(item.typicalAmount)}${item.amountType === "variable" ? " typical" : ""}. Last charge ${formatDate(item.lastCharge.date)}.`} action={{ label: "Open in Expenses › Recurring", href: recurringHref(item.id) }}>
-      <Repeat size={12} className="shrink-0 text-text-tertiary" aria-label={`Recurring: ${item.name}`} data-testid="recurring-mark" />
+      <Repeat size="0.75rem" className="shrink-0 text-text-tertiary" aria-label={`Recurring: ${item.name}`} data-testid="recurring-mark" />
     </Tooltip>
   );
 }
@@ -64,7 +64,7 @@ const CARD_FREQUENCY_TEXT: Record<CardFrequency, string> = { monthly: "monthly",
 export function RecurringLink({ item, frequency }: { item: RecurringItem; frequency: CardFrequency }) {
   return (
     <Link href={recurringHref(item.id)} onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1 whitespace-nowrap text-text-primary underline decoration-border-strong underline-offset-2 hover:decoration-text-primary" data-testid="recurring-link">
-      <Repeat size={12} className="text-text-tertiary" aria-hidden />
+      <Repeat size="0.75rem" className="text-text-tertiary" aria-hidden />
       Recurring · {CARD_FREQUENCY_TEXT[frequency]}
     </Link>
   );

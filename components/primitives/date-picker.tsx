@@ -74,25 +74,25 @@ export function DatePicker({
           setMonth(startOfMonth(value));
           setOpen((o) => !o);
         }}
-        className="flex h-9 w-full items-center gap-2 rounded-[12px] border border-border-strong bg-surface-elevated px-3 text-left text-[14px] tabular-nums text-text-primary transition-colors hover:border-[#d2cec8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
+        className="flex h-9 w-full items-center gap-2 rounded-[0.75rem] border border-border-strong bg-surface-elevated px-3 text-left text-[0.875rem] tabular-nums text-text-primary transition-colors hover:border-[#d2cec8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
       >
-        <Calendar size={13} className="text-text-tertiary" />
+        <Calendar size="0.8125rem" className="text-text-tertiary" />
         <span className="flex-1">{formatDateLong(value)}</span>
       </button>
       {open && (
-        <div role="dialog" aria-label={`${label} calendar`} className="absolute left-0 top-[calc(100%+6px)] z-40 w-[280px] animate-drop-in rounded-[18px] bg-surface-elevated p-3 shadow-pop">
+        <div role="dialog" aria-label={`${label} calendar`} className="absolute left-0 top-[calc(100%+0.375rem)] z-40 w-[17.5rem] animate-drop-in rounded-[1.125rem] bg-surface-elevated p-3 shadow-pop">
           <div className="mb-2 flex items-center justify-between">
             <button type="button" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))} className="press flex h-7 w-7 items-center justify-center rounded-full text-text-secondary hover:bg-surface-2">
-              <ChevronLeft size={14} />
+              <ChevronLeft size="0.875rem" />
             </button>
-            <span className="text-[13px] font-medium text-text-primary">{formatMonth(month)}</span>
+            <span className="text-[0.8125rem] font-medium text-text-primary">{formatMonth(month)}</span>
             <button type="button" aria-label="Next month" onClick={() => setMonth(addMonths(month, 1))} className="press flex h-7 w-7 items-center justify-center rounded-full text-text-secondary hover:bg-surface-2">
-              <ChevronRight size={14} />
+              <ChevronRight size="0.875rem" />
             </button>
           </div>
           <div className="grid grid-cols-7 gap-0.5 text-center">
             {WEEKDAYS.map((w) => (
-              <span key={w} className="py-1 text-[11px] text-text-tertiary">
+              <span key={w} className="py-1 text-[max(11px,0.6875rem)] text-text-tertiary">
                 {w}
               </span>
             ))}
@@ -111,7 +111,7 @@ export function DatePicker({
                   aria-label={`${formatDateLong(d)}${isBankHoliday(d) ? ", bank holiday" : ""}`}
                   aria-pressed={d === value}
                   className={cn(
-                    "h-8 rounded-md text-[12px] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30",
+                    "h-8 rounded-md text-[max(11px,0.75rem)] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30",
                     d === value ? "bg-text-primary text-white" : "text-text-primary hover:bg-surface-2",
                     "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-text-tertiary/50 disabled:line-through"
                   )}
@@ -121,7 +121,7 @@ export function DatePicker({
               )
             )}
           </div>
-          {businessDaysOnly && <p className="mt-2 text-[11px] text-text-tertiary">Weekends and bank holidays are unavailable.</p>}
+          {businessDaysOnly && <p className="mt-2 text-[max(11px,0.6875rem)] text-text-tertiary">Weekends and bank holidays are unavailable.</p>}
         </div>
       )}
     </div>

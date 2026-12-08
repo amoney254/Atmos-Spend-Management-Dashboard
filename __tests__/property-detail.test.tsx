@@ -14,11 +14,11 @@ describe("Property detail", () => {
     navState.search = tab === "overview" ? "" : `tab=${tab}`;
     render(<PropertyDetailView code="NYC-MID" />);
     expect(screen.getByRole("heading", { level: 1, name: "Hotelify Midtown" })).toBeInTheDocument();
-    expect(within(screen.getByRole("tablist", { name: "Property" })).getByRole("tab", { selected: true })).toHaveTextContent(new RegExp(`^${{ overview: "Overview", bills: "Bills", card: "Card", expenses: "Expenses", cash: "Cash", flexpay: "FlexPay" }[tab]}`));
+    expect(within(screen.getByRole("tablist", { name: "Property" })).getByRole("tab", { selected: true })).toHaveTextContent(new RegExp(`^${{ overview: "Overview", bills: "Invoices", card: "Card", expenses: "Expenses", cash: "Cash", flexpay: "FlexPay" }[tab]}`));
   });
 
-  it("the Bills tab shows B-1001 and hides the Property column", () => {
-    navState.search = "tab=bills";
+  it("the Invoices tab shows B-1001 and hides the Property column", () => {
+    navState.search = "tab=bills&q=INV-88213";
     render(<PropertyDetailView code="NYC-MID" />);
     expect(screen.getByText("Scoped to Hotelify Midtown")).toBeInTheDocument();
     const table = screen.getByRole("table");

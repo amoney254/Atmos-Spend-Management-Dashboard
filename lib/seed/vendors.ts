@@ -201,6 +201,11 @@ function servedBy(seed: VendorSeed, rng: () => number): PropertyCode[] {
     if (seed.category === "fnb" || seed.category === "rooms" || seed.name === "Cintas" || seed.name === "Otis Elevator") return all;
     return all.filter(() => rng() < 0.6);
   }
+  // Utilities are local to their city (Golden Gate Power and Gas serves San Francisco, not Los Angeles).
+  if (seed.category === "utilities") {
+    const city = PROPERTIES.filter((p) => p.city.startsWith(seed.city) || seed.city.startsWith(p.city)).map((p) => p.code);
+    if (city.length > 0) return city;
+  }
   const local = PROPERTIES.filter((p) => p.state === seed.state).map((p) => p.code);
   if (local.length > 0) return local;
   return [pick(rng, PROPERTIES).code];

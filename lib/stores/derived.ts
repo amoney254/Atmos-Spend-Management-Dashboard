@@ -13,19 +13,43 @@ import { PROPERTIES } from "@/lib/data/properties";
 import { sum } from "@/lib/data/bills";
 import { upcomingRepayments } from "@/lib/data/repayments";
 import { OPEN_STATEMENT_ID } from "@/lib/seed/card";
+import { autopayDate } from "@/lib/logic/statement-dates";
 import { useBills, useVendors } from "./billpay-store";
 import { useCardTxns, useStatements } from "./card-store";
 import { useBatches } from "./expenses-store";
-import { useAutopay, useManualPayments, useVirtualAccounts } from "./payments-store";
+import { useAutopay, useManualPayments, useStatementFlexPay, useVirtualAccounts } from "./payments-store";
+import { FLEXPAY_RATES } from "@/lib/config/credit";
+import { virtualAccountId } from "@/lib/logic/routing";
 
 export function useLoans(): FlexPayLoan[] {
   const bills = useBills();
   const manual = useManualPayments();
+  const statementFlex = useStatementFlexPay();
   return useMemo(() => {
     const repaid = new Map<string, string>();
     for (const p of manual) if (p.kind === "flexpay") for (const id of p.loanIds) repaid.set(id, p.date);
-    return loansFromBills(bills).map((l) => (repaid.has(l.id) ? { ...l, status: "repaid" as const, repaidDate: repaid.get(l.id)! } : l));
-  }, [bills, manual]);
+    const fromStatements: FlexPayLoan[] = statementFlex.flatMap((sf) =>
+      sf.shares.map((sh) => ({
+        id: `FP-${sf.id}-${sh.owner}`,
+        billId: sf.statementId,
+        invoiceNumber: `Card statement · ${sf.periodLabel}`,
+        vendorId: "",
+        propertyLabel: sh.owner === "GROUP" ? "Group" : PROPERTIES.find((p) => p.code === sh.owner)?.name ?? sh.owner,
+        amount: sh.amount,
+        term: sf.term,
+        rate: FLEXPAY_RATES[sf.term],
+        fee: sh.fee,
+        approvedAt: sf.createdAt,
+        vendorPaidDate: sf.payDate,
+        repayDate: sf.repayDate,
+        totalRepay: sh.totalRepay,
+        status: sf.payDate > TODAY ? ("scheduled" as const) : ("active" as const),
+        repaidDate: null,
+        repaymentAccountId: virtualAccountId("operating", sh.owner),
+      }))
+    );
+    return [...loansFromBills(bills), ...fromStatements].map((l) => (repaid.has(l.id) ? { ...l, status: "repaid" as const, repaidDate: repaid.get(l.id)! } : l));
+  }, [bills, manual, statementFlex]);
 }
 
 export function useFlexPaySummary() {
@@ -64,6 +88,10 @@ export type CardBalance = {
   limit: number;
   closesOn: string;
   dueDate: string;
+  /** Autopay pays 3 days before the due date. */
+  autopayDate: string;
+  /** The day the money leaves: the autopay date with autopay on, otherwise the due date. */
+  paysOn: string;
   openTxns: CardTransaction[];
   shareByProperty: Partial<Record<PropertyOwner, number>>;
   /** This cycle's card spend per property (and Group) against its sub-limit. */
@@ -75,8 +103,10 @@ export function useCardBalance(): CardBalance {
   const txns = useCardTxns();
   const statements = useStatements();
   const manual = useManualPayments();
+  const autopay = useAutopay();
   return useMemo(() => {
     const open = statements.find((s) => s.id === OPEN_STATEMENT_ID)!;
+    const auto = autopayDate(open.periodStart.slice(0, 7));
     const openTxns = txns.filter((t) => t.date >= open.periodStart && t.date <= open.periodEnd && t.status !== "declined");
     const charges = sum(openTxns.map((t) => t.amount));
     const pending = sum(openTxns.filter((t) => t.status === "pending").map((t) => t.amount));
@@ -87,11 +117,11 @@ export function useCardBalance(): CardBalance {
     const used = new Map<PropertyCode | "GROUP", number>();
     for (const t of openTxns) used.set(t.propertyCode, (used.get(t.propertyCode) ?? 0) + t.amount);
     const byProperty = [
-      ...PROPERTIES.map((p) => ({ owner: p.code, name: p.name, used: Math.round((used.get(p.code) ?? 0) * 100) / 100, limit: CARD_SUB_LIMITS[p.brand] })),
-      { owner: "GROUP" as const, name: "Group", used: Math.round((used.get("GROUP") ?? 0) * 100) / 100, limit: CARD_SUB_LIMITS.Group },
+      ...PROPERTIES.map((p) => ({ owner: p.code, name: p.name, used: Math.round((used.get(p.code) ?? 0) * 100) / 100, limit: CARD_SUB_LIMITS[p.code] })),
+      { owner: "GROUP" as const, name: "Group", used: Math.round((used.get("GROUP") ?? 0) * 100) / 100, limit: CARD_SUB_LIMITS.GROUP },
     ];
-    return { balance, pending, available: CARD_LIMIT - balance, limit: CARD_LIMIT, closesOn: open.periodEnd, dueDate: open.dueDate, openTxns, shareByProperty: share, byProperty };
-  }, [txns, statements, manual]);
+    return { balance, pending, available: CARD_LIMIT - balance, limit: CARD_LIMIT, closesOn: open.periodEnd, dueDate: open.dueDate, autopayDate: auto, paysOn: autopay.cardStatements ? auto : open.dueDate, openTxns, shareByProperty: share, byProperty };
+  }, [txns, statements, manual, autopay.cardStatements]);
 }
 
 export function useLedger(): LedgerEntry[] {
@@ -104,7 +134,7 @@ export function useLedger(): LedgerEntry[] {
   const autopay = useAutopay();
   const manual = useManualPayments();
   return useMemo(() => {
-    const base = buildLedger(bills, vendors, loans, statements, batches, { amount: card.balance, dueDate: card.dueDate, autopay: autopay.cardStatements });
+    const base = buildLedger(bills, vendors, loans, statements, batches, { amount: card.balance, dueDate: card.paysOn, autopay: autopay.cardStatements });
     const extra: LedgerEntry[] = manual.map((p) => ({
       id: `L-${p.id}`,
       type: p.kind === "card" ? "card-statement-payment" : "flexpay-repayment",
@@ -113,15 +143,15 @@ export function useLedger(): LedgerEntry[] {
       direction: "out",
       status: "scheduled",
       accountId: p.accountId,
-      counterparty: "Atmos",
-      reference: p.kind === "card" ? "Card balance · Oct 2026" : p.loanIds.join(", "),
+      counterparty: p.via === "flexpay" ? "ΛTMOS · paid with FlexPay" : "ΛTMOS",
+      reference: p.kind === "card" ? `Card balance · Oct 2026${p.via === "flexpay" ? " · FlexPay" : ""}` : p.loanIds.join(", "),
       propertyLabel: "All properties",
       traceNumber: null,
     }));
     // A manual FlexPay payment replaces the loan's own scheduled repayment row.
     const paidLoans = new Set(manual.flatMap((p) => p.loanIds));
     return [...extra, ...base.filter((e) => !(e.loanId && paidLoans.has(e.loanId) && e.status === "scheduled"))].sort((a, b) => b.date.localeCompare(a.date));
-  }, [bills, vendors, loans, statements, batches, card.balance, card.dueDate, autopay.cardStatements, manual]);
+  }, [bills, vendors, loans, statements, batches, card.balance, card.paysOn, autopay.cardStatements, manual]);
 }
 
 export function useRepayments() {

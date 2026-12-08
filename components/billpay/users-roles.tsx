@@ -86,17 +86,17 @@ export function UsersPanel({ allowDeactivate = false }: { allowDeactivate?: bool
       key: "name",
       header: "Name",
       render: (u) => (
-        <span className="flex min-w-[220px] items-center gap-2.5">
+        <span className="flex min-w-[13.75rem] items-center gap-2.5">
           <Avatar name={u.name} />
           <span>
             <span className="block text-text-primary">{u.name}</span>
-            <span className="block text-[12px] text-text-tertiary">{u.email}</span>
+            <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{u.email}</span>
           </span>
         </span>
       ),
       sortValue: (u) => u.name,
     },
-    { key: "role", header: "Role", render: (u) => <span className="block min-w-[120px]">{u.role}{u.title !== u.role && <span className="block text-[12px] text-text-tertiary">{u.title}</span>}</span>, sortValue: (u) => u.role },
+    { key: "role", header: "Role", render: (u) => <span className="block min-w-[7.5rem]">{u.role}{u.title !== u.role && <span className="block text-[max(11px,0.75rem)] text-text-tertiary">{u.title}</span>}</span>, sortValue: (u) => u.role },
     { key: "scope", header: "Property scope", render: (u) => (u.scope === "all" ? "All properties" : u.scope.map(propertyName).join(", ")) },
     { key: "limit", header: "Approval limit", align: "right", render: (u) => limitLabel(u.approvalLimit), sortValue: (u) => u.approvalLimit ?? Number.MAX_SAFE_INTEGER },
     { key: "active", header: "Last active", render: (u) => (u.status === "invited" ? "Invite sent" : formatRelativeDate(u.lastActiveAt)), sortValue: (u) => u.lastActiveAt },
@@ -128,7 +128,7 @@ export function UsersPanel({ allowDeactivate = false }: { allowDeactivate?: bool
           description={`${users.filter((u) => u.status === "active").length} active · ${users.filter((u) => u.status === "invited").length} invited`}
           right={
             <Button size="sm" variant="primary" onClick={() => setInviting(true)}>
-              <Plus size={13} />
+              <Plus size="0.8125rem" />
               Invite user
             </Button>
           }
@@ -184,15 +184,15 @@ export function RolesMatrix() {
         description="Built-in roles are fixed. Custom roles can be edited."
         right={
           <Button size="sm" onClick={() => setNaming(true)}>
-            <Plus size={13} />
+            <Plus size="0.8125rem" />
             Custom role
           </Button>
         }
       />
       <div className="mt-4 overflow-x-auto">
-        <table className="w-full text-[13px]">
+        <table className="w-full text-[0.8125rem]">
           <thead>
-            <tr className="border-b border-border text-[12px] font-normal text-text-tertiary">
+            <tr className="border-b border-border text-[max(11px,0.75rem)] font-normal text-text-tertiary">
               <th scope="col" className="sticky left-0 bg-surface-1 px-4 py-2.5 text-left font-medium">Permission</th>
               {cols.map((c) => (
                 <th key={c.name} scope="col" className="whitespace-nowrap px-3 py-2.5 text-center font-medium">
@@ -203,7 +203,7 @@ export function RolesMatrix() {
           </thead>
           <tbody>
             {PERMISSIONS.map((p) => (
-              <tr key={p.id} className="border-b border-border" style={{ height: 40 }}>
+              <tr key={p.id} className="border-b border-border" style={{ height: "2.5rem" }}>
                 <th scope="row" className="sticky left-0 whitespace-nowrap bg-surface-1 px-4 text-left font-normal text-text-primary">
                   {p.label}
                 </th>
@@ -214,15 +214,15 @@ export function RolesMatrix() {
                         <Checkbox label={`${c.name}: ${p.label}`} hideLabel checked={c.perms.includes(p.id)} onChange={(on) => toggle(c.name, p.id, on)} />
                       </span>
                     ) : c.perms.includes(p.id) ? (
-                      <Check size={14} className="mx-auto text-text-primary" aria-label="Allowed" />
+                      <Check size="0.875rem" className="mx-auto text-text-primary" aria-label="Allowed" />
                     ) : (
-                      <Minus size={14} className="mx-auto text-text-tertiary" aria-label="Not allowed" />
+                      <Minus size="0.875rem" className="mx-auto text-text-tertiary" aria-label="Not allowed" />
                     )}
                   </td>
                 ))}
               </tr>
             ))}
-            <tr style={{ height: 40 }}>
+            <tr style={{ height: "2.5rem" }}>
               <th scope="row" className="sticky left-0 bg-surface-1 px-4 text-left font-normal text-text-secondary">
                 Approval limit
               </th>
@@ -235,7 +235,7 @@ export function RolesMatrix() {
           </tbody>
         </table>
       </div>
-      <p className="px-5 py-3 text-[12px] text-text-tertiary">Approval limit is the largest bill a person can give final approval to.</p>
+      <p className="px-5 py-3 text-[max(11px,0.75rem)] text-text-tertiary">Approval limit is the largest invoice a person can give final approval to.</p>
       <Modal
         open={naming}
         onClose={() => setNaming(false)}

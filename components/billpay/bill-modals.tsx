@@ -25,7 +25,7 @@ export function approvalToast(outcome: ReturnType<typeof approveBill>, vendorNam
   if (!outcome) return "Nothing to approve.";
   if (outcome.kind === "next") return `Approved. Sent to ${actorName(outcome.nextApproverId)} for approval.`;
   const p = outcome.bill.payment;
-  if (p.flexpay) return `Approved. Atmos pays ${vendorName} ${formatDate(p.payDate)} · you repay ${formatDate(p.flexpay.repayDate)}.`;
+  if (p.flexpay) return `Approved. ΛTMOS pays ${vendorName} ${formatDate(p.payDate)} · you repay ${formatDate(p.flexpay.repayDate)}.`;
   return `Approved. Pays ${formatDate(p.payDate)} by ACH.`;
 }
 
@@ -36,10 +36,10 @@ export function PaymentLines({ bills }: { bills: Bill[] }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="overflow-hidden rounded-lg border border-border">
-        <table className="w-full text-[12px]">
+        <table className="w-full text-[max(11px,0.75rem)]">
           <thead className="bg-surface-1">
-            <tr className="text-left text-[12px] font-normal text-text-tertiary">
-              <th scope="col" className="px-3 py-2 font-medium">Bill</th>
+            <tr className="text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
+              <th scope="col" className="px-3 py-2 font-medium">Invoice</th>
               <th scope="col" className="px-3 py-2 font-medium">Pay with</th>
               <th scope="col" className="px-3 py-2 font-medium">Pays on</th>
               <th scope="col" className="px-3 py-2 text-right font-medium">Fee</th>
@@ -62,8 +62,8 @@ export function PaymentLines({ bills }: { bills: Bill[] }) {
           </tbody>
         </table>
       </div>
-      <dl className="flex flex-col gap-1.5 rounded-lg bg-surface-2 p-4 text-[13px]">
-        <p className="mb-1 text-[12px] text-text-tertiary">Cash out from your accounts</p>
+      <dl className="flex flex-col gap-1.5 rounded-lg bg-surface-2 p-4 text-[0.8125rem]">
+        <p className="mb-1 text-[max(11px,0.75rem)] text-text-tertiary">Cash out from your accounts</p>
         {lines.map((l) => (
           <div key={`${l.date}-${l.kind}`} className="flex justify-between gap-4">
             <dt className="text-text-secondary">
@@ -91,7 +91,7 @@ export function ApproveModal({ open, onClose, bills, onDone }: { open: boolean; 
     } else {
       const scheduled = outcomes.filter((x) => x.o?.kind === "scheduled").length;
       const next = outcomes.length - scheduled;
-      toast(`${outcomes.length} bills approved. ${scheduled} scheduled${next ? `, ${next} sent to the next approver` : ""}.`);
+      toast(`${outcomes.length} invoices approved. ${scheduled} scheduled${next ? `, ${next} sent to the next approver` : ""}.`);
     }
     onDone?.();
     onClose();
@@ -100,7 +100,7 @@ export function ApproveModal({ open, onClose, bills, onDone }: { open: boolean; 
     <Modal
       open={open}
       onClose={onClose}
-      title={bills.length === 1 ? "Approve this bill" : `Approve ${bills.length} bills`}
+      title={bills.length === 1 ? "Approve this invoice" : `Approve ${bills.length} bills`}
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
@@ -121,7 +121,7 @@ export function SendBackModal({ open, onClose, bills, onDone }: { open: boolean;
   function confirm() {
     for (const b of bills) sendBackBill(b.id, CURRENT_USER_ID, note.trim());
     const sentBy = bills.length === 1 ? sentByText(bills[0].createdBy, "bill-sent-back") : "";
-    toast(bills.length === 1 ? `Sent back to ${creators[0]}.${sentBy ? ` ${sentBy}` : ""}` : `${bills.length} bills sent back.`);
+    toast(bills.length === 1 ? `Sent back to ${creators[0]}.${sentBy ? ` ${sentBy}` : ""}` : `${bills.length} invoices sent back.`);
     setNote("");
     onDone?.();
     onClose();
@@ -130,7 +130,7 @@ export function SendBackModal({ open, onClose, bills, onDone }: { open: boolean;
     <Modal
       open={open}
       onClose={onClose}
-      title={bills.length === 1 ? "Send back this bill" : `Send back ${bills.length} bills`}
+      title={bills.length === 1 ? "Send back this invoice" : `Send back ${bills.length} bills`}
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
@@ -163,7 +163,7 @@ export function ChangeMethodModal({ open, onClose, bills, onDone }: { open: bool
 
   function confirm() {
     for (const r of applicable) setBillPayment(r.b.id, method, r.b.payment.payDate);
-    toast(`${applicable.length} ${applicable.length === 1 ? "bill" : "bills"} set to ${METHOD_LABEL[method]}.`);
+    toast(`${applicable.length} ${applicable.length === 1 ? "invoice" : "invoices"} set to ${METHOD_LABEL[method]}.`);
     onDone?.();
     onClose();
   }
@@ -177,7 +177,7 @@ export function ChangeMethodModal({ open, onClose, bills, onDone }: { open: bool
         <>
           <Button onClick={onClose}>Cancel</Button>
           <Button variant="primary" onClick={confirm} disabled={applicable.length === 0}>
-            Apply to {applicable.length} {applicable.length === 1 ? "bill" : "bills"}
+            Apply to {applicable.length} {applicable.length === 1 ? "invoice" : "invoices"}
           </Button>
         </>
       }
@@ -188,7 +188,7 @@ export function ChangeMethodModal({ open, onClose, bills, onDone }: { open: bool
           <RadioCard key={m} name="bulk-method" value={m} checked={method === m} onChange={(v) => setMethod(v as PaymentMethod)} title={METHOD_LABEL[m]} description={m === "ach" ? "No fee" : m === "flexpay30" ? "1.57% fee · repay in 30 days" : "3.15% fee · repay in 60 days"} />
         ))}
       </fieldset>
-      <ul className="mt-4 flex flex-col gap-1.5 text-[12px]">
+      <ul className="mt-4 flex flex-col gap-1.5 text-[max(11px,0.75rem)]">
         {results.map((r) => (
           <li key={r.b.id} className="flex justify-between gap-3">
             <span className="text-text-secondary">

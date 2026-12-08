@@ -9,6 +9,8 @@ import { PageBody, PageHeader, SectionHeader } from "@/components/shared/page-he
 import { PageTabs } from "@/components/shared/page-tabs";
 import { SettingRow, SettingsSection, ToggleRow } from "@/components/billpay/billpay-settings-view";
 import { ConnectionsPanel } from "./connections-panel";
+import { DepartmentsPanel } from "./departments-panel";
+import { AppearancePanel } from "./appearance-panel";
 import { NotificationsPanel } from "./notifications/notifications-panel";
 import { useQueryState } from "@/hooks/use-query-state";
 import { COMPANY } from "@/lib/config/company";
@@ -21,9 +23,9 @@ import { appSettingsStore, useAppSettings, type AppSettings } from "@/lib/stores
 import { toast } from "@/lib/stores/toast-store";
 import type { Property } from "@/lib/types";
 
-export const SETTINGS_TABS = ["company", "properties", "connections", "notifications", "security"] as const;
+export const SETTINGS_TABS = ["company", "properties", "departments", "connections", "notifications", "appearance", "security"] as const;
 type Tab = (typeof SETTINGS_TABS)[number];
-export const SETTINGS_TAB_LABEL: Record<Tab, string> = { company: "Company", properties: "Properties", connections: "Connections", notifications: "Notifications", security: "Security" };
+export const SETTINGS_TAB_LABEL: Record<Tab, string> = { company: "Company", properties: "Properties", departments: "Departments", connections: "Connections", notifications: "Notifications", appearance: "Appearance", security: "Security" };
 
 function PropertiesPanel() {
   const accounts = useVirtualAccounts();
@@ -32,13 +34,12 @@ function PropertiesPanel() {
     { key: "name", header: "Property", render: (p) => p.name },
     { key: "city", header: "City", render: (p) => `${p.city}, ${p.state}` },
     { key: "rooms", header: "Rooms", align: "right", render: (p) => formatNumber(p.rooms) },
-    { key: "pms", header: "PMS", render: (p) => p.pms },
     { key: "sage", header: "Sage Intacct location", render: (p) => SAGE.locations.find((l) => l.id === p.code)?.id ?? "—" },
     {
       key: "accounts",
       header: "Virtual accounts",
       render: (p) => (
-        <span className="block whitespace-nowrap text-[12px] text-text-secondary">
+        <span className="block whitespace-nowrap text-[max(11px,0.75rem)] text-text-secondary">
           {accounts
             .filter((a) => a.propertyCode === p.code)
             .map((a) => `${PURPOSE_LABEL[a.purpose]} ••${a.accountLast4}`)
@@ -49,7 +50,7 @@ function PropertiesPanel() {
   ];
   return (
     <Card className="p-0">
-      <SectionHeader title="Properties" description="From the PMS and Sage Intacct. Read only." />
+      <SectionHeader title="Properties" description="From Sage Intacct. Read only." />
       <div className="mt-4">
         <DataTable ariaLabel="Properties" columns={columns} data={PROPERTIES} rowKey={(p) => p.code} density="compact" />
       </div>
@@ -98,8 +99,10 @@ export function SettingsView() {
         </SettingsSection>
       )}
       {tab === "properties" && <PropertiesPanel />}
+      {tab === "departments" && <DepartmentsPanel />}
       {tab === "connections" && <ConnectionsPanel />}
       {tab === "notifications" && <NotificationsPanel />}
+      {tab === "appearance" && <AppearancePanel />}
       {tab === "security" && (
         <>
           <SettingsSection title="Security">

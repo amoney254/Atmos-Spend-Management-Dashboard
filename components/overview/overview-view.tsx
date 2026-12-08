@@ -1,19 +1,27 @@
 "use client";
 
+import { NeedsYouCard } from "./needs-you";
+
+import { Accordion } from "@/components/primitives/accordion";
+
+import { AllSpendInsights, AllSpendThisMonth } from "./all-spend";
+import { SpendContainer } from "./spend-container";
+
+
 import { useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowRight, Building2, CreditCard, FilePen, FileText, Store } from "lucide-react";
+import { ArrowRight, Building2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TODAY } from "@/lib/seed/now";
 import { addDays, diffDays, parseISODate } from "@/lib/dates";
-import { formatCurrency, formatDate, formatAgo, formatMonth, formatSignedPercent, money, plural } from "@/lib/format";
+import { formatCurrency, formatDate, formatAgo, formatMonth, money, plural } from "@/lib/format";
 import { dateRangeFor, isDateRangeKey, type DateRangeKey } from "@/lib/date-range";
 import { PROPERTIES, propertyByCode } from "@/lib/data/properties";
 import { CURRENT_USER, CURRENT_USER_ID } from "@/lib/data/users";
-import { cashOutSeries, daysUntil, lastMonday, niceDotUnit, spendDots, waitingOnYou, weeklyPaidOut, type WaitingItem } from "@/lib/data/overview";
+import { cashOutSeries, daysUntil, lastMonday, waitingOnYou, weeklyPaidOut } from "@/lib/data/overview";
 import { weeklyCashOut } from "@/lib/data/cash";
-import { DAYS_IN_MONTH, MONTH_START, PRIOR_MONTH, projectMonth, rangeSpend } from "@/lib/data/property-spend";
+import { MONTH_START, projectMonth, rangeSpend } from "@/lib/data/property-spend";
 import { useBills, useVendorRequests } from "@/lib/stores/billpay-store";
 import { useCardTxns } from "@/lib/stores/card-store";
 import { useAutopay } from "@/lib/stores/payments-store";
@@ -30,12 +38,9 @@ import { Card, CardLabel, CardTitle } from "@/components/primitives/card";
 import { Figure } from "@/components/primitives/figure";
 import { PhotoLegend, PhotoTile } from "@/components/primitives/photo-tile";
 import { Pill } from "@/components/primitives/pill";
-import { DeltaPill } from "@/components/primitives/delta";
-import { Avatar } from "@/components/primitives/avatar";
 import { Skeleton } from "@/components/primitives/skeleton";
-import { AtmospherePhoto } from "@/components/primitives/empty-state";
 import { DataTable, EntityCell, type Column } from "@/components/primitives/table";
-import { CapsuleColumns, DotHistogram, INK, LAVENDER, Legend, ORANGE, SegmentBar } from "@/components/charts/grammar";
+import { CapsuleColumns, INK, LAVENDER, Legend, ORANGE } from "@/components/charts/grammar";
 import { UsageBar } from "@/components/primitives/usage-bar";
 import { urgencyColor, urgencyFor } from "@/lib/chart-colors";
 
@@ -81,15 +86,20 @@ export function OverviewView() {
           </>
         }
       />
+      {/* Needs action first, then the working views, then summaries, then reference. */}
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <CardBalanceHero />
-        <SpentThisMonth loading={loading} className="lg:col-span-5" />
+        {/* The first row fits the window: its height comes from the shared layout variables. */}
+        <div className="overview-first-row grid grid-cols-1 gap-4 lg:col-span-12 lg:grid-cols-12" data-first-row="">
+          <CardBalanceHero />
+          <NeedsYou loading={loading} className="lg:col-span-5" />
+        </div>
         <CashOutByWeek loading={loading} className="lg:col-span-8" />
         <StatementDue loading={loading} className="lg:col-span-4" />
-        <WaitingOnYou loading={loading} className="lg:col-span-6 xl:col-span-5" />
-        <SinceLastMonday loading={loading} className="lg:col-span-6 xl:col-span-4" />
-        <WhereSpendGoes rangeKey={rangeKey} loading={loading} className="lg:col-span-12 xl:col-span-3" />
+        <AllSpendThisMonth className="lg:col-span-4" />
+        <AllSpendInsights className="lg:col-span-8" />
+        <SpendContainer className="lg:col-span-12" />
         <PropertiesStrip loading={loading} className="lg:col-span-12" />
+        <SinceLastMonday loading={loading} className="lg:col-span-12" />
       </div>
     </div>
   );
@@ -111,6 +121,11 @@ export function useScopedCardBalance() {
   }, [card, scope]);
 }
 
+function NeedsYou({ loading, className }: { loading: boolean; className?: string }) {
+  const items = useWaitingOnYou();
+  return <NeedsYouCard items={items} loading={loading} className={className} />;
+}
+
 function CardBalanceHero() {
   const b = useScopedCardBalance();
   return (
@@ -122,7 +137,7 @@ function CardBalanceHero() {
       value={compact(b.balance)}
       preload
       sizes="(min-width: 1024px) 58vw, 100vw"
-      className="lg:col-span-7"
+      className="first-row-tile lg:col-span-7"
     >
       <PhotoLegend
         items={[
@@ -148,44 +163,6 @@ export function useSpendInScope() {
   }, [rows, group, scope]);
 }
 
-function SpentThisMonth({ loading, className }: { loading: boolean; className?: string }) {
-  const s = useSpendInScope();
-  const maxDay = Math.max(...s.daily, s.projected / DAYS_IN_MONTH);
-  const perDot = niceDotUnit(maxDay, 9);
-  const dots = spendDots(s.daily, s.projected, DAYS_IN_MONTH, perDot);
-  return (
-    <Card className={cn("flex flex-col", className)}>
-      <div className="flex items-start justify-between gap-3">
-        <CardLabel>Spent this month</CardLabel>
-        <Legend items={[{ label: "Actual", color: INK }, { label: "Projected", color: LAVENDER }]} />
-      </div>
-      {loading ? (
-        <OverviewSkeleton lines={[40, 22]} chart={110} />
-      ) : (
-        <>
-          <Figure value={formatCurrency(s.mtd)} size="tile" className="mt-3" />
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px] text-text-tertiary">
-            <DeltaPill value={s.vsPriorPct}>{formatSignedPercent(s.vsPriorPct)}</DeltaPill>
-            vs {formatDate(PRIOR_MONTH.start)} – {formatDate(addDays(PRIOR_MONTH.start, s.daily.length - 1))}
-          </div>
-          <DotHistogram
-            className="mt-auto pt-6"
-            ariaLabel={`Daily spend, October 1 to ${formatDate(TODAY)}, then projected`}
-            columns={dots.map((d) => ({ key: String(d.day), dots: Math.max(d.dots, d.amount > 0 ? 1 : 0), projected: d.projected, title: `Oct ${d.day}: ${compact(d.amount)}${d.projected ? " projected" : ""}` }))}
-          />
-          <div className="mt-2 flex justify-between text-[11px] text-text-tertiary">
-            <span>Oct 1</span>
-            <span>Oct 31</span>
-          </div>
-          <p className="mt-3 text-[12px] text-text-tertiary">
-            Each dot is about {compact(perDot)} · {compact(s.projected)} projected for October
-          </p>
-        </>
-      )}
-    </Card>
-  );
-}
-
 // ---------- Row 2 ----------
 
 function CashOutByWeek({ loading, className }: { loading: boolean; className?: string }) {
@@ -196,7 +173,7 @@ function CashOutByWeek({ loading, className }: { loading: boolean; className?: s
   const { scope } = usePropertyScope();
   const series = useMemo(() => {
     const past = weeklyPaidOut(ledger, bills, scope, card.shareByProperty);
-    const ahead = weeklyCashOut(bills, loans, { amount: card.balance, dueDate: card.dueDate, shareByProperty: card.shareByProperty }, scope);
+    const ahead = weeklyCashOut(bills, loans, { amount: card.balance, dueDate: card.paysOn, shareByProperty: card.shareByProperty }, scope);
     return cashOutSeries(past, ahead);
   }, [ledger, bills, loans, card, scope]);
   const fact = (b: (typeof series)[number]) => {
@@ -212,7 +189,7 @@ function CashOutByWeek({ loading, className }: { loading: boolean; className?: s
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <CardTitle>Cash out, by week</CardTitle>
-          <p className="mt-1 text-[13px] text-text-tertiary">
+          <p className="mt-1 text-[0.8125rem] text-text-tertiary">
             {compact(paid)} paid in 4 weeks · {compact(scheduled)} to go out in 6
           </p>
         </div>
@@ -224,6 +201,7 @@ function CashOutByWeek({ loading, className }: { loading: boolean; className?: s
         <CapsuleColumns
           className="mt-6"
           height={176}
+          todayLabel="This week"
           ariaLabel="Cash out by week: four weeks paid, this week, and five weeks scheduled"
           data={series.map((b) => ({
             key: b.weekStart,
@@ -257,11 +235,11 @@ function StatementDue({ loading, className }: { loading: boolean; className?: st
       ) : (
         <>
           <Figure value={`${days} days`} size="tile" className="mt-3" />
-          <p className="mt-3 text-[14px] tabular-nums text-text-primary">
+          <p className="mt-3 text-[0.875rem] tabular-nums text-text-primary">
             {money(amount)}
             {scope && <span className="text-text-tertiary"> · {propertyByCode(scope)?.name} share</span>}
           </p>
-          <p className="text-[13px] text-text-tertiary">
+          <p className="text-[0.8125rem] text-text-tertiary">
             {formatMonth("2026-10")} statement · due {formatDate(card.dueDate)}
           </p>
           <div className="mt-auto pt-6">
@@ -275,14 +253,14 @@ function StatementDue({ loading, className }: { loading: boolean; className?: st
                 return (
                   <span
                     key={d}
-                    style={isDue ? { backgroundColor: urgencyColor(urgencyFor(days)), boxShadow: `0 0 0 4px color-mix(in srgb, ${urgencyColor(urgencyFor(days))} 18%, transparent)` } : undefined}
+                    style={isDue ? { backgroundColor: urgencyColor(urgencyFor(days)), boxShadow: `0 0 0 0.25rem color-mix(in srgb, ${urgencyColor(urgencyFor(days))} 18%, transparent)` } : undefined}
                     className={cn("relative rounded-full", isDue ? "h-2.5 w-2.5" : isToday ? "h-2 w-2 bg-text-primary" : weekStart ? "h-1.5 w-1.5 bg-text-tertiary" : "h-1 w-1 bg-border-strong")}
                     aria-hidden
                   />
                 );
               })}
             </div>
-            <div className="mt-2 flex justify-between text-[11px] text-text-tertiary">
+            <div className="mt-2 flex justify-between text-[max(11px,0.6875rem)] text-text-tertiary">
               <span>Today</span>
               <span className="font-medium text-text-primary">{formatDate(card.dueDate)}</span>
             </div>
@@ -295,8 +273,6 @@ function StatementDue({ loading, className }: { loading: boolean; className?: st
 
 // ---------- Row 3 ----------
 
-const WAITING_ICON: Record<WaitingItem["key"], typeof FileText> = { bills: FileText, vendors: Store, card: CreditCard, drafts: FilePen, failed: AlertTriangle };
-
 export function useWaitingOnYou() {
   const bills = useBills();
   const requests = useVendorRequests();
@@ -305,55 +281,6 @@ export function useWaitingOnYou() {
   return useMemo(() => waitingOnYou({ bills, requests, txns, userId: CURRENT_USER_ID, scope, monthStart: MONTH_START }), [bills, requests, txns, scope]);
 }
 
-function WaitingOnYou({ loading, className }: { loading: boolean; className?: string }) {
-  const items = useWaitingOnYou();
-  const total = items.reduce((s, i) => s + i.count, 0);
-  return (
-    <Card className={cn("flex flex-col", className)}>
-      <div className="flex items-center justify-between gap-3">
-        <CardTitle>Waiting on you</CardTitle>
-        {total > 0 ? <span className="rounded-full bg-accent-tint px-2.5 py-0.5 text-[12px] font-medium tabular-nums text-accent-ink">{total}</span> : null}
-      </div>
-      {loading ? (
-        <OverviewSkeleton rows={5} />
-      ) : total === 0 ? (
-        <div className="mt-5 flex flex-1 items-center gap-5">
-          <AtmospherePhoto className="h-[150px] w-[120px] shrink-0" />
-          <p className="text-[15px] text-text-primary">Nothing is waiting on you</p>
-        </div>
-      ) : (
-        <ul className="mt-3 flex flex-col">
-          {items.map((i) => {
-            const Icon = WAITING_ICON[i.key];
-            const red = i.key === "failed" && i.count > 0;
-            return (
-              <li key={i.key}>
-                <Link href={i.href} className="group -mx-3 flex items-center gap-3 rounded-[14px] px-3 py-2.5 transition-colors duration-[120ms] hover:bg-bg">
-                  <Avatar name={i.title} icon={Icon} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px] font-medium text-text-primary">{i.title}</span>
-                    <span className="block truncate text-[12px] tabular-nums text-text-tertiary">
-                      {i.amount !== null && i.count > 0 ? `${money(i.amount)} · ` : ""}
-                      {i.count === 0 ? "None" : plural(i.count, i.key === "vendors" ? "vendor" : i.key === "card" ? "transaction" : i.key === "failed" ? "payment" : "bill")}
-                    </span>
-                  </span>
-                  <span
-                    className={cn(
-                      "flex h-[22px] min-w-[28px] items-center justify-center rounded-full px-2 text-[12px] font-medium tabular-nums",
-                      i.count === 0 ? "bg-surface-2 text-text-tertiary" : red ? "bg-negative-tint text-negative" : "bg-accent-tint text-accent-ink"
-                    )}
-                  >
-                    {i.count}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </Card>
-  );
-}
 
 const DOT_FOR_EVENT: Record<string, string> = {
   "card-declined": "var(--color-negative)",
@@ -385,31 +312,27 @@ export function useSinceLastMonday() {
 function SinceLastMonday({ loading, className }: { loading: boolean; className?: string }) {
   const items = useSinceLastMonday();
   return (
-    <Card className={cn("flex flex-col", className)}>
-      <div className="flex items-baseline justify-between gap-3">
-        <CardTitle>Since last Monday</CardTitle>
-        <span className="text-[13px] tabular-nums text-text-tertiary">{plural(items.length, "event")}</span>
-      </div>
+    <Accordion id="since-last-monday" className={className} title="Since last Monday" summary={items[0] ? `${plural(items.length, "event")} · latest: ${eventById(items[0].eventId).label.replace(/\s*\{threshold\}/, "")}, ${formatAgo(items[0].at)}` : `No activity since ${formatDate(lastMonday())}`}>
       {loading ? (
         <OverviewSkeleton rows={5} />
       ) : (
-        <ol className="relative mt-4 flex flex-col">
+        <ol className="relative flex flex-col">
           {items.slice(0, 6).map((n, i, arr) => (
             <li key={n.id} className="relative flex gap-3 pb-4 last:pb-0">
-              {i < arr.length - 1 && <span className="absolute left-[3px] top-3 h-full w-px bg-border" aria-hidden />}
-              <span className="relative mt-1.5 h-[7px] w-[7px] shrink-0 rounded-full" style={{ backgroundColor: DOT_FOR_EVENT[n.eventId] ?? ORANGE }} aria-hidden />
+              {i < arr.length - 1 && <span className="absolute left-[0.1875rem] top-3 h-full w-px bg-border" aria-hidden />}
+              <span className="relative mt-1.5 h-[0.4375rem] w-[0.4375rem] shrink-0 rounded-full" style={{ backgroundColor: DOT_FOR_EVENT[n.eventId] ?? ORANGE }} aria-hidden />
               <Link href={n.href} className="min-w-0 flex-1 rounded-md hover:opacity-80">
-                <span className="block truncate text-[13px] text-text-primary">{eventById(n.eventId).label.replace(/\s*\{threshold\}/, "")}</span>
-                <span className="block truncate text-[12px] text-text-tertiary">
+                <span className="block truncate text-[0.8125rem] text-text-primary">{eventById(n.eventId).label.replace(/\s*\{threshold\}/, "")}</span>
+                <span className="block truncate text-[max(11px,0.75rem)] text-text-tertiary">
                   {n.fact} · {formatAgo(n.at)}
                 </span>
               </Link>
             </li>
           ))}
-          {items.length === 0 && <li className="text-[13px] text-text-tertiary">No activity since {formatDate(lastMonday())}.</li>}
+          {items.length === 0 && <li className="text-[0.8125rem] text-text-tertiary">No activity since {formatDate(lastMonday())}.</li>}
         </ol>
       )}
-    </Card>
+    </Accordion>
   );
 }
 
@@ -428,33 +351,6 @@ export function useSpendBySourceInRange(rangeKey: DateRangeKey) {
     }
     return { range, bySource: { bill: Math.round(totals.bill * 100) / 100, card: Math.round(totals.card * 100) / 100, expense: Math.round(totals.expense * 100) / 100 } };
   }, [inputs, scope, rangeKey]);
-}
-
-function WhereSpendGoes({ rangeKey, loading, className }: { rangeKey: DateRangeKey; loading: boolean; className?: string }) {
-  const { range, bySource } = useSpendBySourceInRange(rangeKey);
-  const total = bySource.bill + bySource.card + bySource.expense;
-  return (
-    <Card className={cn("flex flex-col", className)}>
-      <CardTitle>Where spend goes</CardTitle>
-      <p className="mt-1 text-[13px] text-text-tertiary">
-        {range.label} · {compact(total)}
-      </p>
-      {loading ? (
-        <OverviewSkeleton rows={3} chart={14} />
-      ) : (
-        <SegmentBar
-          className="mt-5"
-          compact
-          ariaLabel={`Spend by source, ${range.label}`}
-          segments={[
-            { key: "bill", label: "Bills", value: bySource.bill, amount: compact(bySource.bill), color: INK },
-            { key: "card", label: "Card", value: bySource.card, amount: compact(bySource.card), color: ORANGE },
-            { key: "expense", label: "Expenses", value: bySource.expense, amount: compact(bySource.expense), color: LAVENDER },
-          ]}
-        />
-      )}
-    </Card>
-  );
 }
 
 // ---------- Row 4 ----------
@@ -477,7 +373,7 @@ function PropertiesStrip({ loading, className }: { loading: boolean; className?:
       key: "card",
       header: "Card sub-limit",
       render: (r) => (
-        <UsageBar size="sm" used={r.used} limit={r.limit} showLabel className="min-w-[200px] max-w-[260px]" ariaLabel={`${r.name} card sub-limit`} />
+        <UsageBar size="sm" used={r.used} limit={r.limit} showLabel className="min-w-[12.5rem] max-w-[16.25rem]" ariaLabel={`${r.name} card sub-limit`} />
       ),
       sortValue: (r) => (r.limit ? r.used / r.limit : 0),
     },
@@ -487,13 +383,13 @@ function PropertiesStrip({ loading, className }: { loading: boolean; className?:
       <div className="flex flex-wrap items-center justify-between gap-3 px-6 pb-2 pt-6">
         <div className="flex items-baseline gap-2.5">
           <CardTitle>Properties</CardTitle>
-          <span className="text-[13px] tabular-nums text-text-tertiary">
+          <span className="text-[0.8125rem] tabular-nums text-text-tertiary">
             {plural(rows.length, "property", "properties")} · {compact(rows.reduce((t, r) => t + r.mtd, 0))} MTD
           </span>
         </div>
-        <Link href="/properties" className="press inline-flex h-8 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-[13px] font-medium text-text-primary hover:bg-[#ebe9e5]">
+        <Link href="/properties" className="press inline-flex h-8 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-[0.8125rem] font-medium text-text-primary hover:bg-[#ebe9e5]">
           All properties
-          <ArrowRight size={13} />
+          <ArrowRight size="0.8125rem" />
         </Link>
       </div>
       <div className="pb-3">
@@ -511,12 +407,12 @@ function OverviewSkeleton({ lines = [], chart, rows }: { lines?: number[]; chart
     <div className="mt-3 flex flex-1 flex-col gap-3" role="status" aria-label="Loading">
       {lines.map((h, i) => (
         <div key={i} className="flex items-center" style={{ height: h }}>
-          <Skeleton className={i === 0 ? "h-[75%] w-40 rounded-[10px]" : "h-3 w-32"} />
+          <Skeleton className={i === 0 ? "h-[75%] w-40 rounded-[0.625rem]" : "h-3 w-32"} />
         </div>
       ))}
       {rows !== undefined &&
         Array.from({ length: rows }, (_, i) => (
-          <div key={i} className="flex h-[52px] items-center gap-3">
+          <div key={i} className="flex h-[3.25rem] items-center gap-3">
             <Skeleton className="h-8 w-8 shrink-0" />
             <div className="flex flex-1 flex-col gap-1.5">
               <Skeleton className="h-3 w-2/3" />
@@ -526,7 +422,7 @@ function OverviewSkeleton({ lines = [], chart, rows }: { lines?: number[]; chart
         ))}
       {chart !== undefined && (
         <div className="mt-auto" style={{ height: chart }}>
-          <Skeleton className="h-full w-full rounded-[14px]" />
+          <Skeleton className="h-full w-full rounded-[0.875rem]" />
         </div>
       )}
     </div>

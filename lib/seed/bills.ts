@@ -33,6 +33,7 @@ import { SEED_NOW, TODAY } from "./now";
 import { postingPeriodFor } from "./sage";
 import { reserveFundingAmount } from "./revenue";
 import { FLEXPAY_SUB_LIMITS } from "@/lib/config/credit";
+import { PLAN_DEPARTMENTS, plannedSpend } from "./budget-plan";
 
 // ~320 bills with invoice dates Aug 1 – Oct 19, 2026. The ten named bills
 // (B-1001…B-1010) plus B-0871 and B-0904 are built exactly as specified;
@@ -106,17 +107,6 @@ export function glForVendor(v: Vendor): string {
   }
 }
 
-const AMOUNT_RANGE: Record<string, [number, number]> = {
-  "5110": [2_400, 15_500], "5120": [1_500, 8_800], "5130": [800, 4_400], "5140": [600, 2_800],
-  "5220": [1_800, 8_200], "5230": [2_400, 10_500], "5240": [900, 5_800], "5250": [4_000, 15_000],
-  "6110": [2_500, 13_500], "6120": [900, 4_100], "6130": [200, 1_400], "6140": [150, 900],
-  "6210": [1_500, 11_500], "6230": [400, 3_400],
-  "6310": [9_000, 36_000], "6320": [2_000, 8_600], "6330": [1_500, 6_200], "6340": [900, 4_100],
-  "6410": [1_800, 4_600], "6420": [400, 3_100],
-  "6510": [600, 8_800], "6520": [1_200, 4_900], "6530": [1_800, 3_100], "6540": [1_500, 11_500],
-  "7110": [18_000, 58_000], "7120": [40_000, 130_000],
-  "1610": [24_000, 118_000], "1620": [30_000, 156_000],
-};
 
 const LINE_TEMPLATES: Record<string, [string, string][]> = {
   "5110": [["Produce", "case"], ["Dairy and eggs", "case"], ["Proteins (beef, poultry, seafood)", "case"], ["Dry goods and bakery", "case"], ["Frozen goods", "case"], ["Fuel surcharge", "ea"]],
@@ -188,7 +178,7 @@ function gmFor(bill: Pick<Bill, "propertyCode" | "allocation">): string | null {
 }
 
 
-const RECEIVED_LABEL: Record<ReceivedVia, string> = { email: "Received by email", upload: "Uploaded", recurring: "Created from recurring bill", "vendor-portal": "Received from vendor portal" };
+const RECEIVED_LABEL: Record<ReceivedVia, string> = { email: "Received by email", upload: "Uploaded", recurring: "Created from recurring invoice", "vendor-portal": "Received from vendor portal" };
 
 type Draft = Omit<Bill, "approvals" | "history" | "payment"> & { method: PaymentMethod; payDate?: ISODate };
 
@@ -256,7 +246,7 @@ function finishBill(d: Draft, opts: { status: BillStatus; approvedCount?: number
   }
   if (opts.status === "processing" || opts.status === "paid" || opts.status === "failed") {
     payment.traceNumber = trace(rng);
-    history.push({ actor: "system", action: payment.flexpay ? "Atmos paid the vendor by ACH" : "ACH payment sent", timestamp: at(payment.payDate, 14, 30), detail: `Trace ${payment.traceNumber}` });
+    history.push({ actor: "system", action: payment.flexpay ? "ΛTMOS paid the vendor by ACH" : "ACH payment sent", timestamp: at(payment.payDate, 14, 30), detail: `Trace ${payment.traceNumber}` });
   }
   if (opts.status === "paid") {
     payment.settledDate = payment.vendorArrivalDate;
@@ -703,212 +693,185 @@ export const OVERDUE_FLEXPAY_BILL_IDS: string[] = [];
 // ---------------------------------------------------------------------------
 // Generated bills
 
-const DEPT_WEIGHTS: [Department, number][] = [
-  ["fnb", 30],
-  ["rooms", 17],
-  ["utilities", 13],
-  ["pom", 12],
-  ["ag", 9],
-  ["its", 6],
-  ["sm", 5],
-  ["nonop", 2],
-  ["capex", 3],
-];
+// Invoices follow each property's budget plan (lib/seed/budget-plan.ts,
+// design/NUMBERS.md): the invoice share of every department's spend, day by
+// day from Aug 1. Utilities bill monthly from the hotel's own city utility;
+// food distributors deliver weekly; other vendors bill as spend accrues.
+// Status follows the dates: paid once the pay date has passed, processing on
+// the days around today, scheduled after that, and a queue of recent invoices
+// still waiting on approval.
 
-const VENDOR_WEIGHT: Record<string, number> = { Sysco: 7, "US Foods": 6, "Gordon Food Service": 3, Ecolab: 3, Cintas: 2, "City Power and Light": 2 };
-
+const DETAIL_START: ISODate = "2026-08-01";
 const billableVendors = BASE_VENDORS.filter((v) => v.status === "active");
 
-function weightedDept(r: () => number): Department {
-  const total = DEPT_WEIGHTS.reduce((s, [, w]) => s + w, 0);
-  let x = r() * total;
-  for (const [d, w] of DEPT_WEIGHTS) {
-    x -= w;
-    if (x <= 0) return d;
-  }
-  return "fnb";
-}
+/** The electric and gas utility for each hotel's city (one per city). */
+export const CITY_UTILITY: Record<PropertyCode, string> = {
+  "NYC-MID": "City Power and Light",
+  "BOS-HBR": "Bay State Electric",
+  "CHS-KNG": "Lowcountry Power",
+  "MIA-RBY": "Biscayne Electric",
+  "NSH-GUL": "Cumberland Electric Service",
+  "ORD-APT": "Lakefront Energy",
+  "AUS-CON": "Capital City Utilities",
+  "DEN-LDO": "Front Range Power",
+  "SFO-UNS": "Golden Gate Power and Gas",
+  "LAX-DTN": "Southland Edison",
+  "SAN-GAS": "Harborline Energy",
+  "SEA-PKE": "Puget Light and Power",
+};
+const WASTE: Partial<Record<PropertyCode, string>> = { "NYC-MID": "Gotham Waste Services" };
+const WATER: Partial<Record<PropertyCode, string>> = { "MIA-RBY": "Atlantic Water Authority" };
+const DISTRIBUTORS = ["Sysco", "US Foods", "Gordon Food Service"];
 
-function weightedVendor(r: () => number, dept: Department): Vendor {
-  const pool = billableVendors.filter((v) => v.category === dept);
-  const total = pool.reduce((s, v) => s + (VENDOR_WEIGHT[v.name] ?? 1), 0);
-  let x = r() * total;
-  for (const v of pool) {
-    x -= VENDOR_WEIGHT[v.name] ?? 1;
-    if (x <= 0) return v;
-  }
-  return pool[0];
-}
+/** Per-invoice amount range by department for vendors billing as spend accrues. */
+const ACCRUAL_RANGE: Partial<Record<Department, [number, number]>> = {
+  fnb: [1_900, 13_500],
+  rooms: [1_500, 15_000],
+  pom: [1_200, 15_000],
+  ag: [1_000, 10_500],
+  sm: [1_100, 12_000],
+  its: [950, 9_000],
+  nonop: [3_500, 18_000],
+};
 
-type Plan = { status: BillStatus; vendor?: string; property?: PropertyCode; amandaCurrent?: boolean; overdue?: boolean; paymentStatus?: LedgerStatus; returnCode?: Bill["returnCode"]; vendorNew?: boolean };
+type Plan = { status: BillStatus; amandaCurrent?: boolean; overdue?: boolean; paymentStatus?: LedgerStatus; returnCode?: Bill["returnCode"]; vendorNew?: boolean };
+type Gen = { vendor: Vendor; property: Property | null; invoiceDate: ISODate; amount: number };
 
-const plans: Plan[] = [];
-// History for the named vendors, so "last 4 bills" and averages have data.
-const FORCED: [string, PropertyCode | null, number][] = [
-  ["Sysco", "NYC-MID", 6],
-  ["US Foods", "MIA-RBY", 4],
-  ["Coastal Linen Co.", "BOS-HBR", 2],
-  ["Ecolab", null, 2],
-  ["Otis Elevator", "NYC-MID", 2],
-  ["City Power and Light", "NYC-MID", 2],
-  ["Cintas", null, 2],
-  ["Greenline Grounds", "MIA-RBY", 2],
-  ["Metro Fiber", "ORD-APT", 3],
-  ["Lather and Co. Amenities", "SFO-UNS", 2],
-  ["Gotham Waste Services", "NYC-MID", 3],
-  ["Summit HVAC", "DEN-LDO", 2],
-  ["Harbor Printing", "BOS-HBR", 2],
-  ["Bayside Plumbing", "SAN-GAS", 2],
-];
-for (const [vendor, property, n] of FORCED) for (let i = 0; i < n; i++) plans.push({ status: "paid", vendor, property: property ?? undefined });
+const vendorsFor = (code: PropertyCode, dept: Department) => billableVendors.filter((v) => v.category === dept && v.propertiesServed.includes(code) && !DISTRIBUTORS.includes(v.name) && v.name !== "Metro Gas Company" && !Object.values(CITY_UTILITY).includes(v.name) && !Object.values(WASTE).includes(v.name) && !Object.values(WATER).includes(v.name));
+const weekday = (d: ISODate) => new Date(`${d}T12:00:00Z`).getUTCDay();
+const toBusinessDay = (d: ISODate) => (weekday(d) === 0 || weekday(d) === 6 ? nextBusinessDay(d) : d);
 
-for (let i = 0; i < 5; i++) plans.push({ status: "needs-approval", amandaCurrent: true });
-plans.push({ status: "needs-approval", overdue: true });
-plans.push({ status: "needs-approval", vendorNew: true });
-for (let i = 0; i < 5; i++) plans.push({ status: "needs-approval" });
-for (let i = 0; i < 3; i++) plans.push({ status: "draft" });
-for (let i = 0; i < 29; i++) plans.push({ status: "scheduled" });
-plans.push({ status: "processing", paymentStatus: "processing" }, { status: "processing", paymentStatus: "processing" }, { status: "processing", paymentStatus: "sent" }, { status: "processing", paymentStatus: "sent" });
-for (let i = 0; i < 4; i++) plans.push({ status: "sent-back" });
-plans.push({ status: "failed", paymentStatus: "failed", returnCode: "R03" }, { status: "failed", paymentStatus: "failed", returnCode: "R04" });
-for (let i = 0; i < 3; i++) plans.push({ status: "void" });
-const GENERIC_COUNT = 308;
-while (plans.length < GENERIC_COUNT) plans.push({ status: "paid" });
-
-const AMANDA_GLS = ["5110", "6310", "5250", "6110", "5230"];
-
-function pickVendorAndProperty(plan: Plan, r: () => number): { vendor: Vendor; property: Property | null } {
-  if (plan.vendor) {
-    const vendor = vendorNamed(plan.vendor);
-    return { vendor, property: plan.property ? PROPERTY_BY_CODE.get(plan.property)! : null };
-  }
-  let vendor: Vendor;
-  if (plan.amandaCurrent) {
-    const gl = AMANDA_GLS[rangeInt(r, 0, AMANDA_GLS.length - 1)];
-    const pool = billableVendors.filter((v) => glForVendor(v) === gl && v.w9 === "on-file");
-    vendor = pick(r, pool);
-  } else {
-    vendor = weightedVendor(r, weightedDept(r));
-  }
-  const nationalAllocatable = vendor.propertiesServed.length === PROPERTIES.length && ["ag", "its", "nonop"].includes(vendor.category);
-  if (nationalAllocatable && r() < 0.35 && !plan.amandaCurrent) return { vendor, property: null };
-  const code = pick(r, vendor.propertiesServed);
-  return { vendor, property: PROPERTY_BY_CODE.get(code)! };
-}
-
-function datesFor(plan: Plan, termDays: number, r: () => number): { invoiceDate: ISODate; dueDate: ISODate; payDate?: ISODate } | null {
-  const td = termDays;
-  switch (plan.status) {
-    case "paid": {
-      const cap = addDays("2026-10-16", -td);
-      const latest = cap > "2026-10-09" ? "2026-10-09" : cap;
-      if (latest < "2026-08-01") return null;
-      // Skewed toward the latest feasible date: recent months carry more paid bills.
-      const span = diffDays("2026-08-01", latest);
-      const invoiceDate = addDays(latest, -Math.floor(span * r() * r()));
-      const dueDate = addDays(invoiceDate, td);
-      const payDate = subtractBusinessDays(dueDate, 2) < invoiceDate ? nextBusinessDay(invoiceDate) : subtractBusinessDays(dueDate, 2);
-      if (payDate > "2026-10-14") return null;
-      return { invoiceDate, dueDate, payDate };
-    }
-    case "scheduled": {
-      if (td < 10) return null;
-      const lo = addDays("2026-10-23", 0);
-      const hi = addDays("2026-10-17", td) > "2026-11-27" ? "2026-11-27" : addDays("2026-10-17", td);
-      if (hi < lo) return null;
-      const dueDate = dateBetween(r, lo, hi);
-      return { invoiceDate: addDays(dueDate, -td), dueDate };
-    }
-    case "processing": {
-      const payDate = plan.paymentStatus === "processing" ? TODAY : pick(r, ["2026-10-15", "2026-10-16"]);
-      const dueDate = addBusinessDays(payDate, 2);
-      const invoiceDate = addDays(dueDate, -td);
-      if (invoiceDate > "2026-10-12") return null;
-      return { invoiceDate, dueDate, payDate };
-    }
-    case "failed": {
-      const payDate = pick(r, ["2026-10-13", "2026-10-14"]);
-      const dueDate = addBusinessDays(payDate, 2);
-      const invoiceDate = addDays(dueDate, -td);
-      if (invoiceDate > "2026-10-10") return null;
-      return { invoiceDate, dueDate, payDate };
-    }
-    case "needs-approval": {
-      if (plan.overdue) {
-        const dueDate = "2026-10-16";
-        const invoiceDate = addDays(dueDate, -td);
-        if (td < 7) return null;
-        return { invoiceDate, dueDate };
+function generateInvoices(): Gen[] {
+  const out: Gen[] = [];
+  const r = rng;
+  for (const p of PROPERTIES) {
+    const owed = new Map<Department, number>();
+    // Food distributors: a primary and a secondary, delivering weekly.
+    const dist = PROPERTIES.indexOf(p) % 3;
+    const primary = vendorNamed(DISTRIBUTORS[dist === 2 ? 0 : dist]);
+    const secondary = vendorNamed(DISTRIBUTORS[dist === 0 ? 1 : dist === 1 ? 2 : 1]);
+    let fnbWeek = 0;
+    for (let d = DETAIL_START; d <= TODAY; d = addDays(d, 1)) {
+      const wd = weekday(d);
+      for (const dept of PLAN_DEPARTMENTS) {
+        const inv = plannedSpend(p, d, dept).invoices;
+        if (dept === "utilities") {
+          owed.set(dept, (owed.get(dept) ?? 0) + inv);
+          continue;
+        }
+        if (dept === "fnb") {
+          fnbWeek += inv * 0.7;
+          owed.set(dept, (owed.get(dept) ?? 0) + inv * 0.3);
+        } else owed.set(dept, (owed.get(dept) ?? 0) + inv);
+        if (wd === 0 || wd === 6) continue;
+        const base = ACCRUAL_RANGE[dept];
+        // Smaller hotels place smaller orders.
+        const size = p.brand === "Hotelify Express" ? 0.6 : p.brand === "Hotelify Select" ? 0.88 : 1;
+        const range = base ? ([base[0] * size, base[1] * size] as [number, number]) : undefined;
+        const pool = vendorsFor(p.code, dept);
+        if (!range || !pool.length) continue;
+        for (let guard = 0; guard < 8; guard++) {
+          const amount = roundTo(range[0] * (range[1] / range[0]) ** (r() ** 0.75));
+          const have = owed.get(dept)!;
+          if (amount > have) break;
+          owed.set(dept, have - amount);
+          out.push({ vendor: pick(r, pool), property: p, invoiceDate: d, amount });
+        }
       }
-      if (td < 10) return null;
-      const invoiceDate = dateBetween(r, "2026-10-05", "2026-10-17");
-      const dueDate = addDays(invoiceDate, td);
-      if (dueDate < "2026-10-22") return null;
-      return { invoiceDate, dueDate };
-    }
-    case "draft": {
-      const invoiceDate = dateBetween(r, "2026-10-14", "2026-10-18");
-      return { invoiceDate, dueDate: addDays(invoiceDate, Math.max(td, 10)) };
-    }
-    case "sent-back": {
-      const invoiceDate = dateBetween(r, "2026-10-01", "2026-10-14");
-      return { invoiceDate, dueDate: addDays(invoiceDate, Math.max(td, 15)) };
-    }
-    case "void": {
-      const invoiceDate = dateBetween(r, "2026-08-10", "2026-10-12");
-      return { invoiceDate, dueDate: addDays(invoiceDate, td) };
+      // Weekly distributor invoices on Mondays (primary 75%, secondary 25%).
+      if (wd === 1 && fnbWeek > 0) {
+        out.push({ vendor: primary, property: p, invoiceDate: d, amount: roundTo(fnbWeek * 0.75) });
+        out.push({ vendor: secondary, property: p, invoiceDate: d, amount: roundTo(fnbWeek * 0.25) });
+        fnbWeek = 0;
+      }
+      // Utilities bill once a month, for the month before, on fixed days.
+      if (d.slice(8) === "06") {
+        const month = owed.get("utilities") ?? 0;
+        owed.set("utilities", 0);
+        const water = WATER[p.code] ? 0.16 : 0;
+        out.push({ vendor: vendorNamed(CITY_UTILITY[p.code]), property: p, invoiceDate: toBusinessDay(d), amount: roundTo(month * (0.88 - water)) });
+        out.push({ vendor: vendorNamed(WASTE[p.code] ?? "Republic Waste"), property: p, invoiceDate: toBusinessDay(addDays(d, 3)), amount: roundTo(month * 0.12) });
+        if (water) out.push({ vendor: vendorNamed(WATER[p.code]!), property: p, invoiceDate: toBusinessDay(addDays(d, 5)), amount: roundTo(month * water) });
+      }
     }
   }
+  // Group-wide invoices, allocated across the hotels: insurance and shared systems.
+  for (const month of ["2026-08", "2026-09", "2026-10"]) {
+    const d = toBusinessDay(`${month}-03`);
+    out.push({ vendor: vendorNamed(month === "2026-09" ? "Chubb Commercial" : "Travelers Insurance"), property: null, invoiceDate: d, amount: roundTo(range(r, 44_000, 52_000)) });
+    out.push({ vendor: vendorNamed("Lockbridge Software"), property: null, invoiceDate: toBusinessDay(`${month}-08`), amount: 9_480 });
+    out.push({ vendor: vendorNamed("Hospitality Network Partners"), property: null, invoiceDate: toBusinessDay(`${month}-12`), amount: 6_215 });
+  }
+  return out.sort((a, b) => a.invoiceDate.localeCompare(b.invoiceDate) || a.amount - b.amount);
 }
 
-const SENT_BACK_NOTES = [
-  "Quantities don't match the receiving log. Please confirm with the vendor.",
-  "Wrong property. This belongs to the Boston order.",
-  "Needs the signed work order attached.",
-  "Price per case is above the contract rate. Please check.",
-];
+const GENERATED = generateInvoices();
+
+/** Pay date: two business days before the due date, but not before three business days after receipt (time to approve). */
+function payDateFor(invoiceDate: ISODate, dueDate: ISODate): ISODate {
+  const byDue = subtractBusinessDays(dueDate, 2);
+  const earliest = addBusinessDays(invoiceDate, 3);
+  return byDue < earliest ? earliest : byDue;
+}
+
+const SENT_BACK_NOTES = ["Hold until the work is finished.", "Waiting on the signed delivery note."];
 const VOID_NOTES = ["Vendor reissued the invoice under a new number.", "Entered twice from the inbox.", "Vendor credited the full amount."];
 
 const generic: Draft[] = [];
 const genericMeta: Plan[] = [];
-let attempts = 0;
-for (const plan of plans) {
-  let built: Draft | null = null;
-  while (!built && attempts < 20_000) {
-    attempts++;
-    const r = rng;
-    const { vendor, property } = pickVendorAndProperty(plan, r);
-    const terms = vendor.netTerms;
-    const dates = datesFor(plan, TERM_DAYS[terms], r);
-    if (!dates) {
-      if (plan.vendor) {
-        // Forced vendors always get a paid history bill: fall back to an early date.
-        const invoiceDate = dateBetween(r, "2026-08-01", "2026-09-10");
-        const dueDate = addDays(invoiceDate, TERM_DAYS[terms]);
-        built = makeDraft(plan, vendor, property, { invoiceDate, dueDate, payDate: subtractBusinessDays(dueDate, 2) < invoiceDate ? nextBusinessDay(invoiceDate) : subtractBusinessDays(dueDate, 2) }, r);
-      }
-      continue;
-    }
-    built = makeDraft(plan, vendor, property, dates, r);
-  }
-  if (built) {
-    generic.push(built);
+{
+  const drafts = GENERATED.map((g) => {
+    const td = TERM_DAYS[g.vendor.netTerms];
+    const dueDate = addDays(g.invoiceDate, td);
+    const payDate = payDateFor(g.invoiceDate, dueDate);
+    return { g, dueDate, payDate };
+  });
+  const plans: Plan[] = drafts.map(({ payDate }) => {
+    if (payDate <= "2026-10-14") return { status: "paid" };
+    if (payDate <= "2026-10-16") return { status: "processing", paymentStatus: "sent" };
+    if (payDate === TODAY) return { status: "processing", paymentStatus: "processing" };
+    return { status: "scheduled" };
+  });
+  // The approval queue: recent invoices not yet approved, mostly small, a few
+  // utilities and large supplier invoices, each due after Oct 21.
+  const recent = drafts.map((x, i) => ({ ...x, i })).filter((x) => x.g.invoiceDate >= "2026-10-08" && x.dueDate >= "2026-10-22" && plans[x.i].status === "scheduled");
+  const qr = mulberry32(8_812);
+  const large = recent.filter((x) => x.g.amount >= 12_000 || x.g.vendor.category === "utilities");
+  const small = recent.filter((x) => x.g.amount < 12_000 && x.g.vendor.category !== "utilities");
+  const pickN = <T,>(arr: T[], n: number) => {
+    const a = [...arr];
+    const out: T[] = [];
+    while (out.length < n && a.length) out.push(a.splice(Math.floor(qr() * a.length), 1)[0]);
+    return out;
+  };
+  const queue = [...pickN(large, 5), ...pickN(small, 21)];
+  queue.sort((a, b) => b.g.amount - a.g.amount).forEach((x, k) => (plans[x.i] = { status: "needs-approval", amandaCurrent: k < 5 }));
+  const firstSmall = queue.find((x) => !plans[x.i].amandaCurrent && x.g.vendor.status === "active");
+  if (firstSmall) plans[firstSmall.i] = { status: "needs-approval", vendorNew: true };
+  // One invoice past its due date that is still waiting on approval.
+  const late = drafts.map((x, i) => ({ ...x, i })).find((x) => x.dueDate === "2026-10-16" && plans[x.i].status !== "paid" && x.g.amount < 8_000);
+  if (late) plans[late.i] = { status: "needs-approval", overdue: true };
+  // Three drafts from the inbox, two sent back, three voided.
+  const left = (filter: (x: (typeof drafts)[number] & { i: number }) => boolean) => drafts.map((x, i) => ({ ...x, i })).filter((x) => filter(x) && plans[x.i].status === "scheduled");
+  for (const x of pickN(left((x) => x.g.invoiceDate >= "2026-10-15"), 3)) plans[x.i] = { status: "draft" };
+  for (const x of pickN(left((x) => x.g.invoiceDate >= "2026-10-01" && x.g.invoiceDate <= "2026-10-14"), 2)) plans[x.i] = { status: "sent-back" };
+  const paidIdx = drafts.map((x, i) => ({ ...x, i })).filter((x) => plans[x.i].status === "paid" && x.g.amount < 3_000);
+  for (const x of pickN(paidIdx, 3)) plans[x.i] = { status: "void" };
+
+  drafts.forEach(({ g, dueDate, payDate }, i) => {
+    const plan = plans[i];
+    const keepPay = plan.status === "paid" || plan.status === "processing";
+    const d = makeDraft(plan, g.vendor, g.property, { invoiceDate: g.invoiceDate, dueDate, payDate: keepPay || plan.status === "scheduled" ? payDate : undefined }, g.amount, rng);
+    generic.push(d);
     genericMeta.push(plan);
-  }
+  });
 }
 
-function makeDraft(plan: Plan, vendor: Vendor, property: Property | null, dates: { invoiceDate: ISODate; dueDate: ISODate; payDate?: ISODate }, r: () => number): Draft {
+function makeDraft(plan: Plan, vendor: Vendor, property: Property | null, dates: { invoiceDate: ISODate; dueDate: ISODate; payDate?: ISODate }, total: number, r: () => number): Draft {
   const gl = glForVendor(vendor);
-  const [lo, hi] = AMOUNT_RANGE[gl] ?? [500, 5_000];
-  const scale = property ? Math.sqrt(property.rooms / 260) : 2.6;
-  let total = roundTo(range(r, lo, hi) * scale);
-  if (plan.amandaCurrent) total = roundTo(range(r, 10_600, 46_000));
-  if (vendor.name === "Metro Fiber") total = 3_860;
-  if (vendor.name === "Otis Elevator") total = 2_450;
-  if (vendor.name === "Coastal Linen Co.") total = roundTo(range(r, 8_200, 9_300));
   const lines = lineItemsFor(gl, total, r);
   const receivedVia: ReceivedVia = ["utilities", "its"].includes(vendor.category) && r() < 0.5 ? "recurring" : pick(r, ["email", "email", "email", "vendor-portal", "upload"] as ReceivedVia[]);
-  const receivedDate = plan.status === "draft" ? dateBetween(r, "2026-10-16", "2026-10-19") : dates.invoiceDate;
+  const receivedDate = plan.status === "draft" ? (dates.invoiceDate > "2026-10-16" ? dates.invoiceDate : dateBetween(r, "2026-10-16", "2026-10-19")) : dates.invoiceDate;
   const hasPo = GOODS_GL.has(gl) && r() < 0.82;
   const poNumber = hasPo ? `PO-${rangeInt(r, 2600, 3299)}` : undefined;
   const gm = property ? property.gmUserId : "u-priya";
@@ -920,7 +883,7 @@ function makeDraft(plan: Plan, vendor: Vendor, property: Property | null, dates:
   };
   const open = ["needs-approval", "draft", "sent-back", "scheduled"].includes(plan.status);
   const outlet = vendor.category === "fnb" && property ? property.outlets[0] : undefined;
-  const allocation = property ? undefined : allocationFor(total, pick(r, ["occupied-room-nights", "rooms", "headcount", "equal"] as const));
+  const allocation = property ? undefined : allocationFor(total, vendor.category === "nonop" ? "rooms" : "occupied-room-nights");
   const prefix = vendor.initials.replace(/[^A-Z]/g, "").slice(0, 2) || "IN";
   const d: Draft = {
     id: "",
@@ -960,45 +923,38 @@ function makeDraft(plan: Plan, vendor: Vendor, property: Property | null, dates:
   return d;
 }
 
-// FlexPay on ~8% of bills, weighted to large bills (capex, F&B, chemicals).
+// FlexPay on large food, rooms and maintenance invoices: about $1M financed and
+// still open, so outstanding FlexPay sits near 40% of the limit.
+export const FLEXPAY_TARGET_OUTSTANDING = 1_050_000;
 const flexCandidates = generic
   .map((d, i) => ({ d, i, plan: genericMeta[i] }))
-  .filter(({ d, plan }) => ["paid", "scheduled", "processing"].includes(plan.status) && d.total > 6_000 && ["capex", "fnb", "rooms"].includes(d.department) && !plan.vendor)
-  .map((c) => ({ ...c, score: Math.min(c.d.total, 60_000) * (c.d.department === "capex" ? 1.6 : c.d.glAccount === "5240" ? 1.6 : 1) * (0.5 + rng()) }))
-  .sort((a, b) => b.score - a.score)
-  .slice(0, 24);
-for (const { d } of flexCandidates) {
-  d.method = d.total > 40_000 || rng() < 0.3 ? "flexpay60" : "flexpay30";
-}
-
-// Keep each property's open FlexPay balance inside its sub-limit, with room
-// at Midtown for the Otis modernization (B-1004) and at Resort Bay for B-0904.
+  .filter(({ d, plan }) => ["paid", "scheduled", "processing"].includes(plan.status) && d.total > 7_500 && ["fnb", "rooms", "pom"].includes(d.department) && d.invoiceDate >= "2026-08-20")
+  .map((c) => ({ ...c, score: Math.min(c.d.total, 60_000) * (0.5 + rng()) }))
+  .sort((a, b) => b.score - a.score);
 {
-  const headroom: Partial<Record<PropertyCode, number>> = { "NYC-MID": 216_000, "MIA-RBY": 30_000 };
   const used: Partial<Record<PropertyCode, number>> = {};
-  for (const { d, plan } of flexCandidates.slice().sort((a, b) => a.d.invoiceDate.localeCompare(b.d.invoiceDate))) {
-    if (!d.propertyCode) continue;
+  const headroom: Partial<Record<PropertyCode, number>> = { "NYC-MID": 216_000, "MIA-RBY": 30_000 };
+  let open = 0;
+  for (const { d, plan } of flexCandidates) {
+    if (!d.propertyCode || open >= FLEXPAY_TARGET_OUTSTANDING) continue;
+    d.method = d.total > 30_000 || rng() < 0.3 ? "flexpay60" : "flexpay30";
     const quote = buildPayment(d).flexpay!;
-    const open = plan.status !== "paid" || quote.repayDate >= TODAY;
-    if (!open) continue;
+    const isOpen = plan.status !== "paid" || quote.repayDate >= TODAY;
     const brand = PROPERTY_BY_CODE.get(d.propertyCode)!.brand;
     const cap = FLEXPAY_SUB_LIMITS[brand] - (headroom[d.propertyCode] ?? 0);
-    const next = (used[d.propertyCode] ?? 0) + quote.totalRepay;
-    if (next > cap) d.method = "ach";
-    else used[d.propertyCode] = next;
+    const next = (used[d.propertyCode] ?? 0) + (isOpen ? quote.totalRepay : 0);
+    if (next > cap || (isOpen && open + quote.totalRepay > FLEXPAY_TARGET_OUTSTANDING * 1.05)) {
+      d.method = "ach";
+      continue;
+    }
+    used[d.propertyCode] = next;
+    if (isOpen) open += quote.totalRepay;
   }
 }
 
-// Order generic bills by invoice date and number them around the named ids.
+// Order generic bills by invoice date and number them from B-2000.
 const order = generic.map((d, i) => ({ d, plan: genericMeta[i] })).sort((a, b) => a.d.invoiceDate.localeCompare(b.d.invoiceDate) || a.d.receivedAt.localeCompare(b.d.receivedAt));
-const RESERVED = new Set(namedBills.map((b) => b.id));
-let nextId = 690;
-for (const o of order) {
-  while (RESERVED.has(`B-${String(nextId).padStart(4, "0")}`)) nextId++;
-  o.d.id = `B-${String(nextId).padStart(4, "0")}`;
-  nextId++;
-}
-if (nextId > 1001) throw new Error("Generated bill ids ran into the named range");
+order.forEach((o, i) => (o.d.id = `B-${2000 + i}`));
 
 // Vendor first bills (for the "vendor's first bill" rule).
 const allDraftsByDate = [...order.map((o) => o.d), ...namedBills].sort((a, b) => a.invoiceDate.localeCompare(b.invoiceDate));
@@ -1007,7 +963,7 @@ for (const b of allDraftsByDate) if (b.vendorId && !firstBillOfVendor.has(b.vend
 
 const genericBills: Bill[] = order.map(({ d, plan }, idx) => {
   const r = mulberry32(5000 + idx);
-  const vendorIsNew = plan.vendorNew === true || (!!d.vendorId && firstBillOfVendor.get(d.vendorId) === d.id && !plan.vendor);
+  const vendorIsNew = plan.vendorNew === true || (!!d.vendorId && firstBillOfVendor.get(d.vendorId) === d.id && d.invoiceDate >= "2026-10-01");
   const extra: HistoryEntry[] = [];
   let approvedCount = 0;
   if (plan.status === "needs-approval") {

@@ -24,7 +24,8 @@ export function largestRemainder(total: number, weights: number[]): number[] {
 export function weightFor(rule: Exclude<AllocationRule, "custom">, p: Property): number {
   switch (rule) {
     case "occupied-room-nights":
-      return p.occupiedRoomNightsMtd;
+      // Last closed month, from Sage Intacct statistical accounts.
+      return p.occupiedRoomNightsClosedMonth;
     case "rooms":
       return p.rooms;
     case "headcount":

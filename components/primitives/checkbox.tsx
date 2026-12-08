@@ -33,7 +33,7 @@ export function Checkbox({
     <label
       htmlFor={id}
       onClick={(e) => e.stopPropagation()}
-      className={cn("inline-flex cursor-pointer items-center gap-2 text-[13px] text-text-primary", disabled && "cursor-not-allowed opacity-50", className)}
+      className={cn("inline-flex cursor-pointer items-center gap-2 text-[0.8125rem] text-text-primary", disabled && "cursor-not-allowed opacity-50", className)}
     >
       <span className="relative inline-flex h-4 w-4 shrink-0">
         <input
@@ -48,11 +48,11 @@ export function Checkbox({
         <span
           aria-hidden
           className={cn(
-            "pointer-events-none flex h-4 w-4 items-center justify-center rounded-[4px] border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-text-primary/30",
+            "pointer-events-none flex h-4 w-4 items-center justify-center rounded-[0.25rem] border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-text-primary/30",
             on ? "border-text-primary bg-text-primary text-white" : "border-border-strong bg-surface-elevated"
           )}
         >
-          {indeterminate ? <Minus size={11} strokeWidth={3} /> : checked ? <Check size={11} strokeWidth={3} /> : null}
+          {indeterminate ? <Minus size="0.6875rem" strokeWidth={3} /> : checked ? <Check size="0.6875rem" strokeWidth={3} /> : null}
         </span>
       </span>
       <span className={cn(hideLabel && "sr-only")}>{label}</span>

@@ -37,7 +37,7 @@ export function DigestPreview({ user, sections }: { user: User; sections: string
     const low = accounts.filter((a) => a.availableBalance < (limits[a.purpose] ?? 0));
     const degraded = connections.filter((c) => c.status !== "connected");
     return {
-      "Bills waiting for you": mine.length ? [`${mine.length} bills · ${money(mine.reduce((s, b) => s + b.total, 0))}`, ...mine.slice(0, 3).map((b) => `${vendor(b.vendorId)} ${b.invoiceNumber} · ${money(b.total)} · due ${formatDate(b.dueDate)}`)] : ["None"],
+      "Invoices waiting for you": mine.length ? [`${mine.length} invoices · ${money(mine.reduce((s, b) => s + b.total, 0))}`, ...mine.slice(0, 3).map((b) => `${vendor(b.vendorId)} ${b.invoiceNumber} · ${money(b.total)} · due ${formatDate(b.dueDate)}`)] : ["None"],
       "Payments going out today and tomorrow": going.length ? [`${going.length} payments · ${money(going.reduce((s, e) => s + e.amount, 0))}`, ...going.slice(0, 3).map((e) => `${e.counterparty} · ${money(e.amount)} · ${formatDate(e.date)}`)] : ["None"],
       "Card transactions missing items": [`${missing.length} transactions · ${money(missing.reduce((s, t) => s + t.amount, 0))}`],
       "Items outside policy": [`${outside} card transactions and expenses`],
@@ -46,8 +46,8 @@ export function DigestPreview({ user, sections }: { user: User; sections: string
     } as Record<string, string[]>;
   }, [bills, vendors, txns, ledger, accounts, connections, cardPolicy, expensePolicy, prefs.thresholds, user.id]);
   return (
-    <div className="flex flex-col gap-4 text-[13px]" data-testid="digest-preview">
-      <p className="text-[12px] text-text-tertiary">
+    <div className="flex flex-col gap-4 text-[0.8125rem]" data-testid="digest-preview">
+      <p className="text-[max(11px,0.75rem)] text-text-tertiary">
         To {user.email} · {formatDate(TODAY)}, {(() => {
           const [h, m] = prefs.digest.daily.time.split(":").map(Number);
           return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
@@ -55,7 +55,7 @@ export function DigestPreview({ user, sections }: { user: User; sections: string
       </p>
       {sections.map((s) => (
         <section key={s} className="rounded-lg border border-border p-4">
-          <h3 className="text-[13px] font-medium text-text-primary">{s}</h3>
+          <h3 className="text-[0.8125rem] font-medium text-text-primary">{s}</h3>
           <ul className="mt-2 flex flex-col gap-1 text-text-secondary">
             {(content[s] ?? []).map((line) => (
               <li key={line}>{line}</li>

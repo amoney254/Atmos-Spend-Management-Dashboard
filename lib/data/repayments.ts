@@ -45,6 +45,10 @@ export function upcomingRepayments(loans: FlexPayLoan[], bills: Bill[], vendors:
     }
   for (const l of loans) {
     if (l.status === "repaid") continue;
+    if (l.billId.startsWith("S-")) {
+      out.push({ id: `rep-${l.id}`, kind: "flexpay", reference: l.invoiceNumber, sublabel: `${l.propertyLabel} · FlexPay ${l.term} repayment`, dueDate: l.repayDate, amount: l.totalRepay, fee: l.fee, accountId: l.repaymentAccountId, autopay: autopay.flexpay, status: "scheduled", loanId: l.id });
+      continue;
+    }
     const vendor = vendors.find((v) => v.id === l.vendorId)?.name ?? "Vendor";
     out.push({
       id: `rep-${l.id}`,

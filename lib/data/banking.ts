@@ -4,6 +4,7 @@ import { TODAY } from "@/lib/seed/now";
 import { CARD_STATEMENTS, OPEN_STATEMENT_ID } from "@/lib/seed/card";
 import { GROUP_FUNDING_MONTHLY, PAYROLL_PER_RUN, groupFundingShare, payrollFundingDate, payrollRuns, reserveFundingAmount, reserveFundingDate, statementShares } from "@/lib/seed/banking";
 import { nextBusinessDay } from "@/lib/logic/business-days";
+import { autopayDate } from "@/lib/logic/statement-dates";
 import { resolvePayingAccountId, virtualAccountId, type ScheduledFlow } from "@/lib/logic/routing";
 import { PROPERTIES } from "./properties";
 
@@ -30,7 +31,7 @@ export function virtualAccountShortLabel(va: Pick<VirtualAccount, "purpose" | "p
 
 export function accountLabel(id: string, accounts: VirtualAccount[], short = false): string {
   if (id === SPLIT_OPERATING) return "Operating · by property";
-  if (id === "atmos") return "Paid by Atmos";
+  if (id === "atmos") return "Paid by ΛTMOS";
   const va = accounts.find((a) => a.id === id);
   return va ? (short ? virtualAccountShortLabel(va) : virtualAccountLabel(va)) : "—";
 }
@@ -47,7 +48,7 @@ export function propertyAccounts(code: PropertyCode | "GROUP", accounts: Virtual
 /**
  * Everything dated after today that will move money on a virtual account:
  * bill payments and FlexPay repayments (from the routed account), payroll
- * funding and ADP runs, reserve and Group funding, and card statement autopay
+ * funding and payroll runs, reserve and Group funding, and card statement autopay
  * split by property. Transfers are certain; nothing here is a card settlement.
  */
 export function scheduledFlows(bills: Bill[], loans: FlexPayLoan[], horizonDays = 56, today: ISODate = TODAY): ScheduledFlow[] {
@@ -65,14 +66,19 @@ export function scheduledFlows(bills: Bill[], loans: FlexPayLoan[], horizonDays 
       out.push({ virtualAccountId: va, date: b.payment.payDate, amount: b.total, direction: "out", certain: true, kind: "bill", billId: b.id, description: `ACH · ${b.invoiceNumber}` });
     }
   }
+  // Card statements paid with FlexPay: each property repays its share.
+  for (const l of loans) {
+    if (!l.billId.startsWith("S-") || (l.status !== "scheduled" && l.status !== "active")) continue;
+    if (l.repayDate >= today && l.repayDate <= end) out.push({ virtualAccountId: l.repaymentAccountId, date: l.repayDate, amount: l.totalRepay, direction: "out", certain: true, kind: "flexpay-repayment", description: `FlexPay repayment · ${l.invoiceNumber}` });
+  }
   for (const run of payrollRuns(addDays(today, 1), addDays(end, 4))) {
     const fund = payrollFundingDate(run);
     for (const p of PROPERTIES) {
       if (fund > today && fund <= end) {
-        out.push({ virtualAccountId: virtualAccountId("operating", p.code), date: fund, amount: PAYROLL_PER_RUN[p.code], direction: "out", certain: true, kind: "transfer", description: `Payroll funding · ADP run ${run}` });
-        out.push({ virtualAccountId: virtualAccountId("payroll", p.code), date: fund, amount: PAYROLL_PER_RUN[p.code], direction: "in", certain: true, kind: "transfer", description: `Payroll funding · ADP run ${run}` });
+        out.push({ virtualAccountId: virtualAccountId("operating", p.code), date: fund, amount: PAYROLL_PER_RUN[p.code], direction: "out", certain: true, kind: "transfer", description: `Payroll funding · payroll run ${run}` });
+        out.push({ virtualAccountId: virtualAccountId("payroll", p.code), date: fund, amount: PAYROLL_PER_RUN[p.code], direction: "in", certain: true, kind: "transfer", description: `Payroll funding · payroll run ${run}` });
       }
-      if (run > today && run <= end) out.push({ virtualAccountId: virtualAccountId("payroll", p.code), date: run, amount: PAYROLL_PER_RUN[p.code], direction: "out", certain: true, kind: "payroll-run", description: "ADP payroll" });
+      if (run > today && run <= end) out.push({ virtualAccountId: virtualAccountId("payroll", p.code), date: run, amount: PAYROLL_PER_RUN[p.code], direction: "out", certain: true, kind: "payroll-run", description: "Payroll run" });
     }
   }
   for (let m = 1; m <= Math.ceil(horizonDays / 28) + 1; m++) {
@@ -93,8 +99,10 @@ export function scheduledFlows(bills: Bill[], loans: FlexPayLoan[], horizonDays 
     }
   }
   const open = CARD_STATEMENTS.find((s) => s.id === OPEN_STATEMENT_ID);
-  if (open && open.dueDate > today && open.dueDate <= end) {
-    for (const share of statementShares(open.id)) out.push({ virtualAccountId: virtualAccountId("operating", share.owner), date: open.dueDate, amount: share.amount, direction: "out", certain: true, kind: "card-autopay", description: "Atmos card statement autopay" });
+  // Autopay pays 3 days before the due date (lib/logic/statement-dates.ts).
+  const autoOn = open ? autopayDate(open.periodStart.slice(0, 7)) : "";
+  if (open && autoOn > today && autoOn <= end) {
+    for (const share of statementShares(open.id)) out.push({ virtualAccountId: virtualAccountId("operating", share.owner), date: autoOn, amount: share.amount, direction: "out", certain: true, kind: "card-autopay", description: "ΛTMOS card statement autopay" });
   }
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }

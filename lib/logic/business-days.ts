@@ -55,7 +55,7 @@ export function subtractBusinessDays(date: ISODate, n: number): ISODate {
 }
 
 /** Parts of a timestamp in America/New_York. */
-function easternParts(at: Date): { date: ISODate; hour: number; minute: number } {
+export function easternParts(at: Date): { date: ISODate; hour: number; minute: number } {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/New_York",
     year: "numeric",

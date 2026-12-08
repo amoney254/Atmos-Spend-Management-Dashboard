@@ -20,9 +20,9 @@ export function ReimbursementsView() {
       <Card className="p-0">
         <SectionHeader title="Batches" description={`${batches.length} batches`} />
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-[13px]">
+          <table className="w-full text-[0.8125rem]">
             <thead>
-              <tr className="border-b border-border text-left text-[12px] font-normal text-text-tertiary">
+              <tr className="border-b border-border text-left text-[max(11px,0.75rem)] font-normal text-text-tertiary">
                 <th scope="col" className="w-10 px-4 py-2.5" />
                 <th scope="col" className="px-4 py-2.5 font-medium">Batch</th>
                 <th scope="col" className="px-4 py-2.5 font-medium">Employees</th>
@@ -38,10 +38,10 @@ export function ReimbursementsView() {
                 const isOpen = open === b.id;
                 return (
                   <Fragment key={b.id}>
-                    <tr className="cursor-pointer border-b border-border hover:bg-surface-2" style={{ height: 44 }} onClick={() => setOpen(isOpen ? null : b.id)}>
+                    <tr className="cursor-pointer border-b border-border hover:bg-surface-2" style={{ height: "2.75rem" }} onClick={() => setOpen(isOpen ? null : b.id)}>
                       <td className="px-4">
                         <button type="button" aria-expanded={isOpen} aria-label={`${isOpen ? "Collapse" : "Expand"} batch ${b.id}`} onClick={(e) => { e.stopPropagation(); setOpen(isOpen ? null : b.id); }} className="text-text-tertiary">
-                          <ChevronRight size={13} className={cn("transition-transform", isOpen && "rotate-90")} />
+                          <ChevronRight size="0.8125rem" className={cn("transition-transform", isOpen && "rotate-90")} />
                         </button>
                       </td>
                       <td className="px-4 tabular-nums">{b.id}</td>
@@ -53,7 +53,7 @@ export function ReimbursementsView() {
                     {isOpen && (
                       <tr className="border-b border-border bg-surface-sunken">
                         <td colSpan={6} className="px-4 py-3">
-                          <ul className="flex flex-col gap-1.5 pl-10 text-[12px]">
+                          <ul className="flex flex-col gap-1.5 pl-10 text-[max(11px,0.75rem)]">
                             {items.map((e) => (
                               <li key={e.id} className="flex flex-wrap justify-between gap-3">
                                 <span className="text-text-primary">{e.employeeName} · {e.merchant} · {e.category}</span>

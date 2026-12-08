@@ -32,7 +32,6 @@ import { DEPARTMENTS, DEPARTMENT_LABEL } from "@/lib/config/usali";
 import { CURRENT_USER, CURRENT_USER_ID, actorName } from "@/lib/data/users";
 import { PROPERTIES, propertyName } from "@/lib/data/properties";
 import { METHOD_LABEL, UNPAID_STATUSES, billAmountInScope, billInScope, billPropertyCodes, costPerOccupiedRoomForRange, dueBucket, sum, vendorOf, type DueBucket } from "@/lib/data/bills";
-import { pmsHeadline } from "@/lib/data/pms-context";
 import { cannotApproveReason, canApprove, currentApproverId } from "@/lib/logic/approvals";
 import { createBlankDraft, useBills, useVendors } from "@/lib/stores/billpay-store";
 import { useSage } from "@/lib/stores/sage-store";
@@ -48,11 +47,11 @@ const TABS: TabId[] = ["mine", "open", "missing", "flagged", "scheduled", "sent-
 const TAB_LABEL: Record<TabId, string> = { mine: "Needs your approval", open: "All open", missing: "Missing items", flagged: "Flagged", scheduled: "Scheduled", "sent-back": "Sent back" };
 const EMPTY: Record<TabId, string> = {
   mine: "Nothing needs your approval.",
-  open: "No open bills.",
-  missing: "No bills are missing items.",
-  flagged: "No flagged bills.",
+  open: "No open invoices.",
+  missing: "No invoices are missing items.",
+  flagged: "No flagged invoices.",
   scheduled: "No scheduled payments.",
-  "sent-back": "No bills are sent back.",
+  "sent-back": "No invoices are sent back.",
 };
 const DUE_LABEL: Record<DueBucket, string> = { overdue: "Overdue", next7: "Next 7 days", next30: "Next 30 days", later: "Later" };
 const OPEN_FOR_TABS = ["needs-approval", "scheduled", "processing", "sent-back", "failed"];
@@ -168,8 +167,7 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
     });
   }, [scoped, tab, dept, method, due, q, vendors]);
 
-  const headlineFor = useMemo(() => (b: Bill) => pmsHeadline(b, bills, vendorOf(b, vendors)), [bills, vendors]);
-  const columns = useMemo(() => billColumns(vendors, headlineFor).filter((c) => !locked || c.key !== "property"), [vendors, headlineFor, locked]);
+  const columns = useMemo(() => billColumns(vendors).filter((c) => !locked || c.key !== "property"), [vendors, locked]);
 
   const selectedBills = filtered.filter((b) => selected.has(b.id));
   const blocked = selectedBills.map((b) => ({ b, reason: cannotApproveReason(CURRENT_USER, b, (id) => actorName(id)) })).filter((x) => x.reason);
@@ -195,15 +193,15 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
     <ViewBody embedded={locked}>
       {!locked && (
       <PageHeader
-        title="Bills for Approval"
-        subtitle="Every bill coded, matched and costed against the PMS."
+        title="Invoices for Approval"
+        subtitle="Every invoice coded, matched and checked against Sage Intacct before it is approved."
         right={
           <>
             <PropertyScopePill />
             <DateRangePill value={rangeKey} onChange={(v) => set({ range: v === "mtd" ? null : v })} />
             <Button size="sm" onClick={() => setModal("upload")}>
-          <Upload size={14} />
-          Upload bill
+          <Upload size="0.875rem" />
+          Upload invoice
         </Button>
             <Button
               size="sm"
@@ -213,8 +211,8 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
                 router.push(`/billpay/bills/${d.id}`);
               }}
             >
-              <Plus size={14} />
-              New bill
+              <Plus size="0.875rem" />
+              New invoice
             </Button>
           </>
         }
@@ -225,48 +223,23 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
         <SkeletonTiles />
       ) : (
         <StatRow>
-          <StatTile label="Due next 7 days" value={formatCurrency(kpis.due7Total, { compact: true })} caption={`${plural(kpis.due7Count, "bill")} · ${plural(kpis.due7Props, "property", "properties")}`} definition="Unpaid bills due Oct 19–26." />
-          <StatTile label="Awaiting your approval" value={formatCurrency(kpis.mineTotal, { compact: true })} caption={`${plural(kpis.mineCount, "bill")} · oldest ${plural(kpis.oldest, "day")}`} />
+          <StatTile label="Due next 7 days" value={formatCurrency(kpis.due7Total, { compact: true })} caption={`${plural(kpis.due7Count, "invoice")} · ${plural(kpis.due7Props, "property", "properties")}`} definition="Unpaid invoices due Oct 19–26." />
+          <StatTile label="Awaiting your approval" value={formatCurrency(kpis.mineTotal, { compact: true })} caption={`${plural(kpis.mineCount, "invoice")} · oldest ${plural(kpis.oldest, "day")}`} />
           <StatTile
-            label={`Cost per occupied room, ${RANGE_SHORT[rangeKey]}`}
+            label={`Cost per occupied room, ${kpis.cpor.start === "2026-09-01" && kpis.cpor.end === "2026-09-30" ? "Sep" : RANGE_SHORT[rangeKey]}`}
             value={formatCurrency(kpis.cpor.value, { cents: true })}
-            definition="Non-capex bill totals for the scope and period divided by occupied room nights from the PMS for the same scope and period."
+            caption="From Sage Intacct"
+            definition="Non-capex invoice totals divided by occupied room nights from Sage Intacct statistical accounts, for the closed months in the period. Occupancy exists only for closed months, so month to date uses September."
             delta={
               <DeltaLine value={cporDelta} tone={deltaToneForSign(cporDelta, true)} title="Lower than budget is better">
                 {formatSignedPercent(cporDelta)} vs budget {formatCurrency(kpis.cpor.budget, { cents: true })}
               </DeltaLine>
             }
           />
-          <StatTile label={`FlexPay fees, ${RANGE_SHORT[rangeKey]}`} value={formatCurrency(kpis.flexFees, { cents: true })} caption={`${plural(kpis.flexCount, "bill")} on FlexPay`} definition="Fees on FlexPay bills with a pay date in the period." />
+          <StatTile label={`FlexPay fees, ${RANGE_SHORT[rangeKey]}`} value={formatCurrency(kpis.flexFees, { cents: true })} caption={`${plural(kpis.flexCount, "invoice")} on FlexPay`} definition="Fees on FlexPay invoices with a pay date in the period." />
         </StatRow>
       )}
 
-      {!locked && !loading && (
-        <Card>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <CardTitle>Aging</CardTitle>
-              <p className="mt-1 text-[13px] text-text-tertiary">
-                {plural(aging.count, "unpaid bill")} · {formatCurrency(aging.total, { compact: true }).replace(/K$/, "k")} by due date
-              </p>
-            </div>
-            <Legend items={[{ label: "Not due", color: urgencyColor("notDue") }, { label: "Due this week", color: urgencyColor("dueThisWeek") }, { label: "1–30 days past", color: urgencyColor("overdue") }, { label: "31+ days past", color: urgencyColor("longOverdue") }]} />
-          </div>
-          <DotGrid
-            className="mt-6"
-            rows={5}
-            ariaLabel={`Unpaid bills by due date: ${aging.buckets.map((b) => `${b.label} ${money(b.total)}`).join(", ")}`}
-            unitNote={`Each dot is about ${formatCurrency(aging.unit, { compact: true }).replace(/K$/, "k")}`}
-            groups={aging.buckets.map((b) => ({
-              key: b.key,
-              label: `${b.label} · ${plural(b.count, "bill")}`,
-              amount: money(b.total),
-              dots: Math.round(b.total / aging.unit),
-              color: urgencyColor(b.urgency),
-            }))}
-          />
-        </Card>
-      )}
       <PageTabs
         tabs={TABS.map((t) => ({ id: t, label: TAB_LABEL[t], count: counts[t] }))}
         active={tab}
@@ -277,7 +250,7 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
       />
 
       <div className="flex flex-wrap items-center gap-3">
-        <Input aria-label="Search bills" placeholder="Search vendor, invoice, PO or amount" className="w-64" value={q} onChange={(e) => set({ q: e.target.value, page: null })} />
+        <Input aria-label="Search invoices" placeholder="Search vendor, invoice, PO or amount" className="w-64" value={q} onChange={(e) => set({ q: e.target.value, page: null })} />
         {!locked && (
           <Select aria-label="Property" value={scope ?? ""} onChange={(e) => setScope(e.target.value || null)}>
             <option value="">All properties</option>
@@ -316,7 +289,7 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
           <FilterChip key={f.key} label={f.label} onRemove={f.clear} />
         ))}
         {filtersActive && (
-          <button type="button" onClick={clearAll} className="text-[12px] text-text-secondary hover:text-text-primary">
+          <button type="button" onClick={clearAll} className="text-[max(11px,0.75rem)] text-text-secondary hover:text-text-primary">
             Clear all
           </button>
         )}
@@ -324,7 +297,7 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
 
       {selectedBills.length > 0 && (
         <div className="sticky top-20 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface-elevated px-4 py-3 shadow-card" role="region" aria-label="Bulk actions">
-          <span className="text-[13px] text-text-primary">
+          <span className="text-[0.8125rem] text-text-primary">
             {selectedBills.length} selected · <span className="tabular-nums">{money(sum(selectedBills.map((b) => b.total)))}</span>
           </span>
           <div className="flex flex-wrap items-center gap-2">
@@ -356,12 +329,12 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
       )}
 
       {!loading && counts[tab] === 0 && !filtersActive ? (
-        <EmptyState icon={CheckCircle2} title={EMPTY[tab]} description={tab === "mine" ? "Bills waiting on you will appear here." : "Bills will appear here when they match this view."} />
+        <EmptyState icon={CheckCircle2} title={EMPTY[tab]} description={tab === "mine" ? "Invoices waiting on you will appear here." : "Invoices will appear here when they match this view."} />
       ) : (
         <>
         {locked && <ScopedNote code={lockedPropertyCode!} />}
         <Card className="p-0">
-          <SectionHeader title={TAB_LABEL[tab]} description={`${plural(filtered.length, "bill")} · ${money(sum(filtered.map((b) => billAmountInScope(b, scope))))}`} />
+          <SectionHeader title={TAB_LABEL[tab]} description={`${plural(filtered.length, "invoice")} · ${money(sum(filtered.map((b) => billAmountInScope(b, scope))))}`} />
           <div className="mt-4">
             <DataTable
               ariaLabel={TAB_LABEL[tab]}
@@ -383,7 +356,7 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
                 <EmptyState
                   bare
                   icon={SearchX}
-                  title="No bills match these filters"
+                  title="No invoices match these filters"
                   action={
                     <Button size="sm" onClick={clearAll}>
                       Clear filters
@@ -397,6 +370,32 @@ export function BillsForApprovalView({ lockedPropertyCode }: { lockedPropertyCod
         </>
       )}
 
+      {!locked && !loading && (
+        <Card>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <CardTitle>Aging</CardTitle>
+              <p className="mt-1 text-[0.8125rem] text-text-tertiary">
+                {plural(aging.count, "unpaid invoice")} · {formatCurrency(aging.total, { compact: true }).replace(/K$/, "k")} by due date
+              </p>
+            </div>
+            <Legend items={[{ label: "Not due", color: urgencyColor("notDue") }, { label: "Due this week", color: urgencyColor("dueThisWeek") }, { label: "1–30 days past", color: urgencyColor("overdue") }, { label: "31+ days past", color: urgencyColor("longOverdue") }]} />
+          </div>
+          <DotGrid
+            className="mt-6"
+            rows={5}
+            ariaLabel={`Unpaid invoices by due date: ${aging.buckets.map((b) => `${b.label} ${money(b.total)}`).join(", ")}`}
+            unitNote={`Each dot is about ${formatCurrency(aging.unit, { compact: true }).replace(/K$/, "k")}`}
+            groups={aging.buckets.map((b) => ({
+              key: b.key,
+              label: `${b.label} · ${plural(b.count, "invoice")}`,
+              amount: money(b.total),
+              dots: Math.round(b.total / aging.unit),
+              color: urgencyColor(b.urgency),
+            }))}
+          />
+        </Card>
+      )}
       <ApproveModal open={modal === "approve"} onClose={() => setModal(null)} bills={selectedBills.filter((b) => canApprove(CURRENT_USER, b))} onDone={() => setSelected(new Set())} />
       <SendBackModal open={modal === "send-back"} onClose={() => setModal(null)} bills={selectedBills} onDone={() => setSelected(new Set())} />
       <ChangeMethodModal open={modal === "method"} onClose={() => setModal(null)} bills={selectedBills} onDone={() => setSelected(new Set())} />

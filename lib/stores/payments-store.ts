@@ -1,6 +1,6 @@
 "use client";
 
-import type { BankAccount, CardPolicy, VirtualAccount, VirtualAccountTxn } from "@/lib/types";
+import type { BankAccount, CardPolicy, FlexPayTerm, PropertyCode, VirtualAccount, VirtualAccountTxn } from "@/lib/types";
 import { BANK_ACCOUNTS, VIRTUAL_ACCOUNTS, VIRTUAL_ACCOUNT_TXNS } from "@/lib/seed/banking";
 import { CARD_POLICIES } from "@/lib/seed/policies";
 import { createStore } from "./create-store";
@@ -18,8 +18,20 @@ export type AutopaySettings = { cardStatements: boolean; flexpay: boolean };
 export const autopayStore = createStore<AutopaySettings>({ cardStatements: true, flexpay: true });
 export const useAutopay = autopayStore.useStore;
 
-/** Repayments made from Make a Payment this session. */
-export type ManualPayment = { id: string; kind: "card" | "flexpay"; loanIds: string[]; amount: number; date: ISODate; accountId: string; createdAt: string };
+/** Repayments made from Make a Payment this session. `via: "flexpay"` means ΛTMOS paid the statement and the hotel repays later. */
+export type ManualPayment = { id: string; kind: "card" | "flexpay"; loanIds: string[]; amount: number; date: ISODate; accountId: string; createdAt: string; via?: "ach" | "flexpay" };
+
+/**
+ * A card statement paid with FlexPay from Make a Payment: ΛTMOS pays the
+ * statement on its due date and each property repays its share, plus the fee,
+ * 30 or 60 days later from its Operating account.
+ */
+export type StatementFlexPay = { id: string; statementId: string; periodLabel: string; term: FlexPayTerm; payDate: ISODate; repayDate: ISODate; createdAt: string; shares: { owner: PropertyCode | "GROUP"; amount: number; fee: number; totalRepay: number }[] };
+export const statementFlexPayStore = createStore<StatementFlexPay[]>([]);
+export const useStatementFlexPay = statementFlexPayStore.useStore;
+export function recordStatementFlexPay(p: Omit<StatementFlexPay, "id">) {
+  statementFlexPayStore.setState((xs) => [...xs, { ...p, id: `SFP-${xs.length + 1}` }]);
+}
 export const manualPaymentsStore = createStore<ManualPayment[]>([]);
 export const useManualPayments = manualPaymentsStore.useStore;
 

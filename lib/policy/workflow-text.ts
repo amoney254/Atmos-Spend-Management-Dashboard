@@ -40,14 +40,14 @@ function shortLabel(c: WorkflowCondition): string {
     case "method-is-flexpay":
       return "FlexPay";
     case "vendor-is-new":
-      return "Vendor's first bill";
+      return "Vendor's first invoice";
     case "gl-is-capex":
       return "capex";
   }
 }
 
 export function ruleName(groups: WorkflowCondition[][]): string {
-  if (groups.length === 0) return "Every bill";
+  if (groups.length === 0) return "Every invoice";
   const s = groups.map((g) => g.map(shortLabel).join(", ")).join(" or ");
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
@@ -62,7 +62,7 @@ function clauseConditions(clause: string): WorkflowCondition[] {
   for (const amount of amountsIn(clause)) out.push({ kind: "amount-over", amount });
   if (/capital expenditure|\bcapex\b/.test(clause)) out.push({ kind: "gl-is-capex" });
   if (/flexpay/.test(clause)) out.push({ kind: "method-is-flexpay" });
-  if (/first bill|new vendor/.test(clause)) out.push({ kind: "vendor-is-new" });
+  if (/first (?:bill|invoice)|new vendor/.test(clause)) out.push({ kind: "vendor-is-new" });
   return out;
 }
 
@@ -78,7 +78,7 @@ export function parseWorkflowSentence(text: string, id: string): { rule: Workflo
   const named = USERS.filter((u) => lower.includes(u.name.toLowerCase()));
   if (named.length) found.push({ at: lower.indexOf(named[0].name.toLowerCase()), step: { kind: "users", userIds: named.map((u) => u.id), mode: /\ball of\b|\bboth\b/.test(lower) ? "all" : "any" } });
   found.sort((a, b) => a.at - b.at).forEach((f) => steps.push(f.step));
-  if (steps.length === 0) return { rule: null, problem: "Atmos can't tell who approves in this sentence. Name a role or a person." };
+  if (steps.length === 0) return { rule: null, problem: "ΛTMOS can't tell who approves in this sentence. Name a role or a person." };
 
   // The subject (before "need") lists alternatives: "Bills over $100,000, and any capital expenditure".
   const verb = lower.search(/\b(?:also\s+)?needs?\b/);
@@ -120,7 +120,7 @@ function conditionText(c: WorkflowCondition): string {
     case "method-is-flexpay":
       return "paid with FlexPay";
     case "vendor-is-new":
-      return "that are a vendor's first bill";
+      return "that are a vendor's first invoice";
     case "gl-is-capex":
       return "coded to capital expenditure";
   }
@@ -133,9 +133,9 @@ export function rulesToText(rules: WorkflowRule[]): string {
       const seededIdx = WORKFLOW_RULES.findIndex((s) => sameShape(s, r));
       if (seededIdx !== -1) return `${i + 1}. ${SEEDED_SENTENCES[seededIdx]}`;
       const who = r.steps.map(stepText).join(", then ");
-      if (r.conditionGroups.length === 0) return `${i + 1}. Every bill needs approval from ${who}.`;
-      const when = r.conditionGroups.map((g) => g.map(conditionText).join(" ")).join(", or bills ");
-      return `${i + 1}. Bills ${when} need approval from ${who}.`;
+      if (r.conditionGroups.length === 0) return `${i + 1}. Every invoice needs approval from ${who}.`;
+      const when = r.conditionGroups.map((g) => g.map(conditionText).join(" ")).join(", or invoices ");
+      return `${i + 1}. Invoices ${when} need approval from ${who}.`;
     })
     .join("\n");
 }

@@ -17,13 +17,13 @@ describe("allocate", () => {
 
   it("weights by occupied room nights", () => {
     const splits = allocate(10_000, "occupied-room-nights", PROPERTIES);
-    const biggest = [...PROPERTIES].sort((a, b) => b.occupiedRoomNightsMtd - a.occupiedRoomNightsMtd)[0];
+    const biggest = [...PROPERTIES].sort((a, b) => b.occupiedRoomNightsClosedMonth - a.occupiedRoomNightsClosedMonth)[0];
     expect(splits.find((s) => s.propertyCode === biggest.code)!.amount).toBe(Math.max(...splits.map((s) => s.amount)));
   });
 });
 
 describe("custom splits", () => {
-  it("must sum to 100% before the bill can be approved", () => {
+  it("must sum to 100% before the invoice can be approved", () => {
     expect(customSplitsValid([{ percent: 50 }, { percent: 30 }, { percent: 20 }])).toBe(true);
     expect(customSplitsValid([{ percent: 50 }, { percent: 30 }, { percent: 19.99 }])).toBe(false);
     expect(customSplitsValid([{ percent: 33.33 }, { percent: 33.33 }, { percent: 33.34 }])).toBe(true);

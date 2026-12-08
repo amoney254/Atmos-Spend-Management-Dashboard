@@ -9,19 +9,19 @@ import { toast } from "@/lib/stores/toast-store";
 export function AutopayView() {
   const autopay = useAutopay();
   const rows = [
-    { key: "card", title: "Card statements", detail: "Pay the statement balance in full on the due date.", on: autopay.cardStatements, from: "Each property's share from its Operating virtual account. Shared virtual-card charges from Operating · Group.", setOn: (v: boolean) => setAutopay({ cardStatements: v }) },
-    { key: "flex", title: "FlexPay repayments", detail: "Pay each FlexPay repayment on its repayment date.", on: autopay.flexpay, from: "The virtual account that would have paid the bill: the property's Operating account, its Reserve account for capex, or Operating · Group for allocated bills.", setOn: (v: boolean) => setAutopay({ flexpay: v }) },
+    { key: "card", title: "Card statements", detail: "Pays the statement balance in full 3 days before the due date. A statement closes on the last day of the month and is due 21 days later.", on: autopay.cardStatements, from: "Each property's share from its Operating virtual account. Shared virtual-card charges from Operating · Group.", setOn: (v: boolean) => setAutopay({ cardStatements: v }) },
+    { key: "flex", title: "FlexPay repayments", detail: "Pay each FlexPay repayment on its repayment date.", on: autopay.flexpay, from: "The virtual account that would have paid the invoice: the property's Operating account, its Reserve account for capex, or Operating · Group for allocated invoices.", setOn: (v: boolean) => setAutopay({ flexpay: v }) },
   ];
   return (
     <PageBody>
-      <PageHeader title="Autopay" subtitle="Repay Atmos automatically from each property's virtual accounts." />
+      <PageHeader title="Autopay" subtitle="Repay ΛTMOS automatically from each property's virtual accounts." />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {rows.map((r) => (
           <Card key={r.key} className="p-5">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-[17px] font-semibold tracking-[-0.01em]">{r.title}</h2>
-                <p className="mt-0.5 text-[12px] text-text-tertiary">{r.detail}</p>
+                <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">{r.title}</h2>
+                <p className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">{r.detail}</p>
               </div>
               <Toggle
                 checked={r.on}
@@ -32,8 +32,8 @@ export function AutopayView() {
                 }}
               />
             </div>
-            <div className="mt-4 text-[13px]">
-              <p className="text-[12px] text-text-tertiary">Pays from · set by routing rules</p>
+            <div className="mt-4 text-[0.8125rem]">
+              <p className="text-[max(11px,0.75rem)] text-text-tertiary">Pays from · set by routing rules</p>
               <p className="mt-0.5 text-text-primary">{r.from}</p>
             </div>
           </Card>

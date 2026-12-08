@@ -19,8 +19,8 @@ import { InboxAddress } from "./upload-bill-modal";
 export function SettingsSection({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
     <Card className="p-6 pb-3">
-      <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary">{title}</h2>
-      {description && <p className="mt-1 text-[13px] text-text-tertiary">{description}</p>}
+      <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-text-primary">{title}</h2>
+      {description && <p className="mt-1 text-[0.8125rem] text-text-tertiary">{description}</p>}
       <div className="mt-3 flex flex-col divide-y divide-border [&>*]:py-3.5">{children}</div>
     </Card>
   );
@@ -32,15 +32,15 @@ export function SettingRow({ label, hint, htmlFor, children }: { label: string; 
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
       <div className="min-w-0 flex-1">
         {htmlFor ? (
-          <label htmlFor={htmlFor} className="text-[14px] text-text-primary">
+          <label htmlFor={htmlFor} className="text-[0.875rem] text-text-primary">
             {label}
           </label>
         ) : (
-          <p className="text-[14px] text-text-primary">{label}</p>
+          <p className="text-[0.875rem] text-text-primary">{label}</p>
         )}
-        {hint && <p className="mt-0.5 text-[12px] text-text-tertiary">{hint}</p>}
+        {hint && <p className="mt-0.5 text-[max(11px,0.75rem)] text-text-tertiary">{hint}</p>}
       </div>
-      <div className="flex shrink-0 items-center text-[14px] text-text-secondary">{children}</div>
+      <div className="flex shrink-0 items-center text-[0.875rem] text-text-secondary">{children}</div>
     </div>
   );
 }
@@ -61,7 +61,7 @@ export function BillPaySettingsView() {
     <PageBody>
       <PageHeader
         title="BillPay Settings"
-        subtitle="How bills arrive, how they're paid and who hears about it."
+        subtitle="How invoices arrive, how they're paid and who hears about it."
         right={
           <Button
             variant="primary"
@@ -75,18 +75,18 @@ export function BillPaySettingsView() {
         }
       />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <SettingsSection title="Bill intake">
+        <SettingsSection title="Invoice intake">
           <InboxAddress />
-          <ToggleRow label="Create drafts automatically from forwarded bills" checked={s.autoCreateDrafts} onChange={(v) => set({ autoCreateDrafts: v })} />
+          <ToggleRow label="Create drafts automatically from forwarded invoices" checked={s.autoCreateDrafts} onChange={(v) => set({ autoCreateDrafts: v })} />
         </SettingsSection>
-        <SettingsSection title="Payment routing" description={`Which ${BANK_NAME} virtual account pays each bill. Set by Hotelify Group; read only.`}>
-          <ol className="flex list-decimal flex-col gap-2 pl-4 text-[14px] text-text-primary marker:text-text-tertiary" aria-label="Payment routing rules">
+        <SettingsSection title="Payment routing" description={`Which ${BANK_NAME} virtual account pays each invoice. Set by Hotelify Group; read only.`}>
+          <ol className="flex list-decimal flex-col gap-2 pl-4 text-[0.875rem] text-text-primary marker:text-text-tertiary" aria-label="Payment routing rules">
             {ROUTING_RULES.map((r) => (
               <li key={r.id}>{r.text}</li>
             ))}
           </ol>
           <SettingRow label="ACH company entry description" hint="For example, HTLFY NYC-MID INV-88213">
-            <span className="rounded-full bg-surface-2 px-3 py-1 text-[13px] text-text-primary">HTLFY {"{PROPERTY CODE}"} {"{INVOICE NUMBER}"}</span>
+            <span className="rounded-full bg-surface-2 px-3 py-1 text-[0.8125rem] text-text-primary">HTLFY {"{PROPERTY CODE}"} {"{INVOICE NUMBER}"}</span>
           </SettingRow>
         </SettingsSection>
         <SettingsSection title="Payment defaults">
@@ -102,9 +102,9 @@ export function BillPaySettingsView() {
           <SettingRow label="Default pay timing">2 business days before due date</SettingRow>
         </SettingsSection>
         <SettingsSection title="Approval reminders and notifications">
-          <p className="text-[13px] text-text-secondary">Approval reminders, the due-soon notice and every other BillPay notification are set in one place, with company defaults by role.</p>
+          <p className="text-[0.8125rem] text-text-secondary">Approval reminders, the due-soon notice and every other BillPay notification are set in one place, with company defaults by role.</p>
           <SettingRow label="Company defaults by role">
-            <Link href="/settings?tab=notifications&view=company" className="press rounded-full bg-surface-2 px-3.5 py-1.5 text-[13px] font-medium text-text-primary hover:bg-[#ebe9e5]">
+            <Link href="/settings?tab=notifications&view=company" className="press rounded-full bg-surface-2 px-3.5 py-1.5 text-[0.8125rem] font-medium text-text-primary hover:bg-[#ebe9e5]">
               Settings › Notifications › Company defaults
             </Link>
           </SettingRow>

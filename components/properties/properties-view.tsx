@@ -30,17 +30,16 @@ export const PROPERTY_COLUMN_INFO = {
   property: "Hotel name, property code and brand.",
   location: "City and state of the property.",
   spark: {
-    mtd: "Operating spend so far in October, day by day: bills, card and expenses combined, excluding capital expenditures. The dotted line is September over the same days. Green is below September's pace; red is above it. Switch to 12 mo for the monthly trend.",
-    "12mo": "Monthly operating spend for the last 12 months: bills, card and expenses combined, excluding capital expenditures. October is projected from spend to date and drawn dashed. Green is below this property's trend; red is above it. Switch to MTD for October day by day.",
+    mtd: "Operating spend so far in October, day by day: invoices, card and expenses combined, excluding capital expenditures. The dotted line is September over the same days. Green is below September's pace; red is above it. Switch to 12 mo for the monthly trend.",
+    "12mo": "Monthly operating spend for the last 12 months: invoices, card and expenses combined, excluding capital expenditures. October is projected from spend to date and drawn dashed. Green is below this property's trend; red is above it. Switch to MTD for October day by day.",
   },
-  cpor: "October-to-date operating spend divided by occupied room nights from the PMS, compared with this property's budget.",
-  attention: "Bills waiting for approval or with a flag or missing item, plus card transactions and expenses outside policy or missing information.",
-  current: "Operating spend so far in October — bills, card and expenses combined, excluding capital expenditures. Compared with September at the same day of the month.",
+  cpor: "September operating spend divided by September occupied room nights, from Sage Intacct statistical accounts, compared with this property's budget. September is the last closed month.",
+  attention: "Invoices waiting for approval or with a flag or missing item, plus card transactions and expenses outside policy or missing information.",
+  current: "Operating spend so far in October — invoices, card and expenses combined, excluding capital expenditures. Compared with September at the same day of the month.",
 };
 
 const STATES = [...new Set(PROPERTIES.map((p) => p.state))].sort();
 const BRANDS = [...new Set(PROPERTIES.map((p) => p.brand))];
-const PMS = [...new Set(PROPERTIES.map((p) => p.pms))];
 
 export function SpendSparkline({ series, label }: { series: SpendSeries; label: string }) {
   return (
@@ -91,7 +90,7 @@ export function SpendViewToggle({ view, onChange }: { view: SpendView; onChange:
           tabIndex={view === v ? 0 : -1}
           data-view={v}
           onClick={() => onChange(v)}
-          className={cn("h-5 rounded-full px-2 text-[11px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30", view === v ? "bg-text-primary text-white" : "text-text-tertiary hover:text-text-secondary")}
+          className={cn("h-5 rounded-full px-2 text-[max(11px,0.6875rem)] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30", view === v ? "bg-text-primary text-white" : "text-text-tertiary hover:text-text-secondary")}
         >
           {SPEND_VIEW_LABEL[v]}
         </button>
@@ -145,8 +144,8 @@ export function SpendCell({ view, onSwitch, series, pace, label }: { view: Spend
 export function CporCell({ cpor, budget, pct }: { cpor: number; budget: number; pct: number }) {
   return (
     <span className="block whitespace-nowrap">
-      <span className="block text-[13px] tabular-nums text-text-primary">{formatCurrency(cpor, { cents: true })}</span>
-      <span className={cn("block text-[12px] tabular-nums", pct > 0 ? "text-accent-ink" : "text-text-tertiary")}>
+      <span className="block text-[0.8125rem] tabular-nums text-text-primary">{formatCurrency(cpor, { cents: true })}</span>
+      <span className={cn("block text-[max(11px,0.75rem)] tabular-nums", pct > 0 ? "text-accent-ink" : "text-text-tertiary")}>
         {formatSignedPercent(pct)} vs {formatCurrency(budget, { cents: true })} budget
       </span>
     </span>
@@ -155,7 +154,7 @@ export function CporCell({ cpor, budget, pct }: { cpor: number; budget: number; 
 
 export function AttentionPill({ items, href }: { items: AttentionItem[]; href?: string }) {
   const router = useRouter();
-  if (items.length === 0) return <span className="text-[13px] text-text-tertiary">None</span>;
+  if (items.length === 0) return <span className="text-[0.8125rem] text-text-tertiary">None</span>;
   const pill = <Pill tone="warning">{items.length} open</Pill>;
   return (
     <Tooltip title="Needs attention" label={attentionBreakdown(items)}>
@@ -181,7 +180,7 @@ export function AttentionPill({ items, href }: { items: AttentionItem[]; href?: 
 function CurrentCell({ amount, pct }: { amount: number; pct: number }) {
   return (
     <span className="block whitespace-nowrap text-right">
-      <span className="block text-[13px] tabular-nums text-text-primary">{formatCurrency(amount)}</span>
+      <span className="block text-[0.8125rem] tabular-nums text-text-primary">{formatCurrency(amount)}</span>
       <DeltaLine value={pct} tone={deltaToneForSign(pct, true)} title="Lower than September is better">
         {formatSignedPercent(pct)} vs Sep
       </DeltaLine>
@@ -196,7 +195,6 @@ export function PropertiesView() {
   const q = get("q") ?? "";
   const state = get("state") ?? "";
   const brand = get("brand") ?? "";
-  const pms = get("pms") ?? "";
   const view: SpendView = get("spend") === "12mo" ? "12mo" : "mtd";
   const setView = (v: SpendView) => set({ spend: v === "mtd" ? null : v });
   const toggleView = () => setView(view === "mtd" ? "12mo" : "mtd");
@@ -205,15 +203,14 @@ export function PropertiesView() {
       rows.filter((r) => {
         if (state && r.p.state !== state) return false;
         if (brand && r.p.brand !== brand) return false;
-        if (pms && r.p.pms !== pms) return false;
         if (q && !`${r.p.name} ${r.p.code} ${r.p.city}`.toLowerCase().includes(q.trim().toLowerCase())) return false;
         return true;
       }),
-    [rows, q, state, brand, pms]
+    [rows, q, state, brand]
   );
-  const filtersActive = !!(q || state || brand || pms);
+  const filtersActive = !!(q || state || brand);
   const total = totalOf(filtered, group);
-  const clearAll = () => set({ q: null, state: null, brand: null, pms: null });
+  const clearAll = () => set({ q: null, state: null, brand: null });
 
   const columns: Column<PropertyRow>[] = [
     {
@@ -221,18 +218,18 @@ export function PropertiesView() {
       header: "Property",
       info: PROPERTY_COLUMN_INFO.property,
       render: (r) => (
-        <span className="block min-w-[190px]">
-          <Link href={`/properties/${r.p.code}`} onClick={(e) => e.stopPropagation()} className="block rounded text-[13px] text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
+        <span className="block min-w-[11.875rem]">
+          <Link href={`/properties/${r.p.code}`} onClick={(e) => e.stopPropagation()} className="block rounded text-[0.8125rem] text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
             {r.p.name}
           </Link>
-          <span className="block text-[12px] text-text-tertiary">
+          <span className="block text-[max(11px,0.75rem)] text-text-tertiary">
             {r.p.code} · {r.p.brand}
           </span>
         </span>
       ),
       sortValue: (r) => r.p.name,
     },
-    { key: "location", header: "Location", info: PROPERTY_COLUMN_INFO.location, render: (r) => <span className="whitespace-nowrap text-[13px] text-text-secondary">{r.p.city}, {r.p.state}</span>, sortValue: (r) => `${r.p.state} ${r.p.city}` },
+    { key: "location", header: "Location", info: PROPERTY_COLUMN_INFO.location, render: (r) => <span className="whitespace-nowrap text-[0.8125rem] text-text-secondary">{r.p.city}, {r.p.state}</span>, sortValue: (r) => `${r.p.state} ${r.p.city}` },
     {
       key: "spark",
       header: "Spend",
@@ -250,7 +247,7 @@ export function PropertiesView() {
     property: (
       <span className="block" data-testid="total-label">
         {filtersActive ? `Total · ${filtered.length} properties` : `Portfolio · ${filtered.length} properties`}
-        <span className="block text-[12px] font-normal text-text-tertiary">Includes Group-only costs</span>
+        <span className="block text-[max(11px,0.75rem)] font-normal text-text-tertiary">Includes Group-only costs</span>
       </span>
     ),
     spark: <SpendCell view={view} onSwitch={toggleView} series={total.series} pace={total.pace} label={filtersActive ? "Total" : "Portfolio"} />,
@@ -261,7 +258,7 @@ export function PropertiesView() {
 
   return (
     <PageBody>
-      <PageHeader title="Properties" subtitle={`${filtered.length} of ${PROPERTIES.length} properties · Spend across bills, card and expenses.`} />
+      <PageHeader title="Properties" subtitle={`${filtered.length} of ${PROPERTIES.length} properties · Spend across invoices, card and expenses.`} />
       <div className="flex flex-wrap items-center gap-3">
         <Input aria-label="Search properties" value={q} onChange={(e) => set({ q: e.target.value || null })} placeholder="Search property, code or city…" className="w-64" />
         <Select aria-label="State" value={state} onChange={(e) => set({ state: e.target.value || null })}>
@@ -280,18 +277,9 @@ export function PropertiesView() {
             </option>
           ))}
         </Select>
-        <Select aria-label="PMS" value={pms} onChange={(e) => set({ pms: e.target.value || null })}>
-          <option value="">All PMS</option>
-          {PMS.map((b) => (
-            <option key={b} value={b}>
-              {b}
-            </option>
-          ))}
-        </Select>
         {q && <FilterChip label={`Search: ${q}`} onRemove={() => set({ q: null })} />}
         {state && <FilterChip label={`State: ${state}`} onRemove={() => set({ state: null })} />}
         {brand && <FilterChip label={`Brand: ${brand}`} onRemove={() => set({ brand: null })} />}
-        {pms && <FilterChip label={`PMS: ${pms}`} onRemove={() => set({ pms: null })} />}
       </div>
       {filtered.length > 0 && <PropertyCards rows={filtered} />}
       <Card className="p-0">
@@ -331,28 +319,28 @@ function PropertyCards({ rows }: { rows: PropertyRow[] }) {
         const sub = card.byProperty.find((b) => b.owner === r.p.code);
         return (
           <li key={r.p.code}>
-            <Link href={`/properties/${r.p.code}`} className="block h-full rounded-[22px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
+            <Link href={`/properties/${r.p.code}`} className="block h-full rounded-[1.375rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
               <Card interactive className="flex h-full flex-col gap-4">
                 <span className="flex items-center gap-3">
                   <Avatar name={r.p.name} icon={Building2} />
                   <span className="min-w-0">
-                    <span className="block truncate text-[14px] font-medium text-text-primary">{r.p.name}</span>
-                    <span className="block truncate text-[12px] text-text-tertiary">
+                    <span className="block truncate text-[0.875rem] font-medium text-text-primary">{r.p.name}</span>
+                    <span className="block truncate text-[max(11px,0.75rem)] text-text-tertiary">
                       {r.p.city}, {r.p.state} · {r.p.brand}
                     </span>
                   </span>
                 </span>
                 <span>
-                  <span className="block text-[12px] text-text-tertiary">Spend, MTD</span>
+                  <span className="block text-[max(11px,0.75rem)] text-text-tertiary">Spend, MTD</span>
                   <Figure value={formatCurrency(r.spendMtd)} size="stat" className="mt-1" />
                 </span>
-                <span className="flex items-baseline justify-between gap-3 text-[13px]">
+                <span className="flex items-baseline justify-between gap-3 text-[0.8125rem]">
                   <span className="text-text-secondary">Cost per occupied room</span>
                   <span className="tabular-nums text-text-primary">{money(r.cpor)}</span>
                 </span>
                 {sub && (
                   <span className="mt-auto block border-t border-border pt-3.5">
-                    <span className="text-[12px] text-text-tertiary">Card sub-limit</span>
+                    <span className="text-[max(11px,0.75rem)] text-text-tertiary">Card sub-limit</span>
                     <UsageBar size="sm" used={sub.used} limit={sub.limit} showLabel className="mt-2" ariaLabel={`${r.p.name} card sub-limit`} />
                   </span>
                 )}

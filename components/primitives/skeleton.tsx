@@ -23,11 +23,11 @@ export function SkeletonRows({ rows = 6, density = "comfortable" }: { rows?: num
 
 export function SkeletonTiles({ count = 4 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(216px,1fr))] gap-4" role="status" aria-label="Loading">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(13.5rem,1fr))] gap-4" role="status" aria-label="Loading">
       {Array.from({ length: count }, (_, i) => (
         <Card key={i} className="flex flex-col gap-3 p-6">
           <Skeleton className="h-3 w-24" />
-          <Skeleton className="mt-1 h-8 w-36 rounded-[10px]" />
+          <Skeleton className="mt-1 h-8 w-36 rounded-[0.625rem]" />
           <Skeleton className="h-3 w-20" />
         </Card>
       ))}

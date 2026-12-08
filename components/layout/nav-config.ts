@@ -1,4 +1,4 @@
-import { ArrowLeftRight, BookOpen, Building2, CreditCard, FileText, Gauge, LayoutGrid, Receipt, Settings, Users, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, BookOpen, Building2, CreditCard, FileText, Gauge, LayoutGrid, Receipt, Settings, Sparkles, Users, type LucideIcon } from "lucide-react";
 
 /** Keys for the live counts shown on sub-page segments (see lib/data/nav-badges.ts). */
 export type NavBadgeKey = "billsForApproval" | "vendorsForApproval" | "failedPayments" | "billDrafts" | "recurringBills" | "vendors";
@@ -40,9 +40,10 @@ export const NAV_SECTIONS: NavSection[] = [
     href: "/card/transactions",
     items: [
       { label: "Transactions", href: "/card/transactions" },
-      { label: "Analytics", href: "/card/analytics" },
       { label: "Cards", href: "/card/cards" },
       { label: "Statements", href: "/card/statements" },
+      { label: "Rewards", href: "/card/rewards" },
+      { label: "Analytics", href: "/card/analytics" },
       { label: "Card Policies", href: "/card/policies" },
     ],
   },
@@ -65,10 +66,10 @@ export const NAV_SECTIONS: NavSection[] = [
     icon: FileText,
     href: "/billpay/approvals",
     items: [
-      { label: "Bill Drafts", href: "/billpay/drafts", badge: { key: "billDrafts", tone: "count" } },
-      { label: "Bills for Approval", href: "/billpay/approvals", badge: { key: "billsForApproval", tone: "alert" } },
+      { label: "Invoice Drafts", href: "/billpay/drafts", badge: { key: "billDrafts", tone: "count" } },
+      { label: "Invoices for Approval", href: "/billpay/approvals", badge: { key: "billsForApproval", tone: "alert" } },
       { label: "Payments Out", href: "/billpay/payments-out", badge: { key: "failedPayments", tone: "alert" } },
-      { label: "Recurring Bills", href: "/billpay/recurring", badge: { key: "recurringBills", tone: "count" } },
+      { label: "Recurring Invoices", href: "/billpay/recurring", badge: { key: "recurringBills", tone: "count" } },
       { label: "Vendors", href: "/billpay/vendors", badge: { key: "vendors", tone: "count" } },
       { label: "Vendors for Approval", href: "/billpay/vendors/approvals", badge: { key: "vendorsForApproval", tone: "alert" } },
       { label: "Approval Workflows", href: "/billpay/workflows" },
@@ -136,6 +137,7 @@ export function splitSegments(section: NavSection): { visible: NavItem[]; more: 
 /** Pages reached from the account menu rather than the pill nav. */
 export const ACCOUNT_NAV: { label: string; href: string; icon: LucideIcon }[] = [
   { label: "Team", href: "/team", icon: Users },
+  { label: "Agents", href: "/agents", icon: Sparkles },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
 

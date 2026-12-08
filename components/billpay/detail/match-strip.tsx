@@ -22,23 +22,23 @@ export function BillMatchStrip({ bill, vendor }: { bill: Bill; vendor: Vendor | 
         <Avatar name={vendor?.name ?? "Vendor"} size="lg" />
         <div className="min-w-0">
           <CardLabel className="flex items-center gap-1.5">
-            <Receipt size={13} aria-hidden /> Invoice {bill.invoiceNumber}
+            <Receipt size="0.8125rem" aria-hidden /> Invoice {bill.invoiceNumber}
           </CardLabel>
-          <p className="mt-1 text-[20px] font-medium tabular-nums tracking-[-0.015em] text-text-primary">{money(bill.total)}</p>
-          <p className="text-[13px] text-text-tertiary">
+          <p className="mt-1 text-[1.25rem] font-medium tabular-nums tracking-[-0.015em] text-text-primary">{money(bill.total)}</p>
+          <p className="text-[0.8125rem] text-text-tertiary">
             Dated {formatDate(bill.invoiceDate)} · {bill.netTerms} · due {formatDate(bill.dueDate)}
           </p>
         </div>
       </Card>
-      <span className="absolute left-1/2 top-1/2 z-10 hidden h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-accent text-white shadow-[0_0_0_6px_var(--color-bg)] md:flex" aria-hidden>
-        <ArrowRight size={16} strokeWidth={2} />
+      <span className="absolute left-1/2 top-1/2 z-10 hidden h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-accent text-white shadow-[0_0_0_0.375rem_var(--color-bg)] md:flex" aria-hidden>
+        <ArrowRight size="1rem" strokeWidth={2} />
       </span>
       <Card className="flex items-center gap-4 md:pl-10">
         <Avatar name={pay ? virtualAccountShortLabel(pay.account) : "Account"} icon={Landmark} size="lg" />
         <div className="min-w-0">
           <CardLabel>Pay with {paymentLabel(bill.payment)}</CardLabel>
-          <p className="mt-1 text-[20px] font-medium tabular-nums tracking-[-0.015em] text-text-primary">{formatDate(bill.payment.payDate)}</p>
-          <p className="truncate text-[13px] text-text-tertiary">
+          <p className="mt-1 text-[1.25rem] font-medium tabular-nums tracking-[-0.015em] text-text-primary">{formatDate(bill.payment.payDate)}</p>
+          <p className="truncate text-[0.8125rem] text-text-tertiary">
             {pay ? `From ${virtualAccountShortLabel(pay.account)}` : "No paying account"}
             {fp ? ` · repay ${money(fp.totalRepay)} on ${formatDate(fp.repayDate)}` : ""}
           </p>

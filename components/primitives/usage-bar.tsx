@@ -90,7 +90,7 @@ export function UsageBar({
         <span data-testid="usage-fill" data-grow={phase} className={cn("bar-fill block h-full rounded-full", over && "bg-negative")} style={usageFillStyle(used, limit)} />
       </Track>
       {showLabel && (
-        <span className="mt-1.5 block text-[12px] tabular-nums">
+        <span className="mt-1.5 block text-[max(11px,0.75rem)] tabular-nums">
           {over ? (
             <span className="text-negative">{text}</span>
           ) : (

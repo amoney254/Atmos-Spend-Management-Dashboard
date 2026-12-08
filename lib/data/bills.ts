@@ -1,3 +1,4 @@
+import { LAST_CLOSED_MONTH } from "@/lib/seed/properties";
 import type { Bill, BillStatus, Department, PaymentMethod, PropertyCode, Vendor } from "@/lib/types";
 import { addDays, diffDays, type ISODate } from "@/lib/dates";
 import { TODAY } from "@/lib/seed/now";
@@ -86,15 +87,15 @@ export function isCostBill(b: Pick<Bill, "status">): boolean {
   return b.status !== "draft" && b.status !== "void";
 }
 
-/** Occupied room nights MTD for a scope. */
+/** Occupied room nights for a scope in the last closed month (September), from Sage Intacct statistical accounts. */
 export function occupiedRoomNights(scope: string | null): number {
   const props = scope ? PROPERTIES.filter((p) => p.code === scope) : PROPERTIES;
-  return props.reduce((s, p) => s + p.occupiedRoomNightsMtd, 0);
+  return props.reduce((s, p) => s + p.occupiedRoomNightsClosedMonth, 0);
 }
 
 /**
- * Cost per occupied room = sum of non-capex bill totals for the scope and
- * period ÷ occupied room nights for the same scope and period.
+ * Cost per occupied room for a closed month = non-capex bill totals for the
+ * scope and month ÷ occupied room nights for the same scope and month.
  */
 export function costPerOccupiedRoom(bills: Bill[], scope: string | null, period: string, departments: Department[] = OPERATING_DEPARTMENTS): number {
   const cost = sum(
@@ -106,14 +107,17 @@ export function costPerOccupiedRoom(bills: Bill[], scope: string | null, period:
   return orn > 0 ? cost / orn : 0;
 }
 
-/** Budgeted cost per occupied room for a scope, weighted by occupied room nights. */
+/** Budgeted cost per occupied room for a scope, weighted by occupied room nights in the last closed month. */
 export function budgetCostPerOccupiedRoom(scope: string | null, departments: Department[] = OPERATING_DEPARTMENTS): number {
   const props = scope ? PROPERTIES.filter((p) => p.code === scope) : PROPERTIES;
-  const orn = props.reduce((s, p) => s + p.occupiedRoomNightsMtd, 0);
+  const orn = props.reduce((s, p) => s + p.occupiedRoomNightsClosedMonth, 0);
   if (orn === 0) return 0;
-  const total = props.reduce((s, p) => s + departments.reduce((d, dept) => d + (p.budgetCostPerOccupiedRoom[dept] ?? 0), 0) * p.occupiedRoomNightsMtd, 0);
+  const total = props.reduce((s, p) => s + departments.reduce((d, dept) => d + (p.budgetCostPerOccupiedRoom[dept] ?? 0), 0) * p.occupiedRoomNightsClosedMonth, 0);
   return total / orn;
 }
+
+/** Last day of the last month closed in Sage Intacct; occupancy statistics stop here. */
+export const LAST_CLOSED_DAY: ISODate = `${LAST_CLOSED_MONTH}-30`;
 
 /** Last night with a completed stay as of SEED_NOW. */
 export const LAST_COMPLETED_NIGHT = addDays(TODAY, -1);
@@ -121,40 +125,29 @@ export const LAST_COMPLETED_NIGHT = addDays(TODAY, -1);
 /** Seeded bill history starts here. */
 export const BILL_HISTORY_START = "2026-08-01";
 
-/** Occupied room nights for a scope over a date range, from PMS occupancy history. */
+/** Occupied room nights for a scope over the closed days of a date range, from Sage Intacct statistical accounts. */
 export function occupiedRoomNightsForRange(scope: string | null, start: ISODate, end: ISODate): number {
   const props = scope ? PROPERTIES.filter((p) => p.code === scope) : PROPERTIES;
-  const last = end > LAST_COMPLETED_NIGHT ? LAST_COMPLETED_NIGHT : end;
+  const last = end > LAST_CLOSED_DAY ? LAST_CLOSED_DAY : end;
   if (last < start) return 0;
   let total = 0;
-  for (const p of props) {
-    if (start <= "2026-10-01" && last >= "2026-10-18") {
-      // October to date comes straight from the PMS MTD figure.
-      total += p.occupiedRoomNightsMtd;
-      total += nightsBefore(p, start, "2026-09-30");
-    } else {
-      total += nightsBefore(p, start, last);
-    }
-  }
+  for (const p of props) for (let d = start; d <= last; d = addDays(d, 1)) total += (p.rooms * (p.occupancyByMonth[d.slice(0, 7)] ?? p.typicalOccupancyOctober)) / 100;
   return Math.round(total);
 }
 
-function nightsBefore(p: (typeof PROPERTIES)[number], start: ISODate, end: ISODate): number {
-  let n = 0;
-  for (let d = start; d <= end; d = addDays(d, 1)) {
-    const occ = d >= "2026-10-01" ? p.occupancyMtd : p.occupancyByMonth[d.slice(0, 7)] ?? p.typicalOccupancyOctober;
-    n += (p.rooms * occ) / 100;
-  }
-  return n;
-}
-
 /**
- * Cost per occupied room over a date range: non-capex bills invoiced in the
- * range (bill history starts Aug 1) ÷ occupied room nights for the same days.
+ * Cost per occupied room over the closed part of a date range: non-capex
+ * bills invoiced in those days (bill history starts Aug 1) ÷ occupied room
+ * nights for the same days. A range with no closed days (month to date) uses
+ * the last closed month. `start`/`end` report the period actually used.
  */
 export function costPerOccupiedRoomForRange(bills: Bill[], scope: string | null, start: ISODate, end: ISODate): { cost: number; orn: number; value: number; budget: number; start: ISODate; end: ISODate } {
-  const s = start < BILL_HISTORY_START ? BILL_HISTORY_START : start;
-  const e = end > LAST_COMPLETED_NIGHT ? TODAY : end;
+  let s = start < BILL_HISTORY_START ? BILL_HISTORY_START : start;
+  let e = end > LAST_CLOSED_DAY ? LAST_CLOSED_DAY : end;
+  if (e < s) {
+    s = `${LAST_CLOSED_MONTH}-01`;
+    e = LAST_CLOSED_DAY;
+  }
   const cost = sum(bills.filter((b) => isCostBill(b) && b.department !== "capex" && b.invoiceDate >= s && b.invoiceDate <= e && billInScope(b, scope)).map((b) => billAmountInScope(b, scope)));
   const orn = occupiedRoomNightsForRange(scope, s, e);
   return { cost, orn, value: orn > 0 ? cost / orn : 0, budget: budgetCostPerOccupiedRoom(scope), start: s, end: e };
@@ -164,7 +157,7 @@ export function nextDays(n: number, today: ISODate = TODAY): { start: ISODate; e
   return { start: today, end: addDays(today, n) };
 }
 
-/** First PMS-facing reference for a bill: its outlet, if any. */
+/** The outlet a bill is coded to (an accounting dimension), if any. */
 export function outletName(bill: Pick<Bill, "propertyCode" | "outletId">): string | null {
   if (!bill.propertyCode || !bill.outletId) return null;
   return propertyByCode(bill.propertyCode)?.outlets.find((o) => o.id === bill.outletId)?.name ?? null;

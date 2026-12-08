@@ -250,7 +250,7 @@ export function createBlankDraft(): Bill {
     lineItems: [],
     attachments: [],
     receivedVia: "upload",
-    history: [{ actor: "u-amanda", action: "Created bill", timestamp: actionTimestamp() }],
+    history: [{ actor: "u-amanda", action: "Created invoice", timestamp: actionTimestamp() }],
     draftMissing: ["vendor", "invoiceNumber", "total", "property", "glAccount", "poNumber", "description", "attachment"],
   };
   billsStore.setState((bills) => bills.map((b) => (b.id === bill.id ? blank : b)));

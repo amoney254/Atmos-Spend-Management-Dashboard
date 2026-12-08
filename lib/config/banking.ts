@@ -6,7 +6,7 @@ export const BANK_NAME = "First Harbor Bank";
 export const RESERVE_FUNDING_RATE = 0.04;
 export const RESERVE_FUNDING_DAY = 5;
 
-/** Business days before each biweekly ADP run that payroll is funded. */
+/** Business days before each biweekly payroll run that payroll is funded. */
 export const PAYROLL_FUNDING_LEAD_DAYS = 2;
 
 /** ACH company entry description: "HTLFY {PROPERTY CODE} {INVOICE NUMBER}". */
