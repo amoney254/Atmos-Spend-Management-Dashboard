@@ -14,7 +14,8 @@ import { virtualAccountShortLabel } from "@/lib/data/banking";
 import { CURRENT_USER } from "@/lib/data/users";
 import { canApprove, cannotApproveReason, currentApproverId } from "@/lib/logic/approvals";
 import { actorName } from "@/lib/data/users";
-import { approveBill, useBills, useVendors } from "@/lib/stores/billpay-store";
+import { useBills, useVendors } from "@/lib/stores/billpay-store";
+import { approveInvoice } from "@/lib/stores/invoice-decisions";
 import { problemsFor, usePostingProblems } from "@/lib/stores/sage-store";
 import { usePayCheck } from "@/lib/stores/derived";
 import { toast } from "@/lib/stores/toast-store";
@@ -50,7 +51,7 @@ export function ApprovalMessage({ bill, via }: { bill: Bill; via: Via }) {
       setModal(null);
       return;
     }
-    const outcome = approveBill(bill.id, CURRENT_USER.id, VIA_NAME[via]);
+    const outcome = approveInvoice(bill.id, CURRENT_USER.id, VIA_NAME[via]);
     toast(approvalToast(outcome, vendor?.name ?? "the vendor"));
     setModal(null);
   }

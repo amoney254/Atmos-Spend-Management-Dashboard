@@ -10,7 +10,8 @@ import { formatDate, formatDateLong, money } from "@/lib/format";
 import { METHOD_LABEL, vendorOf } from "@/lib/data/bills";
 import { cashOutByDate, totalFlexPayFees } from "@/lib/data/payment-summary";
 import { actorName, CURRENT_USER_ID } from "@/lib/data/users";
-import { approveBill, sendBackBill, setBillPayment, useVendors } from "@/lib/stores/billpay-store";
+import { setBillPayment, useVendors, type ApproveOutcome } from "@/lib/stores/billpay-store";
+import { approveInvoice, sendBackInvoice } from "@/lib/stores/invoice-decisions";
 import { flexPayRoomsForBill } from "@/lib/data/flexpay";
 import { sentByText } from "@/lib/notifications-store";
 import { useFlexPaySummary } from "@/lib/stores/derived";
@@ -21,7 +22,7 @@ import type { Bill, PaymentMethod } from "@/lib/types";
 const METHODS: PaymentMethod[] = ["ach", "flexpay30", "flexpay60"];
 
 /** Toast copy for a completed approval. */
-export function approvalToast(outcome: ReturnType<typeof approveBill>, vendorName: string): string {
+export function approvalToast(outcome: ApproveOutcome | null, vendorName: string): string {
   if (!outcome) return "Nothing to approve.";
   if (outcome.kind === "next") return `Approved. Sent to ${actorName(outcome.nextApproverId)} for approval.`;
   const p = outcome.bill.payment;
@@ -84,7 +85,7 @@ export function PaymentLines({ bills }: { bills: Bill[] }) {
 export function ApproveModal({ open, onClose, bills, onDone }: { open: boolean; onClose: () => void; bills: Bill[]; onDone?: () => void }) {
   const vendors = useVendors();
   function confirm() {
-    const outcomes = bills.map((b) => ({ b, o: approveBill(b.id, CURRENT_USER_ID) }));
+    const outcomes = bills.map((b) => ({ b, o: approveInvoice(b.id, CURRENT_USER_ID) }));
     if (outcomes.length === 1) {
       const { b, o } = outcomes[0];
       toast(approvalToast(o, vendorOf(b, vendors)?.name ?? "the vendor"));
@@ -119,7 +120,7 @@ export function SendBackModal({ open, onClose, bills, onDone }: { open: boolean;
   const [note, setNote] = useState("");
   const creators = [...new Set(bills.map((b) => actorName(b.createdBy)))];
   function confirm() {
-    for (const b of bills) sendBackBill(b.id, CURRENT_USER_ID, note.trim());
+    for (const b of bills) sendBackInvoice(b.id, CURRENT_USER_ID, note.trim());
     const sentBy = bills.length === 1 ? sentByText(bills[0].createdBy, "bill-sent-back") : "";
     toast(bills.length === 1 ? `Sent back to ${creators[0]}.${sentBy ? ` ${sentBy}` : ""}` : `${bills.length} invoices sent back.`);
     setNote("");
