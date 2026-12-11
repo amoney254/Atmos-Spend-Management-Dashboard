@@ -253,3 +253,5 @@ Screenshots and checks are in `design/screenshots/update-5/`. To repeat them aga
 node scripts/update5-qa.mjs http://localhost:3200
 ```
 
+
+<!-- Preview deploy of PR #6 (day-one-launch-scope) for Vercel. -->
