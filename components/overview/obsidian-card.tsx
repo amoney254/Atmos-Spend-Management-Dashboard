@@ -122,7 +122,7 @@ export function ObsidianCard({ motion, holder, detail }: { motion: boolean; hold
 // ---------- Billing cycle ----------
 
 /** The month's cycle along the bottom of the box: opened, today, closes, due. */
-export function BillingCycle({ start, today, closes, due, autopay }: { start: string; today: string; closes: string; due: string; autopay: boolean }) {
+export function BillingCycle({ start, today, closes, due, autopay, bare = false }: { start: string; today: string; closes: string; due: string; autopay: boolean; /** Without the top rule and spacing, for its own box. */ bare?: boolean }) {
   const total = diffDays(start, closes) + 1;
   const day = Math.min(total, Math.max(1, diffDays(start, today) + 1));
   const left = Math.max(0, diffDays(today, closes));
@@ -135,7 +135,7 @@ export function BillingCycle({ start, today, closes, due, autopay }: { start: st
     { label: "Payment due", value: `${formatDate(due)}${autopay ? " · Autopay" : ""}` },
   ];
   return (
-    <div className="mt-6 border-t border-border pt-5">
+    <div className={bare ? undefined : "mt-6 border-t border-border pt-5"}>
       <div className="mb-2.5 flex justify-between gap-3 text-[max(11px,0.75rem)] text-text-secondary">
         <span>
           {month} cycle · day {day} of {total}

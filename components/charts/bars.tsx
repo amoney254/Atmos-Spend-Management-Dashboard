@@ -27,9 +27,10 @@ export function useSize(ref: RefObject<HTMLElement | null>, fallback = FALLBACK)
       setSize((s) => ({ ...s, measured: true }));
       return;
     }
+    // Layout size, not on-screen size: a chart inside something scaled (a preview, a box being
+    // dragged) still lays out for its real size.
     const measure = () => {
-      const r = el.getBoundingClientRect();
-      if (r.width > 0) setSize({ w: r.width, h: r.height, measured: true });
+      if (el.offsetWidth > 0) setSize({ w: el.offsetWidth, h: el.offsetHeight, measured: true });
     };
     measure();
     const ro = new ResizeObserver(measure);

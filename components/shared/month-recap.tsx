@@ -11,7 +11,7 @@ import { toast } from "@/lib/stores/toast-store";
 import { TODAY } from "@/lib/seed/now";
 
 /** A plain-English recap of the month so far, for the group or one property, ready to copy or email to owners. */
-export function MonthRecapCard({ scope, className }: { scope: string | null; className?: string }) {
+export function MonthRecapCard({ scope, className, limit }: { scope: string | null; className?: string; /** Show only the first few lines. */ limit?: number }) {
   const { all } = useAllSpend();
   const bills = useBills();
   const card = useCardBalance();
@@ -49,6 +49,7 @@ export function MonthRecapCard({ scope, className }: { scope: string | null; cla
       <ul className="mt-3 flex max-w-[52rem] list-disc flex-col gap-1.5 pl-4 text-[0.8125rem] leading-relaxed text-text-secondary marker:text-text-tertiary">
         {recap.paragraphs
           .flatMap((p) => p.split(/(?<=\.)\s+(?=[A-Z0-9$])/))
+          .slice(0, limit ?? Infinity)
           .map((line) => (
             <li key={line}>{line}</li>
           ))}

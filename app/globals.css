@@ -967,6 +967,19 @@ html[data-window="frosted"] {
   .overview-first-row .photo-tile {
     container-type: size;
   }
+
+  /* Overview boxes: a one-row box is half the old first row, a two-row box all of it,
+     so Card Balance next to Attention needed and Coming up still fills the window. */
+  .overview-board {
+    --tile-h: calc((clamp(20rem, calc(100dvh - 2 * var(--frame-inset) - var(--topbar-h) - var(--main-pt) - var(--page-header-h) - var(--header-gap) - var(--row-gap) - var(--peek)), 34rem) - 1rem) / 2);
+  }
+  .overview-widget[data-rows="1"] {
+    height: var(--tile-h);
+  }
+  .overview-widget[data-rows="2"] {
+    grid-row: span 2;
+    height: calc(var(--tile-h) * 2 + 1rem);
+  }
 }
 
 /* ---------- Update 3: numbers sized by their container ----------
@@ -1070,3 +1083,4 @@ html[data-wallpaper="white"] .app-window {
 .app-topbar::before {
   background: #ffffff;
 }
+

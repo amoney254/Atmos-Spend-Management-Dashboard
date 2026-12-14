@@ -3,16 +3,21 @@
 import { isLaunchHref } from "@/lib/launch-scope";
 
 import { NeedsYouCard } from "./needs-you";
+import { ComingUpCard } from "./coming-up";
 
 import { Accordion } from "@/components/primitives/accordion";
 
-import { BillingCycle, ObsidianCard } from "./obsidian-card";
+import { ObsidianCard } from "./obsidian-card";
+import { AllSpendThisMonth } from "./all-spend";
+import { WidgetBoard } from "./widget-board";
+import { CycleWidget, SpendMonthFigure, SpendTable, StatementAmount, SubLimitsWidget, WeekSummaryWidget, WeeklySpendWidget, type WidgetId } from "./overview-widgets";
+import { MonthRecapCard } from "@/components/shared/month-recap";
 
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ArrowUpRight, Building2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Building2, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TODAY } from "@/lib/seed/now";
 import { addDays, diffDays, parseISODate } from "@/lib/dates";
@@ -20,10 +25,11 @@ import { formatCurrency, formatDate, formatAgo, formatMonth, money, plural } fro
 import { dateRangeFor, type DateRangeKey } from "@/lib/date-range";
 import { PROPERTIES, propertyByCode } from "@/lib/data/properties";
 import { useCurrentUser } from "@/components/data/viewer-context";
-import { cashOutSeries, daysUntil, lastMonday, waitingOnYou, weeklyPaidOut } from "@/lib/data/overview";
+import { cashOutSeries, comingUp, daysUntil, SINCE_PERIODS, sinceStart, waitingOnYou, weeklyPaidOut, type SincePeriod, type WaitingItem } from "@/lib/data/overview";
+import { useRecurringItems } from "@/lib/stores/recurring-store";
 import { weeklyCashOut } from "@/lib/data/cash";
 import { MONTH_START, projectMonth, rangeSpend } from "@/lib/data/property-spend";
-import { useBills, useVendorRequests } from "@/lib/stores/billpay-store";
+import { useBills, useVendorRequests, useVendors } from "@/lib/stores/billpay-store";
 import { useCardTxns } from "@/lib/stores/card-store";
 import { useAutopay } from "@/lib/stores/payments-store";
 import { useCardBalance, useLedger, useLoans } from "@/lib/stores/derived";
@@ -48,6 +54,39 @@ export function OverviewView() {
   const loading = useSimulatedLoading();
   const { scope } = usePropertyScope();
   const property = scope ? propertyByCode(scope) : null;
+  const [adding, setAdding] = useState(false);
+
+  // Every box on the page, by id and display. The board decides which are shown, where, and how.
+  const render = (id: WidgetId, display: string): React.ReactNode => {
+    switch (id) {
+      case "card-balance":
+        return <CardBalanceHero className="lg:h-full" display={display} />;
+      case "attention":
+        return <NeedsYou loading={loading} className="lg:h-full lg:min-h-0" display={display} />;
+      case "coming-up":
+        return <ComingUp loading={loading} className="lg:h-full lg:min-h-0" display={display} />;
+      case "since-last":
+        return <SinceLast loading={loading} display={display} />;
+      case "shortcuts":
+        return <Shortcuts onAdd={() => setAdding(true)} display={display} />;
+      case "cycle":
+        return <CycleWidget className="lg:h-full" display={display} />;
+      case "spend-weekly":
+        return <WeeklySpendWidget className="lg:h-full" display={display} />;
+      case "week-summary":
+        return <WeekSummaryWidget className="lg:h-full" display={display} />;
+      case "spend-month":
+        return display === "figure" ? <SpendMonthFigure className="lg:h-full" /> : <AllSpendThisMonth className="lg:h-full" />;
+      case "statement-due":
+        return display === "amount" ? <StatementAmount className="lg:h-full" /> : <DeferredStatementDue loading={loading} className="lg:h-full lg:overflow-hidden" />;
+      case "cash-out":
+        return <DeferredCashOutByWeek loading={loading} display={display} />;
+      case "sub-limits":
+        return <SubLimitsWidget className="lg:h-full" display={display} />;
+      case "month-recap":
+        return <MonthRecapCard scope={scope} limit={display === "headline" ? 3 : undefined} />;
+    }
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -61,24 +100,56 @@ export function OverviewView() {
           </>
         }
       />
-      {/* Needs action first, then the working views, then summaries, then reference. */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* The first row fits the window: its height comes from the shared layout variables. */}
-        <div className="overview-first-row grid grid-cols-1 gap-4 lg:col-span-12 lg:grid-cols-12" data-first-row="">
-          <CardBalanceHero />
-          <NeedsYou loading={loading} className="lg:col-span-5" />
-        </div>
-        <Card className="lg:col-span-12">
-          <CardTitle>Shortcuts</CardTitle>
-          <div className="mt-4 flex flex-wrap gap-3">
-            {[['/expenses?tab=missing', 'Add missing receipts'], ['/expenses', 'Review expenses'], ['/billpay/approvals', 'Review vendor bills'], ['/card/transactions', 'Transactions & trends']].map(([href, label]) => (
-              <Link key={href} href={href} className="press rounded-full bg-surface-2 px-4 py-2 text-[0.8125rem] text-text-primary hover:underline">{label}</Link>
-            ))}
-          </div>
-        </Card>
-        <SinceLastMonday loading={loading} className="lg:col-span-12" />
-      </div>
+      <WidgetBoard render={render} addOpen={adding} onAddOpenChange={setAdding} />
     </div>
+  );
+}
+
+const SHORTCUTS = [
+  ["/expenses?tab=missing", "Add missing receipts"],
+  ["/expenses", "Review expenses"],
+  ["/billpay/approvals", "Review vendor bills"],
+  ["/card/transactions", "Transactions & trends"],
+] as const;
+
+function Shortcuts({ onAdd, display = "pills" }: { onAdd: () => void; display?: string }) {
+  if (display === "list") {
+    return (
+      <Card>
+        <CardTitle>Shortcuts</CardTitle>
+        <ul className="mt-3 flex flex-col">
+          {SHORTCUTS.map(([href, label]) => (
+            <li key={href} className="border-t border-border first:border-t-0">
+              <Link href={href} className="flex items-center justify-between py-2 text-[0.8125rem] text-text-primary hover:underline">
+                {label}
+                <ArrowRight size="0.8125rem" className="text-text-tertiary" aria-hidden />
+              </Link>
+            </li>
+          ))}
+          <li className="border-t border-border">
+            <button type="button" onClick={onAdd} className="flex w-full items-center justify-between py-2 text-left text-[0.8125rem] font-semibold text-text-primary hover:underline">
+              Add a box
+              <ArrowRight size="0.8125rem" className="text-text-tertiary" aria-hidden />
+            </button>
+          </li>
+        </ul>
+      </Card>
+    );
+  }
+  return (
+    <Card>
+      <CardTitle>Shortcuts</CardTitle>
+      <div className="mt-4 flex flex-wrap gap-3">
+        {SHORTCUTS.map(([href, label]) => (
+          <Link key={href} href={href} className="press rounded-full bg-surface-2 px-4 py-2 text-[0.8125rem] text-text-primary hover:underline">
+            {label}
+          </Link>
+        ))}
+        <button type="button" onClick={onAdd} className="press rounded-full bg-text-primary px-4 py-2 text-[0.8125rem] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
+          Add a box
+        </button>
+      </div>
+    </Card>
   );
 }
 
@@ -98,21 +169,50 @@ export function useScopedCardBalance() {
   }, [card, scope]);
 }
 
-function NeedsYou({ loading, className }: { loading: boolean; className?: string }) {
-  const items = useWaitingOnYou();
-  return <NeedsYouCard items={items} loading={loading} className={className} />;
+function NeedsYou({ loading, className, display }: { loading: boolean; className?: string; display?: string }) {
+  const waiting = useWaitingOnYou();
+  const upcoming = useComingUp();
+  const items = useMemo(() => {
+    // Anything from Coming up whose day has arrived moves here, ahead of the usual queues.
+    const today: WaitingItem[] = upcoming
+      .filter((i) => i.date === TODAY)
+      .map((i) => ({ key: `due:${i.id}` as const, title: i.title, count: 1, amount: i.amount, href: i.href, dueToday: true }));
+    // Queues with nothing in them go last, so the half-height box leads with real work.
+    const sorted = [...waiting.filter((w) => w.count > 0), ...waiting.filter((w) => w.count === 0)];
+    return [...today, ...sorted];
+  }, [waiting, upcoming]);
+  return <NeedsYouCard items={items} loading={loading} className={className} display={display} />;
 }
 
-function CardBalanceHero() {
+function ComingUp({ loading, className, display }: { loading: boolean; className?: string; display?: string }) {
+  const upcoming = useComingUp();
+  const ahead = useMemo(() => upcoming.filter((i) => i.date > TODAY), [upcoming]);
+  return <ComingUpCard items={ahead} loading={loading} className={className} display={display} />;
+}
+
+/** Dated items from invoices, the card statement and recurring charges, today through 14 days out. */
+export function useComingUp() {
+  const bills = useBills();
+  const vendors = useVendors();
+  const recurring = useRecurringItems();
   const b = useScopedCardBalance();
   const card = useCardBalance();
   const autopay = useAutopay();
   const { scope } = usePropertyScope();
+  return useMemo(
+    () => comingUp({ bills, vendors, recurring, scope, card: { amount: b.balance, closesOn: card.closesOn, paysOn: card.paysOn, autopay: autopay.cardStatements } }),
+    [bills, vendors, recurring, scope, b.balance, card.closesOn, card.paysOn, autopay.cardStatements]
+  );
+}
+
+function CardBalanceHero({ className, display = "card" }: { className?: string; display?: string }) {
+  const b = useScopedCardBalance();
+  const { scope } = usePropertyScope();
   const property = scope ? propertyByCode(scope) : undefined;
   return (
-    <section data-card="" aria-label="Card Balance" className="first-row-tile info-surface relative flex flex-col rounded-[1.375rem] bg-surface-1 p-6 shadow-card lg:col-span-7">
+    <section data-card="" aria-label="Card Balance" className={cn("first-row-tile info-surface relative flex flex-col rounded-[1.375rem] bg-surface-1 p-6 shadow-card", className)}>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[0.8125rem] font-normal text-text-secondary">Card Balance</p>
+        <CardTitle>Card Balance</CardTitle>
         <div className="flex items-center gap-3">
           <Link href="/card/statements" aria-label="Open card statements" className="-my-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-2 text-text-primary hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30">
             <ArrowUpRight size="0.9375rem" strokeWidth={2} />
@@ -121,7 +221,7 @@ function CardBalanceHero() {
       </div>
 
       <div className="mt-4 flex flex-1 flex-wrap items-center gap-x-8 gap-y-5">
-        <ObsidianCard motion={false} holder={property ? property.name : "Hotelify Group"} detail={property ? `${property.city}, ${property.state}` : `${PROPERTIES.length} properties`} />
+        {display !== "balance" && <ObsidianCard motion={false} holder={property ? property.name : "Hotelify Group"} detail={property ? `${property.city}, ${property.state}` : `${PROPERTIES.length} properties`} />}
         <div className="min-w-[14rem] flex-1">
           <Figure value={compact(b.balance)} size="hero" />
           <p className="mt-3 text-[0.8125rem] tabular-nums text-text-secondary">
@@ -143,7 +243,6 @@ function CardBalanceHero() {
         </div>
       </div>
 
-      <BillingCycle start={`${card.closesOn.slice(0, 7)}-01`} today={TODAY} closes={card.closesOn} due={card.dueDate} autopay={autopay.cardStatements} />
     </section>
   );
 }
@@ -162,7 +261,7 @@ export function useSpendInScope() {
 
 // ---------- Row 2 ----------
 
-export function DeferredCashOutByWeek({ loading, className }: { loading: boolean; className?: string }) {
+export function DeferredCashOutByWeek({ loading, className, display = "chart" }: { loading: boolean; className?: string; display?: string }) {
   const bills = useBills();
   const loans = useLoans();
   const ledger = useLedger();
@@ -194,6 +293,27 @@ export function DeferredCashOutByWeek({ loading, className }: { loading: boolean
       </div>
       {loading ? (
         <OverviewSkeleton chart={240} />
+      ) : display === "table" ? (
+        <table className="mt-4 w-full text-[0.8125rem] tabular-nums">
+          <thead>
+            <tr className="text-left text-[max(11px,0.75rem)] text-text-tertiary">
+              <th className="pb-1.5 font-normal">Week</th>
+              <th className="pb-1.5 font-normal">Status</th>
+              <th className="pb-1.5 text-right font-normal">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {series.map((b) => (
+              <tr key={b.weekStart} className="border-t border-border">
+                <td className="py-1.5 text-text-primary">
+                  {formatDate(b.weekStart)} – {formatDate(b.weekEnd)}
+                </td>
+                <td className={cn("py-1.5", b.state === "current" ? "text-accent-ink" : "text-text-secondary")}>{b.state === "past" ? "Paid" : b.state === "current" ? "This week" : "Scheduled"}</td>
+                <td className="py-1.5 text-right text-text-primary">{compact(b.amount)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       ) : (
         <CapsuleColumns
           className="mt-6"
@@ -298,21 +418,85 @@ const DOT_FOR_EVENT: Record<string, string> = {
   legal: INK,
 };
 
-export function useSinceLastMonday() {
+/** Bell notifications in scope since the start of the chosen period (last Monday by default). */
+export function useSinceLast(period: SincePeriod = "week") {
   const all = useBellNotifications(useCurrentUser().id);
   const { scope } = usePropertyScope();
   return useMemo(() => {
-    const since = lastMonday();
+    const since = sinceStart(period);
     return all.filter((n) => n.at.slice(0, 10) >= since && (!scope || n.propertyCode === null || n.propertyCode === scope));
-  }, [all, scope]);
+  }, [all, scope, period]);
 }
 
-function SinceLastMonday({ loading, className }: { loading: boolean; className?: string }) {
-  const items = useSinceLastMonday();
+/** Kept for callers that still ask for last Monday. */
+export function useSinceLastMonday() {
+  return useSinceLast("week");
+}
+
+const PERIOD_LABEL: Record<SincePeriod, string> = { day: "Day", week: "Week", month: "Month" };
+
+/** The word in "Since last [week ▾]": a small round pill that opens Day / Week / Month. */
+function PeriodPicker({ value, onChange }: { value: SincePeriod; onChange: (p: SincePeriod) => void }) {
+  const [open, setOpen] = useState(false);
   return (
-    <Accordion id="since-last-monday" className={className} title="Since last Monday" summary={items[0] ? `${plural(items.length, "event")} · latest: ${eventById(items[0].eventId).label.replace(/\s*\{threshold\}/, "")}, ${formatAgo(items[0].at)}` : `No activity since ${formatDate(lastMonday())}`}>
+    <span className="relative inline-flex">
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+        className="press inline-flex items-center gap-1 rounded-full bg-surface-2 py-0.5 pl-2.5 pr-2 text-[1.0625rem] font-semibold tracking-[-0.01em] text-text-primary hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30"
+      >
+        {value}
+        <ChevronDown size="0.875rem" className={cn("text-text-tertiary transition-transform", open && "rotate-180")} aria-hidden />
+      </button>
+      {open && (
+        <>
+          <span className="fixed inset-0 z-30" onClick={() => setOpen(false)} aria-hidden />
+          <span role="listbox" aria-label="Period" className="absolute left-0 top-[calc(100%+0.375rem)] z-40 block w-36 overflow-hidden animate-drop-in rounded-[1.125rem] bg-surface-elevated p-1.5 shadow-pop">
+            {SINCE_PERIODS.map((p) => (
+              <button
+                key={p}
+                type="button"
+                role="option"
+                aria-selected={p === value}
+                onClick={() => {
+                  onChange(p);
+                  setOpen(false);
+                }}
+                className={cn(
+                  "block w-full rounded-[0.625rem] px-3 py-2 text-left text-[0.8125rem] font-normal leading-snug tracking-normal transition-colors hover:bg-surface-2",
+                  p === value ? "text-text-primary" : "text-text-secondary hover:text-text-primary"
+                )}
+              >
+                {PERIOD_LABEL[p]}
+              </button>
+            ))}
+          </span>
+        </>
+      )}
+    </span>
+  );
+}
+
+function SinceLast({ loading, className, display = "timeline" }: { loading: boolean; className?: string; display?: string }) {
+  const [period, setPeriod] = useState<SincePeriod>("week");
+  const items = useSinceLast(period);
+  const since = sinceStart(period);
+  return (
+    <Accordion
+      id="since-last-monday"
+      className={className}
+      title="Since last"
+      titleAddon={<PeriodPicker value={period} onChange={setPeriod} />}
+      ariaLabel={`Since last ${period}`}
+      summary={items[0] ? `${plural(items.length, "event")} · latest: ${eventById(items[0].eventId).label.replace(/\s*\{threshold\}/, "")}, ${formatAgo(items[0].at)}` : `No activity since ${formatDate(since)}`}
+    >
       {loading ? (
         <OverviewSkeleton rows={5} />
+      ) : display === "summary" ? (
+        <SinceSummary items={items} since={since} />
       ) : (
         <ol className="relative flex flex-col">
           {items.slice(0, 5).map((n, i, arr) => (
@@ -327,10 +511,36 @@ function SinceLastMonday({ loading, className }: { loading: boolean; className?:
               </Link>
             </li>
           ))}
-          {items.length === 0 && <li className="text-[0.8125rem] text-text-tertiary">No activity since {formatDate(lastMonday())}.</li>}
+          {items.length === 0 && <li className="text-[0.8125rem] text-text-tertiary">No activity since {formatDate(since)}.</li>}
         </ol>
       )}
     </Accordion>
+  );
+}
+
+/** How many of each kind of event, most first. */
+function SinceSummary({ items, since }: { items: ReturnType<typeof useSinceLast>; since: string }) {
+  const groups = useMemo(() => {
+    const m = new Map<string, { label: string; count: number; color: string }>();
+    for (const n of items) {
+      const label = eventById(n.eventId).label.replace(/\s*\{threshold\}/, "");
+      const g = m.get(label) ?? { label, count: 0, color: DOT_FOR_EVENT[n.eventId] ?? ORANGE };
+      g.count += 1;
+      m.set(label, g);
+    }
+    return [...m.values()].sort((a, b) => b.count - a.count);
+  }, [items]);
+  if (!groups.length) return <p className="text-[0.8125rem] text-text-tertiary">No activity since {formatDate(since)}.</p>;
+  return (
+    <ul className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+      {groups.map((g) => (
+        <li key={g.label} className="flex items-center gap-3 border-t border-border py-2 text-[0.8125rem]">
+          <span className="h-[0.4375rem] w-[0.4375rem] shrink-0 rounded-full" style={{ backgroundColor: g.color }} aria-hidden />
+          <span className="min-w-0 flex-1 truncate text-text-primary">{g.label}</span>
+          <span className="tabular-nums text-text-secondary">{g.count}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

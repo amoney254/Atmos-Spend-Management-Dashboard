@@ -11,9 +11,10 @@ import { AtmospherePhoto } from "@/components/primitives/empty-state";
 import { AgentStatusLine } from "@/components/agents/agent-timeline";
 import { usePropertyScope } from "@/components/shared/property-scope-pill";
 import { useElementRem } from "@/hooks/use-element-rem";
-import { splitRows } from "@/lib/logic/fitted-rows";
+import { fittedRows, splitRows } from "@/lib/logic/fitted-rows";
 import { receiptAgentStats } from "@/lib/data/agents";
 import type { WaitingItem } from "@/lib/data/overview";
+import { useIsWide } from "./coming-up";
 import { formatCurrency, plural } from "@/lib/format";
 
 /** Short money for the summary page ("$321.7k"). */
@@ -23,7 +24,7 @@ import { useFollowUps } from "@/lib/stores/agents-store";
 
 
 // Fixed row heights (rem) so the fit arithmetic is exact at every scale.
-const NEEDS_ROW = 3.5;
+const NEEDS_ROW = 3;
 const ATMOS_ROW = 2.75;
 const ATMOS_HEADER = 4.25; // divider, title row and summary line
 const VIEW_ALL = 1.75;
@@ -33,7 +34,22 @@ function unitFor(i: WaitingItem) {
 }
 
 function NeedsRow({ i }: { i: WaitingItem }) {
-  const red = i.key === "failed" && i.count > 0;
+  if (i.dueToday) {
+    return (
+      <li style={{ height: `${NEEDS_ROW}rem` }} className="flex">
+        <Link href={i.href} className="group flex min-w-0 flex-1 items-center gap-3 rounded-[0.875rem] px-2 transition-colors duration-[120ms] hover:bg-bg">
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[0.8125rem] font-normal text-text-primary">{i.title}</span>
+            <span className="block truncate text-[max(11px,0.75rem)] tabular-nums text-text-tertiary">
+              {i.amount !== null ? `${compact(i.amount)} · ` : ""}Due today
+            </span>
+          </span>
+          <span className="shrink-0 text-right text-[0.8125rem] font-semibold text-accent-ink">Today</span>
+        </Link>
+      </li>
+    );
+  }
+  const red = (i.key === "failed" || i.key === "overdue") && i.count > 0;
   return (
     <li style={{ height: `${NEEDS_ROW}rem` }} className="flex">
       <Link href={i.href} className="group flex min-w-0 flex-1 items-center gap-3 rounded-[0.875rem] px-2 transition-colors duration-[120ms] hover:bg-bg">
@@ -55,7 +71,7 @@ function NeedsRow({ i }: { i: WaitingItem }) {
  * as many fixed-height rows as fit (measured with a ResizeObserver) and then
  * "View all"; the card never grows past its row.
  */
-export function NeedsYouCard({ items, loading, className }: { items: WaitingItem[]; loading: boolean; className?: string }) {
+export function NeedsYouCard({ items, loading, className, display = "list" }: { items: WaitingItem[]; loading: boolean; className?: string; display?: string }) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const available = useElementRem(bodyRef);
   const [allOpen, setAllOpen] = useState(false);
@@ -66,8 +82,37 @@ export function NeedsYouCard({ items, loading, className }: { items: WaitingItem
   const stats = receiptAgentStats(scoped, TODAY.slice(0, 7));
   const total = items.reduce((s, i) => s + i.count, 0);
   // Before the first measurement (and in tests), show everything.
-  const fit = available === null ? { primary: items.length, secondary: Math.min(3, waiting.length) } : splitRows({ availableRem: available, primary: { total: items.length, rowRem: NEEDS_ROW }, secondary: { total: Math.min(3, waiting.length), rowRem: ATMOS_ROW, headerRem: ATMOS_HEADER }, viewAllRem: VIEW_ALL });
+  // With the receipts section switched off for launch, the list gets the whole box.
+  const wide = useIsWide();
+  const fit = available === null || !wide ? { primary: items.length, secondary: Math.min(3, waiting.length) } : !LAUNCH_FEATURES.agents ? { primary: fittedRows(available, NEEDS_ROW, items.length, VIEW_ALL), secondary: 0 } : splitRows({ availableRem: available, primary: { total: items.length, rowRem: NEEDS_ROW }, secondary: { total: Math.min(3, waiting.length), rowRem: ATMOS_ROW, headerRem: ATMOS_HEADER }, viewAllRem: VIEW_ALL });
   const hiddenNeeds = items.length - fit.primary;
+
+  if (display === "count") {
+    const open = items.filter((i) => i.count > 0);
+    return (
+      <Card className={cn("flex min-h-0 flex-col overflow-hidden", className)} data-testid="needs-you">
+        <CardTitle>Attention needed</CardTitle>
+        {loading ? null : total === 0 ? (
+          <p className="mt-3 text-[0.8125rem] text-text-tertiary">Nothing is waiting on you.</p>
+        ) : (
+          <>
+            <p className="mt-auto text-[2.5rem] font-semibold leading-none tabular-nums tracking-[-0.02em] text-accent-ink">{total}</p>
+            <p className="mt-1 text-[0.8125rem] text-text-secondary">{plural(total, "item")} waiting on you</p>
+            <p className="mt-2 line-clamp-2 text-[max(11px,0.75rem)] leading-relaxed text-text-tertiary">
+              {open.map((i, n) => (
+                <span key={i.key}>
+                  {n > 0 && " · "}
+                  <Link href={i.href} className="hover:text-text-primary hover:underline">
+                    {i.dueToday ? i.title : `${i.count} ${i.title.toLowerCase()}`}
+                  </Link>
+                </span>
+              ))}
+            </p>
+          </>
+        )}
+      </Card>
+    );
+  }
 
   return (
     <Card className={cn("flex min-h-0 flex-col", className)} data-testid="needs-you">
@@ -75,7 +120,7 @@ export function NeedsYouCard({ items, loading, className }: { items: WaitingItem
         <CardTitle>Attention needed</CardTitle>
         {total > 0 ? <span className="text-[0.8125rem] font-semibold tabular-nums text-accent-ink">{total}</span> : null}
       </div>
-      <div ref={bodyRef} className="mt-3 flex min-h-0 flex-1 flex-col overflow-hidden" data-fit-body="">
+      <div ref={bodyRef} className="mt-3 flex flex-col lg:min-h-0 lg:flex-1 lg:overflow-hidden" data-fit-body="">
         {loading ? null : total === 0 ? (
           <div className="flex flex-1 items-center gap-5">
             <AtmospherePhoto className="h-[9.375rem] w-[7.5rem] shrink-0" />

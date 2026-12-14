@@ -1,5 +1,5 @@
-import type { Bill, CardTransaction, LedgerEntry, PropertyCode, VendorRequest } from "@/lib/types";
-import { addDays, diffDays, startOfWeek, type ISODate } from "@/lib/dates";
+import type { Bill, CardTransaction, LedgerEntry, PropertyCode, RecurringItem, Vendor, VendorRequest } from "@/lib/types";
+import { addDays, addMonths, diffDays, startOfMonth, startOfWeek, type ISODate } from "@/lib/dates";
 import { TODAY } from "@/lib/seed/now";
 import { billAmountInScope, billInScope, billsNeedingApprovalBy, sum } from "./bills";
 import { txnMissing } from "./card";
@@ -67,7 +67,18 @@ export function cashOutSeries(past: PaidWeek[], ahead: CashWeek[]): CashOutBar[]
   ];
 }
 
-export type WaitingItem = { key: "bills" | "vendors" | "card" | "drafts" | "failed"; title: string; count: number; amount: number | null; href: string };
+export type WaitingItem = {
+  key: "bills" | "vendors" | "card" | "drafts" | "failed" | "overdue" | `due:${string}`;
+  title: string;
+  count: number;
+  amount: number | null;
+  href: string;
+  /** A dated item from Coming up whose day has arrived. */
+  dueToday?: boolean;
+};
+
+/** Invoices nobody has scheduled yet: still waiting on approval, edits or a draft. */
+const UNSCHEDULED: Bill["status"][] = ["needs-approval", "sent-back", "draft"];
 
 /** What is waiting on the signed-in user, in the order the Overview lists it. */
 export function waitingOnYou(input: { bills: Bill[]; requests: VendorRequest[]; txns: CardTransaction[]; userId: string; scope: string | null; monthStart: ISODate; today?: ISODate }): WaitingItem[] {
@@ -80,7 +91,10 @@ export function waitingOnYou(input: { bills: Bill[]; requests: VendorRequest[]; 
   // Receipts are the receipt agent's job ("Atmos is on it"); memos and coding need a person.
   const missing = txns.filter((t) => (!scope || t.propertyCode === scope) && t.date >= monthStart && t.date <= today && txnMissing(t).some((m) => m !== "receipt"));
   const vendors = requests.filter((r) => r.status === "pending");
+  // Past their due date and still not scheduled to be paid.
+  const overdue = scoped.filter((b) => UNSCHEDULED.includes(b.status) && b.dueDate < today);
   return [
+    ...(overdue.length ? [{ key: "overdue" as const, title: "Overdue invoices", count: overdue.length, amount: amount(overdue), href: "/billpay/approvals" }] : []),
     { key: "bills", title: "Invoices for approval", count: forApproval.length, amount: amount(forApproval), href: "/billpay/approvals" },
     { key: "vendors", title: "Vendors for approval", count: vendors.length, amount: null, href: "/billpay/vendors/approvals" },
     { key: "card", title: "Card transactions missing items", count: missing.length, amount: Math.round(sum(missing.map((t) => t.amount)) * 100) / 100, href: "/card/transactions?tab=missing" },
@@ -93,6 +107,92 @@ export function waitingOnYou(input: { bills: Bill[]; requests: VendorRequest[]; 
 /** Monday of the week before TODAY's week. */
 export function lastMonday(today: ISODate = TODAY): ISODate {
   return addDays(startOfWeek(today), -7);
+}
+
+export type SincePeriod = "day" | "week" | "month";
+export const SINCE_PERIODS: SincePeriod[] = ["day", "week", "month"];
+
+/** Where "Since last day / week / month" starts: yesterday, last Monday, or the 1st of last month. */
+export function sinceStart(period: SincePeriod, today: ISODate = TODAY): ISODate {
+  if (period === "day") return addDays(today, -1);
+  if (period === "month") return addMonths(startOfMonth(today), -1);
+  return lastMonday(today);
+}
+
+export type ComingItem = {
+  id: string;
+  kind: "invoice" | "payment" | "statement" | "card-payment" | "recurring";
+  date: ISODate;
+  title: string;
+  amount: number | null;
+  href: string;
+};
+
+/**
+ * Dated things from the rest of the app, from today to `horizonDays` ahead, soonest first:
+ * invoices coming due that nobody has scheduled, invoice payments going out, the card
+ * statement closing, the card payment, and recurring card charges.
+ */
+export function comingUp(input: {
+  bills: Bill[];
+  vendors: Vendor[];
+  recurring: RecurringItem[];
+  card: { amount: number; closesOn: ISODate; paysOn: ISODate; autopay: boolean };
+  scope: string | null;
+  today?: ISODate;
+  horizonDays?: number;
+}): ComingItem[] {
+  const { bills, vendors, recurring, card, scope, today = TODAY, horizonDays = 14 } = input;
+  const end = addDays(today, horizonDays);
+  const inWindow = (d: ISODate) => d >= today && d <= end;
+  const vendorName = (b: Bill) => vendors.find((v) => v.id === b.vendorId)?.name ?? b.invoiceNumber;
+  const items: ComingItem[] = [];
+
+  for (const b of bills) {
+    if (!billInScope(b, scope)) continue;
+    const amt = Math.round(billAmountInScope(b, scope) * 100) / 100;
+    if (UNSCHEDULED.includes(b.status) && inWindow(b.dueDate)) {
+      items.push({ id: `invoice:${b.id}`, kind: "invoice", date: b.dueDate, title: `Invoice due · ${vendorName(b)}`, amount: amt, href: `/billpay/bills/${b.id}` });
+    } else if (b.status === "scheduled" && inWindow(b.payment.payDate)) {
+      items.push({ id: `payment:${b.id}`, kind: "payment", date: b.payment.payDate, title: `Payment to ${vendorName(b)}`, amount: amt, href: `/billpay/bills/${b.id}` });
+    }
+  }
+
+  if (inWindow(card.closesOn)) items.push({ id: "statement", kind: "statement", date: card.closesOn, title: "Card statement closes", amount: card.amount, href: "/card/statements" });
+  if (inWindow(card.paysOn)) items.push({ id: "card-payment", kind: "card-payment", date: card.paysOn, title: card.autopay ? "Card autopay" : "Card payment due", amount: card.amount, href: "/payments/new" });
+
+  for (const r of recurring) {
+    if (r.status !== "active" || !inWindow(r.nextExpected.date)) continue;
+    const split = scope ? r.allocation?.splits.find((s) => s.propertyCode === scope) : undefined;
+    if (scope && r.propertyCode !== scope && !split) continue;
+    const amt = split ? Math.round(r.nextExpected.amount * (split.amount / Math.max(1, r.allocation!.splits.reduce((t, s) => t + s.amount, 0))) * 100) / 100 : r.nextExpected.amount;
+    items.push({ id: `recurring:${r.id}`, kind: "recurring", date: r.nextExpected.date, title: `Recurring charge · ${r.name}`, amount: amt, href: "/expenses/recurring" });
+  }
+
+  // Several of the same kind on one day become one row ("14 invoice payments going out"),
+  // so a busy payment run doesn't bury the card statement or a one-off invoice.
+  const GROUP: Partial<Record<ComingItem["kind"], { one: string; many: string; href: string }>> = {
+    invoice: { one: "invoice due", many: "invoices due", href: "/billpay/approvals" },
+    payment: { one: "invoice payment going out", many: "invoice payments going out", href: "/billpay/payments-out" },
+    recurring: { one: "recurring charge", many: "recurring charges", href: "/expenses/recurring" },
+  };
+  const byKey = new Map<string, ComingItem[]>();
+  for (const i of items) {
+    const key = `${i.kind}|${i.date}`;
+    byKey.set(key, [...(byKey.get(key) ?? []), i]);
+  }
+  const grouped: ComingItem[] = [];
+  for (const [key, list] of byKey) {
+    const g = GROUP[list[0].kind];
+    if (list.length === 1 || !g) {
+      grouped.push(...list);
+      continue;
+    }
+    const total = Math.round(sum(list.map((i) => i.amount ?? 0)) * 100) / 100;
+    grouped.push({ id: `group:${key}`, kind: list[0].kind, date: list[0].date, title: `${list.length} ${g.many}`, amount: total, href: g.href });
+  }
+
+  return grouped.sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
 }
 
 /** Whole days from TODAY to a date. */
