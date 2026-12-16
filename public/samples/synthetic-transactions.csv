@@ -1,0 +1,5 @@
+transaction_id,posted_on,merchant,amount,currency,category
+syn-001,2026-12-01,Synthetic Supply,24.99,USD,supplies
+syn-002,2026-12-01,Synthetic Supply,24.99,USD,supplies
+syn-003,2026-12-02,Synthetic Travel,125.00,USD,travel
+syn-004,2026-12-03,Synthetic Unknown,12.00,USD,unknown
