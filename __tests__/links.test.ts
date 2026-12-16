@@ -31,8 +31,9 @@ describe("in-app links", () => {
     const bad: string[] = [];
     for (const f of ["app", "components", "lib"].flatMap((d) => files(path.join(ROOT, d)))) {
       const text = readFileSync(f, "utf8");
-      for (const m of text.matchAll(/(?:href=|push\(|href:\s*)[`"](\/[a-z][a-z0-9/_-]*)/g)) {
+      for (const m of text.matchAll(/(?:href=|push\(|href:\s*)[`"](\/[a-z][a-z0-9/_.-]*)/g)) {
         const url = m[1].replace(/\/$/, "");
+        if (existsSync(path.join(ROOT, "public", url.slice(1))) && statSync(path.join(ROOT, "public", url.slice(1))).isFile()) continue;
         if (url.startsWith("/photos") || url.startsWith("/_next")) continue;
         if (!routeExists(url.endsWith("/") ? url.slice(0, -1) : url) && !routeExists(`${url}/x`)) bad.push(`${path.relative(ROOT, f)}: ${url}`);
       }

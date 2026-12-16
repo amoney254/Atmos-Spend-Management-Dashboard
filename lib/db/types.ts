@@ -499,6 +499,8 @@ export type Database = {
   __InternalSupabase: { PostgrestVersion: "12" };
   spend: {
     Tables: {
+      import_policies: Table<{ company_id: string; version: string; threshold_cents: number; currency: string; approved_by: string; approved_at: string }, "company_id">;
+      import_transactions: Table<{ id: string; company_id: string; source: string; source_id: string; posted_on: string; merchant: string; amount_cents: number; currency: string; category: string; review_state: string; policy_version: string; policy_reason: string; imported_by: string; imported_at: string }, "company_id" | "source" | "source_id" | "posted_on" | "merchant" | "amount_cents" | "currency" | "category">;
       companies: Table<CompanyRow, "name" | "slug">;
       roles: Table<RoleRow, "company_id" | "role" | "label">;
       members: Table<MemberRow, "company_id" | "name" | "email" | "role">;
@@ -532,6 +534,7 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      import_synthetic_csv: { Args: { p_company: string; p_rows: Json }; Returns: number };
       my_memberships: { Args: Record<string, never>; Returns: MembershipRow[] };
       claim_invites: { Args: Record<string, never>; Returns: number };
       decide_invoice: { Args: { p_invoice_id: Uuid; p_decision: ApprovalDecision; p_note?: string | null; p_via?: string | null }; Returns: Json };
